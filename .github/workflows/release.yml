@@ -7,6 +7,10 @@ on:
         description: 'Version number without prefix (e.g., 25.11, 25.11.1, or 25.11-rc). Used for test releases. For official release, create a tag instead.'
         required: true
         type: string
+  # Release candidate branches in this repository may build artifacts on PR.
+  # PRs must never create or publish GitHub releases.
+  pull_request:
+    branches: [master]
   push:
     tags:
       - 'v*'
@@ -14,12 +18,18 @@ on:
       - master
 
 permissions:
-  contents: write  # Required for creating releases and uploading assets
+  contents: read
+
+concurrency:
+  group: release-package-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   # Job 0: Validate and determine release type
   validate-and-setup:
     name: Validate and Setup Release
+    # Avoid the full release matrix on unrelated PRs or untrusted forks.
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'agent/xege-'))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -33,6 +43,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
           fetch-depth: 0  # Need full history to check branch
       
       - name: Validate release and extract version
@@ -42,7 +54,7 @@ jobs:
           GIT_REF_NAME: ${{ github.ref_name }}
           EVENT_NAME: ${{ github.event_name }}
           GIT_REF: ${{ github.ref }}
-          COMMIT_SHA: ${{ github.sha }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -e
           
@@ -67,6 +79,14 @@ jobs:
             echo "version_tag=test-$VERSION" >> $GITHUB_OUTPUT
             echo "create_github_release=false" >> $GITHUB_OUTPUT
             
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
+            # Artifact-only candidate, pinned to the PR head. Never a release.
+            VERSION="$HEADER_VERSION"
+            echo "is_official_release=false" >> "$GITHUB_OUTPUT"
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+            echo "version_tag=pr-${COMMIT_SHA:0:7}" >> "$GITHUB_OUTPUT"
+            echo "create_github_release=false" >> "$GITHUB_OUTPUT"
+
           elif [ "$EVENT_NAME" = "push" ] && [ -n "$GIT_REF_NAME" ] && [[ "$GIT_REF" == refs/tags/* ]]; then
             # Tag push - try official release, fallback to test release if validation fails
             TAG_NAME="$GIT_REF_NAME"
@@ -232,6 +252,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
           submodules: recursive
       
       - name: Setup MSVC
@@ -302,6 +324,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
           submodules: recursive
       
       - name: Setup MSYS2 MinGW
@@ -412,6 +436,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
           submodules: recursive
       
       - name: Install MinGW-w64
@@ -455,6 +481,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
           submodules: recursive
       - name: Install native dependencies
         run: |
@@ -490,6 +518,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
           submodules: recursive
 
       - name: Build arm64 and x86_64 static libraries
@@ -568,16 +598,18 @@ jobs:
   
   # Job 5: Create release package
   create-release-package:
-    name: Create Release Package
+    name: Assemble Candidate or Release Package
     needs: [validate-and-setup, build-msvc-libraries, build-mingw-windows-libraries, build-linux-cross-library, build-linux-native-library, build-macos-native-library]
     permissions:
-      contents: write  # Required for creating releases and uploading assets
+      contents: read
     runs-on: ubuntu-latest
     
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
           submodules: recursive
       
       - name: Use validated version
@@ -612,7 +644,7 @@ jobs:
       - name: Install packaging tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y p7zip-full tree rsync
+          sudo apt-get install -y p7zip-full tree rsync build-essential cmake ninja-build pkg-config libcairo2-dev libx11-dev
       
       - name: Create release package structure
         env:
@@ -662,6 +694,9 @@ jobs:
             cp README.md "$RELEASE_DIR/说明.txt"
           fi
           cp BUILD.md RELEASE.md LICENSE "$RELEASE_DIR/"
+          cp -R docs "$RELEASE_DIR/"
+          mkdir -p "$RELEASE_DIR/cmake"
+          cp -R cmake/toolchains "$RELEASE_DIR/cmake/"
           
           # Organize library artifacts
           echo "Organizing library artifacts..."
@@ -813,6 +848,27 @@ jobs:
           echo "Archive sizes:"
           ls -lh "${RELEASE_DIR}.7z" "${RELEASE_DIR}.zip"
       
+      - name: Verify extracted archive as a native Linux SDK
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+        run: |
+          set -euo pipefail
+          RELEASE_DIR="ege-${VERSION}"
+          mkdir -p extracted
+          7z x -oextracted "${RELEASE_DIR}.zip"
+          test "$(cat "extracted/$RELEASE_DIR/source-commit.txt")" = "$(git rev-parse HEAD)"
+          cmake -S "extracted/$RELEASE_DIR" -B extracted-consumer -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build extracted-consumer --target demos --parallel 3
+          file extracted-consumer/graph_5star | grep -q 'ELF 64-bit'
+          dependencies="$(ldd extracted-consumer/graph_5star)"
+          printf '%s\n' "$dependencies"
+          grep -q 'libcairo.so' <<<"$dependencies"
+          grep -q 'libX11.so' <<<"$dependencies"
+          if grep -Eiq 'not found|lib(Qt|gtk|gdk|wx|SDL|glfw|webkit|electron|pango)|wine' <<<"$dependencies"; then
+            echo "Unexpected or missing GUI dependency in extracted SDK" >&2
+            exit 1
+          fi
+
       - name: Upload release package as artifact
         uses: actions/upload-artifact@v4
         with:
@@ -821,26 +877,42 @@ jobs:
             ege-*.7z
             ege-*.zip
             ege-*.sha256
+          if-no-files-found: error
           retention-days: 90
       
+  # The only write-capable job is restricted to validated tag pushes.
+  # A PR, a branch push or a manual test cannot enter this job.
+  publish-draft-release:
+    name: Publish Draft Release (validated tag only)
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.validate-and-setup.outputs.create_github_release == 'true'
+    needs: [validate-and-setup, create-release-package]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified package
+        uses: actions/download-artifact@v4
+        with:
+          name: ege-release-${{ needs.validate-and-setup.outputs.version }}
+      - name: Verify archive integrity
+        run: sha256sum -c ege-*.sha256
       - name: Create GitHub Release
-        if: needs.validate-and-setup.outputs.create_github_release == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.validate-and-setup.outputs.version_tag }}
-          name: EGE ${{ steps.version.outputs.VERSION }}
+          name: EGE ${{ needs.validate-and-setup.outputs.version }}
           draft: true
           files: |
             ege-*.7z
             ege-*.zip
             ege-*.sha256
           body: |
-            # EGE ${{ steps.version.outputs.VERSION }} Release
+            # EGE ${{ needs.validate-and-setup.outputs.version }} Release
             
             ## 下载说明 / Download Instructions
             
-            - **ege-${{ steps.version.outputs.VERSION }}.7z** - 完整发布包 (推荐，体积更小)
-            - **ege-${{ steps.version.outputs.VERSION }}.zip** - 完整发布包 (ZIP 格式)
+            - **ege-${{ needs.validate-and-setup.outputs.version }}.7z** - 完整发布包 (推荐，体积更小)
+            - **ege-${{ needs.validate-and-setup.outputs.version }}.zip** - 完整发布包 (ZIP 格式)
             
             ## 包含内容 / Contents
             
@@ -869,7 +941,7 @@ jobs:
         if: needs.validate-and-setup.outputs.is_official_release == 'true'
         run: |
           echo "✓ Official release workflow completed successfully"
-          echo "  Release version: ${{ steps.version.outputs.VERSION }}"
+          echo "  Release version: ${{ needs.validate-and-setup.outputs.version }}"
           echo "  Version tag: ${{ needs.validate-and-setup.outputs.version_tag }}"
           echo "  GitHub Release created and artifacts uploaded"
         env:
