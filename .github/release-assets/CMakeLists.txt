@@ -5,23 +5,8 @@ if(CMAKE_HOST_APPLE AND NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
         "Minimum macOS version supported by the packaged EGE library")
 endif()
 
-# Preserve the existing Linux SDK experience: when no explicit toolchain is
-# supplied, a Linux host selects the packaged MinGW Windows target. Apple hosts
-# are deliberately excluded because macOS now consumes the native archive.
-if(CMAKE_HOST_UNIX AND NOT CMAKE_HOST_APPLE
-        AND NOT DEFINED CMAKE_TOOLCHAIN_FILE
-        AND NOT DEFINED CMAKE_SYSTEM_NAME)
-    set(CMAKE_SYSTEM_NAME Windows)
-    set(TOOLCHAIN_PREFIX x86_64-w64-mingw32)
-    set(CMAKE_C_COMPILER ${TOOLCHAIN_PREFIX}-gcc)
-    set(CMAKE_CXX_COMPILER ${TOOLCHAIN_PREFIX}-g++)
-    set(CMAKE_RC_COMPILER ${TOOLCHAIN_PREFIX}-windres)
-    set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
-    set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
-    set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
-    set(PKG_CONFIG_EXECUTABLE ${TOOLCHAIN_PREFIX}-pkg-config)
-endif()
-
+# Linux and macOS are native by default. To cross-compile a Windows binary,
+# provide an explicit MinGW toolchain file before project().
 project(ege-demos LANGUAGES CXX)
 
 add_library(ege-common INTERFACE)
@@ -30,9 +15,7 @@ target_include_directories(ege-common INTERFACE
 
 message(STATUS "ege include dir: ${CMAKE_CURRENT_SOURCE_DIR}/include")
 
-# Select the prebuilt library for the target platform. macOS is always native;
-# on Linux the compatibility block above selects the packaged MinGW toolchain
-# when the caller did not already provide one explicitly.
+# Select by target platform, not host. MinGW is a Windows target only.
 if(APPLE AND CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang")
     set(osLibDir "macOS")
     add_library(ege-macos STATIC IMPORTED)
@@ -56,6 +39,23 @@ if(APPLE AND CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang")
         target_link_libraries(ege-common INTERFACE
             "${EGE_RELEASE_${framework}_FRAMEWORK}")
     endforeach()
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    if(NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$")
+        message(FATAL_ERROR "This release ships native Linux x86_64 only; build XEGE from source on ${CMAKE_SYSTEM_PROCESSOR}.")
+    endif()
+    set(osLibDir "linux/x86_64")
+    set(_ege_linux_archive "${CMAKE_CURRENT_SOURCE_DIR}/lib/${osLibDir}/libgraphics.a")
+    if(NOT EXISTS "${_ege_linux_archive}")
+        message(FATAL_ERROR "Native Linux XEGE library not found: ${_ege_linux_archive}")
+    endif()
+    add_library(ege-linux STATIC IMPORTED)
+    set_target_properties(ege-linux PROPERTIES IMPORTED_LOCATION "${_ege_linux_archive}")
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(EGE_CAIRO REQUIRED IMPORTED_TARGET cairo)
+    pkg_check_modules(EGE_X11 REQUIRED IMPORTED_TARGET x11)
+    find_package(Threads REQUIRED)
+    target_link_libraries(ege-common INTERFACE
+        ege-linux PkgConfig::EGE_CAIRO PkgConfig::EGE_X11 Threads::Threads)
 elseif(MSVC)
     # 设置 MSVC 编译选项, 当版本大于 vs2019 时, 使用 c++17 标准.
     set(CPP_COMPILE_OPTIONS "/std:c++17")
@@ -88,6 +88,14 @@ elseif(MSVC)
         message(FATAL_ERROR
             "This release package contains MSVC libraries for VS2019 and "
             "VS2022 only. Build XEGE from source when using an older compiler.")
+    endif()
+
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/lib/${osLibDir}/graphics.lib")
+        if(CMAKE_CL_64)
+            set(osLibDir "msvc/x64")
+        else()
+            set(osLibDir "msvc/x86")
+        endif()
     endif()
 
     # /Zc:__cplusplus 选项仅在 VS2017 15.7 (MSVC_VERSION >= 1914) 及以上版本支持
@@ -129,7 +137,7 @@ elseif(MINGW AND CMAKE_CXX_COMPILER_ID MATCHES "GNU")
 else()
     message(FATAL_ERROR
         "No prebuilt EGE package is available for ${CMAKE_SYSTEM_NAME} / "
-        "${CMAKE_CXX_COMPILER_ID}. Linux packages require MinGW-w64; macOS "
+        "${CMAKE_CXX_COMPILER_ID}. Linux requires GCC or Clang with Cairo/X11; macOS "
         "packages require AppleClang.")
 endif()
 

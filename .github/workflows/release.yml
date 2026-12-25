@@ -37,6 +37,12 @@ jobs:
       
       - name: Validate release and extract version
         id: validate
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+          GIT_REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+          GIT_REF: ${{ github.ref }}
+          COMMIT_SHA: ${{ github.sha }}
         run: |
           set -e
           
@@ -48,18 +54,22 @@ jobs:
           
           echo "Header version: $HEADER_VERSION"
           
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             # Manual trigger - test release
-            VERSION="${{ inputs.version }}"
+            VERSION="$REQUESTED_VERSION"
+            if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?(-[A-Za-z0-9._-]+)?$ ]]; then
+              echo "Invalid test release version" >&2
+              exit 1
+            fi
             echo "Manual test release triggered with version: $VERSION"
             echo "is_official_release=false" >> $GITHUB_OUTPUT
             echo "version=$VERSION" >> $GITHUB_OUTPUT
             echo "version_tag=test-$VERSION" >> $GITHUB_OUTPUT
             echo "create_github_release=false" >> $GITHUB_OUTPUT
             
-          elif [ "${{ github.event_name }}" = "push" ] && [ -n "${{ github.ref_name }}" ] && [[ "${{ github.ref }}" == refs/tags/* ]]; then
+          elif [ "$EVENT_NAME" = "push" ] && [ -n "$GIT_REF_NAME" ] && [[ "$GIT_REF" == refs/tags/* ]]; then
             # Tag push - try official release, fallback to test release if validation fails
-            TAG_NAME="${{ github.ref_name }}"
+            TAG_NAME="$GIT_REF_NAME"
             echo "Tag push detected: $TAG_NAME"
             
             # Flag to track if tag validation passed
@@ -103,13 +113,7 @@ jobs:
               echo "is_official_release=true" >> $GITHUB_OUTPUT
               
               # Use version without 'v' prefix for package name
-              VERSION="${TAG_MAJOR}.${TAG_MINOR}"
-              if [ "$TAG_PATCH" != "0" ]; then
-                VERSION="${VERSION}.${TAG_PATCH}"
-              fi
-              if [ -n "$TAG_SUFFIX" ]; then
-                VERSION="${VERSION}${TAG_SUFFIX}"
-              fi
+              VERSION="${TAG_NAME#v}"
               
               echo "version=$VERSION" >> $GITHUB_OUTPUT
               echo "version_tag=$TAG_NAME" >> $GITHUB_OUTPUT
@@ -125,20 +129,19 @@ jobs:
                 VERSION="${VERSION}.${EGE_VERSION_PATCH}"
               fi
               # Use tag name as version suffix for identification
-              VERSION="${VERSION}-tag-${TAG_NAME}"
+              VERSION="${VERSION}-tag-${COMMIT_SHA:0:7}"
               
               echo "version=$VERSION" >> $GITHUB_OUTPUT
-              echo "version_tag=test-${TAG_NAME}" >> $GITHUB_OUTPUT
+              echo "version_tag=test-${COMMIT_SHA:0:7}" >> $GITHUB_OUTPUT
               echo "create_github_release=false" >> $GITHUB_OUTPUT
             fi
             
-          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/master" ]; then
+          elif [ "$EVENT_NAME" = "push" ] && [ "$GIT_REF" = "refs/heads/master" ]; then
             # Push to master - test release with header version
             VERSION="${EGE_VERSION_MAJOR}.${EGE_VERSION_MINOR}"
             if [ "$EGE_VERSION_PATCH" != "0" ]; then
               VERSION="${VERSION}.${EGE_VERSION_PATCH}"
             fi
-            COMMIT_SHA="${{ github.sha }}"
             COMMIT_SHORT=$(echo "$COMMIT_SHA" | cut -c1-7)
             VERSION="${VERSION}-dev-${COMMIT_SHORT}"
             
@@ -397,7 +400,7 @@ jobs:
           retention-days: 7
   
   # Job 3: Build the Windows library from Linux with an explicit toolchain.
-  # Linux native support is not available yet, so keep this artifact unchanged.
+  # Keep this as an optional Windows-target cross-compile artifact.
   build-linux-cross-library:
     name: Build Linux MinGW Cross-Compile
     needs: validate-and-setup
@@ -439,6 +442,39 @@ jobs:
         with:
           name: libs-Ubuntu-MinGW
           path: artifacts/mingw-w64-debian/
+          retention-days: 7
+
+  # Build the native Linux package on a fixed LTS baseline (glibc 2.35).
+  # A Linux-native consumer must never select a Windows MinGW artifact.
+  build-linux-native-library:
+    name: Build Linux Native Cairo (x86_64)
+    needs: validate-and-setup
+    permissions:
+      contents: read
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config libcairo2-dev libx11-dev xvfb
+      - name: Build, package and verify native consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          EGE_RELEASE_DIR="$PWD/artifacts" EGE_RELEASE_BUILD_ROOT="$PWD/build-release-native" \
+            bash utils/release.sh
+          test -s artifacts/lib/linux/x86_64/libgraphics.a
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: libs-Linux-Native-x86_64
+          path: artifacts/lib/linux/x86_64/
+          if-no-files-found: error
           retention-days: 7
 
   # Job 4: Build the native macOS library. The published archive replaces the
@@ -533,7 +569,7 @@ jobs:
   # Job 5: Create release package
   create-release-package:
     name: Create Release Package
-    needs: [validate-and-setup, build-msvc-libraries, build-mingw-windows-libraries, build-linux-cross-library, build-macos-native-library]
+    needs: [validate-and-setup, build-msvc-libraries, build-mingw-windows-libraries, build-linux-cross-library, build-linux-native-library, build-macos-native-library]
     permissions:
       contents: write  # Required for creating releases and uploading assets
     runs-on: ubuntu-latest
@@ -546,8 +582,9 @@ jobs:
       
       - name: Use validated version
         id: version
+        env:
+          VERSION: ${{ needs.validate-and-setup.outputs.version }}
         run: |
-          VERSION="${{ needs.validate-and-setup.outputs.version }}"
           echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
           echo "Release version: $VERSION"
           echo "Is official release: ${{ needs.validate-and-setup.outputs.is_official_release }}"
@@ -669,6 +706,19 @@ jobs:
           done
         shell: bash
       
+      - name: Add canonical unified MSVC SDK layout
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+        run: |
+          set -euo pipefail
+          for arch in x86 x64; do
+            mkdir -p "ege-${VERSION}/lib/msvc/$arch"
+            for lib in graphics.lib graphicsd.lib; do
+              test -s "ege-${VERSION}/lib/vs2019/$arch/$lib"
+              cp "ege-${VERSION}/lib/vs2019/$arch/$lib" "ege-${VERSION}/lib/msvc/$arch/"
+            done
+          done
+
       - name: Organize MinGW libraries
         env:
           VERSION: ${{ steps.version.outputs.VERSION }}
@@ -676,7 +726,7 @@ jobs:
           RELEASE_DIR="ege-${VERSION}"
           
           # Windows MinGW libraries (64-bit only as per user requirement).
-          # Linux remains an explicit Windows cross-compile host.
+          # Explicit cross-toolchain remains available for Windows targets only.
           declare -A mingw_mappings=(
             ["MSYS2-GCC-Latest"]="mingw64"
             ["CodeBlocks-GCC14"]="codeblocks"
@@ -704,6 +754,17 @@ jobs:
             fi
           done
 
+      - name: Organize native Linux library
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+        run: |
+          set -euo pipefail
+          source="artifacts/libs-Linux-Native-x86_64/libgraphics.a"
+          target="ege-${VERSION}/lib/linux/x86_64"
+          test -s "$source"
+          mkdir -p "$target"
+          cp "$source" "$target/"
+
       - name: Organize native macOS library
         env:
           VERSION: ${{ steps.version.outputs.VERSION }}
@@ -729,6 +790,8 @@ jobs:
           find "$RELEASE_DIR/lib" -type f
 
           echo "$VERSION" > "$RELEASE_DIR/version.txt"
+          git rev-parse HEAD > "$RELEASE_DIR/source-commit.txt"
+          git submodule status --recursive > "$RELEASE_DIR/source-submodules.txt"
       
       - name: Create archives
         env:
@@ -741,6 +804,11 @@ jobs:
           
           echo "Creating zip archive..."
           7z a -tzip -mx=9 "${RELEASE_DIR}.zip" "$RELEASE_DIR"
+
+          sha256sum "${RELEASE_DIR}.7z" "${RELEASE_DIR}.zip" > "${RELEASE_DIR}.sha256"
+          sha256sum -c "${RELEASE_DIR}.sha256"
+          7z t "${RELEASE_DIR}.7z"
+          7z t "${RELEASE_DIR}.zip"
           
           echo "Archive sizes:"
           ls -lh "${RELEASE_DIR}.7z" "${RELEASE_DIR}.zip"
@@ -752,6 +820,7 @@ jobs:
           path: |
             ege-*.7z
             ege-*.zip
+            ege-*.sha256
           retention-days: 90
       
       - name: Create GitHub Release
@@ -764,6 +833,7 @@ jobs:
           files: |
             ege-*.7z
             ege-*.zip
+            ege-*.sha256
           body: |
             # EGE ${{ steps.version.outputs.VERSION }} Release
             
@@ -778,11 +848,13 @@ jobs:
             - **doc/** - 文档
             - **include/** - 头文件
             - **lib/** - 静态库文件
+              - msvc - unified VS2019-built SDK library (x86/x64, Debug/Release)
               - vs2022/vs2019 - Visual Studio 静态库 (x86/x64, Debug/Release)
               - mingw64 - MinGW-w64 (MSYS2) 静态库 (x64)
               - codeblocks - Code::Blocks 25.03 静态库 (x64)
               - redpanda - CLion/小熊猫C++ (RedPanda C++) 静态库 (x64)
-              - mingw-w64-debian - Ubuntu 交叉编译静态库 (x64)
+              - mingw-w64-debian - explicit Windows-target cross-compile static library (x64)
+              - linux/x86_64 - native Linux Cairo/Xlib static library (ELF, x86_64)
               - macOS - AppleClang/Core Graphics 原生通用静态库 (arm64/x86_64)
             - **man/** - API 文档
             - **CMakeLists.txt** - CMake 项目文件
@@ -790,6 +862,8 @@ jobs:
             - **BUILD.md / RELEASE.md** - 构建指南与发布记录
             - **LICENSE** - 开源许可证
             - **version.txt** - 发布版本信息
+            - **source-commit.txt / source-submodules.txt** - pinned source provenance
+            - **ege-*.sha256** - archive integrity hashes
       
       - name: Verify official release completion
         if: needs.validate-and-setup.outputs.is_official_release == 'true'

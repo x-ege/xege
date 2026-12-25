@@ -2,7 +2,7 @@
 
 遵循[如何维护更新日志](https://keepachangelog.com/zh-CN/1.0.0/)编写。
 
-## Unreleased
+## 26.12（发布候选；尚未正式发布）
 
 ### 原生 macOS 支持
 
@@ -15,10 +15,29 @@
 - 增加 headless 像素/API 契约、MUSIC 契约、退出码保留、
   AppKit 窗口以及 demo 启动测试。真实窗口测试仍为显式 opt-in，
   摄像头实机/权限测试仍需人工验收。
-- 已知平台差异：`sys_edit`、Win32 句柄/资源 API 和 `graph_star`
-  仍仅限 Windows；Linux 原生后端尚未实现。
+### 原生 Linux 支持
 
-> 本节描述 `master` 上尚未发布的内容，v25.11 不包含原生 macOS 后端。
+- 新增 Cairo CPU 绘图与 Xlib 窗口、输入后端；原生 ELF 产物，无需 MinGW/Wine。
+- 候选预编译库为 `lib/linux/x86_64/libgraphics.a`，Ubuntu 22.04 x86_64 构建基线；
+  其他架构可尝试源码构建。Wayland 需 XWayland，不提供直接 Wayland 后端。
+- 增加像素与公共 API 契约检查，以及真实 X11 窗口映射、resize、输入、关闭测试；
+  修订窗口测试对真实窗口管理器异步事件与 Xvfb 连接寿命的处理。
+- 系统 Cairo/X11/Threads 依赖不嵌入静态库。Cairo toy-font API 不保证复杂文字塑形或
+  系统字体 fallback；摄像头实机验收仍待完成。
+
+### 跨平台发布与兼容性
+
+- Windows 保留 GDI/GDI+、MSVC 和 Windows MinGW 支持；非 Windows 平台默认原生。
+- 原生后端共享 CPU PixelSurface 和预乘 BGRA 像素语义。Windows 的 `sys_edit`、
+  Win32 句柄和资源接口仍为平台特有，macOS/Linux 的兼容签名不代表等价执行；
+  Win32 屏保 demo `graph_star` 不在原生平台构建范围。
+- 修复二次 initgraph 残影、resize 后未绘图时 delay_ms 不刷新、VECTOR3D::GetAngle 钝角、
+  低版本 mingw-w64 运行时头文件兼容性。
+- 增加 native SDK CMake 消费路径、固定源提交与子模块记录、压缩包 SHA-256 校验。
+  旧插件仍可能只支持 MinGW/Wine，不应视为原生 IDE 集成验收通过。
+
+> 本节是 26.12 候选说明；最终发布须先通过三个平台真实 GUI 验收、SDK 制品独立
+> 构建和安装验证。v25.11 不包含原生 macOS/Linux 后端。
 
 ## 25.11
 

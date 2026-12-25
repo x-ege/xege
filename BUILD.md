@@ -43,6 +43,25 @@ ctest --test-dir build/native-cairo --output-on-failure
 默认只直接链接系统 `libcairo` 和 `libX11`，不链接 GTK、wxWidgets、SDL 或 Pango。
 更详细的设计与依赖取舍见 [Linux native backend](docs/linux-native-backend.md)。
 
+### 从预编译 SDK 构建（Linux x86_64）
+
+26.12 候选 SDK 包含 `lib/linux/x86_64/libgraphics.a`，在 Ubuntu 22.04 x86_64
+环境构建，其他 Linux 架构或更老 libc 环境请使用源码构建。原生 SDK 使用系统
+Cairo/X11/Threads，不需要 MinGW 或 Wine。解压后在 **SDK 根目录** 执行：
+
+```sh
+sudo apt-get install build-essential cmake pkg-config libcairo2-dev libx11-dev
+cmake -S . -B build/sdk -DCMAKE_BUILD_TYPE=Release
+cmake --build build/sdk --target graph_5star
+file build/sdk/graph_5star
+./build/sdk/graph_5star
+```
+
+最后的程序应为 x86_64 ELF，而非 PE/Windows 二进制。X11 图形会话或 Wayland 的 XWayland
+必须可用。源码仓库的 `utils/release.sh` 默认构建 Linux 原生 SDK，并验证独立
+消费者；只有明确设置 `EGE_LINUX_RELEASE_TARGET=windows-cross` 时才输出 Windows
+MinGW 库 `lib/mingw-w64-debian/libgraphics.a`。
+
 ## macOS 原生 Core Graphics 构建
 
 安装 Xcode Command Line Tools 后，在仓库根目录执行：

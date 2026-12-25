@@ -72,6 +72,10 @@ file(READ "${EGE_SOURCE_DIR}/.github/workflows/release.yml"
     _ege_release_workflow)
 foreach(_ege_required
         "build-linux-cross-library:"
+        "build-linux-native-library:"
+        "libs-Linux-Native-x86_64"
+        "source-commit.txt"
+        "sha256sum -c"
         "-DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/mingw-w64.cmake"
         "build-macos-native-library:"
         "-DCMAKE_OSX_ARCHITECTURES=\"\${arch}\""
@@ -107,8 +111,9 @@ endforeach()
 file(READ "${EGE_SOURCE_DIR}/.github/release-assets/CMakeLists.txt"
     _ege_package_cmake)
 foreach(_ege_required
-        "if(CMAKE_HOST_UNIX AND NOT CMAKE_HOST_APPLE"
-        "set(CMAKE_SYSTEM_NAME Windows)"
+        "elseif(CMAKE_SYSTEM_NAME STREQUAL \"Linux\" AND CMAKE_CXX_COMPILER_ID MATCHES \"GNU|Clang\")"
+        "set(osLibDir \"linux/x86_64\")"
+        "PkgConfig::EGE_CAIRO PkgConfig::EGE_X11 Threads::Threads"
         "if(APPLE AND CMAKE_CXX_COMPILER_ID MATCHES \"AppleClang|Clang\")"
         "set(osLibDir \"macOS\")"
         "AppKit CoreGraphics CoreText ImageIO"
@@ -119,7 +124,7 @@ foreach(_ege_required
         "release package CMake")
 endforeach()
 ege_assert_not_contains("${_ege_package_cmake}"
-    "if(CMAKE_HOST_UNIX)\n    set(CMAKE_SYSTEM_NAME Windows)"
+    "set(CMAKE_SYSTEM_NAME Windows)"
     "release package CMake")
 ege_assert_not_contains("${_ege_package_cmake}"
     "set(osLibDir \"macos-native\")" "release package CMake")
@@ -167,6 +172,8 @@ ege_assert_not_contains("${_ege_local_package_cmake}"
 file(READ "${EGE_SOURCE_DIR}/utils/release.sh" _ege_release_script)
 foreach(_ege_required
         "\$RELEASE_DIR/lib/macOS"
+        "\$RELEASE_DIR/lib/linux/\$LINUX_ARCH"
+        "EGE_LINUX_RELEASE_TARGET:-native"
         "MACOS_DEPLOYMENT_TARGET=\"\${EGE_MACOS_DEPLOYMENT_TARGET:-11.0}\""
         "xcrun lipo -create"
         ".github/release-assets/CMakeLists.txt"

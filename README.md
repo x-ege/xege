@@ -11,8 +11,8 @@
 EGE (Easy Graphics Engine) 是一个提供类似 BGI (`graphics.h`) 接口的简易绘图库，
 支持 Windows GDI、macOS Core Graphics/AppKit 和 Linux Cairo/Xlib 原生后端，专为 C/C++ 初学者设计。
 
-> 原生 macOS 支持已合入 `master`，将在下一个正式 SDK 发布；
-> 已发布的 v25.11 不包含这个后端。当前可从源码构建或使用 CI 预览制品。
+> 26.12 发布候选首次同时准备 macOS 和 Linux 原生 SDK，已正式发布的 v25.11
+> 不包含这些原生后端。正式发布前仍需完成三平台制品与真实 GUI 验收。
 
 ## 目录
 
@@ -76,8 +76,8 @@ EGE 支持以下 开发工具/编译器：
 | 目标 | 当前状态 | 说明 |
 |------|----------|------|
 | Windows | 稳定 | GDI/GDI+ 后端，保留 HWND/HDC、资源和 `sys_edit` 等 Win32 能力 |
-| macOS 11.0+ | `master` 预览 | Core Graphics/AppKit 原生后端，支持 arm64/x86_64；`MUSIC` 使用 AVFAudio |
-| Linux 原生 | `master` 预览 | Cairo/Xlib CPU 后端；只直接依赖系统 `libcairo` 与 `libX11`，Wayland 通过 XWayland |
+| macOS 11.0+ | 26.12 发布候选 | Core Graphics/AppKit 原生后端，支持 arm64/x86_64；`MUSIC` 使用 AVFAudio |
+| Linux 原生 | 26.12 发布候选 | Cairo/Xlib CPU 后端；预编译包仅 x86_64、Ubuntu 22.04 构建基线；依赖系统 Cairo/X11，Wayland 通过 XWayland |
 
 macOS/Linux 上的 Win32 句柄/资源接口（如 `attachHWND`、`seticon(int)`、
 `getHDC`）只保留源码兼容签名，不等价于 Windows 资源模型；`sys_edit`
@@ -114,8 +114,10 @@ EGE 提供官方 IDE 插件，让项目配置更加简单：
    - `EGE: 构建并运行当前文件` - 快速编译运行单个 cpp 文件
 3. 下一个正式 SDK 将提供 `lib/macOS/libgraphics.a`，这是
    AppleClang/Core Graphics 原生 universal 静态库；
-   不再提供 macOS 主机上的 MinGW/Wine 交叉编译产物。旧版插件若仍固定调用
-   Wine，请升级插件，或参考 [编译指南](BUILD.md#macos-原生-core-graphics-构建)
+   Linux 则提供 `lib/linux/x86_64/libgraphics.a` 的原生 ELF 静态库。
+   不再以 MinGW/Wine 作为非 Windows 平台的默认构建和运行方式；
+   Linux 主机可显式选择 Windows 交叉编译工具链。旧版插件若仍固定调用 Wine，
+   请直接使用新版 SDK 的 CMake 构建，或等待插件更新。详见 [编译指南](BUILD.md)。
 
 > 更多详情请访问插件主页：[CLion 插件](https://github.com/x-ege/ege-clion-plugin) | [VS Code 插件](https://github.com/x-ege/ege-vscode-plugin)
 
