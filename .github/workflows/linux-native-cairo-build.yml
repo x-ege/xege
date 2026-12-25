@@ -74,7 +74,7 @@ jobs:
       - name: Repeat bare and managed X11 window smoke
         run: |
           xvfb-run -a ctest --test-dir build --output-on-failure \
-            -R '^native\.linux_window_smoke$' --repeat until-fail:20
+            -R '^native\.(linux_window_smoke|public_reinitialize_window)$' --repeat until-fail:20
           xvfb-run -a dbus-run-session -- sh <<'EOF'
           set -eu
           xfwm4 --compositor=off --sm-client-disable >/tmp/xege-xfwm4.log 2>&1 &
@@ -99,7 +99,7 @@ jobs:
             exit 1
           fi
           ctest --test-dir build --output-on-failure \
-            -R '^native\.linux_window_smoke$' --repeat until-fail:20
+            -R '^native\.(linux_window_smoke|public_reinitialize_window)$' --repeat until-fail:20
           kill -0 "$wm_pid"
           EOF
 

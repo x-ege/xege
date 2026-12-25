@@ -99,3 +99,18 @@ set_tests_properties(
     putimage_alphablend_comprehensive
     PROPERTIES LABELS "win32;performance"
 )
+
+
+# The public closegraph/re-init contract needs a real desktop; no GUI is
+# opened by default CI. Run alongside the manual Windows GUI acceptance.
+if(EGE_ENABLE_WINDOW_TESTS)
+    add_executable(ege_win32_public_reinitialize_window
+        native/public_reinitialize_window.cpp)
+    target_compile_features(ege_win32_public_reinitialize_window PRIVATE cxx_std_17)
+    target_link_libraries(ege_win32_public_reinitialize_window PRIVATE xege)
+    add_test(NAME win32.public_reinitialize_window
+        COMMAND ege_win32_public_reinitialize_window)
+    set_tests_properties(win32.public_reinitialize_window PROPERTIES
+        RUN_SERIAL TRUE SKIP_RETURN_CODE 77 TIMEOUT 15
+        PASS_REGULAR_EXPRESSION "Public closegraph/re-init contract passed")
+endif()

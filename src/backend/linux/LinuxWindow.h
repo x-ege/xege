@@ -26,6 +26,7 @@ public:
 
     bool create(int width, int height, const char* title,
         const WindowOptions& options, WindowEventSink* eventSink) override;
+    void setOptions(const WindowOptions& options) override;
     void show() override;
     void hide() override;
     void setTitle(const char* title) override;

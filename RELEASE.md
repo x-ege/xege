@@ -33,6 +33,7 @@
   Win32 屏保 demo `graph_star` 不在原生平台构建范围。
 - 修复二次 initgraph 残影、resize 后未绘图时 delay_ms 不刷新、VECTOR3D::GetAngle 钝角、
   低版本 mingw-w64 运行时头文件兼容性。
+- 修复 closegraph 后再次 initgraph 未应用窗口样式的回归（#306），保留可复用窗口资源语义。
 - 增加 native SDK CMake 消费路径、固定源提交与子模块记录、压缩包 SHA-256 校验。
   旧插件仍可能只支持 MinGW/Wine，不应视为原生 IDE 集成验收通过。
 

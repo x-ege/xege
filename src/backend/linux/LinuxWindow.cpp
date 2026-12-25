@@ -168,19 +168,7 @@ bool LinuxWindow::create(int width, int height, const char* title,
     XSetWMProtocols(impl_->display, impl_->window, &impl_->wmDelete, 1);
     impl_->closed = false;
     setTitle(title);
-    if (options.borderless) {
-        struct MotifHints { unsigned long flags, functions, decorations; long inputMode; unsigned long status; };
-        const MotifHints hints{2, 0, 0, 0, 0};
-        const Atom property = XInternAtom(impl_->display, "_MOTIF_WM_HINTS", False);
-        XChangeProperty(impl_->display, impl_->window, property, property, 32,
-            PropModeReplace, reinterpret_cast<const unsigned char*>(&hints), 5);
-    }
-    if (options.topmost) {
-        const Atom state = XInternAtom(impl_->display, "_NET_WM_STATE", False);
-        const Atom above = XInternAtom(impl_->display, "_NET_WM_STATE_ABOVE", False);
-        XChangeProperty(impl_->display, impl_->window, state, XA_ATOM, 32,
-            PropModeReplace, reinterpret_cast<const unsigned char*>(&above), 1);
-    }
+    setOptions(options);
     XSetLocaleModifiers("");
     impl_->inputMethod = XOpenIM(impl_->display, nullptr, nullptr, nullptr);
     if (impl_->inputMethod) {
@@ -192,6 +180,47 @@ bool LinuxWindow::create(int width, int height, const char* title,
     impl_->height = height;
     impl_->sink = eventSink;
     return true;
+}
+
+void LinuxWindow::setOptions(const WindowOptions& options)
+{
+    if (impl_->closed) return;
+
+    // Called at creation or after hide(), before the next XMapRaised.
+    // Update the Motif decoration hint in place, ensuring a previous
+    // borderless window can regain its decorations.
+    struct MotifHints { unsigned long flags, functions, decorations; long inputMode; unsigned long status; };
+    const MotifHints hints{2, 0, options.borderless ? 0UL : 1UL, 0, 0};
+    const Atom motif = XInternAtom(impl_->display, "_MOTIF_WM_HINTS", False);
+    XChangeProperty(impl_->display, impl_->window, motif, motif, 32,
+        PropModeReplace, reinterpret_cast<const unsigned char*>(&hints), 5);
+
+    // EWMH state is a list, not a scalar: only change ABOVE and do not
+    // remove other state atoms the window manager may maintain.
+    const Atom state = XInternAtom(impl_->display, "_NET_WM_STATE", False);
+    const Atom above = XInternAtom(impl_->display, "_NET_WM_STATE_ABOVE", False);
+    Atom actualType = None;
+    int format = 0;
+    unsigned long count = 0, bytesAfter = 0;
+    unsigned char* data = nullptr;
+    std::vector<Atom> values;
+    if (XGetWindowProperty(impl_->display, impl_->window, state, 0, 1024,
+            False, XA_ATOM, &actualType, &format, &count, &bytesAfter, &data) == Success
+        && actualType == XA_ATOM && format == 32 && bytesAfter == 0 && data) {
+        const Atom* atoms = reinterpret_cast<const Atom*>(data);
+        values.assign(atoms, atoms + count);
+    }
+    if (data) XFree(data);
+    values.erase(std::remove(values.begin(), values.end(), above), values.end());
+    if (options.topmost) values.push_back(above);
+    if (values.empty()) {
+        XDeleteProperty(impl_->display, impl_->window, state);
+    } else {
+        XChangeProperty(impl_->display, impl_->window, state, XA_ATOM, 32,
+            PropModeReplace, reinterpret_cast<const unsigned char*>(values.data()),
+            static_cast<int>(values.size()));
+    }
+    XFlush(impl_->display);
 }
 
 void LinuxWindow::show() { if (!impl_->closed) { XMapRaised(impl_->display, impl_->window); XFlush(impl_->display); } }

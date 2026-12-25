@@ -149,6 +149,16 @@ if(APPLE AND EGE_RESOLVED_BACKEND STREQUAL "COREGRAPHICS")
             SKIP_RETURN_CODE 77
             TIMEOUT 15)
 
+        ege_add_native_test(ege_native_public_reinitialize_window
+            native.public_reinitialize_window
+            public_reinitialize_window.cpp public_reinitialize_window_appkit.mm)
+        target_link_libraries(ege_native_public_reinitialize_window PRIVATE
+            "${EGE_TEST_APPKIT_FRAMEWORK}" "${EGE_TEST_COREGRAPHICS_FRAMEWORK}")
+        ege_enable_objc_arc(ege_native_public_reinitialize_window)
+        set_tests_properties(native.public_reinitialize_window PROPERTIES
+            RUN_SERIAL TRUE SKIP_RETURN_CODE 77 TIMEOUT 15
+            PASS_REGULAR_EXPRESSION "Public closegraph/re-init contract passed")
+
         add_executable(ege_native_demo_launch_smoke demo_launch_smoke.mm)
         target_compile_features(ege_native_demo_launch_smoke PRIVATE cxx_std_17)
         ege_enable_objc_arc(ege_native_demo_launch_smoke)
@@ -183,6 +193,14 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND EGE_RESOLVED_BACKEND STREQUAL "CAIRO")
         set_tests_properties(native.linux_window_smoke PROPERTIES
             RUN_SERIAL TRUE
             TIMEOUT 15)
+
+        ege_add_native_test(ege_native_public_reinitialize_window
+            native.public_reinitialize_window
+            public_reinitialize_window.cpp)
+        target_link_libraries(ege_native_public_reinitialize_window PRIVATE PkgConfig::EGE_X11)
+        set_tests_properties(native.public_reinitialize_window PROPERTIES
+            RUN_SERIAL TRUE SKIP_RETURN_CODE 77 TIMEOUT 15
+            PASS_REGULAR_EXPRESSION "Public closegraph/re-init contract passed")
     endif()
 
     if(EGE_ENABLE_CAMERA_TESTS)
