@@ -9,6 +9,8 @@
 #include <array>
 #include <cstdlib>
 #include <cstring>
+#include <chrono>
+#include <thread>
 #include <limits>
 #include <string>
 #include <vector>
@@ -122,6 +124,7 @@ struct LinuxWindow::Impl
     int width = 0;
     int height = 0;
     bool closed = true;
+    bool topmost = false;
     WindowEventSink* sink = nullptr;
     std::array<Time, 5> clickTime{};
     std::array<int, 5> clickX{};
@@ -185,6 +188,7 @@ bool LinuxWindow::create(int width, int height, const char* title,
 void LinuxWindow::setOptions(const WindowOptions& options)
 {
     if (impl_->closed) return;
+    impl_->topmost = options.topmost;
 
     // Called at creation or after hide(), before the next XMapRaised.
     // Update the Motif decoration hint in place, ensuring a previous
@@ -223,8 +227,55 @@ void LinuxWindow::setOptions(const WindowOptions& options)
     XFlush(impl_->display);
 }
 
-void LinuxWindow::show() { if (!impl_->closed) { XMapRaised(impl_->display, impl_->window); XFlush(impl_->display); } }
-void LinuxWindow::hide() { if (!impl_->closed) { XUnmapWindow(impl_->display, impl_->window); XFlush(impl_->display); } }
+void LinuxWindow::show()
+{
+    if (impl_->closed) return;
+    XMapRaised(impl_->display, impl_->window);
+    // The WM owns _NET_WM_STATE after mapping. Request the intended ABOVE
+    // state after MapRequest too, since a quick withdraw/remap may otherwise
+    // restore the manager's previous state over our pre-map property.
+    XEvent event{};
+    event.xclient.type = ClientMessage;
+    event.xclient.window = impl_->window;
+    event.xclient.message_type = XInternAtom(impl_->display, "_NET_WM_STATE", False);
+    event.xclient.format = 32;
+    event.xclient.data.l[0] = impl_->topmost ? 1 : 0; // EWMH ADD / REMOVE
+    event.xclient.data.l[1] = XInternAtom(impl_->display, "_NET_WM_STATE_ABOVE", False);
+    event.xclient.data.l[3] = 1; // normal application
+    XSendEvent(impl_->display, DefaultRootWindow(impl_->display), False,
+        SubstructureRedirectMask | SubstructureNotifyMask, &event);
+    XFlush(impl_->display);
+}
+
+void LinuxWindow::hide()
+{
+    if (impl_->closed) return;
+    XWindowAttributes attributes{};
+    if (!XGetWindowAttributes(impl_->display, impl_->window, &attributes)
+        || attributes.map_state == IsUnmapped) return;
+
+    // ICCCM withdrawal notifies a reparenting manager, unlike only unmapping.
+    // Wait for WM_STATE to become withdrawn/absent before rewriting initial
+    // style on the reusable client. Bare X servers have no WM_STATE.
+    XWithdrawWindow(impl_->display, impl_->window, DefaultScreen(impl_->display));
+    const Atom state = XInternAtom(impl_->display, "WM_STATE", False);
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
+    do {
+        Atom actualType = None;
+        int format = 0;
+        unsigned long count = 0, remaining = 0;
+        unsigned char* data = nullptr;
+        const int result = XGetWindowProperty(impl_->display, impl_->window,
+            state, 0, 2, False, state, &actualType, &format, &count, &remaining, &data);
+        const bool withdrawn = result == Success && (actualType == None
+            || (format == 32 && count > 0 && data
+                && *reinterpret_cast<const long*>(data) == WithdrawnState));
+        if (data) XFree(data);
+        if (withdrawn) break;
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    } while (std::chrono::steady_clock::now() < deadline);
+    XFlush(impl_->display);
+}
 void LinuxWindow::setTitle(const char* title)
 {
     if (impl_->closed || !impl_->window) return;

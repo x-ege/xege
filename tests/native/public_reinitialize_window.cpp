@@ -9,6 +9,7 @@
 #elif defined(__linux__)
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
+#include <X11/Xutil.h>
 #include <algorithm>
 #endif
 
@@ -72,6 +73,39 @@ bool egeTestWindowMatches(HWND handle, bool visible, bool borderless, bool topmo
     if (value) XFree(value);
     return actualBorderless == borderless && actualTopmost == topmost;
 }
+bool egeTestNativeResizeRepaint(HWND handle)
+{
+    const ::Window window = static_cast<::Window>(reinterpret_cast<std::uintptr_t>(handle));
+    ege::setbkcolor(ege::BLACK);
+    ege::cleardevice();
+    ege::setfillcolor(EGERGB(51, 102, 153));
+    ege::bar(4, 4, 24, 24);
+    ege::flushwindow();
+
+    // Resize through X11 (as a desktop WM does), not the public resizewindow
+    // API. Do not draw again after resizing; the painted pixels must remain.
+    XResizeWindow(observation, window, 240, 160);
+    XFlush(observation);
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    do {
+        ege::delay_ms(0);
+        if (ege::getwidth() == 240 && ege::getheight() == 160) break;
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    } while (std::chrono::steady_clock::now() < deadline);
+    if (ege::getwidth() != 240 || ege::getheight() != 160
+        || (ege::getpixel(12, 12) & 0x00FFFFFFu) != (EGERGB(51, 102, 153) & 0x00FFFFFFu)
+        || (ege::getpixel(200, 120) & 0x00FFFFFFu) != 0) return false;
+    ege::flushwindow();
+    XImage* image = XGetImage(observation, window, 12, 12, 1, 1, AllPlanes, ZPixmap);
+    if (!image) return false;
+    const unsigned long pixel = XGetPixel(image, 0, 0);
+    const bool presented = image->red_mask == 0xFF0000 && image->green_mask == 0x00FF00
+        && image->blue_mask == 0x0000FF && (pixel & 0xFFFFFFu) == 0x336699u;
+    XDestroyImage(image);
+    // Explicit API preserves the existing clearing rule.
+    ege::resizewindow(256, 192);
+    return presented && (ege::getpixel(12, 12) & 0x00FFFFFFu) == 0;
+}
 void egeTestCloseObservation() { if (observation) XCloseDisplay(observation); }
 #endif
 
@@ -102,6 +136,9 @@ int main()
     ege::initgraph(96, 64, ege::INIT_DEFAULT | ege::INIT_NOFORCEEXIT);
     auto first = ege::getHWnd();
     if (!first || !waitForWindow(true, false, false)) return fail("first titled window not visible");
+#if defined(__linux__)
+    if (!egeTestNativeResizeRepaint(first)) return fail("native resize lost canvas/presented pixels or explicit resize did not clear");
+#endif
     ege::closegraph();
     if (!waitForWindow(false, false, false)) return fail("closegraph did not hide");
 

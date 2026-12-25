@@ -186,34 +186,37 @@ if(WIN32)
     target_sources(graph_rotateimage PRIVATE demo/egelogo.rc)
 endif()
 
-message(STATUS "Finding GMP Library")
-include(CheckCXXSourceCompiles)
-set(CMAKE_REQUIRED_LIBRARIES gmpxx gmp)
-check_cxx_source_compiles("
-#include <gmpxx.h>
-int main() {
-    mpz_class a;
-    return 0;
-}
-" GMP_AVAILABLE)
-unset(CMAKE_REQUIRED_LIBRARIES)
+# Historical GMP demos call Win32 APIs; match the source demo build.
+if(WIN32)
+    message(STATUS "Finding GMP Library")
+    include(CheckCXXSourceCompiles)
+    set(CMAKE_REQUIRED_LIBRARIES gmpxx gmp)
+    check_cxx_source_compiles("
+    #include <gmpxx.h>
+    int main() {
+        mpz_class a;
+        return 0;
+    }
+    " GMP_AVAILABLE)
+    unset(CMAKE_REQUIRED_LIBRARIES)
 
-if(GMP_AVAILABLE)
-    message(STATUS "Finding GMP Library - found")
-    file(
-        GLOB GMP_DEMO_SRCS
-        LIST_DIRECTORIES false
-        CONFIGURE_DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/demo/gmp-demo/*.cpp"
-    )
+    if(GMP_AVAILABLE)
+        message(STATUS "Finding GMP Library - found")
+        file(
+            GLOB GMP_DEMO_SRCS
+            LIST_DIRECTORIES false
+            CONFIGURE_DEPENDS
+            "${CMAKE_CURRENT_SOURCE_DIR}/demo/gmp-demo/*.cpp"
+        )
 
-    foreach(GMP_DEMO_SRC ${GMP_DEMO_SRCS})
-        message(STATUS "GMP_DEMO_SRC: ${GMP_DEMO_SRC}")
-        get_filename_component(DEMO_NAME ${GMP_DEMO_SRC} NAME_WE)
-        add_executable(${DEMO_NAME} ${GMP_DEMO_SRC})
-        target_link_libraries(${DEMO_NAME} gmpxx gmp ege-common)
-        add_dependencies(demos ${DEMO_NAME})
-    endforeach()
-else()
-    message(STATUS "Finding GMP Library - not found")
+        foreach(GMP_DEMO_SRC ${GMP_DEMO_SRCS})
+            message(STATUS "GMP_DEMO_SRC: ${GMP_DEMO_SRC}")
+            get_filename_component(DEMO_NAME ${GMP_DEMO_SRC} NAME_WE)
+            add_executable(${DEMO_NAME} ${GMP_DEMO_SRC})
+            target_link_libraries(${DEMO_NAME} gmpxx gmp ege-common)
+            add_dependencies(demos ${DEMO_NAME})
+        endforeach()
+    else()
+        message(STATUS "Finding GMP Library - not found")
+    endif()
 endif()

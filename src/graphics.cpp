@@ -761,7 +761,7 @@ public:
     {
         if (width > 0 && height > 0 &&
             (settings_->base_w != width || settings_->base_h != height)) {
-            resize_window_surface(width, height);
+            resize_window_surface(width, height, true);
         }
     }
 

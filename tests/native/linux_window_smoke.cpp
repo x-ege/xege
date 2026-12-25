@@ -78,8 +78,8 @@ int main()
 
     RecordingSink sink;
     ege::backend::LinuxWindow window;
-    if (!window.create(96, 64, "EGE Linux smoke", {}, &sink)) return fail("create failed");
-    if (window.isClosed() || window.getWidth() != 96 || window.getHeight() != 64) return fail("initial size invalid");
+    if (!window.create(256, 192, "EGE Linux smoke", {}, &sink)) return fail("create failed");
+    if (window.isClosed() || window.getWidth() != 256 || window.getHeight() != 192) return fail("initial size invalid");
     window.show();
     window.setTitle("EGE native Xlib smoke");
 
@@ -91,12 +91,12 @@ int main()
         })) return fail("window was not mapped within 2 seconds");
 
     window.setPosition(12, 12);
-    window.setSize(80, 48);
+    window.setSize(240, 160);
     if (!waitForEvents(window, [&] {
-            return window.getWidth() == 80 && window.getHeight() == 48
-                && sink.resizes > 0 && sink.lastWidth == 80 && sink.lastHeight == 48;
+            return window.getWidth() == 240 && window.getHeight() == 160
+                && sink.resizes > 0 && sink.lastWidth == 240 && sink.lastHeight == 160;
         })) {
-        std::cerr << "Expected 80x48; window is " << window.getWidth() << 'x'
+        std::cerr << "Expected 240x160; window is " << window.getWidth() << 'x'
                   << window.getHeight() << ", last resize is " << sink.lastWidth
                   << 'x' << sink.lastHeight << " (" << sink.resizes << " events)\n";
         return fail("resize event missing after 2 seconds");
@@ -128,8 +128,8 @@ int main()
     key.type = KeyRelease;
     send(display, native, &key, KeyReleaseMask);
 
-    std::vector<std::uint32_t> pixels(80 * 48, 0xFF336699U);
-    window.present(pixels.data(), 80, 48, 80 * sizeof(std::uint32_t));
+    std::vector<std::uint32_t> pixels(240 * 160, 0xFF336699U);
+    window.present(pixels.data(), 240, 160, 240 * sizeof(std::uint32_t));
     if (!waitForEvents(window, [&] {
             return sink.moves > 0 && sink.maxClicks == 2 && sink.wheel > 0
                 && sink.keys.size() >= 2;

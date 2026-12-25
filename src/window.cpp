@@ -3,6 +3,11 @@
 
 #include "window.h"
 
+#include <algorithm>
+#include <cstring>
+#include <memory>
+#include <new>
+
 #if defined(EGE_BACKEND_COREGRAPHICS)
 #include "backend/macos/MacWindow.h"
 #elif defined(EGE_BACKEND_CAIRO)
@@ -208,7 +213,43 @@ void getParentSize(int* width, int* height)
 }
 
 #ifndef _WIN32
-void resize_window_surface(int width, int height)
+// Native window-manager resizing should not erase artwork when an application
+// only redraws in response to input. Leave explicit resizewindow() semantics
+// unchanged: it still clears the resized drawing pages.
+static void resizeNativePage(IMAGE* page, int width, int height, bool preservePixels)
+{
+    if (!preservePixels) {
+        resize(page, width, height);
+        return;
+    }
+    const int oldWidth = page->getwidth();
+    const int copyWidth = std::min(oldWidth, width);
+    const int copyHeight = std::min(page->getheight(), height);
+    const color_t* oldPixels = static_cast<const IMAGE*>(page)->getbuffer();
+    if (!oldPixels || copyWidth <= 0 || copyHeight <= 0) {
+        resize(page, width, height);
+        return;
+    }
+    // Keep the old page valid if the temporary allocation or resize fails.
+    const std::size_t count = static_cast<std::size_t>(copyWidth) * copyHeight;
+    std::unique_ptr<color_t[]> pixels(new (std::nothrow) color_t[count]);
+    if (!pixels) return;
+    for (int y = 0; y < copyHeight; ++y) {
+        std::memcpy(pixels.get() + static_cast<std::size_t>(y) * copyWidth,
+            oldPixels + static_cast<std::size_t>(y) * oldWidth,
+            static_cast<std::size_t>(copyWidth) * sizeof(color_t));
+    }
+    if (resize(page, width, height) != grOk) return;
+    color_t* newPixels = page->getbuffer_for_write(0, 0, copyWidth, copyHeight);
+    if (!newPixels) return;
+    for (int y = 0; y < copyHeight; ++y) {
+        std::memcpy(newPixels + static_cast<std::size_t>(y) * width,
+            pixels.get() + static_cast<std::size_t>(y) * copyWidth,
+            static_cast<std::size_t>(copyWidth) * sizeof(color_t));
+    }
+}
+
+void resize_window_surface(int width, int height, bool preservePixels)
 {
     if (width <= 0 || height <= 0) {
         return;
@@ -219,10 +260,11 @@ void resize_window_surface(int width, int height)
     for (int i = 0; i < BITMAP_PAGE_SIZE; ++i) {
         if (pg->img_page[i] != NULL &&
             (pg->img_page[i]->getwidth() != width || pg->img_page[i]->getheight() != height)) {
-            resize(pg->img_page[i], width, height);
+            resizeNativePage(pg->img_page[i], width, height, preservePixels);
         }
     }
 
+    if (preservePixels) pg->update_mark_count--;
     pg->base_w = width;
     pg->base_h = height;
 }
