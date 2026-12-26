@@ -1255,6 +1255,7 @@ void initgraph(int* gdriver, int* gmode, const char* path)
         // initgraph() must honor the new mode rather than only resize/show.
         const bool reinitialize = g_reinitialize_hidden_window;
         g_reinitialize_hidden_window = false;
+        bool resumeAutoRender = false;
         if (reinitialize) {
 #ifdef _WIN32
             // Attached/child windows retain their hosting relationship.
@@ -1281,7 +1282,16 @@ void initgraph(int* gdriver, int* gmode, const char* path)
                 SetCloseHandler((g_initoption & INIT_NOFORCEEXIT) ? DefCloseHandler : NULL);
             }
             const auto renderMode = (g_initoption & INIT_RENDERMANUAL) ? RENDER_MANUAL : RENDER_AUTO;
-            if (pg->lock_window != (renderMode == RENDER_MANUAL)) setrendermode(renderMode);
+            if (pg->lock_window != (renderMode == RENDER_MANUAL)) {
+                if (renderMode == RENDER_MANUAL) {
+                    setrendermode(RENDER_MANUAL);
+                } else {
+                    // The public setrendermode(RENDER_AUTO) pumps delay_ms(0),
+                    // which would re-enter an onUpdate() that called initgraph.
+                    // Reinitialization already presents the resized window below.
+                    resumeAutoRender = true;
+                }
+            }
         }
         resizewindow(width, height);
         const bool shouldHide = reinitialize && (g_initoption & INIT_HIDE);
@@ -1303,6 +1313,15 @@ void initgraph(int* gdriver, int* gmode, const char* path)
         }
 #endif
 		graphupdate(pg); // 立即刷新，否则会体现为不变或残影
+        if (resumeAutoRender) {
+            pg->lock_window = false;
+            // The outer delay loop owns its repaint-suppression period.
+            // A stop acknowledgement outside a delay must not remain set.
+            pg->skip_timer_mark = isDelayUpdateActive();
+#ifdef _WIN32
+            SetTimer(pg->hwnd, RENDER_TIMER_ID, 50, NULL);
+#endif
+        }
         return;
     }
 

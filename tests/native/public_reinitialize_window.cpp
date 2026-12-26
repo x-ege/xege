@@ -1,12 +1,13 @@
 #include <graphics.h>
+#include <ege/egecontrolbase.h>
 
 #include <chrono>
 #include <cstdio>
 #include <thread>
+#include <initializer_list>
 
 #if defined(_WIN32)
 #include <windows.h>
-#include <ege/egecontrolbase.h>
 #elif defined(__linux__)
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
@@ -121,23 +122,31 @@ void egeTestCloseObservation() { if (observation) XCloseDisplay(observation); }
 
 namespace
 {
-#ifdef _WIN32
 class ReinitializeInUpdate final : public ege::egeControlBase {
 public:
-    bool armed = true;
+    explicit ReinitializeInUpdate(int target) : target(target) {}
     bool finished = false;
+    bool reentered = false;
+    int depth = 0;
+    const int target;
 
     int onUpdate() override
     {
-        if (!armed) return 0;
-        armed = false;
+        if (finished) return 0;
+        // Bound the failing case rather than letting the test overflow its
+        // stack. The completion flag must only be written after initgraph.
+        if (depth++) {
+            reentered = true;
+            --depth;
+            return 0;
+        }
         ege::closegraph();
-        ege::initgraph(120, 80, ege::INIT_NOFORCEEXIT | ege::INIT_RENDERMANUAL);
+        ege::initgraph(120, 80, target);
         finished = true;
+        --depth;
         return 0;
     }
 };
-#endif
 
 bool waitForWindow(bool visible, bool borderless, bool topmost)
 {
@@ -178,19 +187,39 @@ int main()
     if (!waitForWindow(true, true, true)) return fail("second window did not show styled");
     ege::closegraph();
     ege::initgraph(96, 64, ege::INIT_DEFAULT | ege::INIT_NOFORCEEXIT);
+#ifdef _WIN32
+    // Do not invoke delay_ms() before observing this marker: doing so would
+    // force a redraw and hide a disabled automatic rendering timer.
+    ege::putpixel(23, 24, EGERGB(17, 191, 83));
+    bool autoPresented = false;
+    const auto idleDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    do {
+        HDC dc = GetDC(first);
+        if (dc) {
+            autoPresented = GetPixel(dc, 23, 24) == RGB(17, 191, 83);
+            ReleaseDC(first, dc);
+        }
+        if (autoPresented) break;
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    } while (std::chrono::steady_clock::now() < idleDeadline);
+    if (!autoPresented) return fail("idle manual-to-auto did not restart rendering");
+#endif
     if (ege::getHWnd() != first || !waitForWindow(true, false, false))
         return fail("third window did not restore default style/topmost");
-#ifdef _WIN32
-    // delay_ms() suppresses timer repaint while calling onUpdate(). The
-    // manual mode switch must still receive its independent stop ack.
-    {
-        ReinitializeInUpdate control;
+    // Both transitions must complete without re-entering the same update.
+    // Win32 additionally needs its independent timer-stop acknowledgement.
+    for (int target : {
+             ege::INIT_NOFORCEEXIT | ege::INIT_RENDERMANUAL,
+             ege::INIT_NOFORCEEXIT | ege::INIT_DEFAULT}) {
+        ReinitializeInUpdate control(target);
         ege::delay_ms(100);
-        if (!control.finished || ege::getHWnd() != first
-            || !egeTestWindowMatches(first, true, false, false))
-            return fail("control callback reinitialization did not complete");
+        if (!control.finished || control.reentered || ege::getHWnd() != first
+            || !egeTestWindowMatches(first, true, false, false)) {
+            std::fprintf(stderr, "target=%d finished=%d reentered=%d depth=%d\n",
+                target, control.finished, control.reentered, control.depth);
+            return fail("control callback reinitialization failed or re-entered");
+        }
     }
-#endif
     ege::closegraph();
     egeTestCloseObservation();
     std::puts("Public closegraph/re-init contract passed");

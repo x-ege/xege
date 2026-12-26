@@ -14,6 +14,18 @@
 
 namespace ege
 {
+namespace {
+thread_local unsigned delayUpdateDepth = 0;
+struct DelayUpdateScope {
+    DelayUpdateScope() { ++delayUpdateDepth; }
+    ~DelayUpdateScope() { --delayUpdateDepth; }
+};
+}
+
+bool isDelayUpdateActive()
+{
+    return delayUpdateDepth != 0;
+}
 
 void api_sleep(long ms)
 {
@@ -47,6 +59,7 @@ void delay(long ms)
  */
 void delay_ms(long ms)
 {
+    const DelayUpdateScope delayScope;
     struct _graph_setting* pg = &graph_setting;
     egeControlBase* root = pg->egectrl_root;
     pg->skip_timer_mark = true;
@@ -126,6 +139,7 @@ void delay_fps(long fps)
 
 void delay_fps(double fps)
 {
+    const DelayUpdateScope delayScope;
     struct _graph_setting* pg = &graph_setting;
     egeControlBase* root = pg->egectrl_root;
     pg->skip_timer_mark = true;
@@ -179,6 +193,7 @@ void delay_jfps(long fps)
 
 void delay_jfps(double fps)
 {
+    const DelayUpdateScope delayScope;
     struct _graph_setting* pg = &graph_setting;
     egeControlBase* root = pg->egectrl_root;
     pg->skip_timer_mark = true;
