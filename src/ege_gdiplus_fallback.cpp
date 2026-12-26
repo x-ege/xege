@@ -785,6 +785,14 @@ static bool stroke_cpu_polyline(PIMAGE pimg, const ege_point* points, int count,
     const int logicalBottom = std::min(static_cast<int>(std::ceil(bottom)), clipBottom - target->m_vpt.top);
     if (logicalLeft >= logicalRight || logicalTop >= logicalBottom) return true;
 
+    const auto sourcePointAt = [&](float x, float y) {
+        const float transformedX = x - transform.m31;
+        const float transformedY = y - transform.m32;
+        return ege_point{
+            (transformedX * transform.m22 - transformedY * transform.m21) / determinant,
+            (transformedY * transform.m11 - transformedX * transform.m12) / determinant};
+    };
+
     const auto renderRegion = [&](int regionLeft, int regionTop, int regionRight, int regionBottom,
                                   const std::vector<int>* candidateEdges,
                                   const std::vector<int>* candidateVertices) {
@@ -794,16 +802,11 @@ static bool stroke_cpu_polyline(PIMAGE pimg, const ege_point* points, int count,
                 const int physicalX = logicalX + target->m_vpt.left;
                 int covered = 0;
                 for (int sampleY = 0; sampleY < sampleGrid; ++sampleY) {
+                    const float offsetY = (sampleY + 0.5f) / sampleGrid;
                     for (int sampleX = 0; sampleX < sampleGrid; ++sampleX) {
                         const float offsetX = (sampleX + 0.5f) / sampleGrid;
-                        const float offsetY = (sampleY + 0.5f) / sampleGrid;
-                        const float transformedX = logicalX + offsetX - transform.m31;
-                        const float transformedY = logicalY + offsetY - transform.m32;
-                        const float sourceX = (transformedX * transform.m22 -
-                            transformedY * transform.m21) / determinant;
-                        const float sourceY = (transformedY * transform.m11 -
-                            transformedX * transform.m12) / determinant;
-                        if (coversStroke(sourceX, sourceY, candidateEdges, candidateVertices)) ++covered;
+                        const ege_point source = sourcePointAt(logicalX + offsetX, logicalY + offsetY);
+                        if (coversStroke(source.x, source.y, candidateEdges, candidateVertices)) ++covered;
                     }
                 }
                 if (covered == 0) continue;
@@ -824,52 +827,68 @@ static bool stroke_cpu_polyline(PIMAGE pimg, const ege_point* points, int count,
     // a grid proportional to image dimensions.
     const int64_t rasterWidth = static_cast<int64_t>(logicalRight) - logicalLeft;
     const int64_t rasterHeight = static_cast<int64_t>(logicalBottom) - logicalTop;
-    const int tileSize = 16;
+    constexpr int tileSize = 16;
+    constexpr int minTiledEdges = 4;
+    constexpr int64_t minTiledArea = 4096;
+    constexpr int64_t maxTileCount = 1000000;
+    constexpr double maxTileCandidateWork = 8000000.0;
+    constexpr float minTileDeterminant = 1e-7f;
+    constexpr float maxTileStrokeExpansion = 64.0f;
+    constexpr float minTileHalfWidth = 0.125f;
+    constexpr float maxTileSourceCoordinate = 100000.0f;
+    constexpr float maxLengthError = 0.25f;
+    constexpr float maxRelativeLengthError = 0.001f;
+    constexpr float minJoinTurn = 1e-6f;
+    constexpr float maxUnstableJoinTurn = 1e-3f;
     const int64_t tileColumns = (rasterWidth + tileSize - 1) / tileSize;
     const int64_t tileRows = (rasterHeight + tileSize - 1) / tileSize;
-    bool useTiles = edgeCount >= 4 && rasterWidth * rasterHeight > 4096 &&
-        tileColumns * tileRows <= 1000000 &&
-        static_cast<double>(tileColumns) * tileRows * effectiveCount <= 8000000.0 &&
-        std::isfinite(determinant) && std::abs(determinant) > 1e-7f &&
-        std::isfinite(strokeExpansion) && strokeExpansion <= 64.0f &&
-        halfWidth >= 0.125f &&
-        std::max(std::max(std::abs(sourceLeft), std::abs(sourceRight)),
-                 std::max(std::abs(sourceTop), std::abs(sourceBottom))) < 100000.0f;
+    const auto canTileStroke = [&]() {
+        if (!(edgeCount >= minTiledEdges && rasterWidth * rasterHeight > minTiledArea &&
+              tileColumns * tileRows <= maxTileCount &&
+              static_cast<double>(tileColumns) * tileRows * effectiveCount <= maxTileCandidateWork &&
+              std::isfinite(determinant) && std::abs(determinant) > minTileDeterminant &&
+              std::isfinite(strokeExpansion) && strokeExpansion <= maxTileStrokeExpansion &&
+              halfWidth >= minTileHalfWidth &&
+              std::max(std::max(std::abs(sourceLeft), std::abs(sourceRight)),
+                       std::max(std::abs(sourceTop), std::abs(sourceBottom))) < maxTileSourceCoordinate)) {
+            return false;
+        }
 
-    // The original edge predicate uses the difference of cumulative
-    // floating-point lengths. With extreme paths that difference can lose
-    // precision, so conservatively use all candidates in those cases.
-    for (int edge = 0; useTiles && edge < edgeCount; ++edge) {
-        const ege_point& first = points[edge];
-        const ege_point& second = points[(edge + 1) % effectiveCount];
-        const float dx = second.x - first.x;
-        const float dy = second.y - first.y;
-        const float geometricLength = std::sqrt(dx * dx + dy * dy);
-        const float length = cumulative[static_cast<size_t>(edge) + 1] - cumulative[edge];
-        const float error = std::abs(length - geometricLength);
-        if (!std::isfinite(length) || error > 0.25f ||
-            (geometricLength > 1e-6f && error > geometricLength * 0.001f)) {
-            useTiles = false;
+        // The original edge predicate uses differences of cumulative lengths.
+        // Reject tiling if float cancellation could make those inaccurate.
+        for (int edge = 0; edge < edgeCount; ++edge) {
+            const ege_point& first = points[edge];
+            const ege_point& second = points[(edge + 1) % effectiveCount];
+            const float dx = second.x - first.x;
+            const float dy = second.y - first.y;
+            const float geometricLength = std::sqrt(dx * dx + dy * dy);
+            const float length = cumulative[static_cast<size_t>(edge) + 1] - cumulative[edge];
+            const float error = std::abs(length - geometricLength);
+            if (!std::isfinite(length) || error > maxLengthError ||
+                (geometricLength > 1e-6f && error > geometricLength * maxRelativeLengthError)) {
+                return false;
+            }
         }
-    }
-    // The original triangle predicate uses an absolute cross-product
-    // tolerance. Near-collinear bevel/miter joins may have an unusually
-    // large tolerance region, so keep their complete reference scan.
-    if (lineJoin != LINEJOIN_ROUND) {
-        for (int vertexIndex = firstVertex; useTiles && vertexIndex < vertexEnd; ++vertexIndex) {
-            const ege_point& prev = points[(vertexIndex + edgeCount - 1) % edgeCount];
-            const ege_point& vertex = points[vertexIndex % effectiveCount];
-            const ege_point& next = points[(vertexIndex + 1) % effectiveCount];
-            const float dx1 = vertex.x - prev.x, dy1 = vertex.y - prev.y;
-            const float dx2 = next.x - vertex.x, dy2 = next.y - vertex.y;
-            const float n1 = std::sqrt(dx1 * dx1 + dy1 * dy1);
-            const float n2 = std::sqrt(dx2 * dx2 + dy2 * dy2);
-            if (n1 <= 1e-6f || n2 <= 1e-6f) continue;
-            const float turn = std::abs(cross_product(dx1 / n1, dy1 / n1, dx2 / n2, dy2 / n2));
-            if (turn > 1e-6f && turn < 1e-3f) useTiles = false;
+
+        // Near-collinear bevel/miter joins can have a large tolerance region
+        // under the original triangle predicate; scan all candidates then.
+        if (lineJoin != LINEJOIN_ROUND) {
+            for (int vertexIndex = firstVertex; vertexIndex < vertexEnd; ++vertexIndex) {
+                const ege_point& prev = points[(vertexIndex + edgeCount - 1) % edgeCount];
+                const ege_point& vertex = points[vertexIndex % effectiveCount];
+                const ege_point& next = points[(vertexIndex + 1) % effectiveCount];
+                const float dx1 = vertex.x - prev.x, dy1 = vertex.y - prev.y;
+                const float dx2 = next.x - vertex.x, dy2 = next.y - vertex.y;
+                const float n1 = std::sqrt(dx1 * dx1 + dy1 * dy1);
+                const float n2 = std::sqrt(dx2 * dx2 + dy2 * dy2);
+                if (n1 <= 1e-6f || n2 <= 1e-6f) continue;
+                const float turn = std::abs(cross_product(dx1 / n1, dy1 / n1, dx2 / n2, dy2 / n2));
+                if (turn > minJoinTurn && turn < maxUnstableJoinTurn) return false;
+            }
         }
-    }
-    if (!useTiles) {
+        return true;
+    };
+    if (!canTileStroke()) {
         renderRegion(logicalLeft, logicalTop, logicalRight, logicalBottom, nullptr, nullptr);
         return true;
     }
@@ -894,17 +913,12 @@ static bool stroke_cpu_polyline(PIMAGE pimg, const ege_point* points, int count,
             float tileBottomInSource = std::numeric_limits<float>::lowest();
             bool finite = true;
             for (const ege_point& corner : corners) {
-                const float transformedX = corner.x - transform.m31;
-                const float transformedY = corner.y - transform.m32;
-                const float sourceX = (transformedX * transform.m22 -
-                    transformedY * transform.m21) / determinant;
-                const float sourceY = (transformedY * transform.m11 -
-                    transformedX * transform.m12) / determinant;
-                finite = finite && std::isfinite(sourceX) && std::isfinite(sourceY);
-                tileLeftInSource = std::min(tileLeftInSource, sourceX);
-                tileTopInSource = std::min(tileTopInSource, sourceY);
-                tileRightInSource = std::max(tileRightInSource, sourceX);
-                tileBottomInSource = std::max(tileBottomInSource, sourceY);
+                const ege_point source = sourcePointAt(corner.x, corner.y);
+                finite = finite && std::isfinite(source.x) && std::isfinite(source.y);
+                tileLeftInSource = std::min(tileLeftInSource, source.x);
+                tileTopInSource = std::min(tileTopInSource, source.y);
+                tileRightInSource = std::max(tileRightInSource, source.x);
+                tileBottomInSource = std::max(tileBottomInSource, source.y);
             }
             // A tile's inverse-affine corners bound all its samples. Leave
             // margin for floating-point cancellation, projection tolerances
@@ -923,7 +937,9 @@ static bool stroke_cpu_polyline(PIMAGE pimg, const ege_point* points, int count,
                 (maxDestX * (std::abs(static_cast<double>(transform.m22)) + std::abs(static_cast<double>(transform.m12))) +
                  maxDestY * (std::abs(static_cast<double>(transform.m21)) + std::abs(static_cast<double>(transform.m11)))) /
                 std::abs(static_cast<double>(determinant));
-            if (!finite || maximumSource >= 100000.0f || !std::isfinite(roundingGuard) || roundingGuard > 8.0) {
+            constexpr double maxRoundingGuard = 8.0;
+            if (!finite || maximumSource >= maxTileSourceCoordinate ||
+                !std::isfinite(roundingGuard) || roundingGuard > maxRoundingGuard) {
                 renderRegion(tileX, tileY, tileRight, tileBottom, nullptr, nullptr);
                 tileX = tileRight;
                 continue;
@@ -2084,10 +2100,12 @@ void ege_fillpoly(int numOfPoints, const ege_point* points, PIMAGE pimg)
         minX = std::min(minX, points[i].x); maxX = std::max(maxX, points[i].x);
         minY = std::min(minY, points[i].y); maxY = std::max(maxY, points[i].y);
     }
+    const auto crossingX = [&](int i, int j, float y) {
+        return (points[j].x - points[i].x) * (y - points[i].y) /
+               (points[j].y - points[i].y) + points[i].x;
+    };
     const auto crosses = [&](int i, int j, float x, float y) {
-        return ((points[i].y > y) != (points[j].y > y)) &&
-            (x < (points[j].x - points[i].x) * (y - points[i].y) /
-                 (points[j].y - points[i].y) + points[i].x);
+        return ((points[i].y > y) != (points[j].y > y)) && x < crossingX(i, j, y);
     };
 
     // Each edge participates in the existing even-odd predicate exactly on
@@ -2096,45 +2114,44 @@ void ege_fillpoly(int numOfPoints, const ege_point* points, PIMAGE pimg)
     // per-sample search then examines only edges that can cross this row.
     // Keep the exact original crossing expression, including equality at
     // vertices, and retain the full scan for small/complex/nonfinite paths.
+    constexpr int minIndexedPoints = 8;
+    constexpr int maxIndexedPoints = 512;
+    constexpr double minIndexedArea = 4096.0;
+    constexpr size_t maxStoredCrossings = 32768;
     std::vector<float> levels;
     std::vector<std::vector<int>> activeEdges;
-    bool indexed = numOfPoints >= 8 && numOfPoints <= 512 &&
-        static_cast<double>(maxX - minX) * (maxY - minY) > 4096.0;
-    if (indexed) {
+    const auto buildCrossingIndex = [&]() {
+        if (!(numOfPoints >= minIndexedPoints && numOfPoints <= maxIndexedPoints &&
+              static_cast<double>(maxX - minX) * (maxY - minY) > minIndexedArea)) {
+            return false;
+        }
         levels.reserve(numOfPoints);
         for (int i = 0; i < numOfPoints; ++i) {
-            if (!std::isfinite(points[i].x) || !std::isfinite(points[i].y)) {
-                indexed = false;
-                break;
-            }
+            if (!std::isfinite(points[i].x) || !std::isfinite(points[i].y)) return false;
             levels.push_back(points[i].y);
         }
-    }
-    if (indexed) {
         std::sort(levels.begin(), levels.end());
         levels.erase(std::unique(levels.begin(), levels.end()), levels.end());
-        indexed = levels.size() >= 2;
-    }
-    if (indexed) {
+        if (levels.size() < 2) return false;
+
         activeEdges.resize(levels.size() - 1);
         size_t storedCrossings = 0;
-        for (size_t band = 0; band < activeEdges.size() && indexed; ++band) {
+        for (size_t band = 0; band < activeEdges.size(); ++band) {
             const float y = levels[band];
             for (int i = 0, j = numOfPoints - 1; i < numOfPoints; j = i++) {
                 if ((points[i].y > y) != (points[j].y > y)) {
                     activeEdges[band].push_back(i);
-                    if (++storedCrossings > 32768) {
-                        indexed = false;
-                        break;
+                    if (++storedCrossings > maxStoredCrossings) {
+                        activeEdges.clear();
+                        levels.clear();
+                        return false;
                     }
                 }
             }
         }
-        if (!indexed) {
-            activeEdges.clear();
-            levels.clear();
-        }
-    }
+        return true;
+    };
+    const bool indexed = buildCrossingIndex();
 
     // With an axis-aligned source Y, every raster row revisits at most four
     // source Y coordinates (the existing AA grid). Cache their crossing X
@@ -2153,11 +2170,30 @@ void ege_fillpoly(int numOfPoints, const ege_point* points, PIMAGE pimg)
         bool valid = false;
         std::vector<float> x;
     };
-    RowCrossings rowCache[4];
+    constexpr unsigned int cachedRowCount = 4;
+    RowCrossings rowCache[cachedRowCount];
     unsigned int nextRow = 0;
     if (cacheRows) {
         for (auto& row : rowCache) row.x.reserve(numOfPoints);
     }
+    const auto bandForY = [&](float y) {
+        return static_cast<size_t>(
+            std::upper_bound(levels.begin(), levels.end(), y) - levels.begin() - 1);
+    };
+    const auto crossingsForRow = [&](float y) -> const std::vector<float>& {
+        for (auto& row : rowCache) {
+            if (row.valid && row.y == y) return row.x;
+        }
+        auto& row = rowCache[nextRow++ % cachedRowCount];
+        row.valid = true;
+        row.y = y;
+        row.x.clear();
+        for (int i : activeEdges[bandForY(y)]) {
+            const int j = i == 0 ? numOfPoints - 1 : i - 1;
+            row.x.push_back(crossingX(i, j, y));
+        }
+        return row.x;
+    };
 
     if (fill_pattern_shape(pimg, minX, minY, maxX, maxY, [&](float x, float y) {
         bool inside = false;
@@ -2169,33 +2205,12 @@ void ege_fillpoly(int numOfPoints, const ege_point* points, PIMAGE pimg)
         }
         if (!std::isfinite(y) || y < levels.front() || y >= levels.back()) return false;
         if (cacheRows) {
-            RowCrossings* row = nullptr;
-            for (auto& candidate : rowCache) {
-                if (candidate.valid && candidate.y == y) {
-                    row = &candidate;
-                    break;
-                }
-            }
-            if (!row) {
-                row = &rowCache[nextRow++ % 4];
-                row->valid = true;
-                row->y = y;
-                row->x.clear();
-                const size_t band = static_cast<size_t>(
-                    std::upper_bound(levels.begin(), levels.end(), y) - levels.begin() - 1);
-                for (int i : activeEdges[band]) {
-                    const int j = i == 0 ? numOfPoints - 1 : i - 1;
-                    row->x.push_back((points[j].x - points[i].x) * (y - points[i].y) /
-                                    (points[j].y - points[i].y) + points[i].x);
-                }
-            }
-            for (float crossingX : row->x) {
-                if (x < crossingX) inside = !inside;
+            for (float crossing : crossingsForRow(y)) {
+                if (x < crossing) inside = !inside;
             }
             return inside;
         }
-        const size_t band = static_cast<size_t>(
-            std::upper_bound(levels.begin(), levels.end(), y) - levels.begin() - 1);
+        const size_t band = bandForY(y);
         for (int i : activeEdges[band]) {
             const int j = i == 0 ? numOfPoints - 1 : i - 1;
             if (crosses(i, j, x, y)) inside = !inside;
