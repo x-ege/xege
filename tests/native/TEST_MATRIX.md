@@ -22,6 +22,7 @@ condition, not a pass by omission.
 | Public Objective-C++ header interop | `native.public_objcxx_headers` compiles EGE/AppKit headers in both include orders | Headless; part of the default CTest suite |
 | Public close adapter | `native.public_close_callback_contract` verifies the public `SetCloseHandler` notification in a sentinel child process | Visible manual opt-in only; the sentinel detects accidental `exit(0)` during teardown |
 | Demo programs | `demos` build target; optional `demo.*.launch` tests | Build-only by default; visible launches require `EGE_ENABLE_WINDOW_TESTS=ON` |
+| CMake source standard | `cmake.source_standard` | A parent requesting C++14 still builds XEGE with a private C++17 requirement, including Objective-C++ on macOS. Checks target properties at configure time |
 | CMake backend, cross toolchain and macOS release contracts | `cmake.backend_default_contract`, `cmake.mingw_toolchain_contract`, `cmake.macos_release_contract` | Configure/build plus static release-path and macOS 11.0 deployment-target assertions |
 | macOS prebuilt SDK | `Release Package` and `macOS Native CoreGraphics Build` workflows | Universal `arm64`/`x86_64` archive validation and all-demo link against the packaged CMake configuration |
 | Windows compatibility | `cmake.mingw_toolchain_contract` plus Windows/Linux workflows | The local contract validates toolchain isolation and only configures when a compiler exists; actual library/demo builds belong to Windows or Linux-MinGW CI |

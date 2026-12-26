@@ -5,6 +5,9 @@ macOS/Linux 不再自动切换为 Windows 交叉编译。
 
 ## 主要选项
 
+库目标 `xege` 要求 C++17 或更高标准。通过 `add_subdirectory` 引入时，调用方可以
+保留自己的语言标准。旧参数 `EGE_ENABLE_CPP17=OFF` 会触发警告，库仍按至少 C++17 编译。
+
 | 选项 | 默认值 | 说明 |
 | --- | --- | --- |
 | `EGE_BUILD_DEMO` | 根项目 ON | 生成 demo 目标 |
@@ -13,8 +16,7 @@ macOS/Linux 不再自动切换为 Windows 交叉编译。
 | `EGE_ENABLE_CAMERA_TESTS` | OFF | 注册 Linux 用户态虚拟 V4L2 相机测试；需要同时启用 camera capture |
 | `EGE_BUILD_TEMP` | 根项目 ON | 构建 gitignored `temp/` 中的本地程序 |
 | `EGE_DEFAULT_BACKEND` | `AUTO` | Windows→`GDI`，macOS→`COREGRAPHICS`，Linux→`CAIRO` |
-| `EGE_ENABLE_CAMERA_CAPTURE` | 动态 | C++17 且 ccap 子模块完整时 ON，否则 OFF |
-| `EGE_ENABLE_CPP17` | 编译器探测 | 启用 C++17 内部路径 |
+| `EGE_ENABLE_CAMERA_CAPTURE` | 动态 | ccap 子模块完整时 ON，否则 OFF |
 | `EGE_DISABLE_DEBUG_INFO` | OFF | MSVC 下禁用调试信息，用于特定发布兼容场景 |
 | `EGE_CLEAR_OPTIONS_CACHE` | OFF | 一次性清除上述 EGE 选项缓存并重新探测 |
 | `CMAKE_OSX_DEPLOYMENT_TARGET` | macOS 原生为 `11.0` | 可由调用者显式覆盖；正式制品固定 11.0 |

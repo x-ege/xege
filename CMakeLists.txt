@@ -100,22 +100,8 @@ if(EGE_IS_ROOT_PROJECT AND NOT CMAKE_GENERATOR MATCHES "Visual Studio")
     endif()
 endif()
 
-include(CheckCXXSourceCompiles)
-# 检查编译器是否支持 C++17；相机模块据此决定默认值。
-if(MSVC)
-    set(CMAKE_REQUIRED_FLAGS "/std:c++17")
-else()
-    set(CMAKE_REQUIRED_FLAGS "-std=c++17")
-endif()
-check_cxx_source_compiles("#include <optional>
-int main() { std::optional<int> value; return value.has_value(); }"
-    COMPILER_SUPPORTS_CXX17)
-unset(CMAKE_REQUIRED_FLAGS)
-
-if(COMPILER_SUPPORTS_CXX17)
-    option(EGE_ENABLE_CPP17 "Enable C++17 features" ON)
-else()
-    set(EGE_ENABLE_CPP17 OFF CACHE BOOL "Enable C++17 features" FORCE)
+if(DEFINED EGE_ENABLE_CPP17 AND NOT EGE_ENABLE_CPP17)
+    message(WARNING "XEGE requires C++17. EGE_ENABLE_CPP17=OFF is ignored.")
 endif()
 
 # CMake 配置阶段不修改源码目录，也不访问网络。完整递归克隆默认启用相机；缺少
@@ -126,16 +112,9 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/ccap/include/ccap.h"
     set(_ege_ccap_ready ON)
 endif()
 
-if(COMPILER_SUPPORTS_CXX17 AND _ege_ccap_ready)
-    set(_ege_camera_default ON)
-else()
-    set(_ege_camera_default OFF)
-endif()
-option(EGE_ENABLE_CAMERA_CAPTURE "Enable camera capture" ${_ege_camera_default})
+option(EGE_ENABLE_CAMERA_CAPTURE "Enable camera capture" ${_ege_ccap_ready})
 
-if(EGE_ENABLE_CAMERA_CAPTURE AND NOT COMPILER_SUPPORTS_CXX17)
-    message(FATAL_ERROR "EGE camera capture requires a C++17 compiler.")
-elseif(EGE_ENABLE_CAMERA_CAPTURE AND NOT _ege_ccap_ready)
+if(EGE_ENABLE_CAMERA_CAPTURE AND NOT _ege_ccap_ready)
     message(FATAL_ERROR
         "EGE_ENABLE_CAMERA_CAPTURE=ON requires the ccap submodule. "
         "Run 'git submodule update --init --recursive 3rdparty/ccap' before "
@@ -147,8 +126,6 @@ elseif(NOT _ege_ccap_ready)
 endif()
 
 add_library(xege STATIC ${EGE_FRONTEND_SOURCES})
-# The standard random engine requires C++11; camera still requires C++17.
-target_compile_features(xege PRIVATE cxx_std_11)
 target_include_directories(xege
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -157,12 +134,10 @@ target_include_directories(xege
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
-if(EGE_ENABLE_CPP17)
-    # 仅在库内部启用 C++17，不改变对外接口要求。
-    target_compile_features(xege PRIVATE cxx_std_17)
-    set_target_properties(xege PROPERTIES CXX_EXTENSIONS OFF)
-    target_compile_definitions(xege PRIVATE EGE_ENABLE_CPP17=1)
-endif()
+# 只要求库源码使用 C++17，调用方保留自己的语言标准。
+target_compile_features(xege PRIVATE cxx_std_17)
+set_target_properties(xege PROPERTIES CXX_EXTENSIONS OFF)
+target_compile_definitions(xege PRIVATE EGE_ENABLE_CPP17=1)
 
 if(EGE_ENABLE_CAMERA_CAPTURE)
     include(CheckCXXCompilerFlag)
@@ -235,6 +210,10 @@ if(EGE_ENABLE_CAMERA_CAPTURE)
 endif()
 
 if(APPLE)
+    # 父工程显式指定的 Objective-C++ 标准会覆盖从 C++ 目标继承的标准。
+    if(CMAKE_OBJCXX_STANDARD MATCHES "^(98|11|14)$")
+        set_target_properties(xege PROPERTIES OBJCXX_STANDARD 17 OBJCXX_STANDARD_REQUIRED ON)
+    endif()
     set(_ege_macos_music_source
         "${CMAKE_CURRENT_SOURCE_DIR}/${EGE_APPLE_MUSIC_SOURCES}")
     if(NOT EXISTS "${_ege_macos_music_source}")
@@ -405,6 +384,11 @@ if(EGE_BUILD_TEST)
                 -DEGE_GENERATOR=${CMAKE_GENERATOR}
                 -DEGE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/backend_contract.cmake)
+        add_test(NAME cmake.source_standard
+            COMMAND "${CMAKE_COMMAND}" -G "${CMAKE_GENERATOR}"
+                -S "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/source_standard"
+                -B "${CMAKE_CURRENT_BINARY_DIR}/tests/cmake/source-standard"
+                "-DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}")
         add_test(NAME cmake.mingw_toolchain_contract
             COMMAND "${CMAKE_COMMAND}"
                 -DEGE_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}
