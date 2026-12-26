@@ -11,6 +11,7 @@
 #if defined(__linux__)
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
+#include <memory>
 #endif
 
 #if defined(__APPLE__)
@@ -66,7 +67,18 @@ bool insideDesktopWorkArea(Display* display, ::Window root, int x, int y, int wi
 }
 #endif
 
-bool hasDesktop()
+class Desktop {
+public:
+    bool available();
+    int inspect(int width, int height, perf::Display& display, std::string& reason) const;
+
+#if defined(__linux__)
+private:
+    std::unique_ptr<Display, decltype(&XCloseDisplay)> connection{nullptr, XCloseDisplay};
+#endif
+};
+
+bool Desktop::available()
 {
     const char* headless = std::getenv("EGE_HEADLESS");
     if (headless && std::string(headless) == "1") {
@@ -75,12 +87,9 @@ bool hasDesktop()
 #if defined(__APPLE__)
     return window_benchmark::hasMacDesktop();
 #elif defined(__linux__)
-    Display* display = XOpenDisplay(nullptr);
-    if (!display) {
-        return false;
-    }
-    XCloseDisplay(display);
-    return true;
+    // Closing the last client can reset X11 between the desktop check and initgraph.
+    connection.reset(XOpenDisplay(nullptr));
+    return connection != nullptr;
 #elif defined(_WIN32)
     HDESK desktop = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS);
     if (!desktop) {
@@ -93,7 +102,7 @@ bool hasDesktop()
 #endif
 }
 
-int inspectWindow(int width, int height, perf::Display& display, std::string& reason)
+int Desktop::inspect(int width, int height, perf::Display& display, std::string& reason) const
 {
     display.mode = "INIT_ANIMATION;event_pump=delay_ms(0);sync=backend-default;display_fps=unmeasured";
     display.refreshHz = "unmeasured";
@@ -161,19 +170,13 @@ int inspectWindow(int width, int height, perf::Display& display, std::string& re
     }
     return 0;
 #elif defined(__linux__)
-    Display* connection = XOpenDisplay(nullptr);
-    if (!connection) {
-        reason = "display connection lost";
-        return 1;
-    }
     const auto window = static_cast<::Window>(reinterpret_cast<std::uintptr_t>(handle));
     XWindowAttributes attributes{};
     ::Window child = None;
     int x = 0, y = 0;
-    const bool queried = XGetWindowAttributes(connection, window, &attributes)
-        && XTranslateCoordinates(connection, window, attributes.root, 0, 0, &x, &y, &child);
+    const bool queried = XGetWindowAttributes(connection.get(), window, &attributes)
+        && XTranslateCoordinates(connection.get(), window, attributes.root, 0, 0, &x, &y, &child);
     if (!queried) {
-        XCloseDisplay(connection);
         reason = "native window geometry query failed";
         return 1;
     }
@@ -181,9 +184,8 @@ int inspectWindow(int width, int height, perf::Display& display, std::string& re
         && attributes.width == width && attributes.height == height && x >= 0 && y >= 0
         && x + width <= WidthOfScreen(attributes.screen)
         && y + height <= HeightOfScreen(attributes.screen)
-        && insideDesktopWorkArea(connection, attributes.root, x, y, width, height);
+        && insideDesktopWorkArea(connection.get(), attributes.root, x, y, width, height);
     const std::string screen = std::to_string(XScreenNumberOfScreen(attributes.screen));
-    XCloseDisplay(connection);
     if (!visible) {
         reason = "client dimensions or visible X11 screen range do not match";
         return 77;
@@ -221,23 +223,24 @@ int main(int argc, char** argv)
         std::cerr << "usage: ege_window_benchmark 1080p|4k\n";
         return 1;
     }
-    if (!hasDesktop()) {
-        std::cerr << "unmeasured: no native desktop (or EGE_HEADLESS=1)\n";
-        return 77;
-    }
     const bool fullHD = std::string(argv[1]) == "1080p";
     const int width = fullHD ? 1920 : 3840;
     const int height = fullHD ? 1080 : 2160;
     std::string reason;
     perf::Samples samples{};
     perf::Display display;
-#if defined(__APPLE__)
-    if (!window_benchmark::macWindowFits(width, height, reason)) {
-        std::cerr << "unmeasured: " << reason << '\n';
-        return 77;
-    }
-#endif
     {
+        Desktop desktop;
+        if (!desktop.available()) {
+            std::cerr << "unmeasured: no native desktop (or EGE_HEADLESS=1)\n";
+            return 77;
+        }
+#if defined(__APPLE__)
+        if (!window_benchmark::macWindowFits(width, height, reason)) {
+            std::cerr << "unmeasured: " << reason << '\n';
+            return 77;
+        }
+#endif
         ege::initgraph(width, height, ege::INIT_ANIMATION);
         const WindowGuard window;
         if (!ege::is_run() || !ege::getHWnd()) {
@@ -253,7 +256,7 @@ int main(int argc, char** argv)
                 std::cerr << "failed: window closed while preparing the scene\n";
                 return 1;
             }
-            status = inspectWindow(width, height, display, reason);
+            status = desktop.inspect(width, height, display, reason);
             if (status != 77) {
                 break;
             }
@@ -289,7 +292,7 @@ int main(int argc, char** argv)
         const auto checkEnvironment = [&]() {
             perf::Display current;
             std::string error;
-            if (inspectWindow(width, height, current, error) != 0) {
+            if (desktop.inspect(width, height, current, error) != 0) {
                 std::cerr << "failed: " << error << '\n';
                 return false;
             }
