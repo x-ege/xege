@@ -1,0 +1,61 @@
+name: Native repair scratch QA
+on:
+  push:
+    branches: [agent/xege-26.12-repair-qa-20261226]
+permissions:
+  contents: read
+jobs:
+  verify-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y build-essential cmake ninja-build pkg-config libcairo2-dev libx11-dev xvfb xauth
+      - name: Configure and build scratch + immutable baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline=3a03bff935bcaad1284dcbb40c40b703bc0a9804
+          echo "QA source $(git rev-parse HEAD), frozen baseline $baseline"
+          mkdir -p reference-source
+          git archive "$baseline" | tar -x -C reference-source
+          flags=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DEGE_DEFAULT_BACKEND=CAIRO -DEGE_BUILD_DEMO=OFF -DEGE_BUILD_TEMP=OFF -DEGE_ENABLE_CAMERA_CAPTURE=OFF -DEGE_ENABLE_CAMERA_TESTS=OFF)
+          cmake -S reference-source -B reference-build "${flags[@]}" -DEGE_BUILD_TEST=OFF
+          cmake --build reference-build --target xege --parallel 2
+          cmake -S . -B qa-build "${flags[@]}" -DEGE_BUILD_TEST=ON -DEGE_ENABLE_WINDOW_TESTS=ON
+          cmake --build qa-build --parallel 2
+      - name: Run native source tests
+        run: xvfb-run -a ctest --test-dir qa-build --output-on-failure
+      - name: Exact frozen versus repaired RGBA comparison
+        shell: bash
+        env:
+          LC_ALL: C
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          for pair in stroke_tile_contract:stroke fill_index_contract:fill; do
+            fixture="${pair%:*}"
+            name="${pair#*:}"
+            g++ -std=c++17 -O2 -DEGE_GRAPH_NO_LIB -Ireference-source/include \
+              "tests/native/${fixture}_test.cpp" reference-build/libgraphics.a \
+              $(pkg-config --libs cairo x11) -pthread -ldl -o "evidence/reference-$name"
+            "evidence/reference-$name" "evidence/frozen-$name.rgba" > "evidence/frozen-$name.txt"
+            "qa-build/tests/native/ege_native_$fixture" "evidence/repaired-$name.rgba" > "evidence/repaired-$name.txt"
+            cmp "evidence/frozen-$name.rgba" "evidence/repaired-$name.rgba"
+            diff -u "evidence/frozen-$name.txt" "evidence/repaired-$name.txt"
+            sha256sum "evidence/frozen-$name.rgba" "evidence/repaired-$name.rgba"
+          done
+          qa-build/ege_wide_format_contract
+          qa-build/tests/native/ege_native_stroke_tile_contract --large-outline
+          qa-build/tests/native/ege_native_fill_index_contract --large-fill
+      - name: Upload synthetic evidence only
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-repair-scratch-evidence
+          path: evidence/*.txt

@@ -8,6 +8,13 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#ifndef _WIN32
+#include <cerrno>
+#include <locale.h>
+#ifdef __APPLE__
+#include <xlocale.h>
+#endif
+#endif
 
 namespace ege
 {
@@ -289,6 +296,60 @@ void outtextrect(int x, int y, int w, int h, const wchar_t* text, PIMAGE pimg)
     CONVERT_IMAGE_END;
 }
 
+#ifndef _WIN32
+// Darwin's wide printf can reject a non-ASCII wide format itself under the
+// default C locale. Other POSIX libcs can reject UTF-8 narrow arguments in
+// a wide format. Preserve the caller's formatting locale on the fast path;
+// on encoding failure only, retry with a private UTF-8 LC_CTYPE category.
+// Do not change the application's global locale or its numeric formatting.
+static bool formatNativeWideText(wchar_t* buffer, size_t capacity,
+                                 const wchar_t* format, va_list args)
+{
+    buffer[0] = L'\0';
+    va_list copy;
+    va_copy(copy, args);
+    errno = 0;
+    int written = vswprintf(buffer, capacity, format, copy);
+    int formatError = errno;
+    va_end(copy);
+
+    if (written < 0 && formatError == EILSEQ) {
+        locale_t current = uselocale((locale_t)0);
+        locale_t base = current ? duplocale(current) : (locale_t)0;
+        if (base) {
+#ifdef __APPLE__
+            locale_t utf8 = newlocale(LC_CTYPE_MASK, "UTF-8", base);
+#else
+            locale_t utf8 = newlocale(LC_CTYPE_MASK, "C.UTF-8", base);
+#endif
+            if (utf8) {
+                va_copy(copy, args);
+#ifdef __APPLE__
+                written = vswprintf_l(buffer, capacity, utf8, format, copy);
+#else
+                locale_t previous = uselocale(utf8);
+                if (previous) {
+                    written = vswprintf(buffer, capacity, format, copy);
+                    uselocale(previous);
+                }
+#endif
+                va_end(copy);
+                freelocale(utf8);
+            } else {
+                freelocale(base);
+            }
+        }
+    }
+
+    if (written < 0 || static_cast<size_t>(written) >= capacity) {
+        // Never render stale or unterminated text on formatting failure.
+        buffer[0] = L'\0';
+        return false;
+    }
+    return true;
+}
+#endif
+
 // NOTE: xyprintf 和 rectprintf 的 const char* 版本理论上可能出问题, 某种编码下可能出现一个字节值为 0x25, 也就是 '%',
 // 导致 printf 内部处理出错. 但出这种错的机会应该极少, 故先不处理.
 
@@ -324,7 +385,10 @@ void xyprintf(int x, int y, const wchar_t* format, ...)
 #elif defined(_WIN32)
         vswprintf(buff, format, v);
 #else
-        vswprintf(buff, sizeof(pg->g_t_buff) / sizeof(wchar_t), format, v);
+        if (!formatNativeWideText(buff, sizeof(pg->g_t_buff) / sizeof(wchar_t), format, v)) {
+            va_end(v);
+            return;
+        }
 #endif
         outtextxy(x, y, buff);
     }
@@ -362,7 +426,10 @@ void rectprintf(int x, int y, int w, int h, const wchar_t* format, ...)
 #elif defined(_WIN32)
         vswprintf(buff, format, v);
 #else
-        vswprintf(buff, sizeof(pg->g_t_buff) / sizeof(wchar_t), format, v);
+        if (!formatNativeWideText(buff, sizeof(pg->g_t_buff) / sizeof(wchar_t), format, v)) {
+            va_end(v);
+            return;
+        }
 #endif
         outtextrect(x, y, w, h, buff);
     }
@@ -569,7 +636,10 @@ void ege_xyprintf(float x, float y, const wchar_t* format, ...)
 #elif defined(_WIN32)
         vswprintf(buff, format, v);
 #else
-        vswprintf(buff, sizeof(pg->g_t_buff) / sizeof(wchar_t), format, v);
+        if (!formatNativeWideText(buff, sizeof(pg->g_t_buff) / sizeof(wchar_t), format, v)) {
+            va_end(v);
+            return;
+        }
 #endif
         ege_outtextxy(x, y, buff);
     }

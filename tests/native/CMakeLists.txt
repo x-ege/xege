@@ -53,6 +53,22 @@ ege_add_native_test(ege_native_enhanced_api_contract
     native.ege_enhanced_api_contract
     ege_enhanced_api_contract_test.cpp)
 
+ege_add_native_test(ege_native_stroke_tile_contract
+    native.stroke_tile_contract
+    stroke_tile_contract_test.cpp)
+add_test(NAME native.stroke_large_outline
+    COMMAND ege_native_stroke_tile_contract --large-outline)
+# This bounded guard has ample headroom over the tiled implementation's
+# tens-of-milliseconds runtime; the original full scan needed many seconds.
+set_tests_properties(native.stroke_large_outline PROPERTIES TIMEOUT 10)
+
+ege_add_native_test(ege_native_fill_index_contract
+    native.fill_index_contract
+    fill_index_contract_test.cpp)
+add_test(NAME native.fill_large_roundrect
+    COMMAND ege_native_fill_index_contract --large-fill)
+set_tests_properties(native.fill_large_roundrect PROPERTIES TIMEOUT 10)
+
 ege_add_native_test(ege_native_control_focus_contract
     native.ege_control_focus_contract
     ege_control_focus_contract_test.cpp)
