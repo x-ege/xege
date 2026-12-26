@@ -2,6 +2,10 @@
 
 [对应任务](../../CHECKLIST.md#像素与视口) · [总规划](../../PLAN.md)
 
+## 开发记录
+
+[`api.pixel`](pixel_test.cpp) 已逐点核对开启裁剪的六点批量写入，再单独写入视口内的 `(1, 2)`，从物理位置 `(3, 4)` 修改缓冲区后用 `getpixel` 回读。运行 `ctest -R '^api\.pixel$' --output-on-failure` 可复测。下方单点越界和关闭裁剪的差异仍待修复，未把现有错误结果写成期望值。
+
 ## 实现方案
 
 [视口手册](../../../man/api/env/setviewport.htm)规定左上角为新原点，开启裁剪时不得改写视口外像素。对照 [putpixel 与 putpixels](../../../src/egegapi.cpp#L116) 的行为，先用六个点覆盖四边和两个有效角点。

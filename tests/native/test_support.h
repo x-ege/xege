@@ -1,40 +1,13 @@
 #pragma once
 
-#include <graphics.h>
+#include "../common/test_support.h"
 
 #include <cstdint>
 #include <filesystem>
-#include <iostream>
 #include <string>
 
 namespace ege {
 namespace test {
-
-class Image final {
-public:
-    Image(int width, int height) : value(ege::newimage(width, height)) {}
-    ~Image() { ege::delimage(value); }
-    Image(const Image&) = delete;
-    Image& operator=(const Image&) = delete;
-
-    ege::PIMAGE value = nullptr;
-};
-
-inline int& failures()
-{
-    static int value = 0;
-    return value;
-}
-
-inline void check(bool condition, const char* expression, const char* file, int line)
-{
-    if (!condition) {
-        std::cerr << file << ':' << line << ": check failed: " << expression << '\n';
-        ++failures();
-    }
-}
-
-#define EGE_CHECK(condition) ::ege::test::check((condition), #condition, __FILE__, __LINE__)
 
 inline std::uint64_t checksum(ege::PCIMAGE image)
 {
@@ -72,19 +45,5 @@ inline std::filesystem::path artifacts()
     return output;
 }
 
-inline int finish(const char* suite)
-{
-    if (failures() != 0) {
-        std::cerr << failures() << ' ' << suite << " check(s) failed\n";
-        return 1;
-    }
-    std::cout << suite << " checks passed\n";
-    return 0;
-}
-
 } // namespace test
 } // namespace ege
-
-// Preserve the existing test-only call sites while keeping every
-// implementation inside the repository's ege namespace.
-namespace ege_test = ::ege::test;

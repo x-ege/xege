@@ -2,6 +2,10 @@
 
 [对应任务](../../CHECKLIST.md#颜色与透明度) · [总规划](../../PLAN.md)
 
+## 开发记录
+
+[`unit.color`](color_test.cpp) 已覆盖下表最后两行。两个期望值直接写成 `0x80643219` 和 `0xff80007f`。在 macOS Release 临时将第一个期望值减一，确认报错包含完整输入表达式和两个整数值，恢复后通过。用 `ctest -R '^unit\.color$' --output-on-failure` 单独复测。
+
 ## 实现方案
 
 从[现有颜色断言](../../native/ege_text_utility_contract_test.cpp)提取不需要图像的用例。通过 [公开接口](../../../include/ege.zh_CN.h) 调用 [颜色运算](../../../src/color.cpp)，用固定数值和普通整数除法算期望，避免复用库内优化公式。
@@ -18,7 +22,7 @@
 
 ## 验收
 
-现有入口为 `native.ege_text_utility_contract`，新用例按 `color` 筛选。逐通道报告输入、因子和差值。
+保留 `native.ege_text_utility_contract`，按 `color` 筛选颜色测试。扩展透明度样本时逐通道报告输入、因子和差值。
 
 - 整数样本逐通道相等。预乘参考值按 `round(C × A / 255)` 计算。反预乘只在 `A > 0` 时按已量化通道反算，透明黑保持为零。低 Alpha 会丢失信息，不能要求恢复原始 RGB。
 - 色相须在 0° 到 360° 之间，按色环上的最短距离计算误差。上表纯色的色相误差小于 0.1°，归一化分量误差小于 0.001。快速插值 `colorblend_f` 单列样本，端点精确，首批中间样本与标准插值每通道最多相差 1。

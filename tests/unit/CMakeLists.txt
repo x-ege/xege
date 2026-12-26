@@ -1,0 +1,17 @@
+function(ege_add_module_test kind module)
+    set(target ege_${kind}_${module})
+    set(test_name ${kind}.${module})
+    add_executable(${target} ${module}/${module}_test.cpp)
+    target_compile_features(${target} PRIVATE cxx_std_11)
+    target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../common")
+    target_link_libraries(${target} PRIVATE xege)
+    if(WIN32)
+        target_compile_definitions(${target} PRIVATE SHOW_CONSOLE=1 EGE_GRAPH_NO_LIB NOMINMAX=1)
+    endif()
+    add_test(NAME ${test_name} COMMAND ${target})
+    set_tests_properties(${test_name} PROPERTIES
+        LABELS "${kind};${module};headless" TIMEOUT 15)
+endfunction()
+
+ege_add_module_test(unit color)
+ege_add_module_test(api pixel)

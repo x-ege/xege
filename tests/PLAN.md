@@ -19,13 +19,13 @@
 | 5 | [路径与变换](unit/path/README.md)、[文字排版](unit/text/README.md)、[渲染参考图](visual/README.md) | 五类场景有经核对的参考图和候选版对比记录 |
 | 6 | [CI 验收](common/README.md#持续集成)、[性能专项](tests/README.md) | 同一候选版本有三平台测试记录，性能数据单独归档 |
 
-首批可用像素模块的 [`8×8` 视口场景](unit/pixel/README.md#已复现的差异)验证整个流程。先证明用例能暴露原缺陷，修复后用相同输入复测。兼容性和进程退出可与绘图用例并行开发。
+首批用 `unit.color` 和 `api.pixel` 验证公共入口。第二批继续使用 [`8×8` 视口场景](unit/pixel/README.md#已复现的差异)复现单点裁剪和关闭裁剪的问题，修复后用相同输入复测。兼容性和进程退出可与绘图用例并行开发。
 
 ## 代码和文档放在哪里
 
 - 按功能查找测试。`tests/unit/<模块>/` 下的 `README.md` 记录设计、样本、开发步骤及验收标准。新增测试源码和专用小样本与它放在一起。任务状态只更新[清单](CHECKLIST.md)。
 - 按测试类型运行。同一模块的独立计算用 `unit` 标签，调用公开接口验证库行为用 `api`。需要窗口、设备或子进程的流程单独注册，避免普通图像测试触发 `initgraph`。
-- 复用 [tests/native](native/CMakeLists.txt) 的断言，优先提取能跨平台验证的部分。保留原有 CTest 名称及后端专属断言，迁移时核对覆盖范围，避免同一场景维护两份期望。
+- 复用[公共断言](common/test_support.h)，原生后端专用逻辑放在 [tests/native](native/CMakeLists.txt)。保留原有 CTest 名称及后端专属断言，迁移时核对覆盖范围，避免同一场景维护两份期望。
 - 构建与链接检查放在 `cmake/`，多组件流程放在 `integration/`，候选画面对比放在 `visual/`。历史 Windows 性能程序沿用 `tests/tests/`。公共辅助代码仅在多个模块确有相同需要时提取。
 - 继续使用 CMake 3.13 兼容的 CTest 入口。测试依赖限于测试目标，保持 SDK 的头文件、ABI、语言标准和运行时依赖不变。
 
@@ -42,7 +42,7 @@
 
 ## 何时可以勾选
 
-模块文档中 `native.*` 为 macOS 或 Linux 现有测试名，可在对应的构建目录用 `ctest -C Release -R '^native\.ege_raster_image_contract$' --output-on-failure` 这样的命令单独运行。模块名筛选属于规划中的能力，接入后用 `ctest -C Release -L '^pixel$' --output-on-failure` 选取整个像素模块。
+模块文档中 `native.*` 为 macOS 或 Linux 现有测试名，可在对应的构建目录用 `ctest -C Release -R '^native\.ege_raster_image_contract$' --output-on-failure` 单独运行。用 `ctest -C Release -L '^pixel$' --output-on-failure` 选取标有 `pixel` 的用例。
 
 1. 从模块文档的现有测试入口开始。新用例接入后，先用 `ctest -N` 核对注册，再单独运行并跑相关套件。选中零项、仅完成链接或跳过都不能证明运行通过。
 2. 在测试矩阵或关联的 CI、PR 中记录候选版本、平台与架构、编译器、配置、测试名、结果及产物位置。平台专属能力标明适用范围和理由。

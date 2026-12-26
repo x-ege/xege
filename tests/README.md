@@ -16,8 +16,22 @@
 
 - [顶层配置](../CMakeLists.txt)声明 CMake 3.13 起。使用同版本 CTest，旧版本用 `cmake -E chdir <构建目录> ctest`。根项目默认启用 `EGE_BUILD_TEST`，作为子项目时默认关闭。
 - 从源码构建建议使用 C++17。`EGE_ENABLE_CPP17` 只给库内部请求 C++17，关闭开关不等于强制使用更早的标准。[旧标准验证](cmake/README.md)记录了 C++14 源码构建问题。
+- [公共测试](unit/CMakeLists.txt)单独请求至少 C++11。两个用例已在 macOS arm64 用 `-std=c++11 -DNDEBUG` 链接默认构建的库并运行通过。
 - `native.*` 原生 C++ 测试使用 C++17，文件产物依赖 `std::filesystem`。实际摄像头采集需要支持 C++17 的编译器和 `3rdparty/ccap`。基础测试可关闭采集，无需初始化该子模块。
 - 预编译 SDK 的调用方须用 C++ 编译 `graphics.h`。本机 macOS arm64、AppleClang 17 已验证简单的 C++14 例程可链接默认库。各平台、各模块的最低调用标准需在候选 SDK 上分别核对。
+
+## 运行公共测试
+
+按下文的平台命令打开 `EGE_BUILD_TEST` 并构建，在对应构建目录执行。多配置生成器的 `-C` 须与构建配置一致。
+
+```sh
+ctest -C Release -N -L '^headless$'
+ctest -C Release -L '^unit$' --output-on-failure
+ctest -C Release -L '^pixel$' --output-on-failure
+ctest -C Release -R '^api\.pixel$' --output-on-failure
+```
+
+公共用例为 [`unit.color`](unit/color/README.md) 和 [`api.pixel`](unit/pixel/README.md)。前者验证颜色计算，后者直接创建离屏图，不调用 `initgraph`。按名称精确重跑时应只选中一项。标签和失败定位见[基础设施说明](common/README.md)。
 
 ## macOS 原生契约测试
 
@@ -88,13 +102,14 @@ cmake -E chdir build/linux-tests ctest --output-on-failure
 ```powershell
 cmake -S . -B build/windows-tests -DEGE_BUILD_TEST=ON -DEGE_BUILD_DEMO=OFF
 cmake --build build/windows-tests --config Release --parallel
+cmake -E chdir build/windows-tests ctest -C Release --output-on-failure -LE performance
 cmake -E chdir build/windows-tests ctest -C Release --output-on-failure -L performance
 ```
 
 可执行文件通常位于 `build/windows-tests/bin/Release/`（具体取决于生成器）。
 性能结果会受机器负载、调试/发布配置和窗口会话影响，不应作为跨机器
-稳定性结论。Windows CI 使用 `-LE performance`，只运行有确定结果的 CMake
-契约；性能套件保留为人工运行入口。
+稳定性结论。Windows CI 使用 `-LE performance` 运行公共用例和 CMake
+契约。最后一条 `-L performance` 命令仅供人工运行。
 
 ## 覆盖边界
 
