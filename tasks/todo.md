@@ -2,7 +2,7 @@
 
 [实施计划](plan.md) · [CI 状态](../tests/CHECKLIST.md#测试基础设施与-ci) · [性能状态](../tests/CHECKLIST.md#性能专项)
 
-任务拆分待审。只在上述清单按编号勾选。每项都同步对应模块说明，CI 更新 `tests/common/README.md`，性能更新 `tests/tests/README.md`。下列文件列出主要改动，未带目录的文件位于 `tests/performance/`。程序验证与候选版验收分开，反例在隔离目录执行。
+任务拆分已批准。只在上述清单按编号勾选。每项都同步对应模块说明，CI 更新 `tests/common/README.md`，性能更新 `tests/tests/README.md`。下列文件列出主要改动，未带目录的文件位于 `tests/performance/`。程序验证与候选版验收分开，反例在隔离目录执行。
 
 ## CI 验收
 

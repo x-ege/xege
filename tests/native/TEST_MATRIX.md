@@ -63,6 +63,12 @@ For the release record, attach all three platforms' run links for the same
 revision. On failure, inspect `xege-tests-<job>-<config>` for `xege-tests.xml`,
 CTest logs and generated files. See [local reproduction](../common/README.md#必测用例检查).
 
+[Sixth-stage report checks](../common/README.md#第六阶段-c1-报告检查复核)
+exercised all three required lists with synthetic XML on macOS. The checker
+also rejected three historical reports that contained all required names
+but included failures. Hosted jobs and artifact downloads remain separate
+acceptance items.
+
 ## Native contracts
 
 | Area | Evidence | Native macOS/Linux coverage |
