@@ -44,6 +44,11 @@ ege_add_native_test(ege_native_public_headers_zh native.public_headers_zh "headl
     public_headers_zh.cpp)
 target_compile_definitions(ege_native_public_headers_zh PRIVATE EGE_TEST_ZH_HEADER=1)
 
+ege_add_native_test(ege_native_control_focus_contract
+    native.ege_control_focus_contract "headless;lifecycle"
+    ege_control_focus_contract_test.cpp)
+set_tests_properties(native.ege_control_focus_contract PROPERTIES TIMEOUT 15)
+
 if(WIN32)
     return()
 endif()
@@ -86,10 +91,6 @@ add_test(NAME native.fill_large_roundrect
     COMMAND ege_native_fill_index_contract --large-fill)
 set_tests_properties(native.fill_large_roundrect PROPERTIES
     LABELS "native;headless;primitives" TIMEOUT 10)
-
-ege_add_native_test(ege_native_control_focus_contract
-    native.ege_control_focus_contract "headless;lifecycle"
-    ege_control_focus_contract_test.cpp)
 
 ege_add_native_test(ege_native_api_smoke native.ege_api_smoke "headless;pixel;codec"
     ege_api_smoke.cpp)

@@ -35,7 +35,7 @@
 
 ### 必测用例检查
 
-第四批加入与独立 SDK 共用源文件的 `api.sdk` 和 `native.public_headers_en`、`native.public_headers_zh`。中文与英文头在两个独立目标编译，各自调用 `setinitmode`。根项目的 `cmake.source_cxx14` 单独构建关闭 C++17 的库，编译错误会作为测试失败保留。独立工程的 `sdk.consumer` 在仓库外运行，不计入源码树的 JUnit 报告。
+第四批加入与独立 SDK 共用源文件的 `api.sdk` 和 `native.public_headers_en`、`native.public_headers_zh`。中文与英文头在两个独立目标编译，各自调用 `setinitmode`。三平台还检查 `native.ege_control_focus_contract` 的控件销毁和焦点清理。根项目的 `cmake.source_cxx14` 单独构建关闭 C++17 的库，编译错误会作为测试失败保留。独立工程的 `sdk.consumer` 在仓库外运行，不计入源码树的 JUnit 报告。
 
 第三批增加 `api.putimage` 和 `api.codec`，共 8 项必测。报告脚本的自动化测试对每个名字分别模拟缺失、重复、禁用、未运行、失败和异常子节点。macOS Debug、Release 的 JUnit 报告中 8 项均各运行一次，检查脚本因存在失败结果返回非零。详见[本机验收记录](../README.md#第三批验收记录)。
 
