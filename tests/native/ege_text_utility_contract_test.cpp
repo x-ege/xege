@@ -34,6 +34,14 @@ void testColorRandomAndCompressionApi()
     EGE_CHECK(EGEGET_R(ege::rgb2gray(EGERGB(255, 0, 0))) == EGEGET_G(ege::rgb2gray(EGERGB(255, 0, 0))));
     EGE_CHECK(EGEGET_A(ege::color_unpremultiply(ege::color_premultiply(EGEARGB(127, 80, 40, 20)))) == 127);
 
+    for (int gray = 0; gray <= 255; ++gray) {
+        const ege::color_t rgb = EGERGB(gray, gray, gray);
+        ege::rgb2hsl(rgb, &h, &s, &v);
+        EGE_CHECK(std::isfinite(h) && s == 0.0f);
+        EGE_CHECK(std::abs(v - gray / 255.0f) < 0.001f);
+        EGE_CHECK(ege::hsl2rgb(0.0f, s, v) == rgb);
+    }
+
     ege::randomize(12345);
     const unsigned int first = ege::random(1000000);
     ege::randomize(12345);
