@@ -182,7 +182,7 @@
 - [x] [W2](../tasks/todo.md#w2-窗口刷新) 测量两档刷新，分开记录提交和实际呈现。
 - [x] [R2](../tasks/todo.md#r2-开关与注册) 核对测试开关组合、标签、超时和默认套件。
 - [ ] [B1](../tasks/todo.md#b1-汇总与反例) 验证分批统计、配对条件和不完整数据处理。
-- [ ] [B2](../tasks/todo.md#b2-双版本链接) 核对 Windows 两版 SDK 的头库与基准源码。
+- [x] [B2](../tasks/todo.md#b2-双版本链接) 核对 Windows 两版 SDK 的头库与基准源码。
 - [ ] [N1](../tasks/todo.md#n1-windows-实机) 在 Windows 同机采集候选版与旧版的 12 份记录。
 - [ ] [N2](../tasks/todo.md#n2-macos-实机) 在 macOS 原生环境采集候选版 6 份记录。
 - [ ] [N3](../tasks/todo.md#n3-linux-实机) 在 Linux 原生环境采集候选版 6 份记录。

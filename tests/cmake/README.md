@@ -62,6 +62,14 @@ ctest --test-dir C:/sdk-consumer/build-25.11 -C Release `
 
 候选版改用独立的 `build-26.12` 和对应包路径。若包内目录不同，按实际库文件修改 `EGE_SDK_LIBRARY`。独立工程使用 C++17，禁用语言扩展。保存实际编译命令和程序输出的 `__cplusplus`，MSVC 另记录 `_MSVC_LANG`。保留测试名、退出状态与像素结果。
 
+### 第六批双版本性能链接
+
+默认仍只需上述两个文件。要比较 Windows SDK，在完整仓库内按[双版本链接复核](../../tasks/todo.md#双版本链接复核)分别配置。显式设置 `EGE_BUILD_TEST=ON`、`EGE_ENABLE_PERFORMANCE_TESTS=ON` 后复用同一套[基准源码](../performance/)，窗口再开 `EGE_ENABLE_WINDOW_TESTS`。使用实际包内的 `graphics.h`、`ege.h`、`ege/stdint.h` 和指定库。切换提交或 SDK 后重新配置，保存包来源、编译与链接命令。CSV 分别记录基准提交和 `EGE_VERSION@静态库SHA256`。
+
+2026-12-26，逐字节对照[第四批两个 ZIP](#第四批实包记录)中的三份头和 `lib/mingw64/libgraphics.a`。MinGW-w64 GCC 16.2、C++17 Release 各链接两个 x64 程序，检查命令与二进制中的版本标识。每个工程均保留 `sdk.consumer` 并另注册 6 项。每包的普通路径和包内链接通过，各自 13 个缺件、缺版本、绝对路径或越界反例均在配置时失败。
+
+仅复制双文件时，两版 Windows 交叉构建均只注册 `sdk.consumer`，macOS arm64 的 26.12 包运行通过。这里的 26.12 来自 #403，仅作链接复核。实机验收仍须核对选定候选 SHA 与测量包的对应关系。
+
 ## 第四批实包记录
 
 2026-12-26，使用 [#403 候选构建](https://github.com/x-ege/xege/actions/runs/51892136326) 的 `ege-26.12.0.zip`（源码 `3a03bff`）和 [Windows 25.11 发布包](https://github.com/x-ege/xege/releases/tag/v25.11) 的 `ege-25.11.zip`。核对两个压缩包的 SHA-256 后，在仓库外分别解压公开头与目标库，复制相同的两份测试文件。全部使用 Ninja、Release。

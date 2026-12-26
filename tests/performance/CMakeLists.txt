@@ -8,13 +8,21 @@ if(NOT EGE_PERF_REVISION)
     endif()
 endif()
 
+if(DEFINED _ege_perf_sdk_id)
+    set(_ege_perf_target ege_sdk)
+    set(_ege_perf_library "${_ege_perf_sdk_id}")
+else()
+    set(_ege_perf_target xege)
+    set(_ege_perf_library "${EGE_PERF_REVISION}")
+endif()
+
 add_library(ege_perf_record STATIC record.cpp)
 set_target_properties(ege_perf_record PROPERTIES
     CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_definitions(ege_perf_record PRIVATE
     EGE_PERF_CONFIG="$<CONFIG>"
     EGE_PERF_REVISION="${EGE_PERF_REVISION}"
-    EGE_PERF_LIBRARY="${EGE_PERF_REVISION}"
+    EGE_PERF_LIBRARY="${_ege_perf_library}"
     EGE_PERF_BACKEND="${EGE_RESOLVED_BACKEND}"
     EGE_PERF_COMPILER="${CMAKE_CXX_COMPILER_ID}-${CMAKE_CXX_COMPILER_VERSION}"
     EGE_PERF_FLAGS="${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_RELEASE}")
@@ -34,7 +42,7 @@ function(ege_add_benchmark kind)
     set_target_properties(${target} PROPERTIES
         CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../common")
-    target_link_libraries(${target} PRIVATE ege_perf_record xege)
+    target_link_libraries(${target} PRIVATE ege_perf_record ${_ege_perf_target})
     if(WIN32)
         target_compile_definitions(${target} PRIVATE EGE_GRAPH_NO_LIB NOMINMAX SHOW_CONSOLE=1)
     endif()

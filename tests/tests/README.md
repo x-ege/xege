@@ -59,6 +59,10 @@
 
 Ninja Multi-Config 的 Release 枚举到 6 项，Debug 为 0，直接运行 Debug 复制也拒绝发布成绩。macOS 宿主用 `add_subdirectory` 默认只注册自己的测试，C++17 编译、链接和运行通过。
 
+### B2 双版本链接
+
+[独立 SDK 工程](../cmake/README.md#第六批双版本性能链接)通过 25.11 和 #403 的 26.12 Windows x64 交叉链接检查。两包 MinGW 静态库的 SHA-256 分别为 `ce9e6c84724e894d7f697f12ef33645765023a149d192a33f1c6e24036f4ab20`、`6375842e866079d17c53f895083a551c8c043451d4990036416841b8ba6eba78`。这些程序未在 Windows 执行，不能用于判断回退。
+
 ## 验收方式与标准
 
 1. 先用[贴图测试](../unit/putimage/README.md)核对输出。Release 下预热后分批测量，用相同的计时边界和同步方式，图像生成与写盘放在计时区间外。离屏吞吐量与真实窗口帧率分开记录。
