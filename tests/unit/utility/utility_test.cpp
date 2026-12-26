@@ -60,11 +60,25 @@ void testRandomSequences()
     const unsigned int bounds[] = {1, 2, 7, 1000000, std::numeric_limits<unsigned int>::max()};
     for (unsigned int bound : bounds) {
         EGE_CHECK_EQ(ege::randomize(seed), seed);
+        bool varied = false;
         for (std::size_t i = 0; i < integers.size(); ++i) {
             const unsigned int value = ege::random(bound);
+            integers[i] = value;
+            varied = varied || value != integers[0];
             if (!EGE_CHECK(value < bound)) {
                 std::cerr << "random seed=" << seed << " index=" << i << " bound=" << bound
                           << " actual=" << value << '\n';
+            }
+        }
+        if (bound > 1 && !EGE_CHECK(varied)) {
+            std::cerr << "random seed=" << seed << " count=" << integers.size() << " bound=" << bound
+                      << " expected=at least two distinct values actual=all values equal " << integers[0] << '\n';
+        }
+        EGE_CHECK_EQ(ege::randomize(seed), seed);
+        for (std::size_t i = 0; i < integers.size(); ++i) {
+            if (!EGE_CHECK_EQ(ege::random(bound), integers[i])) {
+                std::cerr << "random replay seed=" << seed << " index=" << i << " bound=" << bound << '\n';
+                break;
             }
         }
     }
