@@ -1,6 +1,7 @@
 #include "test_support.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <cstring>
 
 namespace {
@@ -119,11 +120,153 @@ void testStretch()
     }
 }
 
+void testTransparentColor()
+{
+    const ege::color_t key = EGEARGB(173, 17, 34, 51);
+    const ege::color_t pixels[3][4] = {
+        {EGEARGB(0, 17, 34, 51), EGERGB(255, 0, 0), EGEARGB(128, 17, 34, 51), EGERGB(0, 255, 0)},
+        {EGERGB(0, 0, 255), EGERGB(17, 34, 51), EGERGB(255, 255, 0), EGERGB(17, 34, 51)},
+        {EGEARGB(128, 17, 34, 51), EGERGB(255, 0, 255), EGEARGB(0, 17, 34, 51), EGERGB(0, 255, 255)}
+    };
+    ege_test::Image source(4, 3);
+    ege_test::Image target(8, 6);
+    ege::color_t expected[6][8];
+    for (int y = 0; y < 6; ++y) {
+        for (int x = 0; x < 8; ++x) {
+            expected[y][x] = EGERGB(7 + x, 11 + y, 19);
+        }
+    }
+    if (!writePixels(source.value, pixels) || !writePixels(target.value, expected)) {
+        return;
+    }
+    if (!EGE_CHECK_EQ(ege::putimage_transparent(target.value, source.value, 2, 1, key), ege::grOk)) {
+        return;
+    }
+    for (int y = 0; y < 3; ++y) {
+        for (int x = 0; x < 4; ++x) {
+            if ((x + y) % 2 == 1) {
+                expected[y + 1][x + 2] = pixels[y][x];
+            }
+        }
+    }
+    ege_test::checkPixels("transparent hit/miss", target.value, expected);
+    ege_test::checkPixels("transparent source", source.value, pixels);
+}
+
+template <std::size_t Height, std::size_t Width>
+const ege::color_t* checkOutside(const char* sample, ege::PCIMAGE image,
+                                 const ege::color_t (&before)[Height][Width],
+                                 int left, int top, int lastX, int lastY)
+{
+    if (!EGE_CHECK(image != nullptr) ||
+        !EGE_CHECK_EQ(ege::getwidth(image), static_cast<int>(Width)) ||
+        !EGE_CHECK_EQ(ege::getheight(image), static_cast<int>(Height))) {
+        return nullptr;
+    }
+    const ege::color_t* buffer = ege::getbuffer(image);
+    if (!EGE_CHECK(buffer != nullptr)) {
+        return nullptr;
+    }
+    int differences = 0;
+    for (std::size_t y = 0; y < Height; ++y) {
+        for (std::size_t x = 0; x < Width; ++x) {
+            if (static_cast<int>(x) >= left && static_cast<int>(x) <= lastX &&
+                static_cast<int>(y) >= top && static_cast<int>(y) <= lastY) {
+                continue;
+            }
+            if (buffer[y * Width + x] == before[y][x]) {
+                continue;
+            }
+            ++differences;
+            if (differences == 1) {
+                std::cerr << sample << " outside at (" << x << ',' << y << ") expected=0x"
+                          << std::hex << before[y][x] << " actual=0x" << buffer[y * Width + x]
+                          << std::dec << '\n';
+            }
+        }
+    }
+    EGE_CHECK_EQ(differences, 0);
+    return buffer;
+}
+
+void testAlphaFormats()
+{
+    const struct { const char* name; ege::color_type type; ege::color_t red; } formats[] = {
+        {"RGB32", ege::COLORTYPE_RGB32, 0x00ff0000U},
+        {"ARGB32", ege::COLORTYPE_ARGB32, 0x80ff0000U},
+        {"PRGB32", ege::COLORTYPE_PRGB32, 0x80800000U}
+    };
+    const struct { int factor, halfRed; } samples[] = {
+        {0, 0}, {1, 1}, {127, 64}, {128, 64}, {254, 127}, {255, 128}
+    };
+    ege_test::Image source(2, 2);
+    ege_test::Image target(6, 6);
+    ege::color_t before[6][6];
+    for (auto& row : before) {
+        std::fill(row, row + 6, EGERGB(0, 0, 255));
+    }
+    for (const auto& format : formats) {
+        const ege::color_t pixels[2][2] = {{format.red, format.red}, {format.red, format.red}};
+        if (!writePixels(source.value, pixels)) {
+            return;
+        }
+        for (const auto& sample : samples) {
+            for (int scaled = 0; scaled <= 1; ++scaled) {
+                if (!writePixels(target.value, before)) {
+                    return;
+                }
+                const int position = scaled ? 1 : 2, width = scaled ? 4 : 2;
+                const int result = scaled
+                    ? ege::putimage_alphablend(target.value, source.value, position, position, width, width,
+                                              static_cast<unsigned char>(sample.factor), 0, 0, 2, 2, false, format.type)
+                    : ege::putimage_alphablend(target.value, source.value, position, position,
+                                              static_cast<unsigned char>(sample.factor), format.type);
+                ege_test::checkPixels("alpha source", source.value, pixels);
+                if (!EGE_CHECK_EQ(result, ege::grOk)) {
+                    continue;
+                }
+                if (sample.factor == 0) {
+                    ege_test::checkPixels("alpha factor zero", target.value, before);
+                    continue;
+                }
+                const ege::color_t* buffer = checkOutside(format.name, target.value, before,
+                    position, position, position + width - 1, position + width - 1);
+                if (!buffer) {
+                    return;
+                }
+                const int red = format.type == ege::COLORTYPE_RGB32 ? sample.factor : sample.halfRed;
+                const int expected[] = {red, 0, 255 - red};
+                const unsigned int shifts[] = {16, 8, 0};
+#ifdef _WIN32
+                // System AlphaBlend and GDI+ may round a channel differently.
+                const int tolerance = scaled || format.type == ege::COLORTYPE_PRGB32 ? 1 : 0;
+#else
+                const int tolerance = 0;
+#endif
+                for (int y = position; y < position + width; ++y) {
+                    for (int x = position; x < position + width; ++x) {
+                        for (int channel = 0; channel < 3; ++channel) {
+                            const int actual = (buffer[y * 6 + x] >> shifts[channel]) & 255;
+                            if (!EGE_CHECK(std::abs(actual - expected[channel]) <= tolerance)) {
+                                std::cerr << format.name << " factor=" << sample.factor << " scaled=" << scaled
+                                          << " at (" << x << ',' << y << ") RGB channel=" << channel
+                                          << " expected=" << expected[channel] << " actual=" << actual << '\n';
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 } // namespace
 
 int main()
 {
     testCopyAndClipping();
     testStretch();
+    testTransparentColor();
+    testAlphaFormats();
     return ege_test::finish("api.putimage");
 }

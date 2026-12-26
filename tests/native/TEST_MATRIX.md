@@ -17,7 +17,7 @@ exercised only on backends that reject the dimensions before allocation.
 [`api.primitives`](../unit/primitives/README.md) checks lines, rectangles,
 circles, ellipses, polygons, pen and fill changes, clipping and XOR redraws.
 [`api.putimage`](../unit/putimage/README.md) checks full and partial copies,
-clipping, integer scaling and source preservation.
+clipping, integer scaling, color keys, three source alpha formats and source preservation.
 [`unit.utility`](../unit/utility/README.md) covers
 random sequences, vector math, compression and code page selection. The
 separate `internal.utility` executable tests private encoding helpers.

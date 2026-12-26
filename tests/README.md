@@ -44,7 +44,7 @@ ctest -C Release -j 4 -L '^(unit|api|internal)$' --output-on-failure
 | [`api.pixel`](unit/pixel/README.md) | 离屏像素读写和视口 |
 | [`api.image`](unit/image/README.md) | 创建、调整尺寸、子图复制与释放 |
 | [`api.primitives`](unit/primitives/README.md) | 线段、矩形、圆、椭圆、多边形、画笔、填充、裁剪与异或 |
-| [`api.putimage`](unit/putimage/README.md) | 整图和局部复制、交集裁剪与整数缩放 |
+| [`api.putimage`](unit/putimage/README.md) | 整图和局部复制、交集裁剪、整数缩放、透明色与 Alpha 混合 |
 | [`unit.utility`](unit/utility/README.md) | 随机数、向量、压缩与代码页 |
 | [`internal.utility`](unit/utility/README.md) | 内部编码转换，单独使用 `-L '^internal$'` 运行 |
 
