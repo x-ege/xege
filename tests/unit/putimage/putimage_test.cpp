@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cstdlib>
-#include <cstring>
 #include <initializer_list>
 
 namespace {
@@ -10,21 +9,7 @@ namespace {
 const ege::color_t background = EGERGB(7, 11, 19);
 const float halfPi = 1.5707963267948966f;
 
-template <std::size_t Height, std::size_t Width>
-bool writePixels(ege::PIMAGE image, const ege::color_t (&pixels)[Height][Width])
-{
-    if (!EGE_CHECK(image != nullptr) ||
-        !EGE_CHECK_EQ(ege::getwidth(image), static_cast<int>(Width)) ||
-        !EGE_CHECK_EQ(ege::getheight(image), static_cast<int>(Height))) {
-        return false;
-    }
-    ege::color_t* buffer = ege::getbuffer(image);
-    if (!EGE_CHECK(buffer != nullptr)) {
-        return false;
-    }
-    std::memcpy(buffer, pixels, sizeof pixels);
-    return true;
-}
+using ege_test::writePixels;
 
 void testCopyAndClipping()
 {

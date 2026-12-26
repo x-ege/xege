@@ -3,6 +3,7 @@
 #include <graphics.h>
 
 #include <cstddef>
+#include <cstring>
 #include <iostream>
 
 namespace ege {
@@ -65,6 +66,22 @@ inline bool checkViewport(const char* input, PCIMAGE image, int left, int top, i
               << b << ") clip=" << enabled << '\n';
     ++failures();
     return false;
+}
+
+template <std::size_t Height, std::size_t Width>
+bool writePixels(ege::PIMAGE image, const ege::color_t (&pixels)[Height][Width])
+{
+    if (!EGE_CHECK(image != nullptr) ||
+        !EGE_CHECK_EQ(ege::getwidth(image), static_cast<int>(Width)) ||
+        !EGE_CHECK_EQ(ege::getheight(image), static_cast<int>(Height))) {
+        return false;
+    }
+    ege::color_t* buffer = ege::getbuffer(image);
+    if (!EGE_CHECK(buffer != nullptr)) {
+        return false;
+    }
+    std::memcpy(buffer, pixels, sizeof pixels);
+    return true;
 }
 
 template <std::size_t Height, std::size_t Width>

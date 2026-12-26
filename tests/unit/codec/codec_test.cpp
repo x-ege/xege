@@ -1,5 +1,12 @@
 #include "test_support.h"
 
+#include <cerrno>
+#include <cstdio>
+#include <cstdint>
+#include <fstream>
+#include <iterator>
+#include <vector>
+
 namespace {
 
 const ege::color_t alphaPixels[1][3] = {
@@ -111,11 +118,120 @@ void testScaledLoad()
     }
 }
 
+bool removeOutput(const char* path)
+{
+    if (std::remove(path) == 0 || errno == ENOENT) {
+        return true;
+    }
+    EGE_CHECK(false);
+    std::cerr << "cannot remove prior output=" << path << " errno=" << errno << '\n';
+    return false;
+}
+
+void testAlphaPngRoundTrip()
+{
+    ege_test::Image source(3, 1);
+    ege_test::Image decoded(1, 1);
+    const char* output = "codec-alpha-roundtrip.png";
+    if (!ege_test::writePixels(source.value, alphaPixels) || !removeOutput(output)) {
+        return;
+    }
+    const int saved = ege::savepng(source.value, output, true);
+    if (!EGE_CHECK_EQ(saved, ege::grOk)) {
+        std::cerr << "savepng output=" << output << " withAlphaChannel=true\n";
+        return;
+    }
+    ege_test::checkPixels("PNG source after saving with Alpha", source.value, alphaPixels);
+    if (load(decoded.value, output)) {
+        ege_test::checkPixels("PNG round trip withAlphaChannel=true", decoded.value, alphaPixels);
+    }
+}
+
+std::uint32_t littleEndian(const std::vector<unsigned char>& bytes, std::size_t offset, int count)
+{
+    std::uint32_t result = 0;
+    for (int index = 0; index < count; ++index) {
+        result |= static_cast<std::uint32_t>(bytes[offset + index]) << (8 * index);
+    }
+    return result;
+}
+
+void checkBmpFile(const char* path)
+{
+    std::ifstream input(path, std::ios::binary);
+    if (!EGE_CHECK(input.is_open())) {
+        std::cerr << "cannot read BMP output=" << path << '\n';
+        return;
+    }
+    const std::vector<unsigned char> bytes((std::istreambuf_iterator<char>(input)),
+                                          std::istreambuf_iterator<char>());
+    if (!EGE_CHECK(!input.bad()) || !EGE_CHECK(bytes.size() >= 54)) {
+        std::cerr << path << " BMP header bytes=" << bytes.size() << '\n';
+        return;
+    }
+    EGE_CHECK_EQ(littleEndian(bytes, 0, 2), 0x4d42U);
+    EGE_CHECK_EQ(littleEndian(bytes, 2, 4), bytes.size());
+    const std::size_t pixelOffset = littleEndian(bytes, 10, 4);
+    const std::size_t headerSize = littleEndian(bytes, 14, 4);
+    if (!EGE_CHECK(headerSize >= 40) || !EGE_CHECK(headerSize <= bytes.size() - 14)) {
+        std::cerr << path << " DIB header size=" << headerSize << " file size=" << bytes.size() << '\n';
+        return;
+    }
+    EGE_CHECK_EQ(littleEndian(bytes, 18, 4), 3U);
+    EGE_CHECK_EQ(littleEndian(bytes, 22, 4), 2U);
+    EGE_CHECK_EQ(littleEndian(bytes, 26, 2), 1U);
+    EGE_CHECK_EQ(littleEndian(bytes, 28, 2), 24U);
+    EGE_CHECK_EQ(littleEndian(bytes, 30, 4), 0U);
+    const std::uint32_t imageSize = littleEndian(bytes, 34, 4);
+    if (!EGE_CHECK(imageSize == 0 || imageSize == 24)) {
+        std::cerr << path << " BI_RGB image size expected=0 or 24 actual=" << imageSize << '\n';
+    }
+    if (!EGE_CHECK(pixelOffset >= 14 + headerSize) || !EGE_CHECK(pixelOffset <= bytes.size()) ||
+        !EGE_CHECK(bytes.size() - pixelOffset >= 24)) {
+        std::cerr << path << " BMP pixel offset=" << pixelOffset << " file size=" << bytes.size() << '\n';
+        return;
+    }
+    const unsigned char rows[2][9] = {
+        {0, 255, 255, 255, 0, 255, 255, 255, 0},
+        {0, 0, 255, 0, 255, 0, 255, 0, 0}
+    };
+    for (int row = 0; row < 2; ++row) {
+        for (int byte = 0; byte < 9; ++byte) {
+            if (!EGE_CHECK_EQ(static_cast<unsigned int>(bytes[pixelOffset + row * 12 + byte]),
+                              static_cast<unsigned int>(rows[row][byte]))) {
+                std::cerr << path << " stored bottom-up row=" << row << " BGR byte=" << byte << '\n';
+            }
+        }
+    }
+}
+
+void testOddBmpRoundTrip()
+{
+    ege_test::Image source(3, 2);
+    ege_test::Image decoded(1, 1);
+    const char* output = "codec-odd-roundtrip.bmp";
+    if (!ege_test::writePixels(source.value, bmpPixels) || !removeOutput(output)) {
+        return;
+    }
+    const int saved = ege::savebmp(source.value, output, false);
+    if (!EGE_CHECK_EQ(saved, ege::grOk)) {
+        std::cerr << "savebmp output=" << output << " withAlphaChannel=false\n";
+        return;
+    }
+    checkBmpFile(output);
+    ege_test::checkPixels("BMP source after saving without Alpha", source.value, bmpPixels, 0x00ffffffU);
+    if (load(decoded.value, output)) {
+        ege_test::checkPixels("24-bit odd-width BMP round trip", decoded.value, bmpPixels, 0x00ffffffU);
+    }
+}
+
 } // namespace
 
 int main()
 {
     testIndependentDecoding();
     testScaledLoad();
+    testAlphaPngRoundTrip();
+    testOddBmpRoundTrip();
     return ege_test::finish("api.codec");
 }

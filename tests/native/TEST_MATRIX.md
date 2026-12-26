@@ -20,7 +20,8 @@ circles, ellipses, polygons, pen and fill changes, clipping and XOR redraws.
 clipping, integer scaling, rotation, color keys, three source alpha formats
 and source preservation.
 [`api.codec`](../unit/codec/README.md) decodes independent PNG, BMP, GIF and
-JPEG fixtures and checks requested dimensions and scaled pixels.
+JPEG fixtures, checks requested dimensions and scaled pixels, and verifies
+alpha PNG and odd-width BMP output, including BMP row layout.
 [`unit.utility`](../unit/utility/README.md) covers
 random sequences, vector math, compression and code page selection. The
 separate `internal.utility` executable tests private encoding helpers.
