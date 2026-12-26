@@ -26,6 +26,7 @@
 - [x] 复核第四批 macOS 和 Linux 的 16 项必测执行记录，以及 Windows 的 13 项必测注册。用 ASan、UBSan 检查 macOS 的 9 项相关离屏用例。
 - [x] 复核第五批两平台各 23 项必测执行与 Windows 的 20 项注册，检查新增 7 项的 ASan、UBSan 结果和多配置候选图隔离。
 - [x] 确认[第六阶段四个模块](../spec/capability-map.md)的范围和依赖，区分 CI 正确性验收与独立性能测量。
+- [x] 起草 [CI 验收规格](../spec/SPEC-ci-acceptance.md)，列出同一提交的必测要求和失败产物下载证据。
 - [ ] 核对同一版本的 Windows、macOS、Linux CI 运行记录，确认必测用例通过并验证失败产物可下载。
 - [ ] **P1** 用分支覆盖率和动态检查找出遗漏的错误路径。
 - [ ] **P2** 对资源分配和文件读写引入可重复的故障测试。
@@ -166,6 +167,9 @@
 
 ## [性能专项](tests/README.md)
 
+- [x] 起草[离屏规格](../spec/SPEC-offscreen-benchmark.md)，明确整图复制、Alpha 样本和计时范围。
+- [x] 起草[窗口规格](../spec/SPEC-window-benchmark.md)，区分应用提交速率和实测显示帧率。
+- [x] 起草[基线规格](../spec/SPEC-performance-baseline.md)，列出同机比较条件、归档要求与回退复核方式。
 - [ ] 在三平台测量 1080p 和 4K 贴图、Alpha 混合与窗口刷新。
 - [ ] Windows 同机对比 `v25.11`，macOS 和 Linux 建立原生基线并排查回退。
 - [ ] **P1** 补充图元、文字和解码基准，跟踪同一环境下的变化。
