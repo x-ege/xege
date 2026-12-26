@@ -3,7 +3,6 @@
 #include <graphics.h>
 
 #include <cstddef>
-#include <cstdlib>
 #include <iostream>
 
 namespace ege {
@@ -91,16 +90,6 @@ void checkPixels(const char* input, PCIMAGE image, const color_t (&expected)[Hei
         std::cerr << " differing pixels=" << differences << '\n';
         ++failures();
     }
-}
-
-inline bool runKnownIssues(const char* sample)
-{
-    const char* enabled = std::getenv("EGE_TEST_KNOWN_ISSUES");
-    if (enabled && enabled[0] == '1' && enabled[1] == '\0') {
-        return true;
-    }
-    std::cerr << "Additional reproducer: " << sample << " (set EGE_TEST_KNOWN_ISSUES=1)\n";
-    return false;
 }
 
 inline int finish(const char* suite)

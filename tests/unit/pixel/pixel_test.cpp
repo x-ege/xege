@@ -20,7 +20,7 @@ void checkViewport(ege::PCIMAGE image, int start, int end, bool clip)
     EGE_CHECK_EQ(enabled, static_cast<int>(clip));
 }
 
-void testViewport(bool clip, bool allEdges)
+void testViewport(bool clip)
 {
     ege_test::Image single(8, 8);
     ege_test::Image batch(8, 8);
@@ -49,14 +49,11 @@ void testViewport(bool clip, bool allEdges)
         4, 0, 3,
         0, 4, 4
     };
-    // shortcut: exercise all four edges by default once both write paths honor clip.
-    const int singleCount = allEdges ? 6 : 2;
-    const int batchCount = clip || allEdges ? 6 : 2;
-    for (int i = 0; i < singleCount; ++i) {
+    for (int i = 0; i < 6; ++i) {
         const int* p = points + 3 * i;
         ege::putpixel(p[0], p[1], static_cast<ege::color_t>(p[2]), single.value);
     }
-    ege::putpixels(batchCount, points, batch.value);
+    ege::putpixels(6, points, batch.value);
 
     ege::color_t expected[8][8];
     for (auto& row : expected) {
@@ -64,7 +61,7 @@ void testViewport(bool clip, bool allEdges)
     }
     expected[2][2] = red;
     expected[5][5] = blue;
-    if (!clip && allEdges) {
+    if (!clip) {
         expected[2][1] = 1;
         expected[1][2] = 2;
         expected[2][6] = 3;
@@ -132,8 +129,7 @@ void testBufferAndPhysicalCoordinates()
 int main()
 {
     testBufferAndPhysicalCoordinates();
-    const bool allEdges = ege_test::runKnownIssues("viewport clipping on all four edges");
-    testViewport(true, allEdges);
-    testViewport(false, allEdges);
+    testViewport(true);
+    testViewport(false);
     return ege_test::finish("api.pixel");
 }

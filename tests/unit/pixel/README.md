@@ -4,10 +4,10 @@
 
 ## 开发记录
 
-[`api.pixel`](pixel_test.cpp) 使用 `graphics.h` 和[公共断言](../../common/test_support.h)。在构建目录按名称运行 `ctest -C Release -R '^api\.pixel$' --output-on-failure`。常规样本覆盖以下读写路径。
+[`api.pixel`](pixel_test.cpp) 使用 `graphics.h` 和[公共断言](../../common/test_support.h)。在构建目录按名称运行 `ctest -C Release -R '^api\.pixel$' --output-on-failure`。
 
 - `7×5` 画布上，直接修改缓冲区首尾元素并通过 `getpixel` 回读，再从另外两角反向验证行跨度。视口原点改为 `(2,1)` 后，逻辑点 `(1,2)` 对应物理点 `(3,3)`。`getpixel_f`、`putpixel_f` 和 `putpixels_f` 只传画布内物理坐标。
-- `8×8` 画布上，开启裁剪时核对批量六点和单点两个内角。切换到关闭裁剪时，检查视口参数和两种写法的内角映射。每次都比较全部 64 个像素。
+- `8×8` 画布上，先开启再关闭裁剪，分别用单点和批量写入同一组六点，核对视口参数和读回值。每次都比较全部 64 个像素。
 - 两张画布恢复全图视口后清空，单点与批量分别写入 `(0,0)` 和 `(7,7)`，对照新期望逐点检查。清空隔离了前一组差异，能单独判断重置是否正确。
 
 ## 实现方案
@@ -26,18 +26,14 @@
 
 ## 已复现的差异
 
-在构建目录执行下列命令，把两个接口在两种状态下的输入都扩展到六点。关闭裁剪时只修改 `clip` 参数，六点都在画布内。以下结果来自 macOS arm64 上的 Core Graphics Debug、Release 和独立链接的 Cairo 探针。
-
-```sh
-cmake -E env EGE_TEST_KNOWN_ISSUES=1 ctest -C Release -R '^api\.pixel$' --output-on-failure
-```
+两种状态都在默认用例中运行，六点均在画布内。以下结果来自 macOS arm64 上的 Core Graphics Debug、Release 和本机独立链接的 Cairo 探针。
 
 | 裁剪 | 预期写入点数 | `putpixel` 实测 | `putpixels` 实测 |
 | --- | --- | --- | --- |
 | 开启 | 2 | 4，多写了左侧 `(1, 2)` 和上方 `(2, 1)` | 2 |
 | 关闭 | 6 | 4，遗漏右侧和下方 | 2，遗漏视口外四点 |
 
-[单点路径](../../../src/egegapi.cpp#L116)平移后只检查画布零点和视口右下界。[批量路径](../../../src/egegapi.cpp#L130)始终按视口宽高裁剪。两者都没有按裁剪标志切换检查范围。复现命令保留正确预期并返回失败，修复后应将这组输入移入默认检查。
+[单点路径](../../../src/egegapi.cpp#L116)平移后只检查画布零点和视口右下界。[批量路径](../../../src/egegapi.cpp#L130)始终按视口宽高裁剪。两者都没有按裁剪标志切换检查范围。
 
 ## 验收
 
@@ -45,4 +41,4 @@ cmake -E env EGE_TEST_KNOWN_ISSUES=1 ctest -C Release -R '^api\.pixel$' --output
 - 在奇数宽画布上用 `getbuffer` 改写首末行，再由 `getpixel` 读取。反向操作也须相等。`_f` 接口只使用画布内物理坐标。
 - 复用[光栅契约](../../native/ege_raster_image_contract_test.cpp)和[全局画布测试](../../native/ege_api_smoke.cpp)的样本。公共用例按 `pixel` 筛选，三平台逐点精确相等。失败报告同时给出视口、逻辑坐标和物理坐标。
 
-macOS arm64 上 Debug、Release 的 `pixel` 标签各 5 项通过。严格 C++11 运行常规样本通过。临时改错物理点 `(5,5)` 后，日志定位到逻辑点 `(3,3)` 并报告每张图差 1 点。Windows 和 Linux 仍须实跑。
+macOS arm64 上 Debug、Release 的 `pixel` 标签各 5 项，4 项通过，`api.pixel` 在上表的三种差异处失败。缓冲区、物理坐标和恢复全图视口的断言均通过。临时改错物理点 `(5,5)` 后，日志定位到逻辑点 `(3,3)`。Windows 和 Linux 仍须实跑。

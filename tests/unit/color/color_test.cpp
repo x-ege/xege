@@ -88,6 +88,7 @@ void testHslAndHsv()
         {"black", EGERGB(0, 0, 0), 0.0f, 0.0f, 0.0f, 0.0f},
         {"white", EGERGB(255, 255, 255), 0.0f, 0.0f, 1.0f, 1.0f},
         {"gray64", EGERGB(64, 64, 64), 0.0f, 0.0f, 64.0f / 255.0f, 64.0f / 255.0f},
+        {"gray128", EGEGRAY(128), 0.0f, 0.0f, 128.0f / 255.0f, 128.0f / 255.0f},
         {"gray192", EGERGB(192, 192, 192), 0.0f, 0.0f, 192.0f / 255.0f, 192.0f / 255.0f}
     };
     for (const auto& sample : samples) {
@@ -119,12 +120,6 @@ void testHslAndHsv()
     }
     EGE_CHECK_EQ(ege::hsl2rgb(360.0f, 1.0f, 0.5f), 0xffff0000U);
     EGE_CHECK_EQ(ege::hsv2rgb(360.0f, 1.0f, 1.0f), 0xffff0000U);
-    if (ege_test::runKnownIssues("rgb2hsl(gray128)")) {
-        float h, s, l;
-        ege::rgb2hsl(EGEGRAY(128), &h, &s, &l);
-        checkNear("gray128", "HSL S", s, 0.0f, 0.001f);
-        checkNear("gray128", "HSL L", l, 128.0f / 255.0f, 0.001f);
-    }
 }
 
 ege::color_t scaledColor(ege::color_t color, int factor)
