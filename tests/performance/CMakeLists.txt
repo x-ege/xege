@@ -27,3 +27,27 @@ add_executable(ege_performance_record_check EXCLUDE_FROM_ALL record_test.cpp)
 set_target_properties(ege_performance_record_check PROPERTIES
     CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_link_libraries(ege_performance_record_check PRIVATE ege_perf_record)
+
+function(ege_add_benchmark kind)
+    set(target ege_${kind}_benchmark)
+    add_executable(${target} ${kind}_benchmark.cpp)
+    set_target_properties(${target} PROPERTIES
+        CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../common")
+    target_link_libraries(${target} PRIVATE ege_perf_record xege)
+    if(WIN32)
+        target_compile_definitions(${target} PRIVATE EGE_GRAPH_NO_LIB NOMINMAX SHOW_CONSOLE=1)
+    endif()
+endfunction()
+
+function(ege_register_benchmark kind name)
+    add_test(NAME performance.${name} COMMAND ege_${kind}_benchmark ${ARGN}
+        CONFIGURATIONS Release WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+    set_tests_properties(performance.${name} PROPERTIES
+        LABELS "performance;${kind}" RUN_SERIAL TRUE TIMEOUT 120)
+endfunction()
+
+ege_add_benchmark(offscreen)
+foreach(size IN ITEMS 1080p 4k)
+    ege_register_benchmark(offscreen copy.${size} copy ${size})
+endforeach()

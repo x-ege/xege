@@ -1,4 +1,5 @@
 #include "test_support.h"
+#include "copy_sample.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -13,11 +14,7 @@ using ege_test::writePixels;
 
 void testCopyAndClipping()
 {
-    const ege::color_t pixels[3][4] = {
-        {EGERGB(255, 0, 0), EGERGB(31, 47, 63), EGERGB(71, 83, 97), EGERGB(0, 255, 0)},
-        {EGERGB(103, 109, 127), EGERGB(255, 255, 255), EGERGB(131, 149, 157), EGERGB(163, 173, 181)},
-        {EGERGB(0, 0, 255), EGERGB(191, 199, 211), EGERGB(223, 227, 239), EGERGB(255, 255, 0)}
-    };
+    const auto& pixels = ege_test::copyPixels;
     ege_test::Image source(4, 3);
     ege_test::Image target(8, 6);
     if (!writePixels(source.value, pixels)) {

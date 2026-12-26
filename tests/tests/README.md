@@ -29,6 +29,12 @@
 
 每个进程以启动本轮写入的时间和 PID 生成文件名。在构建目录运行 CTest，输出到 `performance/Release/`，完整文件以硬链接发布，需支持硬链接的本地文件系统。残留 `.part` 文件不参与比较。默认使用主机名，可设 `EGE_PERF_MACHINE` 使用稳定的机器代号。切换提交后重新配置。无 Git 元数据的源码包用 `-DEGE_PERF_REVISION=<完整提交 SHA>` 写明来源，未标版本时只用于本地诊断。
 
+### O1 整图复制
+
+[离屏程序](../performance/offscreen_benchmark.cpp)平铺与 `api.putimage` 共用的 [4×3 样本](../unit/putimage/copy_sample.h)。每次恢复目标底色，计时只包含 `putimage(..., SRCCOPY)`。计时前和每批后逐点核对源图与目标图。
+
+2026-12-26，macOS arm64、AppleClang 17、C++17 Release 两档均生成 7 批有效记录。隔离副本把首像素期望改为 `0xffff0001`，实测 `0xffff0000`，程序报告 (0,0) 并失败，未发布 CSV。抽取样本前后原测试均保留 19 处旋转断言失败，未新增复制差异。
+
 ## 验收方式与标准
 
 1. 先用[贴图测试](../unit/putimage/README.md)核对输出。Release 下预热后分批测量，用相同的计时边界和同步方式，图像生成与写盘放在计时区间外。离屏吞吐量与真实窗口帧率分开记录。
