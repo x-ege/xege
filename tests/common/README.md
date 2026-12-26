@@ -70,6 +70,12 @@ python3 -B tests/common/test_check_ctest.py
 2026-12-26，对开发起点 `82cb1d633f5165546be051a59e56f33ac1862885` 执行 `gh run list --commit`，x-ege/xege 和 yixy-only/xege 均无匹配。C2 仍须按最终候选 SHA 复核。
 完整分页查询两仓库返回的 161、18 个产物，均无 `xege-tests-*`。历史提交 `f0dd493b1dfab1ef5c2a2d22111b05dccd3971bc` 的 [Windows](https://github.com/x-ege/xege/actions/runs/51891273654)、[macOS](https://github.com/x-ege/xege/actions/runs/51891273681)、[Linux](https://github.com/x-ege/xege/actions/runs/51891273751) 失败运行均为 attempt 1、产物数 0，且该 SHA 的公共上传 action 路径返回 404。尚无相同上传规则的可下载样本，C3 待验。
 
+### 第六阶段本地回归
+
+2026-12-26，基准代码提交 `7781314`，C++17 Release，排除性能与可见窗口。macOS arm64 通过 30/37，Debian 12 arm64 虚拟机通过 24/33，均无跳过。两份 JUnit 的 23 个必测名均恰好出现一次。与[第五批](../README.md#第五批验收记录)相比，两平台失败用例和断言失败数未变。macOS 的 7 项失败除贴图源码行号外输出一致，Debian 的 `integration.music` 仍缺 `CreateMiniaudioMusicBackend`。报告检查仍拒绝失败记录。
+
+按完整提交 `7781314098dcc92bee3796ad5f90fc7d4a890054` 复查上述两个仓库，均无托管运行，重新枚举的 179 个产物中仍无 `xege-tests-*`。C2、C3 保持待验。
+
 ## 验收
 
 按[当前说明](../README.md)构建。在构建目录中执行以下命令。

@@ -8,7 +8,7 @@
 
 ## 命令、目录与风格
 
-以下从仓库根目录在真实桌面运行。`EGE_ENABLE_PERFORMANCE_TESTS`、基准目标和用例是拟新增接口。性能开关默认关闭，窗口沿用现有独立开关。
+以下从仓库根目录在真实桌面运行。`EGE_ENABLE_PERFORMANCE_TESTS` 默认关闭，窗口沿用现有独立开关。
 
 ```sh
 cmake -S . -B build/perf-window -DCMAKE_BUILD_TYPE=Release \
@@ -20,7 +20,7 @@ cmake -E chdir build/perf-window ctest -C Release -L '^window$' \
   -R '^performance\.window\.(1080p|4k)$' -j 1 --timeout 120 --output-on-failure -V
 ```
 
-程序与 CTest 注册拟放在 `tests/performance/`。沿用四空格、函数左花括号换行和[窗口契约测试](../tests/native/ege_window_resize_contract.cpp)的公开刷新入口。
+[窗口程序](../tests/performance/window_benchmark.cpp)与 [CTest 注册](../tests/performance/CMakeLists.txt)位于 `tests/performance/`。沿用四空格、函数左花括号换行和[窗口契约测试](../tests/native/ege_window_resize_contract.cpp)的公开刷新入口。
 
 ```cpp
 ege::flushwindow();

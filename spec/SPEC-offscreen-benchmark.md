@@ -8,7 +8,7 @@
 
 ## 命令、目录与风格
 
-以下从仓库根目录执行。`EGE_ENABLE_PERFORMANCE_TESTS`、基准目标和用例为拟新增接口。性能开关默认关闭，关闭时保留原有 Windows 测试。
+以下从仓库根目录执行。`EGE_ENABLE_PERFORMANCE_TESTS` 默认关闭，关闭时保留原有 Windows 测试。
 
 ```sh
 cmake -S . -B build/perf-offscreen -DCMAKE_BUILD_TYPE=Release \
@@ -20,7 +20,7 @@ cmake -E chdir build/perf-offscreen ctest -C Release -L '^offscreen$' \
   -R '^performance\.(copy|alpha)\.(1080p|4k)$' -j 1 --timeout 120 --output-on-failure -V
 ```
 
-程序与 CTest 注册拟放在 `tests/performance/`，复用[公共图像对象与断言](../tests/common/test_support.h)。沿用四空格、局部变量小驼峰和 [`api.putimage` 的显式目标调用](../tests/unit/putimage/putimage_test.cpp)。
+[离屏程序](../tests/performance/offscreen_benchmark.cpp)复用[公共图像对象与断言](../tests/common/test_support.h)，四个场景统一在 [CMake](../tests/performance/CMakeLists.txt) 注册。沿用四空格、局部变量小驼峰和 [`api.putimage` 的显式目标调用](../tests/unit/putimage/putimage_test.cpp)。
 
 ```cpp
 ege::putimage(target.value, sample.x, sample.y, source.value, SRCCOPY);

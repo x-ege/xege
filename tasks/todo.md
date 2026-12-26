@@ -119,7 +119,7 @@
 
 ## 验证入口
 
-以下命令从仓库根目录运行。新增目标与脚本只在对应任务实现后执行。不同配置、版本和复测轮次分开保留，命令退出码、注册数和运行数一起核对。
+以下命令从仓库根目录运行。不同配置、版本和复测轮次分开保留，命令退出码、注册数和运行数一起核对。
 
 ### 托管证据
 
@@ -164,7 +164,7 @@ cmake -E chdir "$BUILD_DIR" ctest -C Release -N -LE '^performance$'
 
 ### 双版本链接复核
 
-以下为 Windows 上拟接入的显式 SDK 模式，在 Git Bash 中对两版各执行一次。`SDK_ROOT` 指向已核对版本的解压目录，`SDK_LIBRARY` 取包内相对路径。`BUILD_DIR` 分别使用 `build/candidate` 和 `build/v25.11`。B2 只核对构建来源，N1 再执行实机复核。
+以下为 Windows 上的显式 SDK 模式，在 Git Bash 中对两版各执行一次。`SDK_ROOT` 指向已核对版本的解压目录，`SDK_LIBRARY` 取包内相对路径。`BUILD_DIR` 分别使用 `build/candidate` 和 `build/v25.11`。B2 只核对构建来源，N1 再执行实机复核。
 
 ```sh
 cmake -S tests/cmake/sdk -B "$BUILD_DIR" -G "Visual Studio 17 2022" -A x64 \

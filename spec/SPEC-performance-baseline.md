@@ -8,14 +8,14 @@
 
 ## 命令、目录与风格
 
-从仓库根目录核对源码版本。下列 Python 入口拟新增在 `tests/performance/`。示例用当前机器的两个测量目录生成摘要，最后一条使用同机另行采集的 Windows 旧版数据，目录中每个场景只选定一轮。
+从仓库根目录核对源码版本。运行[自测](../tests/performance/test_summary.py)，再用[汇总程序](../tests/performance/summary.py)读取同一台机器的测量目录。每个场景只选定一轮，窗口全部跳过时只传离屏目录。最后一条使用按[双版本命令](../tasks/todo.md#双版本链接复核)分别构建并在 Windows 同机采集的两套 SDK 数据。
 
 ```sh
 git rev-parse --verify HEAD
 git rev-parse --verify 'v25.11^{commit}'
 python3 -B tests/performance/test_summary.py
 python3 -B tests/performance/summary.py build/perf-offscreen/performance/Release build/perf-window/performance/Release
-python3 -B tests/performance/summary.py build/perf-offscreen/performance/Release build/perf-window/performance/Release --baseline build/v25.11/performance/Release
+python -B tests/performance/summary.py build/candidate/performance/Release --baseline build/v25.11/performance/Release
 ```
 
 结果与所选原始文件独立归档，说明见[性能专项](../tests/tests/README.md#第六阶段记录约定)。自测沿用[现有 unittest 风格](../tests/common/test_check_ctest.py)，四空格、函数名用小写加下划线，失败指出场景名。
