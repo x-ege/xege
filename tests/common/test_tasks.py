@@ -133,7 +133,6 @@ endif()
         self.assertNotEqual(self.tasks('--test-case', 'unknown').returncode, 0)
         self.assertFalse(html.exists())
 
-    @unittest.skipIf(os.name == 'nt', 'uses executable shell fixtures')
     def test_converter_unavailable_or_broken(self):
         if '--output-junit' not in subprocess.check_output(['ctest', '--help'], text=True):
             self.skipTest('JUnit requires CTest 3.21+')
@@ -141,7 +140,8 @@ endif()
         tools.mkdir()
         for name in ('python3', 'python'):
             tool = tools / name
-            tool.write_text('#!/bin/sh\n[ "$1" = -c ] && exit "$PROBE"\nexit 2\n')
+            # Keep the shebang and shell commands LF-terminated under Git Bash too.
+            tool.write_bytes(b'#!/bin/sh\n[ "$1" = -c ] && exit "$PROBE"\nexit 2\n')
             tool.chmod(0o755)
         path = str(tools) + os.pathsep + os.environ['PATH']
         with unittest.mock.patch.dict(os.environ, {'PATH': path, 'PROBE': '1'}):
