@@ -87,8 +87,8 @@ public:
     void draw3DBar(int x, int y, int width, int height, int depth, int fillStyle) override;
     void drawCircle(int x, int y, int radius) override;
     void fillCircle(int x, int y, int radius) override;
-    void drawEllipse(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
-    void fillEllipse(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
+    void drawEllipse(int x, int y, int startAngle, int endAngle, int width, int height) override;
+    void fillEllipse(int x, int y, int startAngle, int endAngle, int width, int height) override;
     void drawSector(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
     void fillSector(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
     void drawPie(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;

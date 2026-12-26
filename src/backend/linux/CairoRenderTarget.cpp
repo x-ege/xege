@@ -550,30 +550,37 @@ void CairoRenderTarget::draw3DBar(
 
 void CairoRenderTarget::drawCircle(int x, int y, int radius)
 {
-    drawEllipse(x, y, 0, 360, radius, radius);
+    if (radius <= 0) return;
+    beginDraw(lineColor_, false);
+    appendEllipseArc(x, y, radius, radius, 0, -2 * kPi, true);
+    endStroke();
 }
 
 void CairoRenderTarget::fillCircle(int x, int y, int radius)
 {
-    fillEllipse(x, y, 0, 360, radius, radius);
+    if (radius <= 0) return;
+    beginDraw(fillPatternColor_, true);
+    appendEllipseArc(x, y, radius, radius, 0, -2 * kPi, true);
+    cairo_close_path(drawingContext());
+    endFill();
 }
 
 void CairoRenderTarget::drawEllipse(
-    int x, int y, int startAngle, int endAngle, int radiusX, int radiusY)
+    int x, int y, int startAngle, int endAngle, int width, int height)
 {
-    if (radiusX <= 0 || radiusY <= 0) return;
+    if (width <= 0 || height <= 0) return;
     beginDraw(lineColor_, false);
-    appendEllipseArc(x, y, radiusX, radiusY,
+    appendEllipseArc(x + width * 0.5, y + height * 0.5, width * 0.5, height * 0.5,
         -startAngle * kPi / 180.0, -endAngle * kPi / 180.0, true);
     endStroke();
 }
 
 void CairoRenderTarget::fillEllipse(
-    int x, int y, int startAngle, int endAngle, int radiusX, int radiusY)
+    int x, int y, int startAngle, int endAngle, int width, int height)
 {
-    if (radiusX <= 0 || radiusY <= 0) return;
+    if (width <= 0 || height <= 0) return;
     beginDraw(fillPatternColor_, true);
-    appendEllipseArc(x, y, radiusX, radiusY,
+    appendEllipseArc(x + width * 0.5, y + height * 0.5, width * 0.5, height * 0.5,
         -startAngle * kPi / 180.0, -endAngle * kPi / 180.0, true);
     cairo_close_path(drawingContext());
     endFill();

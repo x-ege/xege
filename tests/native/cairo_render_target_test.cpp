@@ -107,6 +107,48 @@ void testTextAndExternalUpdates()
     CHECK(std::count_if(target.getPixelBuffer(), target.getPixelBuffer() + 320 * 100,
         [](ege::color_t pixel) { return pixel != 0; }) > 50);
 }
+
+void testEllipseRectangleBounds()
+{
+    const ege::color_t background = 0xFF070B13U;
+    const ege::color_t line = 0xFFE74C3CU;
+    const ege::color_t fill = 0xFF2ECC71U;
+    for (int shape = 0; shape < 3; ++shape) {
+        const int radiusX = shape == 0 ? 10 : 8;
+        const int radiusY = shape == 0 ? 5 : 8;
+        for (int filled = 0; filled < 2; ++filled) {
+            CairoRenderTarget target(32, 32);
+            target.clear(background);
+            target.setAntialiasing(false);
+            target.setLineColor(line);
+            target.setFillStyle(ege::FILL_SOLID, fill);
+            if (shape == 2) {
+                if (filled) target.fillCircle(16, 16, radiusX);
+                target.drawCircle(16, 16, radiusX);
+            } else {
+                if (filled) target.fillEllipse(16 - radiusX, 16 - radiusY,
+                    0, 360, radiusX * 2, radiusY * 2);
+                target.drawEllipse(16 - radiusX, 16 - radiusY,
+                    0, 360, radiusX * 2, radiusY * 2);
+            }
+            CHECK(target.getPixel(16, 16) == (filled ? fill : background));
+            const int extremes[][2] = {{16 - radiusX, 16}, {16 + radiusX, 16},
+                {16, 16 - radiusY}, {16, 16 + radiusY}};
+            for (const auto& point : extremes) {
+                int hits = 0;
+                for (int y = point[1] - 1; y <= point[1] + 1; ++y) {
+                    for (int x = point[0] - 1; x <= point[0] + 1; ++x) {
+                        hits += target.getPixel(x, y) == line;
+                    }
+                }
+                CHECK(hits > 0);
+            }
+            CHECK(target.getPixel(16 - radiusX + 1, 16 - radiusY + 1) == background);
+            CHECK(target.getPixel(30, 30) == background);
+        }
+    }
+}
+
 }
 
 int main()
@@ -114,6 +156,7 @@ int main()
     testSurfaceAndRasterOperations();
     testPrimitivesTransfersAndAlpha();
     testTextAndExternalUpdates();
+    testEllipseRectangleBounds();
     if (failures) {
         std::cerr << failures << " CairoRenderTarget check(s) failed\n";
         return 1;
