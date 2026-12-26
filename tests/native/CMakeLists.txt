@@ -78,19 +78,26 @@ if(NOT WIN32 OR EGE_ENABLE_WINDOW_TESTS)
 endif()
 
 if(EGE_ENABLE_WINDOW_TESTS)
-    ege_add_native_test(ege_native_window_reopen_contract
-        native.ege_window_reopen_contract "window;lifecycle"
-        ege_window_reopen_contract.cpp)
-    set_tests_properties(native.ege_window_reopen_contract PROPERTIES
-        ENVIRONMENT "EGE_HEADLESS=0"
-        RUN_SERIAL TRUE TIMEOUT 15)
-    if(APPLE)
-        target_sources(ege_native_window_reopen_contract PRIVATE public_close_callback_appkit.mm)
-        ege_enable_objc_arc(ege_native_window_reopen_contract)
-        set_tests_properties(native.ege_window_reopen_contract PROPERTIES
-            ENVIRONMENT "EGE_HEADLESS=0;EGE_MACOS_TEST_NO_ACTIVATE=1" SKIP_RETURN_CODE 77)
-    elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        target_link_libraries(ege_native_window_reopen_contract PRIVATE PkgConfig::EGE_X11)
+    function(ege_add_window_contract name)
+        set(target "ege_native_window_${name}_contract")
+        set(test_name "native.ege_window_${name}_contract")
+        ege_add_native_test(${target} ${test_name} "window;lifecycle"
+            "ege_window_${name}_contract.cpp")
+        set_tests_properties(${test_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 15)
+        if(APPLE)
+            target_sources(${target} PRIVATE public_close_callback_appkit.mm)
+            ege_enable_objc_arc(${target})
+            set_tests_properties(${test_name} PROPERTIES
+                ENVIRONMENT "EGE_HEADLESS=0;EGE_MACOS_TEST_NO_ACTIVATE=1" SKIP_RETURN_CODE 77)
+        elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+            target_link_libraries(${target} PRIVATE PkgConfig::EGE_X11)
+            set_tests_properties(${test_name} PROPERTIES ENVIRONMENT "EGE_HEADLESS=0")
+        endif()
+    endfunction()
+
+    ege_add_window_contract(reopen)
+    if(NOT WIN32)
+        ege_add_window_contract(resize)
     endif()
 endif()
 

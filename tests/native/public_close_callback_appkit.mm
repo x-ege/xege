@@ -38,3 +38,9 @@ extern "C" bool egeTestNativeWindowBorderless(void* nativeWindow)
     NSWindow* window = (__bridge NSWindow*)nativeWindow;
     return (window.styleMask & NSWindowStyleMaskTitled) == 0;
 }
+
+extern "C" void egeTestResizeNativeWindow(void* nativeWindow, int width, int height)
+{
+    NSWindow* window = (__bridge NSWindow*)nativeWindow;
+    [window setContentSize:NSMakeSize(width, height)];
+}

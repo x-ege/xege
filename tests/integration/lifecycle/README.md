@@ -42,7 +42,7 @@ Windows 默认仅选中控件用例，调用 `initgraph` 的两条路径按窗�
 
 独立睡眠样本在 10 秒后被父脚本判失败，但本机 CMake 3.31.8 留下了仍存活的样本进程，验证时已清理。父脚本不能保证清理任意超时程序。随后将测试子程序的初始化、主动关闭和全局析构分别替换为挂起，三份副本均在约 8.03 秒由自身看门狗返回失败码 1，核对 PID 已不存在。调用程序级 ASan、UBSan 复查控件和两条退出路径通过。所链接的第三批库未插桩，Apple ASan 不支持的 LeakSanitizer 未验收。记录在 `build/phase4-sol-life/{timeout-recheck,watchdog-verification}.log`。
 
-macOS arm64 Release 和 Linux x86_64 虚拟机默认离屏配置按 `-L '^lifecycle$'` 运行，控件和两条退出路径全部通过，两个子进程都返回 42。Windows x64 使用 MinGW-w64 GCC 16.2 交叉链接，默认注册 1 个控件用例，开启窗口测试后还会注册两条退出路径和窗口重开。
+macOS arm64 Release 和 Linux x86_64 虚拟机选择 `-L '^lifecycle$' -L '^headless$'`，控件和两条退出路径全部通过，两个子进程都返回 42。Windows x64 使用 MinGW-w64 GCC 16.2 交叉链接，默认注册 1 个控件用例，开启窗口测试后还会注册两条退出路径和窗口重开。
 
 ## 窗口重开和候选版对照
 
@@ -58,7 +58,15 @@ macOS arm64 Release 和 Linux x86_64 虚拟机默认离屏配置按 `-L '^lifecy
 | Debian 12 x86_64 虚拟机，GCC 12.2，Xvfb | 直接无边框成功。重开时缺少无边框请求，只有样式断言失败。原有 Xlib 窗口测试通过 | 重开用例和候选分支的完整测试通过，两条退出路径都返回 42 |
 | Windows x64，MinGW-w64 GCC 16.2 | 交叉链接通过，未运行 | 暂无本机实跑结果 |
 
-两套源码库在换样式失败后均完成调整尺寸、写入、读回及关闭。Xvfb 不提供桌面窗口管理器，画布读回也不能确认屏幕上没有残影。发版清单中的 [Win32 窗口作业](https://github.com/x-ege/xege/actions/runs/51830632711)和 [Linux 原生作业](https://github.com/x-ege/xege/actions/runs/51830632723) 属于先前的验收记录，不计入本分支通过数。
+两个平台的源码库在换样式失败后均完成调整尺寸、写入、读回及关闭。Xvfb 不提供桌面窗口管理器，画布读回也不能确认屏幕上没有残影。发版清单中的 [Win32 窗口作业](https://github.com/x-ege/xege/actions/runs/51830632711)和 [Linux 原生作业](https://github.com/x-ege/xege/actions/runs/51830632723) 属于先前的验收记录，不计入本分支通过数。
+
+## 系统调整尺寸与主动调整尺寸
+
+[尺寸用例](../../native/ege_window_resize_contract.cpp)由 AppKit 的 `setContentSize` 或 X11 的 `XResizeWindow` 触发原生尺寸事件。与重开用例分进程运行，关闭窗口测试时不注册。Windows 的默认窗口没有相同的原生尺寸回调，只在重开用例验证主动 `resizewindow`。在相应窗口环境执行 `ctest -C Release -R '^native\.ege_window_resize_contract$' -V`。
+
+参照 [#403 的尺寸测试](https://github.com/x-ege/xege/blob/3a03bff935bcaad1284dcbb40c40b703bc0a9804/tests/native/public_reinitialize_window.cpp#L74)，在黑色画布的 `(12,12)` 写入 `0x336699` 并读回。系统从 160×120 放大到 240×160 后，最多等待 2 秒处理事件。未重新绘制时，原标记应保留，新增区域的 `(200,120)` 应为黑色。再写入并读回标记，调用 `resizewindow(256,192)`，核对新尺寸和主动清屏。两次检查分别建立初始状态。
+
+当前分支在 macOS arm64 和 Linux Xvfb 上收到新尺寸后，原位置变成黑色。新增区域、重新写入和主动清屏通过。#403 的候选 SDK 在同机 arm64、Rosetta x86_64 和 Linux Xvfb 均通过这两组检查。Linux 上另用候选分支的完整测试核对实际显示像素，当前源码库在尺寸检查阶段失败，候选 SDK 通过。
 
 实机沿用 [#403](https://github.com/x-ege/xege/pull/403) 的窗口结果。按 [#306](https://github.com/x-ege/xege/issues/306) 关闭后换样式重开，再分别拖动窗口边缘和调用 `resizewindow`。核对新样式、画布尺寸、重绘和关闭后的进程状态。
 
