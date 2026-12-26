@@ -4,14 +4,19 @@ if(NOT (APPLE AND EGE_RESOLVED_BACKEND STREQUAL "COREGRAPHICS")
     return()
 endif()
 
-function(ege_add_native_test target test_name)
+set(_ege_native_artifacts "${CMAKE_BINARY_DIR}/test-artifacts/$<CONFIG>")
+
+function(ege_add_native_test target test_name labels)
     add_executable(${target} ${ARGN})
     target_compile_features(${target} PRIVATE cxx_std_17)
+    target_compile_definitions(${target} PRIVATE
+        EGE_TEST_ARTIFACT_DIR="${_ege_native_artifacts}/${test_name}")
     target_include_directories(${target} PRIVATE
         "${PROJECT_SOURCE_DIR}/src"
         "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(${target} PRIVATE xege)
     add_test(NAME ${test_name} COMMAND ${target})
+    set_tests_properties(${test_name} PROPERTIES LABELS "native;${labels}")
 endfunction()
 
 function(ege_enable_objc_arc target)
@@ -24,63 +29,68 @@ function(ege_enable_objc_arc target)
     endif()
 endfunction()
 
-ege_add_native_test(ege_native_public_headers_en native.public_headers_en
+ege_add_native_test(ege_native_public_headers_en native.public_headers_en "headless;headers"
     public_headers_main.cpp
     public_headers_en.cpp)
 
-ege_add_native_test(ege_native_public_headers_zh native.public_headers_zh
+ege_add_native_test(ege_native_public_headers_zh native.public_headers_zh "headless;headers"
     public_headers_main.cpp
     public_headers_zh.cpp)
 target_compile_definitions(ege_native_public_headers_zh PRIVATE EGE_TEST_ZH_HEADER=1)
 
-ege_add_native_test(ege_native_pixel_surface native.pixel_surface
+ege_add_native_test(ege_native_pixel_surface native.pixel_surface "headless;pixel"
     pixel_surface_test.cpp)
 
-ege_add_native_test(ege_native_camera_frame_copy native.camera_frame_copy
+ege_add_native_test(ege_native_camera_frame_copy native.camera_frame_copy "headless;camera"
     camera_frame_copy_test.cpp)
 
 ege_add_native_test(ege_native_raster_image_contract
-    native.ege_raster_image_contract
+    native.ege_raster_image_contract "headless;pixel;primitives;image;putimage;codec"
     ege_raster_image_contract_test.cpp)
-target_compile_definitions(ege_native_raster_image_contract PRIVATE
-    EGE_TEST_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/test-artifacts")
 
 ege_add_native_test(ege_native_text_utility_contract
-    native.ege_text_utility_contract
+    native.ege_text_utility_contract "headless;utility;text;color"
     ege_text_utility_contract_test.cpp)
 
 ege_add_native_test(ege_native_enhanced_api_contract
-    native.ege_enhanced_api_contract
+    native.ege_enhanced_api_contract "headless;path;primitives"
     ege_enhanced_api_contract_test.cpp)
 
 ege_add_native_test(ege_native_stroke_tile_contract
-    native.stroke_tile_contract
+    native.stroke_tile_contract "headless;primitives"
     stroke_tile_contract_test.cpp)
 add_test(NAME native.stroke_degenerate_bevel_crop
     COMMAND ege_native_stroke_tile_contract --degenerate-bevel-crop)
 add_test(NAME native.stroke_large_outline
     COMMAND ege_native_stroke_tile_contract --large-outline)
+set_tests_properties(native.stroke_degenerate_bevel_crop native.stroke_large_outline
+    PROPERTIES LABELS "native;headless;primitives")
 # This bounded guard has ample headroom over the tiled implementation's
 # tens-of-milliseconds runtime; the original full scan needed many seconds.
 set_tests_properties(native.stroke_large_outline PROPERTIES TIMEOUT 10)
 
 ege_add_native_test(ege_native_fill_index_contract
-    native.fill_index_contract
+    native.fill_index_contract "headless;primitives"
     fill_index_contract_test.cpp)
 add_test(NAME native.fill_large_roundrect
     COMMAND ege_native_fill_index_contract --large-fill)
-set_tests_properties(native.fill_large_roundrect PROPERTIES TIMEOUT 10)
+set_tests_properties(native.fill_large_roundrect PROPERTIES
+    LABELS "native;headless;primitives" TIMEOUT 10)
 
 ege_add_native_test(ege_native_control_focus_contract
-    native.ege_control_focus_contract
+    native.ege_control_focus_contract "headless;lifecycle"
     ege_control_focus_contract_test.cpp)
+
+ege_add_native_test(ege_native_api_smoke native.ege_api_smoke "headless;pixel;codec"
+    ege_api_smoke.cpp)
+set_tests_properties(native.ege_api_smoke PROPERTIES
+    ENVIRONMENT "EGE_HEADLESS=1"
+    TIMEOUT 15)
 
 if(APPLE)
     ege_add_native_test(ege_native_music_contract
-        native.ege_music_contract
+        native.ege_music_contract "headless;music"
         ege_music_contract_test.cpp)
-    target_compile_definitions(ege_native_music_contract PRIVATE
-        EGE_TEST_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/test-artifacts")
 endif()
 
 add_executable(ege_native_process_exit_contract
@@ -91,14 +101,15 @@ add_test(NAME native.ege_process_exit_contract
     COMMAND "${CMAKE_COMMAND}"
         -DEGE_EXIT_PROGRAM=$<TARGET_FILE:ege_native_process_exit_contract>
         -P "${CMAKE_CURRENT_SOURCE_DIR}/assert_process_exit.cmake")
-set_tests_properties(native.ege_process_exit_contract PROPERTIES TIMEOUT 15)
+set_tests_properties(native.ege_process_exit_contract PROPERTIES
+    LABELS "native;headless;lifecycle" TIMEOUT 15)
 
 if(APPLE AND EGE_RESOLVED_BACKEND STREQUAL "COREGRAPHICS")
     _ege_find_required_framework(EGE_TEST_COREGRAPHICS_FRAMEWORK CoreGraphics)
     _ege_find_required_framework(EGE_TEST_APPKIT_FRAMEWORK AppKit)
 
     ege_add_native_test(ege_native_public_objcxx_headers
-        native.public_objcxx_headers
+        native.public_objcxx_headers "headless;headers"
         public_headers_objcxx_main.cpp
         public_close_callback_appkit.mm
         public_headers_appkit_first.mm)
@@ -108,33 +119,26 @@ if(APPLE AND EGE_RESOLVED_BACKEND STREQUAL "COREGRAPHICS")
     ege_enable_objc_arc(ege_native_public_objcxx_headers)
 
     ege_add_native_test(ege_native_coregraphics_surface
-        native.coregraphics_surface
+        native.coregraphics_surface "headless;pixel"
         coregraphics_surface_test.cpp)
     target_link_libraries(ege_native_coregraphics_surface PRIVATE
         "${EGE_TEST_COREGRAPHICS_FRAMEWORK}")
 
     ege_add_native_test(ege_native_coregraphics_render_target
-        native.coregraphics_render_target
+        native.coregraphics_render_target "headless;primitives"
         coregraphics_render_target_test.cpp)
     target_link_libraries(ege_native_coregraphics_render_target PRIVATE
         "${EGE_TEST_COREGRAPHICS_FRAMEWORK}")
 
-    ege_add_native_test(ege_native_api_smoke native.ege_api_smoke
-        ege_api_smoke.cpp)
-    target_compile_definitions(ege_native_api_smoke PRIVATE
-        EGE_TEST_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/test-artifacts")
     target_link_libraries(ege_native_api_smoke PRIVATE
         "${EGE_TEST_COREGRAPHICS_FRAMEWORK}")
-    set_tests_properties(native.ege_api_smoke PROPERTIES
-        ENVIRONMENT "EGE_HEADLESS=1"
-        TIMEOUT 15)
 
     if(EGE_ENABLE_WINDOW_TESTS)
         message(WARNING
             "EGE_ENABLE_WINDOW_TESTS=ON: native tests will create visible windows")
         _ege_find_required_framework(EGE_TEST_COREFOUNDATION_FRAMEWORK CoreFoundation)
 
-        ege_add_native_test(ege_native_mac_window_smoke native.mac_window_smoke
+        ege_add_native_test(ege_native_mac_window_smoke native.mac_window_smoke "window"
             mac_window_smoke.mm)
         target_link_libraries(ege_native_mac_window_smoke PRIVATE
             "${EGE_TEST_APPKIT_FRAMEWORK}"
@@ -163,12 +167,13 @@ if(APPLE AND EGE_RESOLVED_BACKEND STREQUAL "COREGRAPHICS")
             COMMAND ege_native_expected_exit_runner
                 $<TARGET_FILE:ege_native_public_close_callback_contract> 42)
         set_tests_properties(native.public_close_callback_contract PROPERTIES
+            LABELS "native;window;lifecycle"
             RUN_SERIAL TRUE
             SKIP_RETURN_CODE 77
             TIMEOUT 15)
 
         ege_add_native_test(ege_native_public_reinitialize_window
-            native.public_reinitialize_window
+            native.public_reinitialize_window "window;lifecycle"
             public_reinitialize_window.cpp public_reinitialize_window_appkit.mm)
         target_link_libraries(ege_native_public_reinitialize_window PRIVATE
             "${EGE_TEST_APPKIT_FRAMEWORK}" "${EGE_TEST_COREGRAPHICS_FRAMEWORK}")
@@ -189,22 +194,14 @@ endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND EGE_RESOLVED_BACKEND STREQUAL "CAIRO")
     ege_add_native_test(ege_native_cairo_render_target
-        native.cairo_render_target
+        native.cairo_render_target "headless;primitives"
         cairo_render_target_test.cpp)
     target_link_libraries(ege_native_cairo_render_target PRIVATE
         PkgConfig::EGE_CAIRO)
 
-    ege_add_native_test(ege_native_api_smoke native.ege_api_smoke
-        ege_api_smoke.cpp)
-    target_compile_definitions(ege_native_api_smoke PRIVATE
-        EGE_TEST_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/test-artifacts")
-    set_tests_properties(native.ege_api_smoke PROPERTIES
-        ENVIRONMENT "EGE_HEADLESS=1"
-        TIMEOUT 15)
-
     if(EGE_ENABLE_WINDOW_TESTS)
         ege_add_native_test(ege_native_linux_window_smoke
-            native.linux_window_smoke
+            native.linux_window_smoke "window"
             linux_window_smoke.cpp)
         target_link_libraries(ege_native_linux_window_smoke PRIVATE
             PkgConfig::EGE_X11)
@@ -213,7 +210,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND EGE_RESOLVED_BACKEND STREQUAL "CAIRO")
             TIMEOUT 15)
 
         ege_add_native_test(ege_native_public_reinitialize_window
-            native.public_reinitialize_window
+            native.public_reinitialize_window "window;lifecycle"
             public_reinitialize_window.cpp)
         target_link_libraries(ege_native_public_reinitialize_window PRIVATE PkgConfig::EGE_X11)
         set_tests_properties(native.public_reinitialize_window PROPERTIES
@@ -237,7 +234,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND EGE_RESOLVED_BACKEND STREQUAL "CAIRO")
         target_include_directories(ege_native_camera_capture_virtual PRIVATE
             "${CMAKE_CURRENT_SOURCE_DIR}")
         target_compile_definitions(ege_native_camera_capture_virtual PRIVATE
-            EGE_TEST_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/test-artifacts")
+            EGE_TEST_ARTIFACT_DIR="${_ege_native_artifacts}/native.ege_camera_capture_virtual")
         target_link_libraries(ege_native_camera_capture_virtual PRIVATE xege)
 
         add_test(NAME native.ege_camera_capture_virtual
@@ -246,6 +243,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND EGE_RESOLVED_BACKEND STREQUAL "CAIRO")
                 "LD_PRELOAD=$<TARGET_FILE:ege_native_fake_v4l2>"
                 "$<TARGET_FILE:ege_native_camera_capture_virtual>")
         set_tests_properties(native.ege_camera_capture_virtual PROPERTIES
+            LABELS "native;camera;virtual"
             RUN_SERIAL TRUE
             TIMEOUT 15)
     endif()

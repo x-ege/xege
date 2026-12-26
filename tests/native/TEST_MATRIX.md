@@ -48,7 +48,10 @@ cmake --build build/mac-tests --target demos --parallel 4
 ctest --test-dir build/mac-tests --output-on-failure
 ```
 
-Artifacts are written to `build/mac-tests/test-artifacts/`. Both the offscreen
+Native tests carry the `native` label and module labels. Use `-L '^headless$'`
+to exclude opt-in window and virtual device tests, or add `-L '^native$'` to
+select only the headless native tests. Each test writes its own files under
+`build/mac-tests/test-artifacts/Release/<test-name>/`. Both the offscreen
 raster contract and the `initgraph` global-canvas contract render without a
 window, encode their result, decode it through EGE, and assert characteristic
 pixels. Default test commands must never enable `EGE_ENABLE_WINDOW_TESTS`.

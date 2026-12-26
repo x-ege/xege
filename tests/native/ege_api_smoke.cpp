@@ -1,4 +1,4 @@
-#include <graphics.h>
+#include "test_support.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -70,9 +70,7 @@ int main()
         return fail("offscreen IMAGE is not CPU-authoritative");
     }
 
-    const std::filesystem::path artifactDir(EGE_TEST_ARTIFACT_DIR);
-    std::filesystem::create_directories(artifactDir);
-    const std::filesystem::path artifact = artifactDir / "ege-api-headless.png";
+    const std::filesystem::path artifact = ege_test::artifacts() / "ege-api-headless.png";
     if (ege::savepng(static_cast<ege::PCIMAGE>(nullptr), artifact.string().c_str(), false)
         != ege::grOk) {
         return fail("headless canvas could not be written to PNG");

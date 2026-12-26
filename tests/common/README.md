@@ -15,7 +15,11 @@
 
 ## 隔离和诊断
 
-每例创建自己的图像、还原改动的绘图状态。修改进程级状态的用例使用独立进程。文件写入构建目录下的 `test-artifacts/<配置>/<测试名>/`，只读样本留在模块目录。像素失败打印场景、坐标、输入格式、期望值、实际值和差异点数，必要时保存实际图。
+每个 CTest 用例在独立进程运行，进程内的多个场景各自创建图像、还原改动的绘图状态。公共用例只输出诊断，不写文件。`checkPixels` 按行比较整图，打印场景、首个物理坐标、ARGB32 期望值、实际值和差异点数。
+
+原生用例通过 `ege_test::artifacts()` 创建 `<构建目录>/test-artifacts/<配置>/<测试名>/`，直接运行可执行文件也使用该路径。只读样本留在模块目录。同一配置下重复运行同一个测试会更新它自己的文件，要保留两轮输出时使用不同构建目录。
+
+`native` 标签标识原生套件。`headless` 包含公共用例和无需窗口、设备的原生用例。窗口用例标记 `window`，Linux 虚拟摄像头标记 `virtual`，均须单独启用。按模块筛选时可加第二个 `-L '^headless$'` 限定运行条件。
 
 ## 持续集成
 
@@ -37,10 +41,13 @@ ctest -C Release -L '^unit$' --output-on-failure
 ctest -C Release -R '^api\.pixel$' --output-on-failure
 ctest -C Release -L '^headless$' --output-on-failure
 ctest -C Release -L '^headless$' -j 4 --output-on-failure
+ctest -C Release -L '^native$' -L '^headless$' --output-on-failure
 ```
 
 三平台都应列出并运行 `unit.color`、`api.pixel`。单跑、串行、并行结果一致，产物互不覆盖。关闭 `EGE_BUILD_TEST` 时不生成测试目标。
 
 本地已在 macOS arm64 分别以 Debug 和 Release 运行 20 项测试，x86_64 Release 通过 Rosetta 运行相同 20 项，全部通过。关闭测试重新配置后注册数为零。用临时副本交换两个角点的期望色，Release 返回 1，首个物理坐标为 `(2,2)`，期望 `0xff2010f0`，实际 `0xfff01020`，差异点数为 2。
+
+macOS arm64 Release 的 16 项 `headless` 测试逐个执行、随机顺序串行、四路并行均通过，两轮并行生成的 5 个文件与单跑结果逐字节一致。Ninja Multi-Config 下 Debug 和 Release 分目录写入。开启窗口测试后，`-L '^window$' -N` 单列两项，`headless` 仍只执行这 16 项。
 
 P1 用分支覆盖报告选择遗漏用例，在支持的工具链上用 ASan、UBSan 复查。P2 从图像分配和文件读写失败开始，记录失败操作序号、错误码和恢复结果。

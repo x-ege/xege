@@ -90,7 +90,7 @@ arm64/x86_64 与 C++17 能力）；根项目和发布工作流固定 deployment 
 
 默认 CTest 严格使用无头模式，不创建 `NSApplication` 或 `NSWindow`。公共 API 测试通过
 `EGE_HEADLESS=1` 初始化全局画布，将结果写入
-`build/native-coregraphics/test-artifacts/ege-api-headless.png`，再解码并逐像素验证。
+`build/native-coregraphics/test-artifacts/Release/native.ege_api_smoke/ege-api-headless.png`，再解码并逐像素验证。
 会显示真实窗口的 `native.mac_window_smoke`、
 `native.public_close_callback_contract` 和 `demo.*.launch` 不会注册到默认测试集；
 只有人工明确配置 `-DEGE_ENABLE_WINDOW_TESTS=ON` 时才启用。

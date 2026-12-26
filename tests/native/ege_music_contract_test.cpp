@@ -46,7 +46,6 @@ std::filesystem::path writeSilentWav()
     bytes.resize(bytes.size() + dataSize, 0);
 
     const std::filesystem::path path = ege_test::artifacts() / "music-silence.wav";
-    std::filesystem::create_directories(path.parent_path());
     std::ofstream output(path, std::ios::binary | std::ios::trunc);
     output.write(reinterpret_cast<const char*>(bytes.data()),
                  static_cast<std::streamsize>(bytes.size()));

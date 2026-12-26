@@ -56,7 +56,7 @@ cmake -E chdir build/mac-tests ctest --output-on-failure
 其中包括公开中/英文头文件、EGE/AppKit 在 Objective-C++ 中的两种 include
 顺序、像素/基本图元、图像编解码、文本、增强
 API、控件焦点、`MUSIC` 文件生命周期、进程退出码和 CMake/发布契约。
-生成的 PNG/BMP/WAV 位于 `build/mac-tests/test-artifacts/`。
+生成的 PNG、BMP 和音频样本按配置和测试名放在 `build/mac-tests/test-artifacts/Release/<测试名>/`。例如全局画布的截图为 `native.ege_api_smoke/ege-api-headless.png`。
 
 ### 可见窗口测试（显式 opt-in）
 

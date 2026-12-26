@@ -36,11 +36,7 @@ inline int countPixels(ege::PCIMAGE image, ege::color_t color)
 
 inline std::filesystem::path artifacts()
 {
-#ifdef EGE_TEST_ARTIFACT_DIR
     const std::filesystem::path output(EGE_TEST_ARTIFACT_DIR);
-#else
-    const std::filesystem::path output = std::filesystem::current_path() / "test-artifacts";
-#endif
     std::filesystem::create_directories(output);
     return output;
 }
