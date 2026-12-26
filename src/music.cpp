@@ -13,7 +13,6 @@ MUSIC类的定义
 #else
 #include "music_backend/music_backend.h"
 
-#include <cstdlib>
 #include <memory>
 #include <mutex>
 #include <unordered_map>
@@ -334,16 +333,6 @@ std::vector<std::unique_ptr<detail::MusicBackend>> createMusicBackends()
     std::vector<std::unique_ptr<detail::MusicBackend>> backends;
 #if defined(__APPLE__)
     backends.emplace_back(detail::CreateMacOSMusicBackend());
-#elif defined(__linux__)
-#if defined(EGE_MUSIC_HAS_GSTREAMER)
-    const char* preference = std::getenv("EGE_MUSIC_BACKEND");
-    const bool  forceMiniaudio =
-        preference != nullptr && std::string(preference) == "miniaudio";
-    if (!forceMiniaudio) {
-        backends.emplace_back(detail::CreateGStreamerMusicBackend());
-    }
-#endif
-    backends.emplace_back(detail::CreateMiniaudioMusicBackend());
 #endif
     return backends;
 }

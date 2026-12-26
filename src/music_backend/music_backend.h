@@ -38,11 +38,6 @@ public:
 
 #if defined(__APPLE__)
 std::unique_ptr<MusicBackend> CreateMacOSMusicBackend();
-#elif defined(__linux__)
-#if defined(EGE_MUSIC_HAS_GSTREAMER)
-std::unique_ptr<MusicBackend> CreateGStreamerMusicBackend();
-#endif
-std::unique_ptr<MusicBackend> CreateMiniaudioMusicBackend();
 #endif
 
 } // namespace detail
