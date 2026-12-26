@@ -3081,7 +3081,9 @@ void      EGEAPI ege_path_outline    (ege_path* path, const ege_transform_matrix
 bool      EGEAPI ege_path_inpath     (const ege_path* path, float x, float y);
 
 /**
- * @brief Check if point is inside path (specify image context)
+ * @brief Check whether a device point lies inside the path drawn on an image
+ * @note The image transform and viewport origin apply to the path. The overload
+ *       without an image takes coordinates in the original path instead.
  * @param path Path object pointer
  * @param x Test point x coordinate
  * @param y Test point y coordinate
@@ -3100,7 +3102,9 @@ bool      EGEAPI ege_path_inpath     (const ege_path* path, float x, float y, PC
 bool      EGEAPI ege_path_instroke   (const ege_path* path, float x, float y);
 
 /**
- * @brief Check if point is on path outline (specify image context)
+ * @brief Check whether a device point lies on the path outline drawn on an image
+ * @note The image transform and viewport origin apply to the path. The overload
+ *       without an image takes coordinates in the original path instead.
  * @param path Path object pointer
  * @param x Test point x coordinate
  * @param y Test point y coordinate

@@ -3079,7 +3079,8 @@ void      EGEAPI ege_path_outline    (ege_path* path, const ege_transform_matrix
 bool      EGEAPI ege_path_inpath     (const ege_path* path, float x, float y);
 
 /**
- * @brief 检测点是否在路径内部（指定图像上下文）
+ * @brief 检测设备坐标中的点是否在图像的路径内部
+ * @note 路径应用图像变换和视口偏移。不带图像参数的重载使用原始路径坐标。
  * @param path 路径对象指针
  * @param x 检测点x坐标
  * @param y 检测点y坐标
@@ -3098,7 +3099,8 @@ bool      EGEAPI ege_path_inpath     (const ege_path* path, float x, float y, PC
 bool      EGEAPI ege_path_instroke   (const ege_path* path, float x, float y);
 
 /**
- * @brief 检测点是否在路径边框上（指定图像上下文）
+ * @brief 检测设备坐标中的点是否在图像的路径边框上
+ * @note 路径应用图像变换和视口偏移。不带图像参数的重载使用原始路径坐标。
  * @param path 路径对象指针
  * @param x 检测点x坐标
  * @param y 检测点y坐标

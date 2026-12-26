@@ -101,6 +101,14 @@ set_tests_properties(
 )
 
 
+add_executable(ege_win32_path_contract native/win32_path_contract.cpp)
+target_compile_features(ege_win32_path_contract PRIVATE cxx_std_17)
+target_compile_definitions(ege_win32_path_contract PRIVATE
+    EGE_TEST_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/test-artifacts/$<CONFIG>/win32.path_contract")
+target_link_libraries(ege_win32_path_contract PRIVATE xege)
+add_test(NAME win32.path_contract COMMAND ege_win32_path_contract)
+set_tests_properties(win32.path_contract PROPERTIES LABELS "win32;headless;path" TIMEOUT 15)
+
 # The public closegraph/re-init contract needs a real desktop; no GUI is
 # opened by default CI. Run alongside the manual Windows GUI acceptance.
 if(EGE_ENABLE_WINDOW_TESTS)
