@@ -7050,14 +7050,17 @@ static stbir__info * stbir__alloc_internal_mem_and_build_samplers( stbir__sample
   for(;;)
   {
     int i;
-    void * advance_mem = alloced;
+    size_t advance_mem = (size_t)alloced;
     int copy_horizontal = 0;
     stbir__sampler * possibly_use_horizontal_for_pivot = 0;
 
 #ifdef STBIR__SEPARATE_ALLOCATIONS
     #define STBIR__NEXT_PTR( ptr, size, ntype ) if ( alloced ) { void * p = STBIR_MALLOC( size, user_data); if ( p == 0 ) { stbir__free_internal_mem( info ); return 0; } (ptr) = (ntype*)p; }
 #else
-    #define STBIR__NEXT_PTR( ptr, size, ntype ) advance_mem = (void*) ( ( ((size_t)advance_mem) + 15 ) & ~15 ); if ( alloced ) ptr = (ntype*)advance_mem; advance_mem = ((char*)advance_mem) + (size);
+    #define STBIR__NEXT_PTR( ptr, size, ntype ) \
+        advance_mem = ( advance_mem + 15 ) & ~(size_t)15; \
+        if ( alloced ) ptr = (ntype*)advance_mem; \
+        advance_mem += (size);
 #endif
 
     STBIR__NEXT_PTR( info, sizeof( stbir__info ), stbir__info );
@@ -7282,7 +7285,7 @@ static stbir__info * stbir__alloc_internal_mem_and_build_samplers( stbir__sample
     // is this the first time through loop?
     if ( info == 0 )
     {
-      alloced_total = ( 15 + (size_t)advance_mem );
+      alloced_total = 15 + advance_mem;
       alloced = STBIR_MALLOC( alloced_total, user_data );
       if ( alloced == 0 )
         return 0;
