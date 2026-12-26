@@ -1,6 +1,6 @@
 # XEGE 26.12 第六阶段实施计划
 
-[四份已批准规格](../spec/capability-map.md) · [测试总规划](../tests/PLAN.md) · [任务状态](../tests/CHECKLIST.md)
+[四份已批准规格](../spec/capability-map.md) · [测试总规划](../tests/PLAN.md) · [任务拆分与验证步骤](todo.md) · [任务状态](../tests/CHECKLIST.md)
 
 本计划待审。目标是让发版人员能复核同一候选提交的三平台正确性结果，并从独立的原始数据复算性能。测试、库构建和 SDK 调用方统一使用 C++17。改动限于测试、测试注册和文档，保留公开头文件、库实现、现有工作流与必测名单。
 
