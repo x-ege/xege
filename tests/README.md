@@ -8,6 +8,8 @@
 
 **查看结果**　使用 CTest 3.21+ 和 Python 3.8+ 时，脚本在构建目录自动生成 `xege-tests.xml` 和 [`xege-tests.html`](common/README.md#中文离线报告)。成功和失败均可打开终端打印的 HTML 路径。每次实际运行更新同名文件，列表不覆盖它们。
 
+用例表支持按状态、标签和关键词筛选，点击“日志”查看输出。点击“差异像素”列里的数字可跳到下方默认展开的渲染对照区，实际图、参考图和差异图并排显示。一起运行 API 和渲染用例可用 `bash tasks.sh --test-module api --test-module visual`。
+
 ```sh
 bash tasks.sh --list-tests
 bash tasks.sh --test

@@ -97,8 +97,8 @@ Bounds draw(const std::string& input, ege::PIMAGE image, const wchar_t* text, in
     return bounds(input, image);
 }
 
-void checkCrop(
-    const std::string& input, ege::PCIMAGE image, ege::PCIMAGE reference, int left, int top, int right, int bottom)
+void checkCrop(const std::string& input, ege::PCIMAGE image, ege::PCIMAGE reference, int left, int top, int right,
+    int bottom, bool saveSample = false)
 {
     const ege::color_t* actual   = ege_test::checkedBuffer(input.c_str(), image, kWidth, kHeight);
     const ege::color_t* original = reference ? ege_test::checkedBuffer(input.c_str(), reference, kWidth, kHeight) :
@@ -106,12 +106,13 @@ void checkCrop(
     if (!actual || (reference && !original)) {
         return;
     }
-    int viewLeft, viewTop, viewRight, viewBottom, clip;
+    const auto insideCrop = [&](int x, int y) { return x >= left && x < right && y >= top && y < bottom; };
+    int        viewLeft, viewTop, viewRight, viewBottom, clip;
     ege::getviewport(&viewLeft, &viewTop, &viewRight, &viewBottom, &clip, image);
     int insideDifferences = 0, outsideDifferences = 0;
     for (int y = 0; y < kHeight; ++y) {
         for (int x = 0; x < kWidth; ++x) {
-            const bool         inside   = x >= left && x < right && y >= top && y < bottom;
+            const bool         inside   = insideCrop(x, y);
             const int          index    = y * kWidth + x;
             const ege::color_t expected = inside && original ? original[index] : kBackground;
             // Glyph coverage is RGB; the untouched area must preserve all 32 bits.
@@ -131,6 +132,10 @@ void checkCrop(
     }
     ege_test::checkEqual(insideDifferences, 0, (input + " inside differences").c_str(), __FILE__, __LINE__);
     ege_test::checkEqual(outsideDifferences, 0, (input + " outside differences").c_str(), __FILE__, __LINE__);
+    if (saveSample) {
+        ege_test::saveComparison("text", image, kWidth, kHeight,
+            [&](int x, int y) { return insideCrop(x, y) && original ? original[y * kWidth + x] : kBackground; });
+    }
 }
 
 void testEmpty(const samples::Sample& sample, ege::PIMAGE image)
@@ -210,7 +215,9 @@ void testSample(const samples::Sample& sample)
         checkVisible(input + " left half clipped", clipped);
         ege_test::check(
             clipped.count < baseline.count, (input + " clip removes visible pixels").c_str(), __FILE__, __LINE__);
-        checkCrop(input + " half clip", image.value, reference.value, left, top, right, bottom);
+        // Keep the artifact markers ahead of CTest's passed-output truncation.
+        checkCrop(input + " half clip", image.value, reference.value, left, top, right, bottom,
+            &sample == &samples::kSamples[0]);
     }
 
     if (&sample == &samples::kSamples[0]) {

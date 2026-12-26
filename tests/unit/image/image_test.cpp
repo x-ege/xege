@@ -123,6 +123,16 @@ void testResizeResetsCustomViewport(bool fast)
         return;
     }
     ege_test::checkViewport(operation, image.value, 0, 0, 8, 7, 0);
+    if (!fast) {
+        // Draw through the viewport left by resize so a stale origin or clip is visible.
+        const auto color = [](int x, int y) { return (x + y) % 2 ? EGERGB(42, 190, 171) : EGERGB(45, 85, 145); };
+        for (int y = 0; y < 7; ++y) {
+            for (int x = 0; x < 8; ++x) {
+                ege::putpixel(x, y, color(x, y), image.value);
+            }
+        }
+        ege_test::saveComparison("image", image.value, 8, 7, color);
+    }
 }
 
 void testFailedResize(bool fast)

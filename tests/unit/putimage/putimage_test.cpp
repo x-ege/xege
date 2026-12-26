@@ -281,6 +281,12 @@ void testRotation()
                 if (!buffer) {
                     return;
                 }
+                if (quarterTurns == 1 && zoom == 2) {
+                    // Inverse of the integer quarter-turn mapping around (24, 24).
+                    ege_test::saveComparison("putimage", target.value, 48, 48, [&](int x, int y) {
+                        return x > 8 && x <= 40 && y >= 8 && y < 40 ? pixels[(40 - x) / 2][(y - 8) / 2] : background;
+                    });
+                }
                 for (const auto& marker : markers) {
                     int x = marker[0] * zoom, y = marker[1] * zoom;
                     if (quarterTurns == 1) {

@@ -1,5 +1,6 @@
 """Checks for report truthfulness, escaping, artifact provenance and CLI failures."""
 
+from datetime import datetime
 import os
 from pathlib import Path
 import subprocess
@@ -29,8 +30,14 @@ class ReportTests(unittest.TestCase):
 <testcase name="never"/>
 <testcase name="other" status="unexpected"/>''')
         html = report.render(self.xml)
+        self.assertIn('<table', html)
+        self.assertEqual(html.count('<tbody '), 7)
+        self.assertIn('aria-controls="log-2"', html)
+        self.assertIn('<tr id="log-2">', html)  # Logs stay readable without JavaScript.
+        self.assertNotIn('<article ', html)
+        self.assertIn('id="gallery" open hidden', html)
         for state in report.STATUSES:
-            self.assertIn('<details class="' + state + '"', html)
+            self.assertIn('<tbody class="' + state + '"', html)
         self.assertNotIn('<script>bad', html)
         self.assertIn('&lt;/pre&gt;&lt;script&gt;', html)
         self.assertIn('&quot;&gt;&lt;svg&gt;', html)
@@ -43,12 +50,12 @@ class ReportTests(unittest.TestCase):
 
     def test_disabled_ctest_marker(self):
         self.write('<testcase name="off" status="notrun"><skipped message="Disabled"/></testcase>')
-        self.assertIn('<details class="disabled"', report.render(self.xml))
+        self.assertIn('<tbody class="disabled"', report.render(self.xml))
 
     def test_missing_executable_is_not_a_voluntary_skip(self):
         self.write('<testcase name="missing" status="notrun">'
                    '<skipped message="Unable to find executable"/></testcase>')
-        self.assertIn('<details class="notrun"', report.render(self.xml))
+        self.assertIn('<tbody class="notrun"', report.render(self.xml))
 
     def test_process_failure_is_not_success(self):
         self.write('<testcase name="ok" status="run"/>')
@@ -80,7 +87,7 @@ class ReportTests(unittest.TestCase):
         self.write('<testcase name="failure" status="fail"><failure/></testcase>')
         result = subprocess.run([sys.executable, '-B', report.__file__, str(self.xml)], capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('<details class="failed"', self.xml.with_suffix('.html').read_text(encoding="utf-8"))
+        self.assertIn('<tbody class="failed"', self.xml.with_suffix('.html').read_text(encoding="utf-8"))
 
     def test_config_path_is_rejected(self):
         self.write('<testcase name="ok" status="run"/>')
@@ -88,24 +95,73 @@ class ReportTests(unittest.TestCase):
             report.render(self.xml, '../Debug')
 
     def test_images_require_marker_current_config_and_freshness(self):
-        from datetime import datetime
         now = self.xml.parent.stat().st_mtime
         stamp = datetime.fromtimestamp(now).isoformat()
-        self.write('<testcase name="visual.alpha" status="run"><system-out>'
-                   'artifact=alpha.actual.png size=320x208</system-out></testcase>', 'timestamp="' + stamp + '"')
         actual = self.xml.parent / 'test-artifacts/Release/visual.alpha/alpha.actual.png'
         actual.parent.mkdir(parents=True)
         actual.write_bytes(b'\x89PNG\r\n\x1a\nfixture')
+        self.write('<testcase name="visual.alpha" status="run"><system-out>'
+                   'artifact=alpha.actual.png size=320x208</system-out></testcase>', 'timestamp="' + stamp + '"')
         self.assertEqual(report.render(self.xml).count('data:image/png;base64,'), 1)
         cache = self.xml.parent / "CMakeCache.txt"
         cache.write_text("EGE_RESOLVED_BACKEND:INTERNAL=COREGRAPHICS\n")
         self.assertEqual(report.render(self.xml).count('data:image/png;base64,'), 2)
         self.assertNotIn('data:image/png;base64,', report.render(self.xml, 'Debug'))
+        later = self.xml.stat().st_mtime + 1
+        os.utime(actual, (later, later))
+        self.assertNotIn('data:image/png;base64,', report.render(self.xml))
         os.utime(actual, (now - 100, now - 100))
         self.assertNotIn('data:image/png;base64,', report.render(self.xml))
         os.utime(actual, (now, now))
         self.write('<testcase name="visual.alpha" status="run"/>', 'timestamp="' + stamp + '"')
         self.assertNotIn('data:image/png;base64,', report.render(self.xml))
+
+    def test_api_comparison_uses_this_runs_pair_even_on_failure(self):
+        folder = self.xml.parent / 'test-artifacts/Release/api.path'
+        folder.mkdir(parents=True)
+        actual = folder / 'path.actual.png'
+        reference = folder / 'path.reference.png'
+        for path in (actual, reference):
+            path.write_bytes(b'\x89PNG\r\n\x1a\n' + path.name.encode())
+        (self.xml.parent / 'CMakeCache.txt').write_text('EGE_RESOLVED_BACKEND:INTERNAL=COREGRAPHICS\n')
+        stamp = datetime.fromtimestamp(actual.stat().st_mtime).isoformat()
+        case = ('<testcase name="api.path" status="fail"><failure/><system-out>'
+                'artifact=path.actual.png size=100x80\nartifact=path.reference.png size=100x80'
+                '</system-out></testcase>')
+        self.write(case, f'timestamp="{stamp}"')
+        html = report.render(self.xml)
+        self.assertIn('href="#render-1"', html)
+        self.assertIn('<details id="gallery" open', html)
+        self.assertIn('<article id="render-1"', html)
+        self.assertLess(html.index('</table>'), html.index('<article '))
+        self.assertEqual(html.count('data:image/png;base64,'), 2)
+        self.assertIn('<canvas', html)
+        self.assertIn('差异图', html)
+        self.write(case.replace('artifact=path.reference.png size=100x80', ''), f'timestamp="{stamp}"')
+        self.assertNotIn('<canvas', report.render(self.xml))
+        self.write(case, f'timestamp="{stamp}"')
+        os.utime(reference, (1, 1))
+        html = report.render(self.xml)
+        self.assertEqual(html.count('data:image/png;base64,'), 1)
+        self.assertNotIn('<canvas', html)
+        self.assertIn('缺少参考图', html)
+        self.write(case.replace('status="fail"><failure/>', 'status="notrun"><skipped/>'), f'timestamp="{stamp}"')
+        self.assertNotIn('data:image/png;base64,', report.render(self.xml))
+
+    def test_visual_without_backend_reference_keeps_actual_only(self):
+        folder = self.xml.parent / 'test-artifacts/Debug/visual.example'
+        folder.mkdir(parents=True)
+        actual = folder / 'example.actual.png'
+        actual.write_bytes(b'\x89PNG\r\n\x1a\nfixture')
+        stamp = datetime.fromtimestamp(actual.stat().st_mtime).isoformat()
+        (self.xml.parent / 'CMakeCache.txt').write_text('EGE_RESOLVED_BACKEND:INTERNAL=GDI\n')
+        self.write('<testcase name="visual.example" status="run"><system-out>'
+                   'artifact=example.actual.png size=1x1</system-out></testcase>', f'timestamp="{stamp}"')
+        html = report.render(self.xml, 'Debug')
+        self.assertIn('GDI', html)
+        self.assertEqual(html.count('data:image/png;base64,'), 1)
+        self.assertIn('缺少参考图', html)
+        self.assertNotIn('<canvas', html)
 
     def test_symlink_outside_artifact_root_is_rejected(self):
         outside = self.xml.parent / 'outside.png'

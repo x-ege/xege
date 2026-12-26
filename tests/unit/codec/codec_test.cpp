@@ -1,7 +1,5 @@
 #include "test_support.h"
 
-#include <cerrno>
-#include <cstdio>
 #include <cstdint>
 #include <fstream>
 #include <iterator>
@@ -51,6 +49,7 @@ void testIndependentDecoding()
     }
     if (load(image.value, "fixtures/odd.bmp")) {
         ege_test::checkPixels("fixtures/odd.bmp", image.value, bmpPixels, 0x00ffffffU);
+        ege_test::saveComparison("codec", image.value, 3, 2, [](int x, int y) { return bmpPixels[y][x]; });
     }
     if (load(image.value, "fixtures/palette.gif")) {
         ege_test::checkPixels("fixtures/palette.gif palette RGB", image.value, gifPixels, 0x00ffffffU);
@@ -98,22 +97,12 @@ void testScaledLoad()
     }
 }
 
-bool removeOutput(const char* path)
-{
-    if (std::remove(path) == 0 || errno == ENOENT) {
-        return true;
-    }
-    EGE_CHECK(false);
-    std::cerr << "cannot remove prior output=" << path << " errno=" << errno << '\n';
-    return false;
-}
-
 void testAlphaPngRoundTrip()
 {
     ege_test::Image source(3, 1);
     ege_test::Image decoded(1, 1);
     const char*     output = "codec-alpha-roundtrip.png";
-    if (!ege_test::writePixels(source.value, alphaPixels) || !removeOutput(output)) {
+    if (!ege_test::writePixels(source.value, alphaPixels) || !ege_test::removeOutput(output)) {
         return;
     }
     const int saved = ege::savepng(source.value, output, true);
@@ -188,7 +177,7 @@ void testOddBmpRoundTrip()
     ege_test::Image source(3, 2);
     ege_test::Image decoded(1, 1);
     const char*     output = "codec-odd-roundtrip.bmp";
-    if (!ege_test::writePixels(source.value, bmpPixels) || !removeOutput(output)) {
+    if (!ege_test::writePixels(source.value, bmpPixels) || !ege_test::removeOutput(output)) {
         return;
     }
     const int saved = ege::savebmp(source.value, output, false);

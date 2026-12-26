@@ -174,6 +174,14 @@ void testCirclesAndEllipses()
             checkRgbAt(input, image.value, 16, 18, inside);
             checkRgbAt(input, image.value, ellipse ? 7 : 9, ellipse ? 12 : 9, kBackground);
             checkOutside(input, image.value, 15 - radiusX, 15 - radiusY, 18 + radiusX, 18 + radiusY);
+            if (!ellipse && filled) {
+                // The one-pixel stroke straddles the circle. Edge rounding is backend-specific.
+                ege_test::saveComparison("primitives", image.value, kSize, kSize, [](int x, int y) {
+                    const double dx = x + 0.5 - 16, dy = y + 0.5 - 16;
+                    const double r2 = dx * dx + dy * dy;
+                    return r2 < 7.5 * 7.5 ? kFill : r2 < 8.5 * 8.5 ? kLine : kBackground;
+                });
+            }
         }
     }
 }

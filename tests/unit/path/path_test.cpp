@@ -59,16 +59,18 @@ bool prepare(ege::PIMAGE image, int width, int height)
     return true;
 }
 
-void checkFill(const char* input, ege::PCIMAGE image, int width, int height, int left, int top, int right, int bottom)
+void checkFill(const char* input, ege::PCIMAGE image, int width, int height, int left, int top, int right, int bottom,
+    bool saveSample = false)
 {
     const ege::color_t* pixels = ege_test::checkedBuffer(input, image, width, height);
     if (!pixels) {
         return;
     }
-    int differences = 0;
+    const auto contains    = [&](int x, int y) { return x >= left && x < right && y >= top && y < bottom; };
+    int        differences = 0;
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
-            const bool         inside   = x >= left && x < right && y >= top && y < bottom;
+            const bool         inside   = contains(x, y);
             const ege::color_t mask     = inside ? 0x00ffffffU : 0xffffffffU;
             const ege::color_t expected = (inside ? kFill : kBackground) & mask;
             const ege::color_t actual   = pixels[y * width + x] & mask;
@@ -79,6 +81,10 @@ void checkFill(const char* input, ege::PCIMAGE image, int width, int height, int
         }
     }
     EGE_CHECK_EQ(differences, 0);
+    if (saveSample) {
+        ege_test::saveComparison(
+            "path", image, width, height, [&](int x, int y) { return contains(x, y) ? kFill : kBackground; });
+    }
 }
 
 void testTransformsAndImageIsolation()
@@ -216,7 +222,7 @@ void testViewportHitAndPhysicalFill()
     EGE_CHECK_EQ(ege::ege_path_instroke(&rectangle, 40.0f, 30.0f, image.value), false);
     ege::ege_fillpath(&rectangle, image.value);
 
-    checkFill("viewport(20,15) plus translate(10,5)", image.value, 100, 80, 30, 20, 50, 40);
+    checkFill("viewport(20,15) plus translate(10,5)", image.value, 100, 80, 30, 20, 50, 40, true);
     checkBounds(
         "drawing leaves path coordinates unchanged", ege::ege_path_getbounds(&rectangle), 0.0f, 0.0f, 20.0f, 20.0f);
 }

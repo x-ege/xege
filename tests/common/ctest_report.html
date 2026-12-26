@@ -6,96 +6,167 @@
 <title>XEGE · CTest 测试报告</title>
 <style>
   * { box-sizing: border-box }
-  :root { --ink: #182b3b; --sub: #516578; --line: #dce4e9; --green: #00755f; --red: #ad323d; --amber: #91601b }
-  body { margin: 0; background: #f3f6f8; color: var(--ink); font: 15px/1.55 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif }
-  main, header > div { width: min(1100px, 92%); margin: auto }
+  [hidden] { display: none !important }
+  :root {
+    --ink: #182b3b; --sub: #516578; --line: #dce4e9; --surface: #f3f6f8;
+    --green: #007560; --red: #ad323d; --amber: #91601b; --link: #076c7a; --mark: #ff416b;
+  }
+  body { margin: 0; background: var(--surface); color: var(--ink);
+         font: 14px/1.5 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; font-variant-numeric: tabular-nums }
+  main, header > div { width: min(1240px, 94%); margin: auto }
   header { background: #132e40; color: white }
-  header > div { padding: 23px 0 27px }
-  .top, .bar, .tools, summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
-  .top, .bar { justify-content: space-between }
-  .top { color: #b4cad6; font-size: 13px }
-  .logo { color: #8be0cc; font: bold 17px ui-monospace, monospace; letter-spacing: 1px }
-  h1 { font-size: clamp(24px, 3vw, 33px); margin: 18px 0 4px; font-weight: 650 }
-  header small { color: #cce1eb; font-size: 14px; overflow-wrap: anywhere }
-  h2 { font-size: 20px; margin: 0 }
-  .bar { margin: 24px 0 16px }
-  .sub, footer, .note, .process, figcaption { color: var(--sub); font-size: 13px }
-  .process { margin-right: auto; color: var(--red) }
-  .metrics { display: grid; grid-template-columns: repeat(7, 1fr); background: white; border-radius: 10px;
-             border: 1px solid var(--line); margin-bottom: 20px; padding: 18px 4px }
-  .metrics > div { text-align: center; line-height: 1.4; color: var(--sub); font-size: 13px }
+  header > div { padding: 20px 0 }
+  .top, .tools, .scene, summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+  .top { justify-content: space-between }
+  .logo, code, .time, pre { font-family: ui-monospace, Menlo, Consolas, monospace }
+  .logo { color: #8be0cc; font-size: 16px; letter-spacing: 1px }
+  h1, h2, h3 { margin: 0; font-weight: 650 }
+  h1 { font-size: 24px }
+  h2, summary { font-size: 19px; font-weight: 650 }
+  h3 { font-size: 16px }
+  header small { display: block; margin-top: 6px; color: #cce1eb; font-size: 13px; overflow-wrap: anywhere }
+  .process { margin-left: 10px; color: #ffcebd }
+  .metrics { display: grid; grid-template-columns: repeat(7, 1fr); margin: 18px 0 24px; padding: 12px 0 }
+  .metrics, .sheet, article { border: 1px solid var(--line); border-radius: 9px; background: white }
+  .metrics > div { text-align: center; font-size: 13px; color: var(--sub) }
   .metrics > div + div { border-left: 1px solid var(--line) }
-  .num { display: block; font-size: 27px; font-weight: 610; font-variant-numeric: tabular-nums; color: var(--ink) }
+  .num { display: block; font-size: 25px; line-height: 1.3; color: var(--ink) }
   .num.passed { color: var(--green) }
   .num.failed, .num.error { color: var(--red) }
   .num.skipped, .num.disabled, .num.notrun { color: var(--amber) }
-  .tools { gap: 8px; margin-bottom: 14px }
-  button, select, input { font: inherit; cursor: pointer; border: 1px solid var(--line); color: inherit;
-                          background: white; padding: 8px 12px; border-radius: 7px; max-width: 100% }
-  button:hover, summary:hover { background: #eef8f7 }
-  input { flex: 1; min-width: 170px; cursor: text }
+  .num.zero { color: #748797; font-weight: 500 }
+  a { color: var(--link); text-decoration: none; font-weight: 550 }
+  a:hover { text-decoration: underline; text-underline-offset: 3px }
+  .tools { gap: 8px; margin-bottom: 12px }
+  .tools h2 { margin-right: 4px }
+  .tools span, .tags, .stats, .note, footer, figcaption, summary small { font-size: 13px; color: var(--sub) }
+  .tools span { margin-right: auto }
+  button, select, input { font: inherit; cursor: pointer; border: 1px solid #cdd9e0; color: inherit;
+                          background: white; padding: 7px 10px; border-radius: 6px; max-width: 100% }
+  input { width: 220px; cursor: text }
+  button:hover, tbody:hover { background: #f0f9f8 }
   :focus-visible { outline: 3px solid #3681af; outline-offset: 1px }
-  details { border: 1px solid var(--line); border-radius: 8px; background: white; margin-top: 8px }
-  details[open] { border-color: #a4bbca }
-  details[open] summary { background: #f8fbfc; border-bottom: 1px solid var(--line) }
-  summary { padding: 14px 18px; cursor: pointer; list-style: none; border-radius: 8px }
-  summary::-webkit-details-marker { display: none }
-  summary::after { content: "＋"; font-size: 18px; color: var(--sub) }
-  details[open] summary::after { content: "−" }
-  .badge { font-size: 13px; border-radius: 5px; font-weight: 630; color: var(--amber); background: #fff3da; padding: 3px 10px }
+  .sheet { overflow: auto; max-height: 48vh }
+  table { width: 100%; border-spacing: 0; text-align: left; table-layout: fixed }
+  td, th { padding: 8px 14px; overflow-wrap: anywhere }
+  thead th { position: sticky; top: 0; background: #eaf0f3; color: #395166; font-size: 13px; font-weight: 600 }
+  thead th:first-child, thead th:last-child { width: 88px }
+  thead th:nth-child(2) { width: 32% }
+  thead th:nth-child(4), thead th:nth-child(5) { width: 110px; text-align: right }
+  tbody tr:first-child > * { border-top: 1px solid #e6edf1 }
+  tbody th { font-weight: 550 }
+  tbody { scroll-margin-top: 40px }
+  td:nth-child(5), td:nth-child(6), thead th:last-child, .time { text-align: right }
+  td a::after { content: " ↓" }
+  .time { color: var(--sub); white-space: nowrap }
+  td button { padding: 2px 0; background: transparent; border: 0; color: var(--link) }
+  td button::after { content: " ＋" }
+  td button[aria-expanded=true]::after { content: " −" }
+  .badge { font-size: 12px; border-radius: 4px; font-weight: 600; color: var(--amber); background: #fff3da;
+           padding: 3px 8px; white-space: nowrap }
   .failed .badge, .error .badge { color: var(--red); background: #fce9eb }
   .passed .badge { color: var(--green); background: #e4f6f0 }
-  .case, .note { overflow-wrap: anywhere; min-width: 0 }
-  .case { font: 600 15px ui-monospace, Menlo, monospace }
-  time { margin-left: auto; white-space: nowrap; font: 13px ui-monospace, Menlo, monospace; color: var(--sub) }
-  .body { padding: 16px 18px }
-  pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #dbeaf4; background: #152f43; padding: 16px;
-        border-radius: 7px; font: 13px/1.75 ui-monospace, Menlo, monospace; margin: 0 }
-  .pictures { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px }
-  figure { margin: 0; min-width: 0 }
-  img { display: block; max-width: 100%; height: auto }
-  figcaption { margin-bottom: 5px }
-  footer { padding: 22px 0 35px }
-  @media (max-width: 740px) {
+  pre { margin: 0; padding: 14px; white-space: pre-wrap; overflow-wrap: anywhere; background: #162f42;
+        color: #e1ebf3; border-radius: 6px; font-size: 13px; line-height: 1.65 }
+  #empty { text-align: center; padding: 12px }
+  details { margin-top: 24px; scroll-margin-top: 16px }
+  summary { cursor: pointer; list-style: none; gap: 8px }
+  summary::-webkit-details-marker { display: none }
+  summary::before { content: "▸"; color: var(--link) }
+  details[open] summary::before { content: "▾" }
+  summary small { font-weight: 500 }
+  .note { margin: 6px 0 12px }
+  .note::before { content: ""; display: inline-block; height: 10px; width: 10px; background: var(--mark); margin-right: 6px }
+  article { margin-top: 12px; scroll-margin-top: 12px }
+  article:target { border-color: var(--link) }
+  .scene { padding: 12px 16px; border-bottom: 1px solid var(--line) }
+  .scene code { color: var(--sub); margin-right: auto }
+  .stats { font-variant-numeric: tabular-nums }
+  .pictures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 12px 16px 16px }
+  figure { margin: 0; display: grid; grid-template-rows: auto 1fr; justify-items: center; align-items: center;
+           background: var(--surface); color: var(--sub); border-radius: 4px; overflow: hidden }
+  figcaption { width: 100%; padding-bottom: 7px; background: white }
+  figcaption span { margin-left: 4px; font-size: 12px }
+  figure > span { padding: 8px }
+  img, canvas { display: block; max-width: 100%; height: auto }
+  .pixels img, .pixels canvas { image-rendering: pixelated; width: 100%; max-height: 200px; object-fit: contain }
+  footer { padding: 22px 0 32px }
+  @media (max-width: 960px) {
+    .tools span { flex-basis: calc(100% - 100px) }
+    .tools input { flex: 1; min-width: 150px }
+    .tags { width: 0; padding: 0; overflow: hidden; white-space: nowrap }
+    thead th:nth-child(2) { width: auto }
+    .stats { order: 1; width: 100% }
+  }
+  @media (max-width: 640px) {
+    h1 { font-size: 20px }
+    .top { gap: 6px }
     .metrics { grid-template-columns: repeat(4, 1fr); row-gap: 12px }
     .metrics > div:nth-child(5) { border: 0 }
-    .num { font-size: 22px }
+    .num { font-size: 21px }
     .tools input { flex-basis: 100% }
-    .note { order: 5; width: 100% }
-    summary { padding: 12px; gap: 7px }
-    .case { flex: 1; font-size: 13px }
-    .pictures { grid-template-columns: 1fr }
-    .body { padding: 12px }
+    td, th { padding: 8px 5px; font-size: 12px }
+    thead th:first-child { width: 52px }
+    thead th:nth-child(4), thead th:nth-child(5) { width: 66px }
+    thead th:last-child { width: 50px }
+    .badge { padding: 3px 4px }
+    .time { white-space: normal }
+    .scene { padding: 10px; gap: 7px }
+    .scene code { font-size: 12px }
+    .scene a { margin-left: auto; font-size: 13px }
+    .pictures { padding: 10px; gap: 6px }
+    figcaption { font-size: 12px; min-height: 44px }
+    figcaption span { display: block; margin: 0 }
   }
 </style>
+<noscript><style>
+  .tools > :not(h2), td button, canvas, .note { display: none }
+  .sheet { max-height: none }
+</style></noscript>
 </head>
 <body>
 <header>
   <div>
-    <div class="top"><span class="logo">XEGE / TEST</span><span>离线测试报告</span></div>
-    <h1>CTest 测试结果</h1>
-    <small>$meta</small>
+    <div class="top">
+      <h1><span class="logo">XEGE /</span> CTest 测试结果</h1>
+      <div>$result$process</div>
+    </div>
+    <small>$meta · $duration</small>
   </div>
 </header>
 <main>
-  <div class="bar"><h2>$result</h2>$process<span class="sub">$duration</span></div>
   <div class="metrics">$metrics</div>
-  <div class="tools">
+  <noscript>日志已全部展开。启用 JavaScript 可筛选用例并查看差异图。</noscript>
+  <div class="tools" id="results">
+    <h2 id="table-title">测试用例</h2>
+    <span id="visible" aria-live="polite"></span>
     <select id="status" aria-label="筛选状态"><option value="">全部状态</option>$options</select>
     <select id="label" aria-label="筛选标签"><option value="">全部标签</option>$labels</select>
     <input id="query" type="search" aria-label="按名称、标签或日志搜索" placeholder="搜索名称、标签或日志">
-    <button id="expand" type="button">展开可见项</button>
-    <button id="collapse" type="button">折叠全部</button>
+    <button id="expand" type="button">展开可见日志</button>
+    <button id="collapse" type="button">收起日志</button>
   </div>
-  <p id="visible" class="sub" aria-live="polite"></p>
-  $cases
-  <footer>统计仅包含本次 JUnit 文件中的用例。图片供人工对照，自动断言结果见各用例日志。</footer>
+  <div class="sheet" role="region" aria-labelledby="table-title" tabindex="0">
+    <table aria-labelledby="table-title">
+      <thead><tr><th scope="col">状态</th><th scope="col">用例名称</th><th scope="col" class="tags">标签</th>
+        <th scope="col">耗时</th><th scope="col">差异像素</th><th scope="col">日志</th></tr></thead>
+      $cases
+    </table>
+    <p id="empty" hidden>没有匹配的用例，请调整筛选条件。</p>
+  </div>
+  <details id="gallery" open $gallery_hidden>
+    <summary>渲染对照 <small>全部 $gallery_count 组</small></summary>
+    <p class="note">粉色标出 RGB 不同的像素，白圈帮助定位零星差异。每组展示一个样本，测试状态以断言为准。</p>
+    $gallery
+  </details>
+  <footer>统计仅包含本次 JUnit 文件中的用例。<a href="#results">返回用例表 ↑</a></footer>
 </main>
 <script>
-  const cases = [...document.querySelectorAll('details')];
+  const cases = [...document.querySelectorAll('tbody')];
   const state = document.getElementById('status');
   const label = document.getElementById('label');
   const query = document.getElementById('query');
+  const gallery = document.getElementById('gallery');
   label.hidden = label.options.length === 1;
   if (cases.some(item => !item.classList.contains('passed'))) {
     state.add(new Option('仅看未通过', 'incomplete'), 1);
@@ -112,11 +183,95 @@
       if (!item.hidden) count++;
     }
     document.getElementById('visible').textContent = '显示 ' + count + ' / ' + cases.length + ' 项';
+    document.getElementById('empty').hidden = count > 0;
+  }
+  function showLog(item, open) {
+    item.rows[1].hidden = !open;
+    item.querySelector('button').setAttribute('aria-expanded', String(open));
+  }
+  for (const item of cases) {
+    showLog(item, false);
+    item.querySelector('button').onclick = () => showLog(item, item.rows[1].hidden);
+    const link = item.querySelector('a');
+    if (link) link.onclick = () => gallery.open = true;
+  }
+  for (const link of gallery.querySelectorAll('a')) {
+    link.onclick = () => {
+      const item = document.querySelector(link.hash);
+      if (item.hidden) {
+        state.value = label.value = query.value = '';
+        filter();
+      }
+      showLog(item, true);
+    };
   }
   for (const control of [state, label, query]) control.addEventListener('input', filter);
-  document.getElementById('expand').onclick = () => cases.filter(item => !item.hidden).forEach(item => item.open = true);
-  document.getElementById('collapse').onclick = () => cases.forEach(item => item.open = false);
+  document.getElementById('expand').onclick = () => cases.filter(item => !item.hidden).forEach(item => showLog(item, true));
+  document.getElementById('collapse').onclick = () => cases.forEach(item => showLog(item, false));
   filter();
+
+  async function compare(scene) {
+    const [actual, reference] = scene.querySelectorAll('img');
+    const link = document.querySelector('td a[href="#' + scene.id + '"]');
+    const stats = scene.querySelector('.stats');
+    const canvas = scene.querySelector('canvas');
+    try {
+      await actual.decode();
+      const w = actual.naturalWidth, h = actual.naturalHeight;
+      if (w < 160) scene.classList.add('pixels');
+      stats.textContent = w + ' × ' + h;
+      if (!reference) return;
+      await reference.decode();
+      if (w !== reference.naturalWidth || h !== reference.naturalHeight) {
+        canvas.replaceWith('尺寸不同，无法逐像素比较');
+        return;
+      }
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d', {willReadFrequently: true});
+      ctx.drawImage(reference, 0, 0);
+      const ref = ctx.getImageData(0, 0, w, h).data;
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(actual, 0, 0);
+      const image = ctx.getImageData(0, 0, w, h);
+      const rgb = image.data;
+      const marks = [];
+      let count = 0, max = 0;
+      for (let i = 0; i < rgb.length; i += 4) {
+        const delta = Math.max(Math.abs(rgb[i] - ref[i]), Math.abs(rgb[i+1] - ref[i+1]), Math.abs(rgb[i+2] - ref[i+2]));
+        if (delta) {
+          if (count < 8) marks.push(i / 4);
+          count++;
+          max = Math.max(max, delta);
+          rgb[i] = 255;
+          rgb[i+1] = 65;
+          rgb[i+2] = 107;
+        } else {
+          rgb[i] = rgb[i+1] = rgb[i+2] = 18 + (rgb[i] + rgb[i+1] + rgb[i+2]) / 6;
+        }
+      }
+      ctx.putImageData(image, 0, 0);
+      if (w >= 160 && count === marks.length) {
+        ctx.strokeStyle = 'white';
+        for (const pixel of marks) {
+          ctx.beginPath();
+          ctx.arc(pixel % w + 0.5, Math.floor(pixel / w) + 0.5, 7, 0, 2 * Math.PI);
+          ctx.stroke();
+        }
+        // A ring can pass through a neighbouring difference.
+        for (const pixel of marks) ctx.putImageData(image, 0, 0, pixel % w, Math.floor(pixel / w), 1, 1);
+      }
+      link.textContent = count.toLocaleString('zh-CN');
+      const summary = count ? '差异 ' + link.textContent + ' 像素 · 首个 (' + marks[0] % w + ', ' +
+        Math.floor(marks[0] / w) + ') · 最大通道差 ' + max : 'RGB 像素一致';
+      stats.textContent += ' · ' + summary;
+      canvas.setAttribute('aria-label', '差异图，' + summary);
+    } catch {
+      stats.textContent = '图片解码或比较失败';
+      if (canvas) canvas.replaceWith('无法比较');
+    }
+  }
+  gallery.querySelectorAll('article').forEach(compare);
 </script>
 </body>
 </html>

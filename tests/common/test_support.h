@@ -2,9 +2,13 @@
 
 #include <graphics.h>
 
+#include <cerrno>
 #include <cstddef>
+#include <cstdio>
 #include <cstring>
+#include <fstream>
 #include <iostream>
+#include <string>
 
 namespace ege
 {
@@ -138,6 +142,66 @@ void checkPixels(const char* input, PCIMAGE image, const color_t (&expected)[Hei
         std::cerr << " differing pixels=" << differences << '\n';
         ++failures();
     }
+}
+
+inline bool removeOutput(const char* path)
+{
+    if (std::remove(path) == 0 || errno == ENOENT) {
+        return true;
+    }
+    std::cerr << "cannot remove prior output=" << path << " errno=" << errno << '\n';
+    ++failures();
+    return false;
+}
+
+inline bool saveReportPng(PCIMAGE image, const std::string& path)
+{
+    if (!EGE_CHECK_EQ(savepng(image, path.c_str(), false), grOk)) {
+        std::cerr << "cannot save " << path << '\n';
+        return false;
+    }
+    // savepng can return grOk after a short write. Check the final PNG chunk before announcing the file.
+    constexpr char endChunk[] = "\0\0\0\0IEND\xae\x42\x60\x82";
+    char           tail[sizeof(endChunk) - 1];
+    std::ifstream  file(path, std::ios::binary);
+    file.seekg(-static_cast<std::streamoff>(sizeof tail), std::ios::end);
+    if (!file.read(tail, sizeof tail) || std::memcmp(tail, endChunk, sizeof tail) != 0) {
+        std::cerr << "incomplete PNG output=" << path << '\n';
+        ++failures();
+        return false;
+    }
+    return true;
+}
+
+template <typename ExpectedPixel>
+void saveComparison(const std::string& name, PCIMAGE actual, int width, int height, ExpectedPixel expected)
+{
+    if (!checkedBuffer(name.c_str(), actual, width, height)) {
+        return;
+    }
+    const auto save = [&](PCIMAGE image, const std::string& path) {
+        if (!removeOutput(path.c_str()) || !saveReportPng(image, path)) {
+            return;
+        }
+        std::cout << "artifact=" << path << " size=" << width << 'x' << height << '\n';
+    };
+    save(actual, name + ".actual.png");
+    Image reference(width, height);
+    if (!EGE_CHECK(reference.value != nullptr) || !EGE_CHECK_EQ(getwidth(reference.value), width) ||
+        !EGE_CHECK_EQ(getheight(reference.value), height))
+    {
+        return;
+    }
+    color_t* pixels = getbuffer(reference.value);
+    if (!EGE_CHECK(pixels != nullptr)) {
+        return;
+    }
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
+            pixels[y * width + x] = expected(x, y);
+        }
+    }
+    save(reference.value, name + ".reference.png");
 }
 
 inline int finish(const char* suite)

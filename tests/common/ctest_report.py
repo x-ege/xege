@@ -21,6 +21,13 @@ STATUSES = {
     "disabled": "禁用", "notrun": "未运行",
 }
 BACKENDS = {"coregraphics": "Core Graphics", "cairo": "Cairo", "gdi": "GDI"}
+SCENES = {
+    "visual.alpha": "透明混合", "visual.clip": "视口四边裁剪", "visual.rotate": "旋转与缩放",
+    "visual.path": "路径变换", "visual.text": "中英文排版",
+    "api.pixel": "单点写入与裁剪", "api.image": "调整尺寸后的视口", "api.primitives": "实心圆与轮廓",
+    "api.putimage": "顺时针旋转 90° 并放大两倍", "api.codec": "奇数宽 BMP 解码",
+    "api.path": "视口平移与路径填充", "api.text": "文字半幅裁剪",
+}
 
 
 def duration(value):
@@ -63,34 +70,42 @@ def png(path, root):
 
 
 def pictures(case, xml, config, timestamp, backend):
-    name = case.get("name", "")
-    match = re.fullmatch(r"visual\.([a-z0-9_-]+)", name)
-    if not match or status(case) in ("notrun", "disabled", "skipped"):
-        return ""
-    scene = match[1]
+    name = case.get("name")
+    kind, scene = name.split(".")
     log = case.findtext("system-out", "")
-    actual = xml.parent / "test-artifacts" / config / name / (scene + ".actual.png")
-    # CTest records a local start time rounded to seconds. Without it a PNG may be stale.
-    try:
-        fresh = timestamp is not None and timestamp - 2 <= actual.stat().st_mtime <= xml.stat().st_mtime + 2
-    except OSError:
-        fresh = False
-    marker = re.search(r"(?m)^artifact=" + re.escape(scene) + r"\.actual\.png size=\d+x\d+\s*$", log)
-    uri = png(actual, xml.parent) if fresh and marker else None
-    if not uri:
-        return '<p class="sub">无本次运行可确认的实际图。</p>'
-    result = f'<div class="pictures"><figure><figcaption>实际图</figcaption><img alt="实际图" src="{uri}"></figure>'
-    references = Path(__file__).resolve().parents[1] / "visual" / "reference"
-    reference = png(references / backend / (scene + ".png"), references) if backend else None
-    if reference:
-        result += (f'<figure><figcaption>参考图 · {BACKENDS[backend]}</figcaption>'
-                   f'<img alt="参考图" src="{reference}"></figure>')
+
+    def artifact(suffix):
+        filename = f"{scene}.{suffix}.png"
+        path = xml.parent / "test-artifacts" / config / name / filename
+        if timestamp is None or not re.search(r"(?m)^artifact=" + re.escape(filename) + r" size=\d+x\d+\s*$", log):
+            return None
+        # Only the start time is rounded. A PNG written after JUnit belongs to a later run.
+        try:
+            if timestamp - 2 <= path.stat().st_mtime <= xml.stat().st_mtime:
+                return png(path, xml.parent)
+        except OSError:
+            return None
+
+    actual = artifact("actual")
+    if not actual:
+        return ""
+    if kind == "visual":
+        root = Path(__file__).resolve().parents[1] / "visual" / "reference"
+        reference = png(root / backend / (scene + ".png"), root) if backend else None
+        source = BACKENDS.get(backend, "未知后端")
     else:
-        result += '<p class="sub">当前后端没有可用参考图。</p>'
-    return result + '</div>'
+        reference = artifact("reference")
+        source = "理想圆轮廓" if name == "api.primitives" else "用例期望"
+    expected = f'<img alt="参考图" src="{reference}">' if reference else '<span>缺少参考图</span>'
+    diff = '<canvas role="img" aria-label="RGB 差异图"></canvas>' if reference else '<span>无法比较</span>'
+    return (
+        f'<div class="pictures"><figure><figcaption>实际图</figcaption><img alt="实际图" src="{actual}"></figure>'
+        f'<figure><figcaption>参考图 <span>{source}</span></figcaption>{expected}</figure>'
+        f'<figure><figcaption>差异图</figcaption>{diff}</figure></div>'
+    )
 
 
-def case_row(case, state, tags, images):
+def case_row(case, state, tags, index, link):
     log = []
     for child in case:
         if child.tag in ("failure", "error", "skipped", "system-out", "system-err"):
@@ -102,10 +117,11 @@ def case_row(case, state, tags, images):
     name = escape(case.get("name"))
     seconds = duration(case.get("time", "0"))
     return (
-        f'<details class="{state}" data-labels="{escape(";".join(tags))}">'
-        f'<summary><span class="badge">{STATUSES[state]}</span><code class="case">{name}</code>'
-        f'<span class="note">{escape(" · ".join(tags))}</span><time>{seconds:.3f} s</time></summary>'
-        f'<div class="body">{images}<pre>{escape(text)}</pre></div></details>'
+        f'<tbody class="{state}" id="case-{index}" data-labels="{escape(";".join(tags))}">'
+        f'<tr><td><span class="badge">{STATUSES[state]}</span></td><th scope="row"><code>{name}</code></th>'
+        f'<td class="tags">{escape(" · ".join(tags))}</td><td class="time">{seconds:.3f} s</td><td>{link}</td>'
+        f'<td><button aria-label="查看 {name} 日志" aria-expanded="false" aria-controls="log-{index}">日志</button></td></tr>'
+        f'<tr id="log-{index}"><td colspan="6"><pre>{escape(text)}</pre></td></tr></tbody>'
     )
 
 
@@ -146,7 +162,8 @@ def render(xml, config="Release", ctest_exit_code=0, read_labels=False, ci_statu
     counts = Counter()
     labels = set()
     rows = []
-    for case in cases:
+    gallery = []
+    for index, case in enumerate(cases, 1):
         name = case.get("name")
         if not name:
             raise ValueError("用例缺少名称")
@@ -157,7 +174,21 @@ def render(xml, config="Release", ctest_exit_code=0, read_labels=False, ci_statu
             if prop.get("name") == "cmake_labels":
                 tags.extend(filter(None, prop.get("value", "").split(";")))
         labels.update(tags)
-        rows.append(case_row(case, state, tags, pictures(case, xml, config, timestamp, backend)))
+        link = "—"
+        if state in ("passed", "failed", "error") and (name in SCENES or re.fullmatch(r"visual\.[a-z0-9_-]+", name)):
+            images = pictures(case, xml, config, timestamp, backend)
+            if images:
+                link = f'<a href="#render-{index}" title="查看 {name} 渲染对照">查看图</a>'
+                title = SCENES.get(name, "渲染场景")
+                article = (
+                    f'<article id="render-{index}" class="{state}"><div class="scene">'
+                    f'<span class="badge">{STATUSES[state]}</span><h3>{title}</h3><code>{name}</code>'
+                    f'<span class="stats"></span><a href="#case-{index}">查看日志</a></div>{images}</article>'
+                )
+                gallery.append((state == "passed", name.startswith("api."), index, article))
+            else:
+                link = '<span title="无本次运行可确认的实际图">无本轮图</span>'
+        rows.append(case_row(case, state, tags, index, link))
     for attribute, observed in (("tests", len(cases)), ("failures", counts["failed"]),
                                 ("errors", counts["error"])):
         if attribute in suite.attrib and int(suite.get(attribute)) != observed:
@@ -189,6 +220,9 @@ def render(xml, config="Release", ctest_exit_code=0, read_labels=False, ci_statu
         options="".join(options),
         labels="".join(f"<option>{escape(tag)}</option>" for tag in sorted(labels)),
         cases="\n".join(rows),
+        gallery_count=len(gallery),
+        gallery="\n".join(entry[-1] for entry in sorted(gallery)),
+        gallery_hidden="" if gallery else "hidden",
     )
 
 

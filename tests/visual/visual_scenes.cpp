@@ -1,9 +1,7 @@
 #include "test_support.h"
 #include "text_samples.h"
 
-#include <cerrno>
 #include <cmath>
-#include <cstdio>
 #include <cstring>
 #include <memory>
 #include <string>
@@ -122,7 +120,7 @@ void saveAndReload(ege::PCIMAGE image, const std::string& output)
 {
     const int                  width = ege::getwidth(image), height = ege::getheight(image);
     const std::vector<color_t> before = snapshot(image);
-    if (!EGE_CHECK_EQ(ege::savepng(image, output.c_str(), false), ege::grOk)) {
+    if (!ege_test::saveReportPng(image, output)) {
         return;
     }
     compare("source after PNG save", image, width, height, before, 0, 0, 0, 0);
@@ -429,8 +427,7 @@ int main(int argc, char** argv)
     for (const auto& scene : scenes) {
         if (std::strcmp(argv[1], scene.name) == 0) {
             const std::string output = std::string(scene.name) + ".actual.png";
-            if (std::remove(output.c_str()) != 0 && errno != ENOENT) {
-                std::cerr << "cannot remove prior output=" << output << " errno=" << errno << '\n';
+            if (!ege_test::removeOutput(output.c_str())) {
                 return 1;
             }
             scene.draw(output);

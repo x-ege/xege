@@ -55,6 +55,9 @@ void testViewport(bool clip)
     ege_test::checkPixels("putpixels", batch.value, expected);
     EGE_CHECK_EQ(ege::getpixel(0, 0, single.value), red);
     EGE_CHECK_EQ(ege::getpixel(3, 3, batch.value), blue);
+    if (clip) {
+        ege_test::saveComparison("pixel", single.value, 8, 8, [&](int x, int y) { return expected[y][x]; });
+    }
 
     for (ege::PIMAGE image : {single.value, batch.value}) {
         ege::setviewport(0, 0, 8, 8, 1, image);
