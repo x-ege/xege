@@ -1,4 +1,6 @@
 #include "test_support.h"
+#include "external/stb_image_resize2.h"
+#include "external/stb_image_write.h"
 
 #include <algorithm>
 #include <array>
@@ -427,6 +429,25 @@ void checkBmpBitfields(unsigned char headerSize, unsigned char alphaMask, unsign
     }
 }
 
+void testTwoChannelSrgbResize()
+{
+    const unsigned char pixel[] = {128, 64};
+    for (auto layout : {STBIR_RA, STBIR_AR}) {
+        unsigned char scaled[4] = {};
+        EGE_CHECK(stbir_resize_uint8_srgb(pixel, 1, 1, 0, scaled, 2, 1, 0, layout) == scaled);
+        EGE_CHECK(std::equal(scaled, scaled + 2, pixel));
+        EGE_CHECK(std::equal(scaled + 2, scaled + 4, pixel));
+    }
+
+    // getimage expands gray+alpha to RGBA before resizing, then premultiplies the result.
+    const auto path = ege_test::artifacts() / "raster-gray-alpha.png";
+    EGE_CHECK(stbi_write_png(path.string().c_str(), 1, 1, 2, pixel, 2) != 0);
+    ege_test::Image image(1, 1);
+    EGE_CHECK(ege::getimage(image.value, path.string().c_str(), 2, 1) == ege::grOk);
+    EGE_CHECK(ege::getwidth(image.value) == 2 && ege::getheight(image.value) == 1);
+    EGE_CHECK(ege_test::countPixels(image.value, EGEARGB(64, 32, 32, 32)) == 2);
+}
+
 void testSaveDecodeAndVisualRecognition()
 {
     ege_test::Image original(kWidth, kHeight);
@@ -491,6 +512,7 @@ int main()
     checkBmpBitfields(56, 0, 255);
     checkBmpBitfields(56, 0xff, 0x48);
     checkBmpBitfields(56, 0x0f, 0x88); // The low nibble of 0x48 expands to eight bits.
+    testTwoChannelSrgbResize();
     testSaveDecodeAndVisualRecognition();
     return ege_test::finish("EGE raster/image contract");
 }

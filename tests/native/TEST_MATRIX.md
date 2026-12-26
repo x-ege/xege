@@ -13,6 +13,7 @@ condition, not a pass by omission.
 | Public pixel, primitive, viewport and blit APIs | `native.ege_raster_image_contract` | Runtime, exact pixel assertions |
 | Enhanced GDI+-compatible API (curves, paths, transforms, gradients and textures) | `native.ege_enhanced_api_contract` calls every public enhanced declaration and overload | Compile/link plus deterministic geometry, pixel, invalid-input and lifetime assertions |
 | Save/decode image APIs | `native.ege_raster_image_contract` checks line and shape pixels in PNG/BMP files, external and embedded BMP bitfields, and all 1,536 pixels after scaling `raster-3x2.png` to 48×32 | Runtime + visual artifact. Run with UBSan to check filter alignment and sRGB conversion |
+| Two-channel sRGB scaling | `native.ege_raster_image_contract` checks RA and AR directly in stb and loads `raster-gray-alpha.png` via `getimage` | Runtime, exact channel values and premultiplied pixels |
 | Text/fonts, colour conversion, deterministic RNG and compression | `native.ege_text_utility_contract` | Runtime |
 | Control-tree focus lifetime | `native.ege_control_focus_contract` | Runtime detach, reparent, focused-leaf/intermediate/root destruction and independent-tree reconstruction assertions. Surviving children remain caller-owned |
 | MUSIC file/error lifecycle | `native.ege_music_contract` | Runtime with generated silent WAV plus missing/corrupt inputs; no audible playback or hardware-output assertion |
