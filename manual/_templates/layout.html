@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  {% set home = pagename == 'index' %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if pagename != 'index' %}{{ title|striptags|e }} · {% endif %}{{ project }} {{ version }}</title>
+  <link rel="icon" href="{{ pathto('_static/ege.svg', 1) }}">
+  <link rel="stylesheet" href="{{ pathto('_static/manual.css', 1) }}">
+  <link rel="stylesheet" href="{{ pathto('_static/home.css' if home else '_static/reader.css', 1) }}">
+  <script>
+    let preferred = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    try { preferred = localStorage.getItem("ege-theme") || preferred; } catch {}
+    document.documentElement.dataset.theme = preferred;
+  </script>
+  <script defer src="{{ pathto('_static/pages.js', 1) }}"></script>
+  <script defer src="{{ pathto('_static/manual.js', 1) }}"></script>
+  {% if home %}<script defer src="{{ pathto('_static/home.js', 1) }}"></script>{% endif %}
+</head>
+{% set links = [('index','文档首页'), ('intro/index','快速开始'), ('api/index','API 参考'), ('tutorial/index','入门教程'), ('demo/index','示例程序')] %}
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#{{ name }}"/></svg>
+{%- endmacro %}
+<body>
+{% include "icons.html" %}
+<a href="#main" class="skip">跳到正文</a>
+<header>
+  <div class="bar wrap">
+    <a class="brand" href="{{ pathto('index') or 'index.htm' }}"><img src="{{ pathto('_static/ege.svg', 1) }}" width="34" height="34" alt="">EGE</a>
+    <span class="version">v{{ version }}</span>
+    <nav class="primary" aria-label="主导航">
+      {% for path, label in links %}
+        <a href="{{ pathto(path) or '#' }}"{% if path == pagename or path != 'index' and path.split('/')[0] == pagename.split('/')[0] %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <button id="search" aria-label="搜索文档">{{ icon("search-icon") }}<span>搜索文档</span><kbd>Ctrl K</kbd></button>
+    <button id="theme" aria-label="切换深浅色" title="切换深浅色">{{ icon("sun") }}{{ icon("moon") }}</button>
+    <a class="github" href="https://github.com/x-ege/xege" aria-label="GitHub 源码" title="GitHub">{{ icon("github") }}</a>
+    <button id="menu" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">{{ icon("menu-icon") }}</button>
+  </div>
+</header>
+<div class="{% if home %}home{% else %}reader wrap{% endif %}">
+  <nav id="sidebar" aria-label="手册目录">
+    <a class="home-link" href="{{ pathto('index') or '#' }}">{{ icon("book") }} 文档首页</a>
+    {{ toctree(includehidden=true, collapse=true, titles_only=true, maxdepth=3) }}
+  </nav>
+  {% include "home.html" if home else "reader.html" %}
+</div>
+<dialog id="finder" aria-label="搜索文档">
+  <form method="dialog">{{ icon("search-icon") }}<input type="search" placeholder="输入函数名、类名或中文关键词" aria-label="搜索关键词" autocomplete="off" autofocus><button>Esc</button></form>
+  <p id="status" role="status"></p>
+  <div id="results"></div>
+</dialog>
+{% if cpp_sources %}<script type="application/json" id="cpp-sources">{{ cpp_sources|tojson }}</script>{% endif %}
+</body>
+</html>

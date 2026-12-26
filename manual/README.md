@@ -1,0 +1,103 @@
+# 维护 EGE 开发文档
+
+新版手册目前处于试迁移阶段。源码仓库根目录的 `manual/` 存放内容、模板和构建工具。SDK 中的同名目录只存放静态成品。原有 `man/` 作为旧版保留，不需要同步修改。整体设计和验收范围见[手册设计与迁移](../docs/26.12/手册设计与迁移.md)。
+
+## 构建和预览
+
+从仓库根目录执行以下命令。需要 Python 3.11 或更高版本，CI 使用 3.12。
+
+```sh
+python3 -m venv build/manual-env
+source build/manual-env/bin/activate
+python -m pip install -r manual/requirements.txt
+python manual/build.py
+```
+
+Windows PowerShell 下可以跳过环境激活，直接调用虚拟环境中的 Python。
+
+```powershell
+py -3.12 -m venv build/manual-env
+.\build\manual-env\Scripts\python.exe -m pip install -r manual/requirements.txt
+.\build\manual-env\Scripts\python.exe manual/build.py
+```
+
+打开 `build/manual/index.htm` 即可离线预览。也可以运行 `python -m http.server 8000 --directory build/manual`，访问 [本地首页](http://localhost:8000/index.htm)。每次构建会替换 `build/manual/`，请把修改保存在源码目录。
+
+在 macOS 或 Linux 上可继续执行 `python manual/check.py`。它会检查新版对旧版页面路径的覆盖、教程下载和展示代码的一致性，并用 `c++` 对成品中的完整程序做 C++17 语法检查。可通过 `CXX` 指定 GCC 或 Clang 的编译器路径。
+
+## 新增函数或类
+
+1. 在 `api/<分类>/` 新建与接口同名的 Markdown 文件。文件名决定发布路径，请保留原有文件名的大小写。
+2. 在该分类的 `index.md` 表格中添加一行，写明相对链接、用途和已知的最低版本。既有函数分类的 `toctree` 会自动收录同级页面。新增分类或独立的类时，将页面加入 `api/index.md` 的正文和 `toctree`。
+3. 以 `include/ege.h` 为准核对重载、默认参数和返回类型，再核对 `src/` 中的平台分支、失败路径和资源释放方式。类文档可参考 [MUSIC](api/music/MUSIC.md)，函数页参考 [initgraph](api/env/initgraph.md) 和 [putimage_alphablend](api/img/putimage_alphablend.md)。
+4. 运行构建。Sphinx 警告、失效的站内链接、缺失的图片或附件以及从首页不可达的页面都会阻止生成。外部超链接不联网检查。
+
+函数页可以从以下结构开始。标题只有一个一级标题，二级标题自动生成页内目录。示例片段请写明调用前提。
+
+````md
+# circle
+
+按圆心和半径绘制圆的轮廓。
+
+## 函数签名
+
+```cpp
+void circle(int x, int y, int radius, PIMAGE pimg = NULL);
+```
+
+## 参数
+
+- `x, y` 圆心坐标。
+- `radius` 半径，单位为像素。
+- `pimg` 目标图像，默认使用当前绘图目标。
+
+## 返回值
+
+无。
+
+## 示例代码
+
+在已初始化的窗口中绘制一个圆。
+
+```cpp
+circle(160, 100, 64);
+```
+````
+
+## 示例、插图和链接
+
+短片段用 `cpp` 围栏。完整程序保存为 UTF-8 的 `.cpp` 文件。用 `literalinclude` 展示源码，下载链接指向同一个文件。一节可以放多组示例，浏览器按链接路径保存对应的源文件。快速开始和教程中的完整源码应与下载文件一致。
+
+站内页面链接写相对的 `.md` 路径。插图放在页面附近，写明图片表达的结果。下面的写法以 `intro/index.md` 为例。
+
+````md
+[下载 main.cpp](main.cpp)
+
+```{literalinclude} main.cpp
+:language: cpp
+```
+
+![窗口中央的蓝色实心圆](circle.svg)
+
+相关接口见 [circle](../api/draw/circle.md)。
+````
+
+新增教程时把页面放入 `tutorial/`，在 `tutorial/index.md` 的课程列表和 `toctree` 中按教学顺序插入文件名。首页复用 `intro/main.cpp`，调整该示例时同步核对预览中的圆心、半径和填充色。
+
+## 调整界面与排版
+
+| 修改内容 | 对应文件 |
+| --- | --- |
+| 主题颜色、字体、全站导航、搜索与代码块 | `_templates/layout.html`、`_static/manual.css`、`_static/manual.js` |
+| 首页结构、分类入口与插画 | `_templates/home.html`、`_templates/drawing.html`、`_static/home.css` |
+| 首页画圆示例 | `intro/main.cpp`、`_templates/home.html`、`_static/home.js` |
+| 阅读页布局、标题、行距、表格与页内目录 | `_templates/reader.html`、`_static/reader.css` |
+
+共用样式先加载，然后只加载当前页面对应的样式。局部样式优先复用 `manual.css` 的颜色变量，避免给每个 Markdown 页面单独加样式。改动后分别检查小屏和桌面宽度下的浅色、深色显示，尤其是长函数名和参数表。
+
+## 构建与发布
+
+- `conf.py` 读取头文件版本、配置 MyST，并为每页嵌入该页链接的 C++ 附件，供断网打开时保存。
+- `build.py` 生成静态页面，检查链接并输出本地索引。按 `/`、`Ctrl+K` 或 `⌘K` 搜索，方向键选择，Enter 跳转，Esc 关闭。
+- `.github/workflows/manual.yml` 生成 `manual-site` 制品。制品的根入口由 `web-index.html` 提供，源码仓库根目录的旧首页保持原样。部署时保留 `_static`、`_images`、`_downloads` 等下划线开头的目录。SDK 工作流从同一制品提取 `manual/` 和 `man/` 两个目录。网站部署脚本也需要先安装本页所列 Python 依赖。
+- 发布前断网打开新版入口，搜索 `initgraph` 和“透明混合”，核对标题中的版本、示例复制和下载。确认旧版 `man/index.htm` 仍可单独打开。

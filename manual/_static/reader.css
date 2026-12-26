@@ -1,0 +1,60 @@
+.reader main { min-width: 0 }
+.reader { display: grid; grid-template-columns: 248px minmax(0,1fr) 168px; gap: 44px; max-width: 1344px; align-items: start; width: 94% }
+aside { padding-top: 36px }
+aside > ul > li > a,.mobile-toc > ul > li > a { display: none }
+aside > ul,.mobile-toc > ul { border-left: 1px solid var(--edge); margin-top: 12px }
+aside a { font-size: 13px; color: var(--muted); padding: 5px 12px; border-radius: 0 }
+aside a.active { border-left: 2px solid var(--blue); color: var(--blue); font-weight: 600 }
+aside ul ul ul,.mobile-toc ul ul ul { margin-left: 12px }
+.crumbs { display: flex; align-items: center; padding-top: 36px; gap: 8px; font-size: 14px; color: var(--muted); flex-wrap: wrap; overflow-wrap: anywhere }
+.crumbs a { color: var(--muted) }
+.crumbs a:hover { color: var(--blue) }
+.crumbs .icon { width: 14px }
+
+article { overflow-wrap: anywhere }
+article section { scroll-margin-top: calc(var(--bar) + 20px) }
+article h1,article h2,article h3 { letter-spacing: -.5px; line-height: 1.4; margin: 32px 0 16px }
+article h1 { font-size: 34px; margin-top: 20px }
+article h2 { font-size: 23px; margin-top: 40px }
+article h3 { font-size: 19px }
+article p,article ul,article ol,article .highlight,article table { margin: 16px 0 }
+article :is(ul,ol) { padding-left: 24px }
+article li { margin: 6px 0 }
+article a:hover { text-decoration: underline; text-underline-offset: 4px }
+article img { max-width: 100%; border-radius: 8px; border: 1px solid var(--edge) }
+article .headerlink { margin-left: 8px; opacity: 0; font-weight: 400 }
+article :hover > .headerlink,article .headerlink:focus-visible { opacity: 1 }
+
+article td p,article th p,article li > p { margin: 0 }
+article table { display: block; overflow-x: auto; border: 1px solid var(--edge); border-spacing: 0; border-radius: 10px; font-size: 14px; line-height: 1.7; overflow-wrap: normal }
+article :is(th,td) { padding: 10px 16px; text-align: left; min-width: 96px; border-bottom: 1px solid var(--edge) }
+article th { background: var(--wash); white-space: nowrap }
+article tbody tr:last-child td { border: 0 }
+article tbody tr:hover { background: var(--wash) }
+article td:first-child { white-space: nowrap }
+article table :is(th,td):last-child { min-width: 112px }
+article td:nth-child(2):last-child { width: 100%; min-width: 180px }
+article table:has(th:nth-child(3)) { width: fit-content; max-width: 100% }
+article table:has(th:nth-child(3)) td:last-child { min-width: 152px }
+article table:has(th:nth-child(3)) td { min-width: 110px }
+.swatch { display: inline-block; width: 16px; height: 16px; border: 1px solid var(--edge); vertical-align: middle; border-radius: 4px }
+
+.pager { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--edge); margin: 44px 0; padding-top: 24px; gap: 20px; overflow-wrap: anywhere }
+.pager a { max-width: 48% }
+.pager small { display: block; color: var(--muted) }
+.pager a:last-child:not(:first-child) { text-align: right }
+
+@media(max-width: 1120px) {
+  .reader { grid-template-columns: 204px minmax(0,1fr); gap: 28px }
+  aside { display: none }
+  .mobile-toc { display: block; color: var(--blue); font-size: 14px; margin-top: 20px }
+}
+@media(max-width: 960px) {
+  .reader { display: block; width: 90% }
+}
+@media(max-width: 720px) {
+  .crumbs { padding-top: 20px }
+  .crumbs span,.crumbs .icon:last-of-type { display: none }
+  article h1 { font-size: 27px }
+  article h2 { margin-top: 28px; font-size: 21px }
+}

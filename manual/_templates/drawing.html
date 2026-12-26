@@ -1,0 +1,72 @@
+<svg class="drawing" viewBox="0 0 560 360" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="plate" x2=".65" y2="1">
+      <stop stop-color="#effaff"/><stop offset="1" stop-color="#9fcbff"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#67a6ff"/><stop offset=".5" stop-color="#276bfc"/>
+      <stop offset=".5" stop-color="#1142cc"/><stop offset="1" stop-color="#5296ff"/>
+    </linearGradient>
+    <radialGradient id="ball" cx=".29" cy=".22" r=".83">
+      <stop stop-color="#90edff"/><stop offset=".39" stop-color="#419fff"/>
+      <stop offset=".74" stop-color="#2867fa"/><stop offset="1" stop-color="#103fc7"/>
+    </radialGradient>
+    <radialGradient id="bead" cx=".3" cy=".25" r=".8">
+      <stop stop-color="#ffe49b"/><stop offset=".55" stop-color="#ffab48"/><stop offset="1" stop-color="#f36821"/>
+    </radialGradient>
+    <radialGradient id="shade"><stop stop-color="#1254db" stop-opacity=".46"/><stop offset="1" stop-color="#1254db" stop-opacity="0"/></radialGradient>
+    <path id="plane" d="M100 211 271 126Q280 121 289 126L460 211Q468 215 460 219L289 304Q280 309 271 304L100 219Q92 215 100 211Z"/>
+    <path id="rim" d="M96 215v10q0 2 4 4l171 85q9 5 18 0l171-85q4-2 4-4v-10"/>
+    <path id="plus" d="M-5 0h10M0-5V5"/>
+    <g id="cube" stroke="#3e85fb" stroke-linejoin="round">
+      <path fill="#93cfff" d="m0 0-23-12v-26L0-26Z"/>
+      <path fill="#377cf5" d="m0 0 23-12v-26L0-26Z"/>
+      <path fill="#d8f3ff" d="m0-26-23-12L0-50l23 12Z"/>
+    </g>
+  </defs>
+  <g stroke="currentColor" stroke-width="1">
+    <path stroke-dasharray="4 5" d="m65 166 418 210M70 317l403-202M280 323V14M129 96v154M432 60v176"/>
+    <use href="#plus" x="66" y="112"/><use href="#plus" x="478" y="53"/>
+    <use href="#plus" x="186" y="54"/><use href="#plus" x="491" y="275"/>
+    <use href="#plus" x="169" y="302"/><use href="#plus" x="399" y="320"/>
+    <path d="M56 194 280 82l221 111M79 249l199 99 209-104" opacity=".5"/>
+  </g>
+  <ellipse cx="284" cy="260" rx="195" ry="95" fill="url(#shade)"/>
+  <g transform="translate(0 18)">
+    <use href="#rim" fill="url(#edge)"/>
+    <use href="#plane" fill="url(#plate)" stroke="#497ffe"/>
+  </g>
+  <g>
+    <use href="#rim" fill="url(#edge)"/>
+    <use href="#plane" fill="url(#plate)" stroke="#3271f6"/>
+    <use href="#plane" y="-16" fill="url(#plate)" stroke="#4495ff" fill-opacity=".82"/>
+  </g>
+  <g stroke="white" opacity=".82" transform="matrix(1 .5 -1 .5 280 109)">
+    {% for i in range(0,181,18) %}<path d="M{{i}} 0v180M0 {{i}}h180"/>{% endfor %}
+  </g>
+  <ellipse cx="282" cy="204" rx="119" ry="49" fill="url(#shade)"/>
+  <g stroke="#2676f6" stroke-dasharray="4 4">
+    <path d="m63 92 423 211M494 92 72 303"/>
+    <ellipse cx="280" cy="200" rx="132" ry="66"/>
+    <path d="M129 167v34M432 102v88"/>
+  </g>
+  <g fill="currentColor" font-family="Menlo,Consolas,monospace" font-size="14">
+    <text x="493" y="311">x</text><text x="56" y="310">y</text><text x="288" y="24">z</text>
+  </g>
+  <use href="#cube" x="129" y="160"/>
+  <use href="#cube" transform="translate(432 77) scale(.66)"/>
+  <g transform="translate(280 132) rotate(-22)">
+    <ellipse rx="167" ry="46" stroke="#ffa034" stroke-width="2.5"/>
+    <circle r="91" fill="url(#ball)"/>
+    <g stroke="#e1ffff" opacity=".56" stroke-width="1">
+      {% for r in [17, 35, 52, 67, 79, 87] %}<ellipse rx="{{r}}" ry="91"/>{% endfor %}
+      {% for y in [-84,-72,-57,-39,-20,0,20,39,57,72,84] %}
+      <path d="M-{{(8281-y*y)**0.5}} {{y}}q{{(8281-y*y)**0.5}} {{(8281-y*y)*0.005}} {{2*(8281-y*y)**0.5}} 0"/>
+      {% endfor %}
+    </g>
+    <path d="M-167 0a167 46 0 0 0 334 0" stroke="#ff9a31" stroke-width="3"/>
+    <circle cx="130" cy="29" r="14" fill="url(#bead)"/>
+  </g>
+  <circle cx="147" cy="262" r="5" fill="#ff992f"/>
+  <circle cx="455" cy="288" r="4" fill="#4085ff"/>
+</svg>

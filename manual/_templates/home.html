@@ -1,0 +1,60 @@
+{% set modules = [
+  ('env/index', 'window', '绘图环境', '创建窗口、设置视口与刷新画面'),
+  ('draw/index', 'shapes', '图形绘制', '绘制点、线、几何图形与路径'),
+  ('col/index', 'palette', '颜色', '设置画笔颜色与转换颜色空间'),
+  ('img/index', 'image', '图像处理', '加载、缩放、旋转与透明混合'),
+  ('font/index', 'type', '文字输出', '设置字体、排版与测量文本'),
+  ('input/index', 'mouse', '键盘鼠标', '读取按键、鼠标位置与消息'),
+  ('time/index', 'clock', '时间控制', '控制帧率、延时与计时'),
+  ('music/MUSIC', 'audio', '音频播放', '使用 MUSIC 类控制音频播放')
+] %}
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div class="intro">
+        <div class="eyebrow">Easy Graphics Engine</div>
+        <h1><span>EGE</span> 图形库文档</h1>
+        <p>用 C++ 绘制图形、制作动画和开发交互程序。<br>从第一个窗口开始，探索 EGE 的绘图能力。</p>
+        <div class="actions">
+          <a href="{{ pathto('intro/index') }}">快速开始 {{ icon("arrow") }}</a>
+          <a href="{{ pathto('api/index') }}">{{ icon("book") }} API 参考</a>
+        </div>
+      </div>
+      {% include "drawing.html" %}
+    </div>
+  </section>
+  <div class="wrap">
+    <section class="catalog">
+      <div class="section-head">
+        <h2>常用 API</h2>
+        <a href="{{ pathto('api/index') }}">全部分类 {{ icon("arrow") }}</a>
+      </div>
+      <div class="modules">
+        {% for path, glyph, name, info in modules %}
+        <a href="{{ pathto('api/' + path) }}">
+          <div><span>{{ icon(glyph) }}</span>{{ name }}{{ icon("chevron") }}</div>
+          <p>{{ info }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    <section class="example">
+      <div class="section-head">
+        <h2>画出第一个圆</h2>
+        <a href="{{ pathto('tutorial/index') }}">更多教程 {{ icon("arrow") }}</a>
+      </div>
+      <div class="playground" id="circle-example">
+        <div class="source">{{ body }}</div>
+        <div class="output">
+          <svg viewBox="0 0 320 200" role="img" aria-label="圆形绘制示意"><circle cx="160" cy="100" r="64" fill="#2563eb"/></svg>
+          <label>半径 <input type="range" min="8" max="96" value="64"><output>64</output> px</label>
+        </div>
+      </div>
+    </section>
+    <footer>Easy Graphics Engine　·　{{ version }}
+      <a href="{{ pathto('setup/index') }}">安装与配置</a>
+      <a href="{{ pathto('netfriendsdemo/index') }}">社区作品</a>
+      <a href="{{ pathto('about/index') }}">关于 EGE</a>
+    </footer>
+  </div>
+</main>

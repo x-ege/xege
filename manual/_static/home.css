@@ -1,0 +1,74 @@
+.actions,.actions a,.section-head,.section-head a,.modules a div,footer { display: flex; align-items: center }
+.hero { overflow: hidden; position: relative; background: linear-gradient(105deg,var(--wash),var(--sky)); border-bottom: 1px solid var(--edge) }
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px); background-size: 32px 32px; mask-image: linear-gradient(90deg,transparent 28%,#000 74%,transparent 110%) }
+.hero .wrap { display: flex; align-items: center; justify-content: space-between; position: relative }
+.intro { padding: 52px 0 }
+.eyebrow { display: flex; align-items: center; gap: 12px; text-transform: uppercase; color: var(--blue); font: 600 13px/1.4 var(--mono); letter-spacing: 1.6px }
+.eyebrow::before { content: ""; width: 26px; height: 2px; background: currentColor }
+.hero h1 { font-size: clamp(36px,4.2vw,56px); font-weight: 750; line-height: 1.25; letter-spacing: -1.6px; margin: 16px 0 }
+.hero h1 span { color: var(--blue); letter-spacing: -2.4px; font-family: Arial,sans-serif }
+.hero p { font-size: 17px; line-height: 1.85 }
+.drawing { display: block; width: 50%; color: var(--axis); max-height: 384px }
+.actions { gap: 16px; margin-top: 28px }
+.actions a { justify-content: center; gap: 12px; min-height: 46px; padding: 0 22px; border-radius: 9px; border: 1px solid var(--edge); background: var(--paper); color: var(--ink); font-weight: 600; font-size: 15px }
+.actions a:first-child { background: var(--accent); color: white; border-color: transparent }
+.actions a:first-child:hover { background: #174ec9 }
+.actions a:last-child:hover { color: var(--blue); border-color: currentColor }
+.actions .icon { width: 18px }
+
+.catalog,.example { margin: 40px 0 48px }
+.section-head { justify-content: space-between }
+.section-head { margin-bottom: 20px }
+.section-head h2 { font-size: 25px; letter-spacing: -.5px; line-height: 1.4 }
+.section-head a { gap: 8px; font-size: 14px; font-weight: 500; min-height: 40px }
+.section-head .icon { width: 16px }
+.modules { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px }
+.modules a { background: var(--paper); padding: 20px; border: 1px solid var(--edge); border-radius: 12px; transition: background .15s, border-color .15s }
+.modules a:hover { border-color: var(--focus); background: var(--wash) }
+.modules a div { font-size: 17px; font-weight: 600; color: var(--ink); gap: 12px }
+.modules a div > .icon { width: 16px; margin-left: auto; color: var(--muted) }
+.modules a:hover div,.modules a:hover div > .icon { color: var(--blue) }
+.modules a span { display: grid; place-items: center; border-radius: 9px; width: 36px; height: 36px; color: var(--blue); background: var(--sky) }
+.modules a p { margin-top: 12px; font-size: 14px; color: var(--muted); line-height: 1.6 }
+
+.playground { display: grid; grid-template-columns: 1.25fr 1fr; overflow: hidden; border: 1px solid var(--edge); border-radius: 12px }
+.source { min-width: 0 }
+.source h1,.source .toctree-wrapper { display: none }
+.source .highlight { border: 0; border-radius: 0; height: 100% }
+.output { display: grid; align-content: center; justify-items: center; gap: 20px; padding: 24px; background: var(--sky) }
+.output svg { width: min(100%,320px); background: white; border: 1px solid var(--edge); border-radius: 6px }
+.output label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-variant-numeric: tabular-nums }
+.output input { max-width: 40vw; accent-color: var(--accent) }
+footer { flex-wrap: wrap; padding: 24px 0; gap: 16px; border-top: 1px solid var(--edge); color: var(--muted); font-size: 14px }
+footer a:first-child { margin-left: auto }
+
+@media(max-width: 1120px) {
+  .modules { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media(max-width: 960px) {
+  .hero p { font-size: 15px }
+  .drawing { width: 48% }
+}
+@media(max-width: 720px) {
+  .hero .wrap { flex-direction: column }
+  .hero::before { mask-image: linear-gradient(transparent 30%,#000) }
+  .intro { padding: 36px 0 0; text-align: center }
+  .hero h1 { font-size: clamp(28px,8.6vw,40px); margin: 12px 0 }
+  .actions,.eyebrow { justify-content: center }
+  .actions { margin-top: 20px; gap: 12px }
+  .actions a { padding: 0 16px; min-height: 44px; gap: 8px; font-size: 14px }
+  .eyebrow { font-size: 11px }
+  .eyebrow::before { display: none }
+  .drawing { width: min(360px,94%); margin: 12px 0 4px }
+  .catalog,.example { margin: 24px 0 32px }
+  .section-head { margin-bottom: 12px }
+  .section-head h2 { font-size: 21px }
+  .modules { gap: 12px }
+  .modules a { padding: 14px }
+  .modules a div { gap: 8px; font-size: 15px }
+  .modules a div > .icon { display: none }
+  .modules a span { width: 28px; height: 28px }
+  .modules a p { font-size: 13px; margin-top: 8px }
+  .playground { grid-template-columns: minmax(0,1fr) }
+  footer a:first-child { margin-left: 0 }
+}

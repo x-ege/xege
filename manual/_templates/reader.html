@@ -1,0 +1,14 @@
+<main id="main">
+  <nav class="crumbs" aria-label="当前位置">
+    <a href="{{ pathto('index') }}">首页</a>
+    {% for item in parents %}{{ icon("chevron") }}<a href="{{ item.link }}">{{ item.title }}</a>{% endfor %}
+    {{ icon("chevron") }}<span>{{ title }}</span>
+  </nav>
+  {% if display_toc %}<details class="mobile-toc"><summary>本页目录</summary>{{ toc }}</details>{% endif %}
+  <article>{{ body }}</article>
+  <nav class="pager" aria-label="相邻文档">
+    {% if prev %}<a href="{{ prev.link }}"><small>← 上一页</small>{{ prev.title }}</a>{% endif %}
+    {% if next %}<a href="{{ next.link }}"><small>下一页 →</small>{{ next.title }}</a>{% endif %}
+  </nav>
+</main>
+{% if display_toc %}<aside><strong>本页目录</strong>{{ toc }}</aside>{% endif %}
