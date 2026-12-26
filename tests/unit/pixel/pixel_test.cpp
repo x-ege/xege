@@ -9,17 +9,6 @@ const ege::color_t background = EGERGB(7, 11, 19);
 const ege::color_t red = EGERGB(240, 16, 32);
 const ege::color_t blue = EGERGB(32, 16, 240);
 
-void checkViewport(ege::PCIMAGE image, int start, int end, bool clip)
-{
-    int left = -1, top = -1, right = -1, bottom = -1, enabled = -1;
-    ege::getviewport(&left, &top, &right, &bottom, &enabled, image);
-    EGE_CHECK_EQ(left, start);
-    EGE_CHECK_EQ(top, start);
-    EGE_CHECK_EQ(right, end);
-    EGE_CHECK_EQ(bottom, end);
-    EGE_CHECK_EQ(enabled, static_cast<int>(clip));
-}
-
 void testViewport(bool clip)
 {
     ege_test::Image single(8, 8);
@@ -38,7 +27,7 @@ void testViewport(bool clip)
         if (!clip) {
             ege::setviewport(2, 2, 6, 6, 0, image);
         }
-        checkViewport(image, 2, 6, clip);
+        ege_test::checkViewport("setviewport", image, 2, 2, 6, 6, clip);
     }
 
     const int points[] = {
@@ -74,7 +63,7 @@ void testViewport(bool clip)
 
     for (ege::PIMAGE image : {single.value, batch.value}) {
         ege::setviewport(0, 0, 8, 8, 1, image);
-        checkViewport(image, 0, 8, true);
+        ege_test::checkViewport("reset", image, 0, 0, 8, 8, 1);
         ege::cleardevice(image);
     }
     const int corners[] = {0, 0, static_cast<int>(blue), 7, 7, static_cast<int>(red)};

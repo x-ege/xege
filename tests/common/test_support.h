@@ -50,6 +50,23 @@ inline bool checkEqual(Actual actual, Expected expected, const char* input, cons
 #define EGE_CHECK_EQ(actual, expected) \
     ::ege::test::checkEqual((actual), (expected), #actual, __FILE__, __LINE__)
 
+inline bool checkViewport(const char* input, PCIMAGE image, int left, int top, int right, int bottom, int clip)
+{
+    if (!EGE_CHECK(image != nullptr)) {
+        return false;
+    }
+    int l = -1, t = -1, r = -1, b = -1, enabled = -1;
+    getviewport(&l, &t, &r, &b, &enabled, image);
+    if (l == left && t == top && r == right && b == bottom && enabled == clip) {
+        return true;
+    }
+    std::cerr << input << " viewport expected=(" << left << ',' << top << ',' << right << ','
+              << bottom << ") clip=" << clip << " actual=(" << l << ',' << t << ',' << r << ','
+              << b << ") clip=" << enabled << '\n';
+    ++failures();
+    return false;
+}
+
 template <std::size_t Height, std::size_t Width>
 void checkPixels(const char* input, PCIMAGE image, const color_t (&expected)[Height][Width],
                  color_t mask = 0xffffffffU)

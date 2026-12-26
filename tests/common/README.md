@@ -9,7 +9,7 @@
 [顶层构建](../../CMakeLists.txt) 在 `EGE_BUILD_TEST` 下统一注册[公共用例](../unit/CMakeLists.txt)。[Windows 性能程序](../CMakeLists.txt)和[原生后端测试](../native/CMakeLists.txt)仍按平台加入。
 
 1. 在 `tests/unit/<模块>/` 下创建测试源文件并包含 `"test_support.h"`。用 `ege_add_module_test(unit color color_test.cpp)` 注册纯计算，用 `ege_add_module_test(api pixel pixel_test.cpp)` 注册离屏调用。内部接口单独使用 `internal` 类型，私有头文件路径仅加到对应目标。测试名为 `<类型>.<模块>`，标签为类型、模块和 `headless`，超时 15 秒。
-2. [公共辅助代码](test_support.h)提供 `Image`、`EGE_CHECK`、`EGE_CHECK_EQ(实际值, 期望值)` 和 `checkPixels`。用 `return ege_test::finish("测试名")` 返回结果。创建图像或获取缓冲区失败时停止访问，Release 下断言仍生效。
+2. [公共辅助代码](test_support.h)提供 `Image`、`EGE_CHECK`、`EGE_CHECK_EQ(实际值, 期望值)`、`checkViewport` 和 `checkPixels`。用 `return ege_test::finish("测试名")` 返回结果。创建图像或获取缓冲区失败时停止访问，Release 下断言仍生效。
 3. 公共用例只链接 `xege`，Windows 显式定义 `EGE_GRAPH_NO_LIB`。直接创建 `PIMAGE` 并传给绘图接口，避免 GDI 的 `initgraph` 创建窗口。`EGE_HEADLESS=1` 只用于支持它的原生全局画布测试。
 4. `std::filesystem` 产物处理留在[原生辅助代码](../native/test_support.h)，公共测试按 C++11 编写。
 
@@ -17,7 +17,7 @@
 
 已知缺陷按[失败处理规则](../README.md#失败处理)正常执行并返回非零。保留正确期望与原有容差，继续运行其余独立用例。
 
-每个 CTest 用例在独立进程运行，进程内的多个场景各自创建图像、还原改动的绘图状态。公共用例只输出诊断，不写文件。`checkPixels` 按行比较整图，报告场景、视口、裁剪标志、首个差异的逻辑与物理坐标、期望值、实际值和差异点数。默认精确比较 ARGB32。GDI 复制只保证可见颜色时显式传入 `0x00ffffffU` 掩码。
+每个 CTest 用例在独立进程运行，进程内的多个场景各自创建图像、还原改动的绘图状态。公共用例只输出诊断，不写文件。`checkViewport` 逐项核对视口边界和裁剪开关，失败时打印完整期望和实际值。`checkPixels` 按行比较整图，报告场景、视口、裁剪标志、首个差异的逻辑与物理坐标、期望值、实际值和差异点数。默认精确比较 ARGB32。GDI 复制只保证可见颜色时显式传入 `0x00ffffffU` 掩码。
 
 原生用例通过 `ege_test::artifacts()` 创建 `<构建目录>/test-artifacts/<配置>/<测试名>/`，直接运行可执行文件也使用该路径。只读样本留在模块目录。同一配置下重复运行同一个测试会更新它自己的文件，要保留两轮输出时使用不同构建目录。
 

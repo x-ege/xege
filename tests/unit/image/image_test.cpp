@@ -34,27 +34,13 @@ void checkSolidColor(const char* input, ege::PIMAGE image, int width, int height
     }
 }
 
-void checkDefaultViewport(ege::PCIMAGE image, int width, int height)
-{
-    if (!EGE_CHECK(image != nullptr)) {
-        return;
-    }
-    int left = -1, top = -1, right = -1, bottom = -1, clip = -1;
-    ege::getviewport(&left, &top, &right, &bottom, &clip, image);
-    EGE_CHECK_EQ(left, 0);
-    EGE_CHECK_EQ(top, 0);
-    EGE_CHECK_EQ(right, width);
-    EGE_CHECK_EQ(bottom, height);
-    EGE_CHECK_EQ(clip, 0);
-}
-
 void testCreation()
 {
     ege::PIMAGE defaultImage = ege::newimage();
     checkSolidColor("newimage()", defaultImage, 1, 1, EGERGB(0, 0, 0));
     if (defaultImage) {
         EGE_CHECK_EQ(ege::getbkcolor(defaultImage), EGERGB(0, 0, 0));
-        checkDefaultViewport(defaultImage, 1, 1);
+        ege_test::checkViewport("newimage()", defaultImage, 0, 0, 1, 1, 0);
     }
     ege::delimage(defaultImage);
     ege::delimage(nullptr);
@@ -69,7 +55,7 @@ void testCreation()
         checkSolidColor(sample.name, image.value, sample.expectedWidth, sample.expectedHeight, EGERGB(0, 0, 0));
         if (image.value) {
             EGE_CHECK_EQ(ege::getbkcolor(image.value), EGERGB(0, 0, 0));
-            checkDefaultViewport(image.value, sample.expectedWidth, sample.expectedHeight);
+            ege_test::checkViewport(sample.name, image.value, 0, 0, sample.expectedWidth, sample.expectedHeight, 0);
         }
     }
 }
@@ -101,7 +87,7 @@ void testResize(bool fast)
             return;
         }
         EGE_CHECK_EQ(ege::getbkcolor(image.value), background);
-        checkDefaultViewport(image.value, width, height);
+        ege_test::checkViewport(operation, image.value, 0, 0, width, height, 0);
         if (!fast) {
             checkSolidColor(operation, image.value, width, height, background);
         }
@@ -113,6 +99,28 @@ void testResize(bool fast)
         }
         EGE_CHECK_EQ(readback[width * height - 1], marker);
     }
+}
+
+void testResizeResetsCustomViewport(bool fast)
+{
+    const char* operation = fast ? "resize_f" : "resize";
+    ege_test::Image image(6, 5);
+    if (!checkedBuffer(operation, image.value, 6, 5)) {
+        return;
+    }
+    ege::setviewport(1, 1, 5, 4, 1, image.value);
+    if (!ege_test::checkViewport("setup", image.value, 1, 1, 5, 4, 1)) {
+        return;
+    }
+    const int result = fast ? ege::resize_f(image.value, 8, 7) : ege::resize(image.value, 8, 7);
+    if (!EGE_CHECK_EQ(result, ege::grOk)) {
+        std::cerr << operation << " custom viewport requested size=8x7\n";
+        return;
+    }
+    if (!checkedBuffer(operation, image.value, 8, 7)) {
+        return;
+    }
+    ege_test::checkViewport(operation, image.value, 0, 0, 8, 7, 0);
 }
 
 void testFailedResize(bool fast)
@@ -148,7 +156,7 @@ void testFailedResize(bool fast)
     }
     EGE_CHECK_EQ(after, pixels);
     EGE_CHECK_EQ(ege::getbkcolor(image.value), background);
-    checkDefaultViewport(image.value, 2, 2);
+    ege_test::checkViewport(operation, image.value, 0, 0, 2, 2, 0);
     ege_test::checkPixels(operation, image.value, original);
 
     const int recovered = fast ? ege::resize_f(image.value, 3, 2) : ege::resize(image.value, 3, 2);
@@ -159,7 +167,7 @@ void testFailedResize(bool fast)
     if (!pixels) {
         return;
     }
-    checkDefaultViewport(image.value, 3, 2);
+    ege_test::checkViewport(operation, image.value, 0, 0, 3, 2, 0);
     const ege::color_t restored[2][3] = {
         {0xff112233U, 0xff223344U, 0xff334455U},
         {0xff445566U, 0xff556677U, 0xff667788U}
@@ -247,6 +255,8 @@ int main()
     testCreation();
     testResize(false);
     testResize(true);
+    testResizeResetsCustomViewport(false);
+    testResizeResetsCustomViewport(true);
     testFailedResize(false);
     testFailedResize(true);
     testSubimageOwnership(true);
