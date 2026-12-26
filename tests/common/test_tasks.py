@@ -91,11 +91,14 @@ endif()
     def test_list_preserves_report_and_does_not_run(self):
         report = self.build / 'xege-tests.xml'
         report.write_text('old report')
+        html = report.with_suffix('.html')
+        html.write_text('old page')
         result = self.tasks('--list-tests', '--test-case', 'failing')
         self.assertSuccess(result)
         self.assertIn('Total Tests: 1', result.stdout)
         self.assertNotIn('Start 1:', result.stdout)
         self.assertEqual(report.read_text(), 'old report')
+        self.assertEqual(html.read_text(), 'old page')
 
     def test_all_and_target_do_not_filter(self):
         for args in [('--test',), ('--target', 'unit.dot', '--test')]:
@@ -110,6 +113,45 @@ endif()
         result = self.tasks('--test-case', 'failing')
         self.assertNotEqual(direct.returncode, 0)
         self.assertEqual(result.returncode, direct.returncode, result.stdout)
+
+    def test_new_html_even_on_failure_and_no_stale_success(self):
+        if '--output-junit' not in subprocess.check_output(['ctest', '--help'], text=True):
+            self.skipTest('JUnit requires CTest 3.21+')
+        html = self.build / 'xege-tests.html'
+        self.assertSuccess(self.tasks('--test-case', 'unit.dot'))
+        page = html.read_text(encoding='utf-8')
+        self.assertIn('本次所选用例全部通过', page)
+        self.assertIn('<option>module.dot</option>', page)
+        result = self.tasks('--test-case', 'failing')
+        self.assertNotEqual(result.returncode, 0)
+        page = html.read_text(encoding='utf-8')
+        self.assertIn('退出码 ' + str(result.returncode), page)
+        self.assertIn('failing', page)
+        self.assertNotIn('unit.dot', page)
+        self.assertNotEqual(self.tasks('--test-case', 'unknown').returncode, 0)
+        self.assertFalse(html.exists())
+
+    @unittest.skipIf(os.name == 'nt', 'uses executable shell fixtures')
+    def test_converter_unavailable_or_broken(self):
+        if '--output-junit' not in subprocess.check_output(['ctest', '--help'], text=True):
+            self.skipTest('JUnit requires CTest 3.21+')
+        tools = Path(self.temp.name) / 'tools'
+        tools.mkdir()
+        for name in ('python3', 'python'):
+            tool = tools / name
+            tool.write_text('#!/bin/sh\n[ "$1" = -c ] && exit "$PROBE"\nexit 2\n')
+            tool.chmod(0o755)
+        path = str(tools) + os.pathsep + os.environ['PATH']
+        with unittest.mock.patch.dict(os.environ, {'PATH': path, 'PROBE': '1'}):
+            result = self.tasks('--test-case', 'unit.dot')
+            self.assertSuccess(result)
+            self.assertIn('requires Python', result.stdout)
+            self.assertTrue((self.build / 'xege-tests.xml').exists())
+            self.assertFalse((self.build / 'xege-tests.html').exists())
+            os.environ['PROBE'] = '0'
+            self.assertNotEqual(self.tasks('--test-case', 'unit.dot').returncode, 0)
+            failed = self.tasks('--test-case', 'failing')
+            self.assertEqual(failed.returncode, 8, failed.stdout)
 
     def test_unexecuted_tests_fail(self):
         for name in ['disabled', 'missing']:

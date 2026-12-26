@@ -16,9 +16,24 @@ git ls-files -z -- 'tests/*.cpp' 'tests/*.mm' 'tests/*.h' | xargs -0 clang-forma
 
 [tasks.sh](../../tasks.sh) 直接查询 CTest，选项和组合示例见[运行说明](../README.md#在仓库根目录运行)。历史 [run_tests.sh](../run_tests.sh) 仅服务七个 Windows 性能程序。新增测试沿用 CTest 注册和标签，无需维护第二份名单。
 
-脚本拒绝已关闭测试的缓存，避免重新配置后运行残留用例。支持时使用 `--no-tests=error`，旧版先用相同条件执行 `-N`。CTest 退出非零时保留原值，退出零时还需至少一项实际通过。列表不覆盖报告，实际运行前清除旧 XML。支持 JUnit 的 CTest 将本轮结果写到构建目录的 `xege-tests.xml`。单项和模块结果不送入全套必测检查。
+脚本拒绝已关闭测试的缓存，避免重新配置后运行残留用例。支持时使用 `--no-tests=error`，旧版先用相同条件执行 `-N`。CTest 退出非零时保留原值，退出零时还需至少一项实际通过。列表不覆盖报告，实际运行前清除旧 XML 和 HTML。支持 JUnit 的 CTest 将本轮结果写到构建目录的 `xege-tests.xml`。单项和模块结果不送入全套必测检查。
 
 从仓库根目录运行 `python3 -B tests/common/test_tasks.py`。使用独立的临时 CMake 工程，覆盖带空格的目录、字面匹配、交集和并集、空选择、关闭测试、未构建、禁用、跳过与真实失败。macOS 上已验证 CTest 3.13.2、3.31.8 和 4.1.2。
+
+## 中文离线报告
+
+本地通过 `tasks.sh` 运行，自动用 [Python 脚本](ctest_report.py) 和[页面模板](ctest_report.html)生成同目录的 `xege-tests.html`。只需 Python 3.8+ 标准库。CTest 低于 3.21 时保留终端和日志，无合适的 Python 时保留已有 XML。两种情况都提示缺少的条件。转换出错会让原本通过的命令返回非零。测试已经失败时保留 CTest 退出码。
+
+有未通过项时页面先显示这些用例，切回“全部状态”可查看所有结果。支持标签筛选、搜索日志和展开详情。较早的 CTest 不写标签，自动流程通过 `--read-labels` 从当前构建目录读取注册信息。只统计 XML 中实际列出的用例，成功转换不代表通过全套验收。
+
+对[渲染场景](../visual/README.md)，页面仅在本轮日志有产物记录、文件时间对应时嵌入实际图，按构建缓存中的后端选择[参考图](../visual/reference/README.md)。没有 GDI 参考图时保留实际图。对照图不改变自动断言。日志以 JUnit 保存的文本为限，截断时回查 `Testing/Temporary/LastTest.log`。
+
+从仓库根目录手工转换独立 XML 和执行脚本自测可用下列命令。独立转换不会自动查询本机 CTest，已知原退出码时可另加 `--ctest-exit-code`。
+
+```sh
+python3 -B tests/common/ctest_report.py build/check/xege-tests.xml --config Release
+python3 -B tests/common/test_ctest_report.py
+```
 
 ## 注册与复用
 

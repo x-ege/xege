@@ -6,6 +6,8 @@
 
 首次用 `bash tasks.sh --build --test-case api.codec` 配置、构建并运行编解码用例。已有测试构建时可省略 `--build`。默认 Release，Debug 加 `--debug`，自选目录加 `--build-dir build/check`。已有缓存须开启 `EGE_BUILD_TEST`。
 
+**查看结果**　使用 CTest 3.21+ 和 Python 3.8+ 时，脚本在构建目录自动生成 `xege-tests.xml` 和 [`xege-tests.html`](common/README.md#中文离线报告)。成功和失败均可打开终端打印的 HTML 路径。每次实际运行更新同名文件，列表不覆盖它们。
+
 ```sh
 bash tasks.sh --list-tests
 bash tasks.sh --test

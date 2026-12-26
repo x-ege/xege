@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XEGE · CTest 测试报告</title>
+<style>
+  * { box-sizing: border-box }
+  :root { --ink: #182b3b; --sub: #516578; --line: #dce4e9; --green: #00755f; --red: #ad323d; --amber: #91601b }
+  body { margin: 0; background: #f3f6f8; color: var(--ink); font: 15px/1.55 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif }
+  main, header > div { width: min(1100px, 92%); margin: auto }
+  header { background: #132e40; color: white }
+  header > div { padding: 23px 0 27px }
+  .top, .bar, .tools, summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+  .top, .bar { justify-content: space-between }
+  .top { color: #b4cad6; font-size: 13px }
+  .logo { color: #8be0cc; font: bold 17px ui-monospace, monospace; letter-spacing: 1px }
+  h1 { font-size: clamp(24px, 3vw, 33px); margin: 18px 0 4px; font-weight: 650 }
+  header small { color: #cce1eb; font-size: 14px; overflow-wrap: anywhere }
+  h2 { font-size: 20px; margin: 0 }
+  .bar { margin: 24px 0 16px }
+  .sub, footer, .note, .process, figcaption { color: var(--sub); font-size: 13px }
+  .process { margin-right: auto; color: var(--red) }
+  .metrics { display: grid; grid-template-columns: repeat(7, 1fr); background: white; border-radius: 10px;
+             border: 1px solid var(--line); margin-bottom: 20px; padding: 18px 4px }
+  .metrics > div { text-align: center; line-height: 1.4; color: var(--sub); font-size: 13px }
+  .metrics > div + div { border-left: 1px solid var(--line) }
+  .num { display: block; font-size: 27px; font-weight: 610; font-variant-numeric: tabular-nums; color: var(--ink) }
+  .num.passed { color: var(--green) }
+  .num.failed, .num.error { color: var(--red) }
+  .num.skipped, .num.disabled, .num.notrun { color: var(--amber) }
+  .tools { gap: 8px; margin-bottom: 14px }
+  button, select, input { font: inherit; cursor: pointer; border: 1px solid var(--line); color: inherit;
+                          background: white; padding: 8px 12px; border-radius: 7px; max-width: 100% }
+  button:hover, summary:hover { background: #eef8f7 }
+  input { flex: 1; min-width: 170px; cursor: text }
+  :focus-visible { outline: 3px solid #3681af; outline-offset: 1px }
+  details { border: 1px solid var(--line); border-radius: 8px; background: white; margin-top: 8px }
+  details[open] { border-color: #a4bbca }
+  details[open] summary { background: #f8fbfc; border-bottom: 1px solid var(--line) }
+  summary { padding: 14px 18px; cursor: pointer; list-style: none; border-radius: 8px }
+  summary::-webkit-details-marker { display: none }
+  summary::after { content: "＋"; font-size: 18px; color: var(--sub) }
+  details[open] summary::after { content: "−" }
+  .badge { font-size: 13px; border-radius: 5px; font-weight: 630; color: var(--amber); background: #fff3da; padding: 3px 10px }
+  .failed .badge, .error .badge { color: var(--red); background: #fce9eb }
+  .passed .badge { color: var(--green); background: #e4f6f0 }
+  .case, .note { overflow-wrap: anywhere; min-width: 0 }
+  .case { font: 600 15px ui-monospace, Menlo, monospace }
+  time { margin-left: auto; white-space: nowrap; font: 13px ui-monospace, Menlo, monospace; color: var(--sub) }
+  .body { padding: 16px 18px }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #dbeaf4; background: #152f43; padding: 16px;
+        border-radius: 7px; font: 13px/1.75 ui-monospace, Menlo, monospace; margin: 0 }
+  .pictures { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px }
+  figure { margin: 0; min-width: 0 }
+  img { display: block; max-width: 100%; height: auto }
+  figcaption { margin-bottom: 5px }
+  footer { padding: 22px 0 35px }
+  @media (max-width: 740px) {
+    .metrics { grid-template-columns: repeat(4, 1fr); row-gap: 12px }
+    .metrics > div:nth-child(5) { border: 0 }
+    .num { font-size: 22px }
+    .tools input { flex-basis: 100% }
+    .note { order: 5; width: 100% }
+    summary { padding: 12px; gap: 7px }
+    .case { flex: 1; font-size: 13px }
+    .pictures { grid-template-columns: 1fr }
+    .body { padding: 12px }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="top"><span class="logo">XEGE / TEST</span><span>离线测试报告</span></div>
+    <h1>CTest 测试结果</h1>
+    <small>$meta</small>
+  </div>
+</header>
+<main>
+  <div class="bar"><h2>$result</h2>$process<span class="sub">$duration</span></div>
+  <div class="metrics">$metrics</div>
+  <div class="tools">
+    <select id="status" aria-label="筛选状态"><option value="">全部状态</option>$options</select>
+    <select id="label" aria-label="筛选标签"><option value="">全部标签</option>$labels</select>
+    <input id="query" type="search" aria-label="按名称、标签或日志搜索" placeholder="搜索名称、标签或日志">
+    <button id="expand" type="button">展开可见项</button>
+    <button id="collapse" type="button">折叠全部</button>
+  </div>
+  <p id="visible" class="sub" aria-live="polite"></p>
+  $cases
+  <footer>统计仅包含本次 JUnit 文件中的用例。图片供人工对照，自动断言结果见各用例日志。</footer>
+</main>
+<script>
+  const cases = [...document.querySelectorAll('details')];
+  const state = document.getElementById('status');
+  const label = document.getElementById('label');
+  const query = document.getElementById('query');
+  label.hidden = label.options.length === 1;
+  if (cases.some(item => !item.classList.contains('passed'))) {
+    state.add(new Option('仅看未通过', 'incomplete'), 1);
+    state.value = 'incomplete';
+  }
+  function filter() {
+    const needle = query.value.toLocaleLowerCase();
+    let count = 0;
+    for (const item of cases) {
+      const matches = state.value === 'incomplete' ? !item.classList.contains('passed')
+        : !state.value || item.classList.contains(state.value);
+      item.hidden = !matches || (label.value && !item.dataset.labels.split(';').includes(label.value))
+        || !item.textContent.toLocaleLowerCase().includes(needle);
+      if (!item.hidden) count++;
+    }
+    document.getElementById('visible').textContent = '显示 ' + count + ' / ' + cases.length + ' 项';
+  }
+  for (const control of [state, label, query]) control.addEventListener('input', filter);
+  document.getElementById('expand').onclick = () => cases.filter(item => !item.hidden).forEach(item => item.open = true);
+  document.getElementById('collapse').onclick = () => cases.forEach(item => item.open = false);
+  filter();
+</script>
+</body>
+</html>

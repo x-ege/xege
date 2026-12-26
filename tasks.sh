@@ -307,13 +307,26 @@ function ctestLiteralPattern() {
     printf '%s' "$1" | sed 's/[][\\.^$*+?(){}|]/\\&/g; s/^/^/; s/$/$/'
 }
 
+function renderCTestReport() {
+    local python
+    for python in python3 python; do
+        if command -v "$python" >/dev/null 2>&1 &&
+            "$python" -c 'import sys; sys.exit(sys.version_info < (3, 8))' >/dev/null 2>&1; then
+            "$python" -B "$PROJECT_DIR/tests/common/ctest_report.py" "$CMAKE_BUILD_DIR/xege-tests.xml" \
+                --config "$CMAKE_BUILD_TYPE" --ctest-exit-code "$1" --read-labels
+            return $?
+        fi
+    done
+    echo "Warning: HTML report requires Python 3.8+. Kept xege-tests.xml." >&2
+}
+
 function runCTest() {
     if [[ ! -f "$CMAKE_BUILD_DIR/CMakeCache.txt" ]]; then
         echo "Error: CMake project is not configured: $CMAKE_BUILD_DIR" >&2
         return 1
     fi
     if [[ "$DO_LIST_TESTS" == false ]]; then
-        rm -f "$CMAKE_BUILD_DIR/xege-tests.xml"
+        rm -f "$CMAKE_BUILD_DIR/xege-tests.xml" "$CMAKE_BUILD_DIR/xege-tests.html"
     fi
     # Reconfiguring with tests off can leave a previous CTestTestfile.cmake.
     if grep -Eiq '^EGE_BUILD_TEST:[^=]+=(OFF|NO|FALSE|N|IGNORE|NOTFOUND|0|.*-NOTFOUND)?[[:space:]]*$' "$CMAKE_BUILD_DIR/CMakeCache.txt"; then
@@ -355,15 +368,20 @@ function runCTest() {
         local output
         output=$(mktemp "./xege-ctest.XXXXXX")
         ctest "${args[@]}" --output-on-failure --output-log "$output" || status=$?
+        local ctest_status=$status
         if [[ $status -eq 0 ]] && ! grep -Eq '[0-9]+/[0-9]+ Test.* Passed[[:space:]]' "$output"; then
             echo "Error: no selected test completed successfully" >&2
             status=1
         fi
-        if [[ $status -eq 0 && "$help" == *--output-junit* && ! -s xege-tests.xml ]]; then
-            echo "Error: CTest did not generate xege-tests.xml" >&2
-            status=1
-        fi
         rm -f "$output"
+        if [[ "$help" != *--output-junit* ]]; then
+            echo "Warning: XML and HTML reports require CTest 3.21+." >&2
+        elif [[ ! -s xege-tests.xml ]]; then
+            echo "Error: CTest did not generate xege-tests.xml" >&2
+            [[ $status -ne 0 ]] || status=1
+        elif ! renderCTestReport "$ctest_status"; then
+            [[ $status -ne 0 ]] || status=1
+        fi
         return "$status"
     )
 }
@@ -379,6 +397,7 @@ function printUsage() {
     echo "  --test-module pixel or --test-case api.pixel runs exact matches."
     echo "  Repeat a selector for alternatives. Combine module and case to narrow the selection."
     echo "  --list-tests shows matching tests and CTest labels without running them."
+    echo "  Test runs write xege-tests.xml and xege-tests.html with CTest 3.21+ and Python 3.8+."
     echo "  --clean/--reload remove only the selected CMake build directory."
 }
 
