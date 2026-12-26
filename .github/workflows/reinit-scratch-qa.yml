@@ -1,0 +1,72 @@
+name: Native reinitialization scratch QA
+on:
+  push:
+    branches: [agent/xege-26.12-reinit-qa-20261226]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install native test dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build pkg-config libcairo2-dev libx11-dev xvfb xauth
+      - name: Check old failure and exact repaired native GUI
+        shell: bash
+        run: |
+          set -euo pipefail
+          old=5e79582907fef39c1142776b63795e6fb98bf813
+          fix=97b47765a7f6e3d2b6b50fce1afae194f98e7677
+          git diff --exit-code "$fix" -- src tests CMakeLists.txt
+          git checkout "$old" -- src
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEGE_DEFAULT_BACKEND=CAIRO -DEGE_BUILD_TEST=ON -DEGE_ENABLE_WINDOW_TESTS=ON -DEGE_ENABLE_CAMERA_CAPTURE=OFF -DEGE_BUILD_DEMO=OFF
+          cmake --build build --target ege_native_public_reinitialize_window --parallel 2
+          set +e
+          xvfb-run -a ctest --test-dir build -R '^native.public_reinitialize_window$' --output-on-failure --timeout 20 --no-tests=error > old.log 2>&1
+          result=$?
+          set -e
+          cat old.log
+          test "$result" -ne 0
+          grep -F 'target=16 finished=1 reentered=1 depth=0' old.log
+          git checkout "$fix" -- src
+          git diff --exit-code "$fix" -- src tests CMakeLists.txt
+          cmake --build build --target ege_native_public_reinitialize_window --parallel 2
+          xvfb-run -a ctest --test-dir build -R '^native.public_reinitialize_window$' --output-on-failure --timeout 20 --no-tests=error --repeat until-fail:3
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: microsoft/setup-msbuild@v1.1
+      - name: Check old failure and exact repaired native GUI
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $old = '5e79582907fef39c1142776b63795e6fb98bf813'
+          $fix = '97b47765a7f6e3d2b6b50fce1afae194f98e7677'
+          git diff --exit-code $fix -- src tests CMakeLists.txt
+          if ($LASTEXITCODE) { throw 'wrong fix pin' }
+          git checkout $old -- src
+          if ($LASTEXITCODE) { throw 'checkout baseline failed' }
+          cmake -S . -B build -T v143 -DEGE_BUILD_TEST=ON -DEGE_ENABLE_WINDOW_TESTS=ON -DEGE_BUILD_DEMO=OFF -DEGE_ENABLE_CAMERA_CAPTURE=OFF -DEGE_BUILD_TEMP=OFF
+          if ($LASTEXITCODE) { throw 'configure failed' }
+          cmake --build build --config Release --target ege_win32_public_reinitialize_window --parallel 2
+          if ($LASTEXITCODE) { throw 'build old failed' }
+          ctest --test-dir build -C Release -R '^win32.public_reinitialize_window$' --output-on-failure --timeout 20 --no-tests=error | Tee-Object old.log
+          if (!$LASTEXITCODE) { throw 'baseline unexpectedly passed' }
+          if (!(Select-String -Quiet -SimpleMatch 'target=16 finished=1 reentered=1 depth=0' old.log)) { throw 'baseline did not reproduce intended failure' }
+          git checkout $fix -- src
+          if ($LASTEXITCODE) { throw 'checkout fix failed' }
+          git diff --exit-code $fix -- src tests CMakeLists.txt
+          if ($LASTEXITCODE) { throw 'wrong fix pin' }
+          cmake --build build --config Release --target ege_win32_public_reinitialize_window --parallel 2
+          if ($LASTEXITCODE) { throw 'build fix failed' }
+          ctest --test-dir build -C Release -R '^win32.public_reinitialize_window$' --output-on-failure --timeout 20 --no-tests=error --repeat until-fail:3
+          if ($LASTEXITCODE) { throw 'fixed test failed' }
