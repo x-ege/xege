@@ -49,6 +49,34 @@ ege_add_native_test(ege_native_control_focus_contract
     ege_control_focus_contract_test.cpp)
 set_tests_properties(native.ege_control_focus_contract PROPERTIES TIMEOUT 15)
 
+# INIT_HIDE still creates an HWND on Windows.
+if(NOT WIN32 OR EGE_ENABLE_WINDOW_TESTS)
+    add_executable(ege_native_process_exit_contract ege_process_exit_contract.cpp)
+    target_compile_features(ege_native_process_exit_contract PRIVATE cxx_std_17)
+    target_link_libraries(ege_native_process_exit_contract PRIVATE xege)
+    if(WIN32)
+        target_compile_definitions(ege_native_process_exit_contract PRIVATE
+            SHOW_CONSOLE=1 EGE_GRAPH_NO_LIB NOMINMAX=1)
+    endif()
+
+    function(ege_add_exit_test name mode)
+        add_test(NAME ${name}
+            COMMAND "${CMAKE_COMMAND}"
+                "-DEGE_EXIT_PROGRAM=$<TARGET_FILE:ege_native_process_exit_contract>"
+                "-DEGE_EXIT_MODE=${mode}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/assert_process_exit.cmake")
+        set_tests_properties(${name} PROPERTIES TIMEOUT 15)
+        if(WIN32)
+            set_tests_properties(${name} PROPERTIES LABELS "native;window;lifecycle" RUN_SERIAL TRUE)
+        else()
+            set_tests_properties(${name} PROPERTIES LABELS "native;headless;lifecycle")
+        endif()
+    endfunction()
+
+    ege_add_exit_test(native.ege_process_exit_contract return)
+    ege_add_exit_test(native.ege_process_close_contract closegraph)
+endif()
+
 if(WIN32)
     return()
 endif()
@@ -103,17 +131,6 @@ if(APPLE)
         native.ege_music_contract "headless;music"
         ege_music_contract_test.cpp)
 endif()
-
-add_executable(ege_native_process_exit_contract
-    ege_process_exit_contract.cpp)
-target_compile_features(ege_native_process_exit_contract PRIVATE cxx_std_17)
-target_link_libraries(ege_native_process_exit_contract PRIVATE xege)
-add_test(NAME native.ege_process_exit_contract
-    COMMAND "${CMAKE_COMMAND}"
-        -DEGE_EXIT_PROGRAM=$<TARGET_FILE:ege_native_process_exit_contract>
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/assert_process_exit.cmake")
-set_tests_properties(native.ege_process_exit_contract PROPERTIES
-    LABELS "native;headless;lifecycle" TIMEOUT 15)
 
 if(APPLE AND EGE_RESOLVED_BACKEND STREQUAL "COREGRAPHICS")
     _ege_find_required_framework(EGE_TEST_COREGRAPHICS_FRAMEWORK CoreGraphics)

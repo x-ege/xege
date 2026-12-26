@@ -11,6 +11,8 @@ REQUIRED_CASES = (
     "native.public_headers_en", "native.public_headers_zh",
     "native.ege_control_focus_contract", "cmake.source_cxx14",
 )
+if sys.platform in ("darwin", "linux"):
+    REQUIRED_CASES += ("native.ege_process_exit_contract", "native.ege_process_close_contract")
 
 
 def check_required(suite):
