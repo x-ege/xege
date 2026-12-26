@@ -1,4 +1,3 @@
-const root = document.documentElement;
 const base = new URL("../", document.currentScript.src);
 const select = selector => document.querySelector(selector);
 const sidebar = select("#sidebar");
@@ -9,17 +8,24 @@ const results = select("#results");
 const search = select("#search");
 const theme = select("#theme");
 
-function setTheme(dark) {
-  root.dataset.theme = dark ? "dark" : "light";
-  theme.title = dark ? "切换到浅色" : "切换到深色";
-  theme.setAttribute("aria-label", theme.title);
-}
-
-setTheme(root.dataset.theme === "dark");
-theme.onclick = () => {
-  setTheme(root.dataset.theme !== "dark");
-  try { localStorage.setItem("ege-theme", root.dataset.theme); } catch {}
+const options = theme.querySelectorAll("input");
+for (const option of options) option.checked = option.value === preference;
+theme.onchange = event => {
+  preference = event.target.value;
+  applyTheme();
+  try { localStorage.setItem("ege-theme", preference); } catch {}
 };
+theme.onclick = event => {
+  if (event.detail && event.target.closest("label")) {
+    theme.open = false;
+    theme.querySelector("summary").focus();
+  }
+};
+function closeTheme(event) {
+  if (!theme.contains(event.target)) theme.open = false;
+}
+document.addEventListener("pointerdown", closeTheme);
+document.addEventListener("focusin", closeTheme);
 
 function toggleMenu(open) {
   sidebar.classList.toggle("open", open);
@@ -29,22 +35,13 @@ function toggleMenu(open) {
 }
 
 menu.onclick = () => toggleMenu(!sidebar.classList.contains("open"));
-sidebar.onclick = () => toggleMenu(false);
+sidebar.onclick = event => {
+  if (event.target.closest("a")) toggleMenu(false);
+};
 const current = sidebar.querySelector("a.current");
 if (current) {
   current.setAttribute("aria-current", "page");
   if (current.offsetTop > sidebar.clientHeight - 80) sidebar.scrollTop = current.offsetTop - sidebar.clientHeight / 2;
-}
-
-const sections = [...document.querySelectorAll("aside a[href^='#']")].filter(a => a.hash);
-if (sections.length) {
-  function trackSection() {
-    const visible = sections.filter(a => document.getElementById(decodeURIComponent(a.hash.slice(1))).getBoundingClientRect().top <= 120);
-    const active = visible.at(-1) || sections[0];
-    for (const link of sections) link.classList.toggle("active", link === active);
-  }
-  addEventListener("scroll", trackSection, { passive: true });
-  trackSection();
 }
 
 const sources = select("#cpp-sources");
@@ -58,10 +55,10 @@ if (location.protocol === "file:" && sources) {
   }
 }
 
-for (const pre of document.querySelectorAll(".highlight pre")) {
+for (const block of document.querySelectorAll(".code-group, .highlight:not(.code-group .highlight)")) {
   const toolbar = document.createElement("div");
   toolbar.className = "toolbar";
-  const lang = pre.closest('[class*="highlight-"]')?.className.match(/\bhighlight-([\w+-]+)/)?.[1] || "";
+  const lang = block.closest('[class*="highlight-"]')?.className.match(/\bhighlight-([\w+-]+)/)?.[1] || "";
   toolbar.textContent = lang === "cpp" ? "C++" : lang;
   const copy = document.createElement("button");
   copy.title = "复制代码";
@@ -69,6 +66,7 @@ for (const pre of document.querySelectorAll(".highlight pre")) {
   const icon = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#copy"/></svg>';
   copy.innerHTML = icon;
   copy.onclick = async () => {
+    const pre = block.querySelector("pre:not([hidden] pre)");
     try {
       await navigator.clipboard.writeText(pre.textContent);
       copy.textContent = "已复制";
@@ -82,7 +80,7 @@ for (const pre of document.querySelectorAll(".highlight pre")) {
     setTimeout(() => { copy.innerHTML = icon; }, 1800);
   };
   toolbar.append(copy);
-  pre.before(toolbar);
+  block.prepend(toolbar);
 }
 
 if (navigator.platform.includes("Mac")) search.querySelector("kbd").textContent = "⌘ K";
@@ -124,6 +122,7 @@ function findPages() {
 
 search.onclick = () => {
   toggleMenu(false);
+  theme.open = false;
   finder.showModal();
   query.select();
   findPages();
@@ -139,6 +138,12 @@ document.addEventListener("keydown", event => {
       (event.key === "/" && !finder.open && event.target.tagName !== "INPUT")) {
     event.preventDefault();
     search.click();
+  } else if (event.key === "Escape" && finder.open) {
+    event.preventDefault();
+    finder.close();
+  } else if (event.key === "Escape" && theme.open) {
+    theme.open = false;
+    theme.querySelector("summary").focus();
   } else if (event.key === "Escape" && sidebar.classList.contains("open")) {
     toggleMenu(false);
     menu.focus();

@@ -1,26 +1,46 @@
+---
+api_header: graphics.h
+---
+
 # initgraph
 
-创建图形窗口并初始化绘图环境。想在不同构建配置下都直接显示绘图区，请显式传入 `INIT_DEFAULT`。
+创建图形窗口并初始化绘图环境。指定绘图区的宽度和高度后，就可以在窗口中绘图。
 
 ## 函数签名
 
-```cpp
+:::{container} code-group
+
+```{code-block} cpp
+:caption: 常用重载
+
 void initgraph(int width, int height);
 void initgraph(int width, int height, initmode_flag mode);
 void initgraph(int width, int height, int mode);
+```
+
+```{code-block} cpp
+:caption: BGI 兼容
+
 void initgraph(int* graphdriver, int* graphmode, const char* pathtodriver);
 ```
 
-最后一个重载用于兼容 Borland C++ 的调用方式。新代码建议直接指定宽度和高度。
+:::
+
+:::{tip}
+要在调试版和发布版中都跳过启动动画，请调用 `initgraph(640, 480, INIT_DEFAULT)`。
+:::
 
 ## 参数
 
-| 参数 | 说明 |
-| --- | --- |
-| `width`、`height` | 绘图区的宽和高，单位为像素。首次创建时，`-1` 表示采用对应方向的桌面尺寸。Windows 已绑定父窗口时使用父窗口客户区尺寸。 |
-| `mode` | 初始化标志，可以用按位或运算符 `\|` 组合。整数重载会将值转换为 `initmode_flag`。 |
-| `graphdriver`、`graphmode` | 兼容接口的图形驱动和模式指针，须指向有效的整数。 |
-| `pathtodriver` | 兼容接口保留的驱动路径参数。 |
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `width` | `int` | 绘图区宽度，单位为像素。 |
+| `height` | `int` | 绘图区高度，单位为像素。 |
+| `mode` | `initmode_flag` 或 `int` | 设置[初始化模式](#初始化模式)。可用按位或运算符 `\|` 组合多个标志。 |
+
+传入整数模式时，函数会先将它转换为 `initmode_flag`。首次创建窗口时，`width` 或 `height` 为 `-1` 表示采用对应方向的桌面尺寸。在 Windows 上已绑定父窗口时，使用父窗口的客户区尺寸。
+
+BGI 兼容重载用于移植 Borland C++ 程序。`graphdriver`、`graphmode` 分别指向图形驱动和模式变量，须传入有效的整数指针。`pathtodriver` 为保留的驱动路径参数。
 
 ## 初始化模式
 
@@ -39,33 +59,39 @@ void initgraph(int* graphdriver, int* graphmode, const char* pathtodriver);
 
 ## 默认值与重复调用
 
-两参数重载读取 `getinitmode()`，初始值为 `INIT_DEFAULT`。可以用 [setinitmode](setinitmode.md) 预设模式和窗口位置。
+省略 `mode` 时，函数会读取 `getinitmode()`，初始值为 `INIT_DEFAULT`。可以用 [setinitmode](setinitmode.md) 预设模式和窗口位置。
 
 - 未定义 `NDEBUG`，或定义了 `DEBUG`、`_DEBUG` 中任意一个时，直接使用当前模式。
 - 定义了 `NDEBUG` 且没有定义 `DEBUG` 和 `_DEBUG` 时，额外加入 `INIT_WITHLOGO`。预先调用 `setinitmode` 也会经过这一步。
 
-当前分支中，[closegraph](closegraph.md) 隐藏窗口。再次调用 `initgraph` 时，若绘图环境仍已初始化，会调整窗口大小、显示并刷新窗口。不要依赖这一步重新创建窗口或更换边框样式。
+[closegraph](closegraph.md) 会隐藏窗口。若绘图环境仍已初始化，再次调用 `initgraph` 会调整窗口大小、显示并刷新窗口。不要依赖这一步重新创建窗口或更换边框样式。
 
 ## 返回值
 
-无。`is_run()` 用于检查退出状态。
+无。请用 [is_run](is_run.md) 检查程序是否应继续运行。
 
 ## 示例代码
 
-下面的循环在用户关闭窗口时结束。`delay_fps` 用于控制刷新频率。
+“静态绘图”在白色背景上画一个蓝色实心圆，按任意键退出。“动画循环”让圆在窗口中水平往返，用 [delay_fps](../time/delay_fps.md) 控制刷新频率，关闭窗口即可退出。
 
-```cpp
-#include <graphics.h>
+:::{container} code-group
 
-int main()
-{
-    initgraph(640, 480, INIT_ANIMATION);
-    setlinecolor(WHITE);
-    circle(320, 240, 96);
-    while (is_run()) {
-        delay_fps(60);
-    }
-    closegraph();
-    return 0;
-}
+```{literalinclude} ../../intro/main.cpp
+:language: cpp
+:caption: 静态绘图
 ```
+
+```{literalinclude} animation.cpp
+:language: cpp
+:caption: 动画循环
+```
+
+:::
+
+下载源码　[静态绘图](../../intro/main.cpp) · [动画循环](animation.cpp)
+
+## 相关接口
+
+- [setinitmode](setinitmode.md)　预设窗口位置与显示模式。
+- [resizewindow](resizewindow.md)　调整现有绘图窗口的大小。
+- [closegraph](closegraph.md)　隐藏绘图窗口。

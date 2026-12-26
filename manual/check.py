@@ -28,6 +28,22 @@ for path in sorted(pages):
         assert radius == demo.circle["r"] == demo.output.text
         assert [token.text for token in demo.select("pre .mi")].count(radius) == 1, path
 
+    if path == "api/index.htm":
+        cards = doc.select("article section section li")
+        for card in cards:
+            parts = card.find_all("p", recursive=False)
+            assert len(parts) == 3 and parts[0].a and parts[2].a, (path, card.text)
+        assert cards and sorted(card.a["href"] for card in cards) == sorted(
+            a["href"] for a in doc.select("#sidebar .toctree-l2 > a")
+        ), "API 分类入口与 toctree 不一致"
+    groups = doc.select(".code-group")
+    for group in groups:
+        blocks = group.find_all(recursive=False)
+        assert len(blocks) >= 2, (path, "代码组至少需要两段代码")
+        for block in blocks:
+            assert "literal-block-wrapper" in block.get("class", []) and block.get("id"), path
+            assert block.select_one(".caption-text") and block.pre, (path, "代码组中每段代码都需要标题")
+
     embedded = doc.select_one("#cpp-sources")
     sources = json.loads(embedded.string) if embedded else {}
     snippets = [pre.text for pre in doc.select(".highlight-cpp pre")]
@@ -35,7 +51,7 @@ for path in sorted(pages):
         href = link["href"]
         source = page.parent / unquote(href)
         assert b64decode(sources[href], validate=True) == source.read_bytes(), (path, href)
-        if path.startswith(("intro/", "tutorial/")):
+        if groups or path.startswith(("intro/", "tutorial/")):
             assert source.read_text(encoding="utf-8") in snippets, (path, href)
     for code in snippets:
         if re.search(r"\bint\s+main\s*\(", code):

@@ -1,12 +1,12 @@
 {% set modules = [
-  ('env/index', 'window', '绘图环境', '创建窗口、设置视口与刷新画面'),
-  ('draw/index', 'shapes', '图形绘制', '绘制点、线、几何图形与路径'),
-  ('col/index', 'palette', '颜色', '设置画笔颜色与转换颜色空间'),
-  ('img/index', 'image', '图像处理', '加载、缩放、旋转与透明混合'),
-  ('font/index', 'type', '文字输出', '设置字体、排版与测量文本'),
-  ('input/index', 'mouse', '键盘鼠标', '读取按键、鼠标位置与消息'),
-  ('time/index', 'clock', '时间控制', '控制帧率、延时与计时'),
-  ('music/MUSIC', 'audio', '音频播放', '使用 MUSIC 类控制音频播放')
+  ('env/index', '绘图环境', '创建窗口、设置视口和刷新画面'),
+  ('draw/index', '图形绘制', '绘制点、线、几何图形与路径'),
+  ('col/index', '颜色', '设置画笔颜色与转换颜色空间'),
+  ('img/index', '图像处理', '加载、缩放、旋转与透明混合'),
+  ('font/index', '文字输出', '设置字体、排版与测量文本'),
+  ('input/index', '键盘鼠标', '读取按键、鼠标位置与消息'),
+  ('time/index', '时间控制', '控制帧率、延时与计时'),
+  ('music/MUSIC', '音频播放', '使用 MUSIC 类控制音频播放')
 ] %}
 <main id="main">
   <section class="hero">
@@ -14,7 +14,7 @@
       <div class="intro">
         <div class="eyebrow">Easy Graphics Engine</div>
         <h1><span>EGE</span> 图形库文档</h1>
-        <p>用 C++ 绘制图形、制作动画和开发交互程序。<br>从第一个窗口开始，探索 EGE 的绘图能力。</p>
+        <p>用 C++ 创建图形窗口、绘制图像与动画。<br>从第一行绘图代码开始，或直接查找需要的 API。</p>
         <div class="actions">
           <a href="{{ pathto('intro/index') }}">快速开始 {{ icon("arrow") }}</a>
           <a href="{{ pathto('api/index') }}">{{ icon("book") }} API 参考</a>
@@ -24,16 +24,28 @@
     </div>
   </section>
   <div class="wrap">
-    <section class="catalog">
+    <nav class="routes" aria-label="学习路径">
+      {% for path, name, note in [
+        ('setup/index', '安装与配置', '选择平台，配置 C++ 开发环境'),
+        ('tutorial/index', '入门教程', '从基础绘图到交互动画'),
+        ('demo/index', '示例程序', '查看效果与完整示例源码')
+      ] %}
+        <a href="{{ pathto(path) }}">
+          {% include "route-icon.html" %}
+          <div><strong>{{ name }} {{ icon("arrow") }}</strong><p>{{ note }}</p></div>
+        </a>
+      {% endfor %}
+    </nav>
+    <section class="popular">
       <div class="section-head">
         <h2>常用 API</h2>
         <a href="{{ pathto('api/index') }}">全部分类 {{ icon("arrow") }}</a>
       </div>
       <div class="modules">
-        {% for path, glyph, name, info in modules %}
+        {% for path, name, info in modules %}
         <a href="{{ pathto('api/' + path) }}">
-          <div><span>{{ icon(glyph) }}</span>{{ name }}{{ icon("chevron") }}</div>
-          <p>{{ info }}</p>
+          {{ icon('cat-' + path.split('/')[0]) }}
+          <div><strong>{{ name }}</strong><p>{{ info }}</p></div>
         </a>
         {% endfor %}
       </div>
@@ -41,7 +53,7 @@
     <section class="example">
       <div class="section-head">
         <h2>画出第一个圆</h2>
-        <a href="{{ pathto('tutorial/index') }}">更多教程 {{ icon("arrow") }}</a>
+        <a href="{{ pathto('intro/index') }}">示例详解 {{ icon("arrow") }}</a>
       </div>
       <div class="playground" id="circle-example">
         <div class="source">{{ body }}</div>
@@ -52,7 +64,7 @@
       </div>
     </section>
     <footer>Easy Graphics Engine　·　{{ version }}
-      <a href="{{ pathto('setup/index') }}">安装与配置</a>
+      <a href="{{ pathto('api') }}">API 速查</a>
       <a href="{{ pathto('netfriendsdemo/index') }}">社区作品</a>
       <a href="{{ pathto('about/index') }}">关于 EGE</a>
     </footer>

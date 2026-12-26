@@ -3,12 +3,25 @@
     <a href="{{ pathto('index') }}">首页</a>
     {% for item in parents %}{{ icon("chevron") }}<a href="{{ item.link }}">{{ item.title }}</a>{% endfor %}
     {{ icon("chevron") }}<span>{{ title }}</span>
+    {% if meta and meta.api_header %}<code class="header-file">#include &lt;{{ meta.api_header|e }}&gt;</code>{% endif %}
   </nav>
-  {% if display_toc %}<details class="mobile-toc"><summary>本页目录</summary>{{ toc }}</details>{% endif %}
-  <article>{{ body }}</article>
+  {% if display_toc %}<details class="mobile-toc"><summary>{{ icon("toc-icon") }}本页目录 {{ icon("chevron") }}</summary>{{ toc }}</details>{% endif %}
+  {% if module %}
+    <label class="filter-input" hidden>
+      {{ icon("search-icon") }}
+      <input type="search" placeholder="筛选本分类的接口或说明" aria-label="筛选本分类的接口或说明" autocomplete="off">
+    </label>
+    <p class="empty" role="status" hidden>没有匹配的接口。<button>清除筛选</button></p>
+  {% endif %}
+  <article{% if meta and meta.api_header %} class="function"{% endif %}>{{ body }}</article>
   <nav class="pager" aria-label="相邻文档">
     {% if prev %}<a href="{{ prev.link }}"><small>← 上一页</small>{{ prev.title }}</a>{% endif %}
     {% if next %}<a href="{{ next.link }}"><small>下一页 →</small>{{ next.title }}</a>{% endif %}
   </nav>
 </main>
-{% if display_toc %}<aside><strong>本页目录</strong>{{ toc }}</aside>{% endif %}
+{% if display_toc %}
+  <aside>
+    <strong>{{ icon("toc-icon") }}本页目录</strong>{{ toc }}
+    <a class="back-top" href="#main">↑　回到顶部</a>
+  </aside>
+{% endif %}

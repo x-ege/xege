@@ -11,6 +11,8 @@ header = (Path(__file__).resolve().parents[1] / "include/ege.h").read_text(encod
 version = release = re.search(r'^#define EGE_VERSION\s+"([^"]+)"', header, re.M)[1]
 
 extensions = ["myst_parser"]
+myst_enable_extensions = ["colon_fence"]
+myst_heading_anchors = 2
 source_suffix = {".md": "markdown"}
 exclude_patterns = ["README.md"]
 smartquotes = False

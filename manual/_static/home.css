@@ -1,74 +1,102 @@
-.actions,.actions a,.section-head,.section-head a,.modules a div,footer { display: flex; align-items: center }
-.hero { overflow: hidden; position: relative; background: linear-gradient(105deg,var(--wash),var(--sky)); border-bottom: 1px solid var(--edge) }
-.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px); background-size: 32px 32px; mask-image: linear-gradient(90deg,transparent 28%,#000 74%,transparent 110%) }
-.hero .wrap { display: flex; align-items: center; justify-content: space-between; position: relative }
-.intro { padding: 52px 0 }
-.eyebrow { display: flex; align-items: center; gap: 12px; text-transform: uppercase; color: var(--blue); font: 600 13px/1.4 var(--mono); letter-spacing: 1.6px }
-.eyebrow::before { content: ""; width: 26px; height: 2px; background: currentColor }
-.hero h1 { font-size: clamp(36px,4.2vw,56px); font-weight: 750; line-height: 1.25; letter-spacing: -1.6px; margin: 16px 0 }
-.hero h1 span { color: var(--blue); letter-spacing: -2.4px; font-family: Arial,sans-serif }
-.hero p { font-size: 17px; line-height: 1.85 }
-.drawing { display: block; width: 50%; color: var(--axis); max-height: 384px }
-.actions { gap: 16px; margin-top: 28px }
+.actions,.actions a,.section-head,.section-head a,.routes a,.routes strong,.modules a,footer { display: flex; align-items: center }
+.hero { position: relative; overflow: hidden }
+.hero::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle, var(--border) .8px, transparent 1px) center / 20px 20px;
+  mask-image: radial-gradient(ellipse 43% 70% at 70% 45%, #000 20%, transparent 97%);
+}
+.hero .wrap { position: relative; display: grid; grid-template-columns: 48% 52%; align-items: center; padding: 24px 0 32px }
+.eyebrow { display: flex; align-items: center; gap: 12px; color: var(--accent); font: 600 13px/1.5 var(--mono); letter-spacing: 1.8px; text-transform: uppercase }
+.eyebrow::before { content: ""; width: 25px; height: 2px; background: currentColor }
+.hero h1 { font-size: clamp(38px,4.5vw,60px); font-weight: 750; line-height: 1.25; letter-spacing: -1.8px; margin: 16px 0 }
+.hero h1 span { color: var(--accent); letter-spacing: -2.8px; font-family: Arial,sans-serif }
+.hero p { font-size: 17px; line-height: 1.9 }
+.actions { gap: 14px; margin-top: 32px }
 .actions a { justify-content: center; gap: 12px; min-height: 46px; padding: 0 22px; border-radius: 9px; border: 1px solid var(--edge); background: var(--paper); color: var(--ink); font-weight: 600; font-size: 15px }
-.actions a:first-child { background: var(--accent); color: white; border-color: transparent }
-.actions a:first-child:hover { background: #174ec9 }
-.actions a:last-child:hover { color: var(--blue); border-color: currentColor }
+.actions a:first-child { background: var(--action); color: white; border-color: transparent }
+.actions a:first-child:hover { background: color-mix(in srgb,var(--action) 88%, black) }
+.actions a:last-child:hover { color: var(--accent); border-color: currentColor }
 .actions .icon { width: 18px }
-
-.catalog,.example { margin: 40px 0 48px }
-.section-head { justify-content: space-between }
-.section-head { margin-bottom: 20px }
-.section-head h2 { font-size: 25px; letter-spacing: -.5px; line-height: 1.4 }
+.plot { position: relative; color: color-mix(in srgb, var(--plot) 55%, var(--muted)) }
+.plot svg { display: block; width: 100%; overflow: visible }
+.plot-labels { font: 14px var(--mono) }
+.mesh { stroke: color-mix(in srgb, var(--paper) 70%, var(--plot)); stroke-width: .85 }
+.plot:has(.mesh:empty) :is(.amplitude,#peak),:root:not([data-theme]) .output label { display: none }
+.amplitude { position: absolute; bottom: 1%; left: 8%; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; letter-spacing: 1px }
+input[type=range] { accent-color: var(--action); height: 40px; margin: 0 }
+.amplitude input { width: 92px }
+.routes,.modules { display: grid }
+.routes { grid-template-columns: repeat(3,1fr); border-block: 1px solid var(--edge); padding: 22px 0 }
+.routes a { gap: 20px; padding: 4px 28px }
+.routes a:first-child { padding-left: 4px }
+.routes a:last-child { padding-right: 0 }
+.routes a + a { border-left: 1px solid var(--edge) }
+.route-icon { width: 78px; flex: none; color: var(--plot) }
+.routes strong { gap: 12px; font-size: 18px }
+.routes .icon,.section-head .icon { width: 17px }
+.routes .icon { color: var(--accent); transition: transform .15s ease-out }
+.routes a:hover .icon { transform: translateX(4px) }
+.routes p,.modules p { margin-top: 4px; font-size: 14px; color: var(--muted); line-height: 1.6 }
+.routes a:hover strong,.modules a:hover strong,.modules a:hover > .icon { color: var(--accent) }
+.popular,.example { margin: 40px 0 52px }
+.section-head { justify-content: space-between; margin-bottom: 24px }
+.section-head h2 { font-size: 26px; letter-spacing: -.5px; line-height: 1.4 }
 .section-head a { gap: 8px; font-size: 14px; font-weight: 500; min-height: 40px }
-.section-head .icon { width: 16px }
-.modules { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px }
-.modules a { background: var(--paper); padding: 20px; border: 1px solid var(--edge); border-radius: 12px; transition: background .15s, border-color .15s }
-.modules a:hover { border-color: var(--focus); background: var(--wash) }
-.modules a div { font-size: 17px; font-weight: 600; color: var(--ink); gap: 12px }
-.modules a div > .icon { width: 16px; margin-left: auto; color: var(--muted) }
-.modules a:hover div,.modules a:hover div > .icon { color: var(--blue) }
-.modules a span { display: grid; place-items: center; border-radius: 9px; width: 36px; height: 36px; color: var(--blue); background: var(--sky) }
-.modules a p { margin-top: 12px; font-size: 14px; color: var(--muted); line-height: 1.6 }
+.modules { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 28px 20px }
+.modules a { align-items: flex-start; gap: 14px }
+.modules strong { font-size: 16px; line-height: 1.5 }
+.modules .icon { width: 40px; height: 40px; padding: 10px; margin-top: 3px; border-radius: 10px; background: var(--tint); color: var(--accent) }
+.modules a:hover .icon { background: var(--action); color: white }
 
 .playground { display: grid; grid-template-columns: 1.25fr 1fr; overflow: hidden; border: 1px solid var(--edge); border-radius: 12px }
-.source { min-width: 0 }
+.source { min-width: 0; background: var(--code-bg) }
 .source h1,.source .toctree-wrapper { display: none }
-.source .highlight { border: 0; border-radius: 0; height: 100% }
-.output { display: grid; align-content: center; justify-items: center; gap: 20px; padding: 24px; background: var(--sky) }
+.source .highlight { border: 0; border-radius: 0 }
+.output { display: grid; align-content: center; justify-items: center; gap: 20px; padding: 24px; background: var(--tint) }
 .output svg { width: min(100%,320px); background: white; border: 1px solid var(--edge); border-radius: 6px }
 .output label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-variant-numeric: tabular-nums }
-.output input { max-width: 40vw; accent-color: var(--accent) }
+.output input { max-width: 40vw }
 footer { flex-wrap: wrap; padding: 24px 0; gap: 16px; border-top: 1px solid var(--edge); color: var(--muted); font-size: 14px }
 footer a:first-child { margin-left: auto }
 
-@media(max-width: 1120px) {
-  .modules { grid-template-columns: repeat(2,minmax(0,1fr)) }
+@media(max-width: 1200px) {
+  .routes a { gap: 12px; padding-inline: 16px }
+  .route-icon { width: 60px }
+  .modules { grid-template-columns: repeat(2,1fr) }
 }
 @media(max-width: 960px) {
   .hero p { font-size: 15px }
-  .drawing { width: 48% }
+  .hero .wrap { padding: 44px 0 }
+  .route-icon { width: 48px }
+  .routes p { font-size: 13px }
+  .amplitude { bottom: -4%; left: 2% }
 }
-@media(max-width: 720px) {
-  .hero .wrap { flex-direction: column }
-  .hero::before { mask-image: linear-gradient(transparent 30%,#000) }
-  .intro { padding: 36px 0 0; text-align: center }
-  .hero h1 { font-size: clamp(28px,8.6vw,40px); margin: 12px 0 }
+@media(max-width: 760px) {
+  .hero .wrap { grid-template-columns: 1fr; justify-items: center; padding: 40px 0 20px }
+  .hero::before { mask-image: radial-gradient(ellipse 80% 36% at 50% 73%, #000 10%, transparent 100%) }
+  .intro { text-align: center }
+  .hero h1 { font-size: clamp(30px,9vw,44px); margin: 12px 0 }
+  .hero p { font-size: 14px; text-wrap: balance }
   .actions,.eyebrow { justify-content: center }
   .actions { margin-top: 20px; gap: 12px }
   .actions a { padding: 0 16px; min-height: 44px; gap: 8px; font-size: 14px }
   .eyebrow { font-size: 11px }
   .eyebrow::before { display: none }
-  .drawing { width: min(360px,94%); margin: 12px 0 4px }
-  .catalog,.example { margin: 24px 0 32px }
-  .section-head { margin-bottom: 12px }
+  .plot { width: min(430px,96%); margin-top: 18px }
+  .plot-labels { font-size: 18px }
+  .amplitude input { width: 68px }
+  .routes { grid-template-columns: 1fr; padding: 10px 0 }
+  .routes a,.routes a:first-child { padding: 10px 4px; gap: 16px }
+  .routes a + a { border: 0 }
+  .routes a div { flex: 1 }
+  .routes strong { justify-content: space-between; font-size: 16px }
+  .routes p { margin-top: 0 }
+  .popular,.example { margin: 28px 0 }
+  .section-head { margin-bottom: 16px }
   .section-head h2 { font-size: 21px }
-  .modules { gap: 12px }
-  .modules a { padding: 14px }
-  .modules a div { gap: 8px; font-size: 15px }
-  .modules a div > .icon { display: none }
-  .modules a span { width: 28px; height: 28px }
-  .modules a p { font-size: 13px; margin-top: 8px }
+  .modules { gap: 20px 12px }
+  .modules a { flex-direction: column; gap: 4px }
+  .modules p { font-size: 13px }
   .playground { grid-template-columns: minmax(0,1fr) }
   footer a:first-child { margin-left: 0 }
 }
