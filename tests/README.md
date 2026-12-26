@@ -1,7 +1,23 @@
 # EGE 测试说明
 
-仓库包含两组不同目标的测试，不要把“编译通过”、“无界面运行”和
-“真实窗口/硬件验收”视为同一件事。
+[任务清单](CHECKLIST.md) · [开发总规划与模块索引](PLAN.md) · [现有原生测试矩阵](native/TEST_MATRIX.md)
+
+## 平台与工具链
+
+| 26.12 目标 | 系统版本与架构 | 构建及测试环境 |
+| --- | --- | --- |
+| Windows · GDI/GDI+ | [25.11](../doc/Release-25.11.md#环境要求) 声明 Windows 7 及以上，26.12 的最低系统版本待复核。[发布配置](../.github/workflows/release.yml)覆盖 MSVC x86、x64 和 MinGW-w64 x64 | [MSVC](../.github/workflows/msvc-build.yml) v142、v143 和可用时的 v145，[MSYS2 MinGW-w64](../.github/workflows/mingw-windows-build.yml)，运行器 `windows-latest` |
+| macOS · Core Graphics/AppKit | [macOS 11.0 及以上](../BUILD.md#macos-原生-core-graphics-构建)，arm64、x86_64 | AppleClang 与 Xcode 命令行工具，[CI](../.github/workflows/macos-native-coregraphics-build.yml) 使用 `macos-latest`，通用库的两种架构需分别验收 |
+| Linux · Cairo/Xlib | 原生 SDK 目标 x86_64，[CI](../.github/workflows/linux-native-cairo-build.yml) 使用 Ubuntu 24.04，其他发行版和最低 glibc 版本待验证 | GCC 或 Clang、pkg-config、Cairo 和 X11 开发包。桌面使用 X11 或 XWayland，窗口测试可用 Xvfb |
+
+运行器版本只说明 CI 在哪里执行。Windows 旧系统需验证运行库依赖，Linux 还需核对预编译库所需的 glibc 和 libstdc++ 符号版本。Linux 上的 MinGW 交叉构建只验证 Windows 目标的编译与链接。
+
+### CMake 与 C++ 标准
+
+- [顶层配置](../CMakeLists.txt)声明 CMake 3.13 起。使用同版本 CTest，旧版本用 `cmake -E chdir <构建目录> ctest`。根项目默认启用 `EGE_BUILD_TEST`，作为子项目时默认关闭。
+- 从源码构建建议使用 C++17。`EGE_ENABLE_CPP17` 只给库内部请求 C++17，关闭开关不等于强制使用更早的标准。[旧标准验证](cmake/README.md)记录了 C++14 源码构建问题。
+- `native.*` 原生 C++ 测试使用 C++17，文件产物依赖 `std::filesystem`。实际摄像头采集需要支持 C++17 的编译器和 `3rdparty/ccap`。基础测试可关闭采集，无需初始化该子模块。
+- 预编译 SDK 的调用方须用 C++ 编译 `graphics.h`。本机 macOS arm64、AppleClang 17 已验证简单的 C++14 例程可链接默认库。各平台、各模块的最低调用标准需在候选 SDK 上分别核对。
 
 ## macOS 原生契约测试
 
@@ -46,6 +62,22 @@ cmake -E chdir build/mac-window-tests ctest --output-on-failure \
 会话时返回 77 并标记为 `Skipped`；`Skipped` 不是运行通过。camera demo
 仅做 build/link，不注册到该套件。
 
+## Linux 原生契约测试
+
+安装 [Cairo 和 X11 开发包](../BUILD.md#linux-原生-cairoxlib-构建)后，在仓库根目录执行无窗口测试。
+
+```sh
+cmake -S . -B build/linux-tests -DCMAKE_BUILD_TYPE=Release \
+  -DEGE_DEFAULT_BACKEND=CAIRO -DEGE_BUILD_TEST=ON \
+  -DEGE_BUILD_DEMO=OFF -DEGE_BUILD_TEMP=OFF \
+  -DEGE_ENABLE_CAMERA_CAPTURE=OFF -DEGE_ENABLE_CAMERA_TESTS=OFF \
+  -DEGE_ENABLE_WINDOW_TESTS=OFF
+cmake --build build/linux-tests --parallel
+cmake -E chdir build/linux-tests ctest --output-on-failure
+```
+
+[Linux CI](../.github/workflows/linux-native-cairo-build.yml) 还显式开启 Xvfb 窗口测试和虚拟 V4L2 摄像头测试。
+
 ## Windows putimage/性能套件
 
 `tests/tests/` 是历史 Win32 GDI 性能/运行烟雾套件，直接链接 Windows 系统
@@ -66,7 +98,6 @@ cmake -E chdir build/windows-tests ctest -C Release --output-on-failure -L perfo
 
 ## 覆盖边界
 
-- camera：CI 和默认 CTest 只证明源码编译/链接；真实设备、TCC 权限和长时运行需人工验收。
-- audio：自动测试只打开生成的静音 WAV 并校验状态/错误路径，不依赖物理输出设备。
-- x86_64 macOS：发布 CI 会编译并链接 archive slice，但不代表已在 Intel Mac 上运行。
-- Linux：当前只有显式 MinGW Windows 交叉编译，没有原生图形后端测试。
+- macOS 和 Linux 默认检查摄像头帧的内存复制。真实设备、系统授权和长时间运行需要单独验收。
+- macOS 的 `MUSIC` 测试使用生成的静音 WAV 和无效输入，不验证扬声器输出。
+- macOS 发布 CI 会编译并链接 x86_64 架构的库，Intel Mac 实机运行结果另行记录。
