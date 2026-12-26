@@ -50,6 +50,7 @@ endfunction()
 ege_add_benchmark(offscreen)
 foreach(size IN ITEMS 1080p 4k)
     ege_register_benchmark(offscreen copy.${size} copy ${size})
+    ege_register_benchmark(offscreen alpha.${size} alpha ${size})
 endforeach()
 
 if(EGE_ENABLE_WINDOW_TESTS)
