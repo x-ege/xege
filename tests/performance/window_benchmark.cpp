@@ -242,6 +242,15 @@ int main(int argc, char** argv)
             std::cerr << "unmeasured: " << reason << '\n';
             return 77;
         }
+#elif defined(_WIN32)
+        // CW_USEDEFAULT cascades successive launches. The recorded client origin
+        // must match across SDKs, and even a fitting window can otherwise be clipped.
+        RECT workArea{};
+        if (!SystemParametersInfoW(SPI_GETWORKAREA, 0, &workArea, 0)) {
+            std::cerr << "failed: cannot query the primary monitor work area\n";
+            return 1;
+        }
+        ege::setinitmode(ege::INIT_ANIMATION, workArea.left, workArea.top);
 #endif
         ege::initgraph(width, height, ege::INIT_ANIMATION);
         const WindowGuard window;
