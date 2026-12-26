@@ -11,7 +11,67 @@
 | 从源码构建库 | 按[顶层选项](../../CMakeLists.txt)分别配置默认值和 `EGE_ENABLE_CPP17=OFF`，旧标准验证关闭摄像头、示例和测试，只构建 `xege` | 约定的编译器与标准能生成静态库，实际编译参数与指定标准一致 |
 | 预编译 SDK | 在源码树外解压候选包，使用包内头文件、库及平台系统依赖构建独立程序 | 编译、链接、运行均成功，不引用源码私有头文件、本机其他 XEGE 或测试辅助库 |
 
-复用[英文头文件](../native/public_headers_en.cpp)和[中文头文件](../native/public_headers_zh.cpp)的布局检查，各自单独编译。另用 `graphics.h` 调用 `newimage`、`putpixel`、`getpixel` 和 `delimage`，比较真实像素并返回进程状态。macOS 保留 AppKit 两种包含顺序。`HWND` 等类型可声明与资源功能可用分别记录。
+复用[英文头文件](../native/public_headers_en.cpp)和[中文头文件](../native/public_headers_zh.cpp)的布局检查，各自单独编译。另用[独立调用源码](sdk/sdk_consumer.cpp)检查 `graphics.h` 的离屏像素与进程状态。macOS 保留 AppKit 两种包含顺序。`HWND` 等类型可声明与资源功能可用分别记录。
+
+## 公开头文件
+
+用 `ctest -C Release -L '^headers$' --output-on-failure` 分别运行 `native.public_headers_en` 和 `native.public_headers_zh`。两者在 GDI、Core Graphics、Cairo 上各自编译类型宽度、布局和句柄指针断言，再链接并调用 `setinitmode`。macOS 还会运行 `native.public_objcxx_headers`。非 Windows 平台的兼容类型只保证这些声明可以使用，原生 HWND、HDC、资源和 `sys_edit` 的操作只在 Windows 验收。
+
+## 独立 SDK 消费
+
+将 [`sdk/`](sdk/) 中的 `CMakeLists.txt` 和 `sdk_consumer.cpp` 一起复制到源码树外。工程只使用显式指定 SDK 的 `include/` 与静态库，不引入 XEGE 源码、私有头文件或测试辅助库。缺少公开头文件、库文件或库路径越出 SDK 时直接配置失败；不会搜索本机其它 XEGE，也不会改为源码构建。平台系统依赖沿用发布包配置。
+
+调用程序只使用 C++11 和公开 `graphics.h`，创建 `3×2` 离屏图像、检查尺寸、清除背景并在两角写入已知颜色，再逐点核对 `getpixel` 与 `getbuffer` 的 6 个 ARGB32 值。它不调用 `initgraph`、不访问窗口或设备、不读写文件。失败时报告尺寸或像素坐标和期望/实际值，释放图像后返回 `1`；全部通过返回 `0`。同一源码由仓库的 `api.sdk` 和独立工程的 `sdk.consumer` 使用，前者只证明源码构建的公开调用正常，不能代替候选包验收。
+
+`EGE_SDK_ROOT` 指向完整解压包，`EGE_SDK_LIBRARY` 必须是包内相对路径。按目标平台、架构和工具链选择实际存在的库，不按宿主机推测：
+
+| SDK | `EGE_SDK_LIBRARY` 示例 | 条件 |
+| --- | --- | --- |
+| macOS 原生 | `lib/macOS/libgraphics.a` | AppleClang/Clang；部署目标默认 `11.0` |
+| Linux 原生 | `lib/linux/x86_64/libgraphics.a` | GCC/Clang；系统提供 Cairo、X11、Threads |
+| Windows MSVC | `lib/vs2022/x64/graphics.lib` 或 `lib/vs2019/x86/graphics.lib` | 目录、架构与工具链匹配；Debug 改选 `graphicsd.lib` 并构建 Debug |
+| Windows MinGW | `lib/mingw64/libgraphics.a`、`lib/codeblocks/libgraphics.a`、`lib/redpanda/libgraphics.a` 或 `lib/mingw-w64-debian/libgraphics.a` | 与该变体的编译器、运行库和 ABI 匹配 |
+
+以下在仓库根目录复制后，于源码树外构建。将包路径及库路径改为待验收对象：
+
+```sh
+sdk_check="$(mktemp -d "${TMPDIR:-/tmp}/ege-sdk-consumer.XXXXXX")"
+cp tests/cmake/sdk/CMakeLists.txt tests/cmake/sdk/sdk_consumer.cpp "$sdk_check/"
+cmake -S "$sdk_check" -B "$sdk_check/build" -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+  -DEGE_SDK_ROOT=/absolute/path/ege-26.12.0 \
+  -DEGE_SDK_LIBRARY=lib/macOS/libgraphics.a
+cmake --build "$sdk_check/build" --config Release
+ctest --test-dir "$sdk_check/build" -C Release \
+  -R '^sdk\.consumer$' --no-tests=error --output-on-failure
+```
+
+Linux 原生只需替换 SDK 与库路径。MinGW 交叉编译须显式提供工具链文件；配置或链接通过不能算目标平台执行通过。MSVC 沿用 CMake 的 `/MD`、`/MDd` 默认运行库并禁用头文件自动链接；MinGW 也禁用自动链接，使用发布包的静态运行库选项，保留控制台输出。
+
+Windows 先将两个文件复制到例如 `C:/sdk-consumer`，然后在相同工具链和机器上分别指定 `v25.11` 与候选版的完整 SDK。两个构建目录必须分开，同一份调用源码与期望保持不变：
+
+```powershell
+cmake -S C:/sdk-consumer -B C:/sdk-consumer/build-25.11 `
+  -G "Visual Studio 17 2022" -A x64 `
+  -DEGE_SDK_ROOT=C:/SDK/ege-25.11 `
+  -DEGE_SDK_LIBRARY=lib/vs2022/x64/graphics.lib
+cmake --build C:/sdk-consumer/build-25.11 --config Release
+ctest --test-dir C:/sdk-consumer/build-25.11 -C Release `
+  -R '^sdk\.consumer$' --no-tests=error --output-on-failure
+```
+
+候选版改用独立的 `build-26.12` 和对应包路径；若包内目录不同，按实际库文件修改 `EGE_SDK_LIBRARY`。工程对 GCC/Clang 强制 `-std=c++11`；MSVC 没有 C++11 模式，使用工具链的最低可用模式。程序输出 `__cplusplus`，MSVC 另输出 `_MSVC_LANG`，验收时保存编译命令与输出，不把 MSVC 的模式记为严格 C++11。独立包的测试名、退出状态与像素结果均需保留，候选制品核验结果另行记录。
+
+## 第四批实包记录
+
+2026-12-26，使用 [#403 候选构建](https://github.com/x-ege/xege/actions/runs/51892136326) 的 `ege-26.12.0.zip`（源码 `3a03bff`）和 [Windows 25.11 发布包](https://github.com/x-ege/xege/releases/tag/v25.11) 的 `ege-25.11.zip`。核对两个压缩包的 SHA-256 后，在仓库外分别解压公开头与目标库，复制相同的两份测试文件。全部使用 Ninja、Release。
+
+| 平台 | 源码库 | 独立 SDK |
+| --- | --- | --- |
+| macOS 15.7.9，AppleClang 17，arm64 | `api.sdk`、两种公开头和 Objective-C++ 用例均通过 | 候选通用库的 arm64 与 Rosetta x86_64 各运行一次 `sdk.consumer`，均为 `__cplusplus=201103`，6 点通过。Intel 实机待验 |
+| Windows x64，MinGW-w64 GCC 16.2.0 交叉构建 | GDI 下中英文头和 `api.sdk` 均链接 | 分别使用两版的 `lib/mingw64/libgraphics.a`，均生成 PE32+ 控制台程序。尚未在 Windows 上比较运行结果 |
+
+另用源码库副本在外部目录反测。缺参数、缺头、缺库、绝对库路径、越界相对路径和越界符号链接均配置失败。在临时副本改错第一个像素期望后，程序返回 1、CTest 返回 8。
 
 ## 子项目隔离
 

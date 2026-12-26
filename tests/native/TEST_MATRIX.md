@@ -26,11 +26,14 @@ valid BMP on the same image after each file or dimension error.
 [`unit.utility`](../unit/utility/README.md) covers
 random sequences, vector math, compression and code page selection. The
 separate `internal.utility` executable tests private encoding helpers.
-Each must run exactly once per XEGE test job.
+[Source compatibility](../cmake/README.md) adds `api.sdk` against the source
+build and `native.public_headers_en`, `native.public_headers_zh` on all three
+platforms. The separate SDK project runs `sdk.consumer` against a selected archive.
+Each required source test must run exactly once per XEGE test job.
 The [report check](../common/check_ctest.py) rejects missing,
 duplicate, disabled, skipped and failed cases.
 
-| Backend | Required test jobs | [Third-stage evidence](../README.md#第三批验收记录) for all eight required cases |
+| Backend | Required test jobs | [Third-stage evidence](../README.md#第三批验收记录) for the original eight cases |
 | --- | --- | --- |
 | Windows GDI | [MSVC](../../.github/workflows/msvc-build.yml) v142 and v143, v145 when available, [MSYS2](../../.github/workflows/mingw-windows-build.yml) Debug and Release | [Cross-compiled and linked](../cmake/README.md#windows-x64-交叉构建) x64 Release using MinGW-w64. Windows execution pending |
 | macOS Core Graphics | [AppleClang](../../.github/workflows/macos-native-coregraphics-build.yml) Debug and Release | arm64 Debug and Release and Rosetta x86_64 Release all failed `unit.color`, `api.pixel`, `api.image`, `unit.utility` and `api.putimage`. The other three passed. See the separate [UBSan findings](../unit/codec/README.md#缩放动态检查) for scaled image loading |

@@ -1,4 +1,4 @@
-if(NOT (APPLE AND EGE_RESOLVED_BACKEND STREQUAL "COREGRAPHICS")
+if(NOT WIN32 AND NOT (APPLE AND EGE_RESOLVED_BACKEND STREQUAL "COREGRAPHICS")
         AND NOT (CMAKE_SYSTEM_NAME STREQUAL "Linux"
             AND EGE_RESOLVED_BACKEND STREQUAL "CAIRO"))
     return()
@@ -15,6 +15,12 @@ function(ege_add_native_test target test_name labels)
         "${PROJECT_SOURCE_DIR}/src"
         "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(${target} PRIVATE xege)
+    if(WIN32)
+        target_compile_definitions(${target} PRIVATE SHOW_CONSOLE=1 EGE_GRAPH_NO_LIB NOMINMAX=1)
+        if(MSVC)
+            target_compile_options(${target} PRIVATE /utf-8)
+        endif()
+    endif()
     add_test(NAME ${test_name} COMMAND ${target})
     set_tests_properties(${test_name} PROPERTIES LABELS "native;${labels}")
 endfunction()
@@ -37,6 +43,10 @@ ege_add_native_test(ege_native_public_headers_zh native.public_headers_zh "headl
     public_headers_main.cpp
     public_headers_zh.cpp)
 target_compile_definitions(ege_native_public_headers_zh PRIVATE EGE_TEST_ZH_HEADER=1)
+
+if(WIN32)
+    return()
+endif()
 
 ege_add_native_test(ege_native_pixel_surface native.pixel_surface "headless;pixel"
     pixel_surface_test.cpp)

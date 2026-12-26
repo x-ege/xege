@@ -21,7 +21,7 @@
 - [顶层配置](../CMakeLists.txt)声明 CMake 3.13 起。使用同版本 CTest，旧版本用 `cmake -E chdir <构建目录> ctest`。根项目默认启用 `EGE_BUILD_TEST`，作为子项目时默认关闭。
 - [必测用例检查](common/README.md#必测用例检查)使用 CTest 3.21 起提供的 `--output-junit` 和 Python 3 标准库。常规编译和本地运行测试无需 Python。
 - 从源码构建建议使用 C++17。`EGE_ENABLE_CPP17` 只给库内部请求 C++17，关闭开关不等于强制使用更早的标准。[旧标准验证](cmake/README.md)记录了 C++14 源码构建问题。
-- [模块测试](unit/CMakeLists.txt)单独请求至少 C++11。7 个公开接口程序和 1 个内部编码程序均用 `-std=c++11 -DNDEBUG` 在 macOS arm64 编译、链接并执行，也已用 MinGW-w64 交叉编译并链接 Windows x64 程序。运行结果见[第三批验收记录](#第三批验收记录)。
+- [模块测试](unit/CMakeLists.txt)单独请求至少 C++11。第三批的 7 个公开接口程序和 1 个内部编码程序均用 `-std=c++11 -DNDEBUG` 在 macOS arm64 编译、链接并执行，也已用 MinGW-w64 交叉编译并链接 Windows x64 程序。运行结果见[第三批验收记录](#第三批验收记录)。
 - `native.*` 原生 C++ 测试使用 C++17，文件产物依赖 `std::filesystem`。实际摄像头采集需要支持 C++17 的编译器和 `3rdparty/ccap`。基础测试可关闭采集，无需初始化该子模块。
 - 调用方须用 C++ 编译 `graphics.h`。macOS arm64、AppleClang 17 已验证简单的 C++11 子项目调用程序和 C++14 例程可链接默认库。各平台、各模块的最低调用标准需在候选 SDK 上分别核对。
 
@@ -46,6 +46,8 @@ ctest -C Release -j 4 -L '^(unit|api|internal)$' --output-on-failure
 | [`api.primitives`](unit/primitives/README.md) | 线段、矩形、圆、椭圆、多边形、画笔、填充、裁剪与异或 |
 | [`api.putimage`](unit/putimage/README.md) | 整图和局部复制、交集裁剪、缩放与旋转、透明色及 Alpha 混合 |
 | [`api.codec`](unit/codec/README.md) | 四种格式独立解码、指定尺寸加载、透明 PNG 和奇数宽 BMP 保存回读、加载失败后复用原图像 |
+| [`api.sdk`](cmake/README.md) | 与独立 SDK 共用源码，检查源码库的公开离屏调用和缓冲区 |
+| [`native.public_headers_en`、`native.public_headers_zh`](cmake/README.md) | 英文与中文头文件的独立编译、链接和运行，使用 `-L '^headers$'` |
 | [`unit.utility`](unit/utility/README.md) | 随机数、向量、压缩与代码页 |
 | [`internal.utility`](unit/utility/README.md) | 内部编码转换，单独使用 `-L '^internal$'` 运行 |
 
