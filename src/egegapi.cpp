@@ -91,6 +91,20 @@ static inline bool in_rect(int x, int y, int w, int h)
     return !((x < 0) || (y < 0) || (x >= w) || (y >= h));
 }
 
+static inline bool map_pixel_to_image(PCIMAGE img, int& x, int& y)
+{
+    const long long physicalX = static_cast<long long>(x) + img->m_vpt.left;
+    const long long physicalY = static_cast<long long>(y) + img->m_vpt.top;
+    if (physicalX < 0 || physicalY < 0 || physicalX >= img->m_width || physicalY >= img->m_height ||
+        (img->m_enableclip && (physicalX < img->m_vpt.left || physicalY < img->m_vpt.top ||
+                              physicalX >= img->m_vpt.right || physicalY >= img->m_vpt.bottom))) {
+        return false;
+    }
+    x = static_cast<int>(physicalX);
+    y = static_cast<int>(physicalY);
+    return true;
+}
+
 color_t getpixel(int x, int y, PCIMAGE pimg)
 {
     PCIMAGE img = CONVERT_IMAGE_CONST(pimg);
@@ -116,12 +130,10 @@ color_t getpixel(int x, int y, PCIMAGE pimg)
 void putpixel(int x, int y, color_t color, PIMAGE pimg)
 {
     PIMAGE img = CONVERT_IMAGE(pimg);
-    x += img->m_vpt.left;
-    y += img->m_vpt.top;
-    if (in_rect(x, y, img->m_vpt.right, img->m_vpt.bottom)) {
+    if (map_pixel_to_image(img, x, y)) {
         color_t* const buffer = img->getbuffer_for_write(x, y, 1, 1);
         if (buffer != NULL) {
-            buffer[y * img->m_width + x] = color;
+            buffer[static_cast<size_t>(y) * img->m_width + x] = color;
         }
     }
     CONVERT_IMAGE_END;
@@ -134,14 +146,12 @@ void putpixels(int numOfPoints, const int* points, PIMAGE pimg)
         CONVERT_IMAGE_END;
         return;
     }
-    int x, y, c;
-    int w = img->m_vpt.right - img->m_vpt.left, h = img->m_vpt.bottom - img->m_vpt.top;
     int tw = img->m_width;
-    int dirtyLeft = w, dirtyTop = h, dirtyRight = 0, dirtyBottom = 0;
+    int dirtyLeft = tw, dirtyTop = img->m_height, dirtyRight = 0, dirtyBottom = 0;
     const int* scan = points;
     for (int n = 0; n < numOfPoints; ++n, scan += 3) {
-        x = scan[0], y = scan[1];
-        if (in_rect(x, y, w, h)) {
+        int x = scan[0], y = scan[1];
+        if (map_pixel_to_image(img, x, y)) {
             dirtyLeft = std::min(dirtyLeft, x);
             dirtyTop = std::min(dirtyTop, y);
             dirtyRight = std::max(dirtyRight, x + 1);
@@ -153,18 +163,15 @@ void putpixels(int numOfPoints, const int* points, PIMAGE pimg)
         return;
     }
     color_t* imageBuffer = img->getbuffer_for_write(
-        img->m_vpt.left + dirtyLeft, img->m_vpt.top + dirtyTop,
-        dirtyRight - dirtyLeft, dirtyBottom - dirtyTop);
+        dirtyLeft, dirtyTop, dirtyRight - dirtyLeft, dirtyBottom - dirtyTop);
     if (imageBuffer == NULL) {
         CONVERT_IMAGE_END;
         return;
     }
-    PDWORD pb = reinterpret_cast<PDWORD>(imageBuffer) +
-        img->m_vpt.top * img->m_width + img->m_vpt.left;
     for (int n = 0; n < numOfPoints; ++n, points += 3) {
-        x = points[0], y = points[1], c = points[2];
-        if (in_rect(x, y, w, h)) {
-            pb[y * tw + x] = c;
+        int x = points[0], y = points[1];
+        if (map_pixel_to_image(img, x, y)) {
+            imageBuffer[static_cast<size_t>(y) * tw + x] = points[2];
         }
     }
     CONVERT_IMAGE_END;
@@ -236,12 +243,10 @@ void putpixel_f(int x, int y, color_t color, PIMAGE pimg)
 void putpixel_withalpha(int x, int y, color_t color, PIMAGE pimg)
 {
     PIMAGE img = CONVERT_IMAGE(pimg);
-    x += img->m_vpt.left;
-    y += img->m_vpt.top;
-    if (in_rect(x, y, img->m_vpt.right, img->m_vpt.bottom)) {
+    if (map_pixel_to_image(img, x, y)) {
         color_t* buffer = img->getbuffer_for_write(x, y, 1, 1);
         if (buffer != NULL) {
-            color_t& dst_color = buffer[y * img->m_width + x];
+            color_t& dst_color = buffer[static_cast<size_t>(y) * img->m_width + x];
             dst_color = colorblend_inline(dst_color, color, EGEGET_A(color));
         }
     }
@@ -264,12 +269,10 @@ void putpixel_withalpha_f(int x, int y, color_t color, PIMAGE pimg)
 void putpixel_savealpha(int x, int y, color_t color, PIMAGE pimg)
 {
     PIMAGE img = CONVERT_IMAGE(pimg);
-    x += img->m_vpt.left;
-    y += img->m_vpt.top;
-    if (in_rect(x, y, img->m_vpt.right, img->m_vpt.bottom)) {
+    if (map_pixel_to_image(img, x, y)) {
         color_t* buffer = img->getbuffer_for_write(x, y, 1, 1);
         if (buffer != NULL) {
-            color_t& dst_color = buffer[y * img->m_width + x];
+            color_t& dst_color = buffer[static_cast<size_t>(y) * img->m_width + x];
             dst_color = EGECOLORA(color, EGEGET_A(dst_color));
         }
     }
@@ -292,12 +295,10 @@ void putpixel_savealpha_f(int x, int y, color_t color, PIMAGE pimg)
 void putpixel_alphablend(int x, int y, color_t color, PIMAGE pimg)
 {
     PIMAGE img = CONVERT_IMAGE(pimg);
-    x += img->m_vpt.left;
-    y += img->m_vpt.top;
-    if (in_rect(x, y, img->m_vpt.right, img->m_vpt.bottom)) {
+    if (map_pixel_to_image(img, x, y)) {
         color_t* buffer = img->getbuffer_for_write(x, y, 1, 1);
         if (buffer != NULL) {
-            color_t& dst_color = buffer[y * img->m_width + x];
+            color_t& dst_color = buffer[static_cast<size_t>(y) * img->m_width + x];
             dst_color = alphablend_inline(dst_color, color);
         }
     }
@@ -320,12 +321,10 @@ void putpixel_alphablend_f(int x, int y, color_t color, PIMAGE pimg)
 void putpixel_alphablend(int x, int y, color_t color, unsigned char alphaFactor, PIMAGE pimg)
 {
     PIMAGE img = CONVERT_IMAGE(pimg);
-    x += img->m_vpt.left;
-    y += img->m_vpt.top;
-    if (in_rect(x, y, img->m_vpt.right, img->m_vpt.bottom)) {
+    if (map_pixel_to_image(img, x, y)) {
         color_t* buffer = img->getbuffer_for_write(x, y, 1, 1);
         if (buffer != NULL) {
-            color_t& dst_color = buffer[y * img->m_width + x];
+            color_t& dst_color = buffer[static_cast<size_t>(y) * img->m_width + x];
             dst_color = alphablend_inline(dst_color, color, alphaFactor);
         }
     }

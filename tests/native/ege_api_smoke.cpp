@@ -1,10 +1,14 @@
-#include <graphics.h>
+#include "test_support.h"
 
+#include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
+#include <iterator>
+#include <limits>
 
 namespace
 {
@@ -14,6 +18,66 @@ int fail(const char* message)
     std::cerr << "EGE native API smoke failed: " << message << '\n';
     ege::closegraph();
     return 1;
+}
+
+void testViewportPixels()
+{
+    ege_test::Image image(8, 8);
+    EGE_CHECK(image.value != nullptr);
+    if (!image.value) {
+        return;
+    }
+    const ege::color_t background = EGERGB(7, 11, 19);
+    const int color = static_cast<int>(EGERGB(17, 34, 51));
+    const int points[] = {
+        0, 0, color, 3, 3, color + 1, -1, 0, color + 2,
+        0, -1, color + 3, 4, 0, color + 4, 0, 4, color + 5,
+        -3, 0, 1, 6, 0, 2, std::numeric_limits<int>::max(), 0, 3,
+        std::numeric_limits<int>::min(), 0, 4
+    };
+    using PixelWriter = void (*)(int, int, ege::color_t, ege::PIMAGE);
+    const struct { const char* name; PixelWriter write; } writers[] = {
+        {"putpixel", ege::putpixel}, {"putpixel_withalpha", ege::putpixel_withalpha},
+        {"putpixel_savealpha", ege::putpixel_savealpha}, {"putpixel_alphablend", ege::putpixel_alphablend},
+        {"putpixel_alphablend factor", [](int x, int y, ege::color_t color, ege::PIMAGE target) {
+            ege::putpixel_alphablend(x, y, color, 255, target);
+        }}, {"putpixels", nullptr}
+    };
+    ege::setbkcolor(background, image.value);
+    for (int clip : {1, 0}) {
+        std::array<ege::color_t, 64> expected;
+        expected.fill(background);
+        expected[2 * 8 + 2] = color;
+        expected[5 * 8 + 5] = color + 1;
+        if (!clip) {
+            expected[2 * 8 + 1] = color + 2;
+            expected[1 * 8 + 2] = color + 3;
+            expected[2 * 8 + 6] = color + 4;
+            expected[6 * 8 + 2] = color + 5;
+        }
+        for (const auto& writer : writers) {
+            ege::cleardevice(image.value);
+            ege::setviewport(2, 2, 6, 6, clip, image.value);
+            if (writer.write) {
+                for (std::size_t index = 0; index < std::size(points); index += 3) {
+                    writer.write(points[index], points[index + 1], points[index + 2], image.value);
+                }
+            } else {
+                ege::putpixels(static_cast<int>(std::size(points) / 3), points, image.value);
+            }
+            const ege::color_t* pixels = ege::getbuffer(static_cast<ege::PCIMAGE>(image.value));
+            const bool matches = pixels && std::equal(expected.begin(), expected.end(), pixels);
+            if (!matches) {
+                std::cerr << writer.name << " clip=" << clip << " viewport pixel mismatch\n";
+            }
+            EGE_CHECK(matches);
+            EGE_CHECK(ege::getpixel(0, 0, image.value) == static_cast<ege::color_t>(color));
+        }
+    }
+    ege::putpixel_f(0, 0, WHITE, image.value);
+    const int physical[] = {7, 7, static_cast<int>(WHITE)};
+    ege::putpixels_f(1, physical, image.value);
+    EGE_CHECK(ege::getpixel_f(0, 0, image.value) == WHITE && ege::getpixel_f(7, 7, image.value) == WHITE);
 }
 
 } // namespace
@@ -68,6 +132,10 @@ int main()
     ege::delimage(image);
     if (!offscreenMatches) {
         return fail("offscreen IMAGE is not CPU-authoritative");
+    }
+    testViewportPixels();
+    if (ege_test::failures() != 0) {
+        return fail("viewport pixel writes do not respect clipping and canvas bounds");
     }
 
     const std::filesystem::path artifactDir(EGE_TEST_ARTIFACT_DIR);
