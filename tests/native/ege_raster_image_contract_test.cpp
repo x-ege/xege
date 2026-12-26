@@ -125,6 +125,64 @@ void testCopyAndRasterOps()
     ege::setwritemode(R2_COPYPEN, target.value);
 }
 
+void testRotationBounds()
+{
+    ege_test::Image source(16, 8);
+    ege_test::Image target(48, 48);
+    ege::color_t* pixels = ege::getbuffer(source.value);
+    EGE_CHECK(pixels != nullptr);
+    if (pixels == nullptr) return;
+    for (int y = 0; y < 8; ++y) {
+        std::fill_n(pixels + y * 16, 8, kLine);
+        std::fill_n(pixels + y * 16 + 8, 8, kFill);
+    }
+    const float halfPi = 1.5707963267948966f;
+    for (int operation = 0; operation < 3; ++operation) {
+        const int zoom = operation == 0 ? 1 : 2;
+        const bool quarterTurn = operation != 2;
+        ege::setbkcolor(kBackground, target.value);
+        ege::cleardevice(target.value);
+        const int result = operation == 0
+            ? ege::putimage_rotate(target.value, source.value, 24, 24, 0.5f, 0.5f, halfPi)
+            : ege::putimage_rotatezoom(target.value, source.value, 24, 24, 0.5f, 0.5f,
+                quarterTurn ? halfPi : 0.0f, static_cast<float>(zoom));
+        EGE_CHECK(result == ege::grOk);
+        EGE_CHECK(ege::getpixel(quarterTurn ? 24 : 24 - 5 * zoom,
+            quarterTurn ? 24 - 5 * zoom : 24, target.value) == kLine);
+        EGE_CHECK(ege::getpixel(quarterTurn ? 24 : 24 + 5 * zoom,
+            quarterTurn ? 24 + 5 * zoom : 24, target.value) == kFill);
+        const int halfWidth = (quarterTurn ? 4 : 8) * zoom;
+        const int halfHeight = (quarterTurn ? 8 : 4) * zoom;
+        for (int y = 0; y < 48; ++y) {
+            for (int x = 0; x < 48; ++x) {
+                if (x < 24 - halfWidth || x > 24 + halfWidth ||
+                    y < 24 - halfHeight || y > 24 + halfHeight) {
+                    EGE_CHECK(ege::getpixel(x, y, target.value) == kBackground);
+                }
+            }
+        }
+    }
+    ege_test::Image enlarged(96, 96);
+    ege::setbkcolor(kBackground, enlarged.value);
+    for (bool smooth : {false, true}) {
+        ege::cleardevice(enlarged.value);
+        EGE_CHECK(ege::putimage_rotatezoom(enlarged.value, source.value, 48, 48,
+            0.5f, 0.5f, 0.0f, 4.0f, false, -1, smooth) == ege::grOk);
+        EGE_CHECK(ege::getpixel(79, 48, enlarged.value) == kFill);
+        EGE_CHECK(ege::getpixel(80, 48, enlarged.value) == kBackground);
+        ege::cleardevice(enlarged.value);
+        EGE_CHECK(ege::putimage_rotatezoom(enlarged.value, source.value, 48, 48,
+            0.5f, 0.5f, halfPi * 0.5f, 4.0f, false, -1, smooth) == ege::grOk);
+        EGE_CHECK(ege::getpixel(25, 25, enlarged.value) == kBackground);
+        EGE_CHECK(ege::getpixel(27, 27, enlarged.value) == kLine);
+    }
+    for (int y = 0; y < 8; ++y) {
+        for (int x = 0; x < 16; ++x) {
+            EGE_CHECK(ege::getpixel(x, y, source.value) == (x < 8 ? kLine : kFill));
+        }
+    }
+}
+
 void testBasicLineAntialiasingAndXor()
 {
     ege_test::Image image(16, 16);
@@ -375,6 +433,7 @@ int main()
 {
     testRasterAndPixelAccess();
     testCopyAndRasterOps();
+    testRotationBounds();
     testBasicLineAntialiasingAndXor();
     testAllPrimitiveRasterOps();
     testRasterOpMiterBoundsUnderTransform();

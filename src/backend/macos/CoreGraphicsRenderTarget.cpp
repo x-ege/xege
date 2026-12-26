@@ -1,4 +1,5 @@
 #include "backend/macos/CoreGraphicsRenderTarget.h"
+#include "backend/common/ImageRotation.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1461,32 +1462,34 @@ void CoreGraphicsRenderTarget::rotateZoomBlend(int dstX, int dstY, int dstWidth,
     int sourceX, int sourceY, int sourceWidth, int sourceHeight, float angle, float centerX, float centerY, float zoomX,
     float zoomY, bool transparent, int alpha, bool smooth)
 {
-    if (dstWidth <= 0 || dstHeight <= 0 || zoomX == 0.0f || zoomY == 0.0f) {
+    if (dstWidth <= 0 || dstHeight <= 0 || sourceWidth <= 0 || sourceHeight <= 0 || source == nullptr ||
+        !std::isfinite(angle) || !std::isfinite(centerX) || !std::isfinite(centerY) ||
+        !std::isfinite(zoomX) || !std::isfinite(zoomY) || zoomX == 0.0f || zoomY == 0.0f) {
         return;
     }
     const SourceImage   snapshot = captureSource(source, sourceX, sourceY, sourceWidth, sourceHeight);
-    const float         cosine   = std::cos(angle);
-    const float         sine     = std::sin(angle);
+    if (snapshot.pixels.empty()) {
+        return;
+    }
+    const ImageRotation rotation(dstX, dstY, viewportLeft_, viewportTop_, angle, centerX, centerY, zoomX, zoomY);
+    const auto bounds = rotation.bounds(snapshot.width, snapshot.height, {
+        viewportClip_ ? std::clamp(viewportLeft_, 0, getWidth()) : 0,
+        viewportClip_ ? std::clamp(viewportTop_, 0, getHeight()) : 0,
+        viewportClip_ ? std::clamp(viewportRight_, 0, getWidth()) : getWidth(),
+        viewportClip_ ? std::clamp(viewportBottom_, 0, getHeight()) : getHeight()});
     const unsigned char factor   = static_cast<unsigned char>(std::max(0, std::min(255, alpha < 0 ? 255 : alpha)));
-    for (int y = 0; y < dstHeight; ++y) {
-        for (int x = 0; x < dstWidth; ++x) {
-            const float dx = (x - centerX) / zoomX;
-            const float dy = (y - centerY) / zoomY;
-            const float sx = cosine * dx + sine * dy + centerX;
-            const float sy = -sine * dx + cosine * dy + centerY;
-            if (sx < -0.5f || sy < -0.5f || sx >= snapshot.width - 0.5f || sy >= snapshot.height - 0.5f) {
+    for (int py = bounds.top; py < bounds.bottom; ++py) {
+        for (int px = bounds.left; px < bounds.right; ++px) {
+            float sx, sy;
+            if (!rotation.sourcePoint(px, py, snapshot.width, snapshot.height, sx, sy)) {
                 continue;
             }
             const color_t value = sample(snapshot, sx, sy, smooth);
             if (transparent && value == 0) {
                 continue;
             }
-            const int px = dstX - static_cast<int>(std::lround(centerX)) + x + viewportLeft_;
-            const int py = dstY - static_cast<int>(std::lround(centerY)) + y + viewportTop_;
-            if (insideClip(px, py)) {
-                pixelAt(px, py) = alpha >= 0 ? blendPremultiplied(pixelAt(px, py), value, factor) :
-                                               applyRasterOp(pixelAt(px, py), value, rasterOp_);
-            }
+            pixelAt(px, py) = alpha >= 0 ? blendPremultiplied(pixelAt(px, py), value, factor) :
+                                           applyRasterOp(pixelAt(px, py), value, rasterOp_);
         }
     }
 }
