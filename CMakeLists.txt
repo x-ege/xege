@@ -379,6 +379,7 @@ if(EGE_BUILD_TEST)
     target_link_libraries(ege_wide_format_contract PRIVATE xege)
     add_test(NAME public.wide_format_contract COMMAND ege_wide_format_contract)
     add_subdirectory(tests/unit)
+    add_subdirectory(tests/visual)
     add_subdirectory(tests/integration/music)
     # 历史 putimage 测试直接链接 Win32 库，只用于 GDI 回归；原生平台测试放在
     # tests/native，不携带 Windows 链接依赖。

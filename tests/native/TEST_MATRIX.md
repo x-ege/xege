@@ -27,6 +27,9 @@ valid BMP on the same image after each file or dimension error.
 independent path copies, bounds, hit testing and viewport-relative fills.
 [`api.text`](../unit/text/README.md) checks ASCII, Chinese, mixed and empty
 strings, alignment offsets and clipped rendering against an unclipped image.
+The [five visual cases](../visual/README.md) exercise alpha blending, clipping,
+rotation, paths and text. Each writes and decodes its own PNG. Review complete
+images separately using the matching backend and font.
 [`unit.utility`](../unit/utility/README.md) covers
 random sequences, vector math, compression and code page selection. The
 separate `internal.utility` executable tests private encoding helpers.

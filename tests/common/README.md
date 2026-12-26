@@ -19,7 +19,7 @@
 
 每个 CTest 用例在独立进程运行，进程内的多个场景各自创建图像、还原改动的绘图状态。`checkViewport` 逐项核对视口边界和裁剪开关，失败时打印完整期望和实际值。`checkPixels` 按行比较整图，报告场景、视口、裁剪标志、首个差异的逻辑与物理坐标、期望值、实际值和差异点数。默认精确比较 ARGB32。GDI 复制只保证可见颜色时显式传入 `0x00ffffffU` 掩码。
 
-文件按 `<构建目录>/test-artifacts/<配置>/<测试名>/` 隔离。原生用例通过 `ege_test::artifacts()` 创建目录。公共用例中只有 [`api.codec`](../unit/codec/README.md) 需要文件。CMake 配置时将四个样本原样复制到各配置独立的 `api.codec/fixtures/`，CTest 在对应的 `api.codec/` 下运行。直接运行该程序也需先切换到此目录。要保留同一配置的两轮输出时使用不同构建目录。
+文件按 `<构建目录>/test-artifacts/<配置>/<测试名>/` 隔离。原生用例通过 `ege_test::artifacts()` 创建目录。CMake 将四个编解码样本原样复制到各配置独立的 `api.codec/fixtures/`，CTest 在对应的 [`api.codec/`](../unit/codec/README.md) 下运行。五个[渲染用例](../visual/README.md)分别在 `visual.<场景>/` 下生成 `<场景>.actual.png`。直接运行程序也需先切换到对应目录。要保留同一配置的两轮输出时使用不同构建目录。
 
 `native` 标签标识原生套件。`headless` 包含公共用例和无需窗口、设备的原生用例。窗口用例标记 `window`，Linux 虚拟摄像头标记 `virtual`，均须单独启用。按模块筛选时可加第二个 `-L '^headless$'` 限定运行条件。
 
@@ -34,6 +34,8 @@
 六个 CTest 作业复用[报告检查与上传步骤](../../.github/actions/ctest-results/action.yml)。CTest 或报告检查失败时，`xege-tests-<作业名>-<配置>` 收录已有的 JUnit 报告、CTest 日志和该配置下的测试产物。通过 `-R` 精确重跑失败用例。未执行测试的构建作业和探测不到工具链的 VS2026 作业不计入通过数。
 
 ### 必测用例检查
+
+第五批加入 `api.path`、`api.text` 及 `visual.alpha`、`visual.clip`、`visual.rotate`、`visual.path`、`visual.text`。三平台共同检查 20 项，macOS 和 Linux 共检查 23 项。按 `api` 筛选不会执行渲染用例，单独用 `-L '^visual$'` 运行。
 
 第四批加入与独立 SDK 共用源文件的 `api.sdk` 和 `native.public_headers_en`、`native.public_headers_zh`。中文与英文头在两个独立目标编译，各自调用 `setinitmode`。三平台还检查 `native.ege_control_focus_contract` 的控件销毁和焦点清理。根项目的 `cmake.source_cxx14` 单独构建关闭 C++17 的库，编译错误会作为测试失败保留。独立工程的 `sdk.consumer` 在仓库外运行，不计入源码树的 JUnit 报告。
 

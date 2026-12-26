@@ -10,6 +10,7 @@ REQUIRED_CASES = (
     "api.codec", "api.path", "api.text", "api.sdk", "unit.utility", "internal.utility",
     "native.public_headers_en", "native.public_headers_zh",
     "native.ege_control_focus_contract", "cmake.source_cxx14",
+    "visual.alpha", "visual.clip", "visual.rotate", "visual.path", "visual.text",
 )
 if sys.platform in ("darwin", "linux"):
     REQUIRED_CASES += (
