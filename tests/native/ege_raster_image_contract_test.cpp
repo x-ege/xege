@@ -488,7 +488,9 @@ int main()
     testPatternFillContract();
     testFailedResizePreservesImage();
     checkBmpBitfields(40, 0, 255);
+    checkBmpBitfields(56, 0, 255);
     checkBmpBitfields(56, 0xff, 0x48);
+    checkBmpBitfields(56, 0x0f, 0x88); // The low nibble of 0x48 expands to eight bits.
     testSaveDecodeAndVisualRecognition();
     return ege_test::finish("EGE raster/image contract");
 }
