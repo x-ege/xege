@@ -1,6 +1,6 @@
 # 离屏性能基准规格 V1
 
-[能力地图](capability-map.md) · `offscreen-benchmark` · 待审
+[能力地图](capability-map.md) · `offscreen-benchmark` · 已批准
 
 ## 目标与技术栈
 
@@ -41,4 +41,4 @@ ege::putimage(target.value, sample.x, sample.y, source.value, SRCCOPY);
 
 ## 延后与待决
 
-图元、文字、解码按 P1 单独设计样本。跨版本比较由[性能基线](SPEC-performance-baseline.md)负责。待审核本版采样次数与固定输入。
+图元、文字、解码按 P1 单独设计样本。跨版本比较由[性能基线](SPEC-performance-baseline.md)负责。

@@ -1,6 +1,6 @@
 # 性能基线与回退复核规格 V1
 
-[能力地图](capability-map.md) · `performance-baseline` · 待审
+[能力地图](capability-map.md) · `performance-baseline` · 已批准
 
 ## 目标与技术栈
 

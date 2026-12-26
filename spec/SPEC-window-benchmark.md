@@ -1,6 +1,6 @@
 # 窗口刷新基准规格 V1
 
-[能力地图](capability-map.md) · `window-benchmark` · 待审
+[能力地图](capability-map.md) · `window-benchmark` · 已批准
 
 ## 目标与技术栈
 

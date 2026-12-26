@@ -1,6 +1,6 @@
 # CI 验收规格 V1
 
-[能力地图](capability-map.md) · `ci-acceptance` · 待审
+[能力地图](capability-map.md) · `ci-acceptance` · 已批准
 
 ## 目标与技术栈
 

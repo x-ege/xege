@@ -17,7 +17,7 @@
 | 3 | [贴图与混合](unit/putimage/README.md)、[图像编解码](unit/codec/README.md) | 验证贴图范围和通道，独立样本与保存回读均通过 |
 | 4 | [构建与 SDK 兼容性](cmake/README.md)、[控件与进程退出](integration/lifecycle/README.md)、[音乐接口](integration/music/README.md) | 源码构建和 SDK 调用分别有结果，退出、销毁和 Linux 链接有独立回归 |
 | 5 | [路径与变换](unit/path/README.md)、[文字排版](unit/text/README.md)、[渲染参考图](visual/README.md) | 五类场景有经核对的参考图和候选版对比记录 |
-| 6 | [模块划分](../spec/capability-map.md)、[CI 验收](common/README.md#持续集成)、[性能专项](tests/README.md) | 同一候选版本有三平台测试记录，性能数据单独归档 |
+| 6 | [模块划分](../spec/capability-map.md)、[实施计划](../tasks/plan.md)、[CI 验收](common/README.md#持续集成)、[性能专项](tests/README.md) | 同一候选版本有三平台测试记录，性能数据单独归档 |
 
 首批用 `unit.color` 和 `api.pixel` 验证公共入口。第二批继续使用 [`8×8` 视口场景](unit/pixel/README.md#已复现的差异)复现单点裁剪和关闭裁剪的问题，修复后用相同输入复测。兼容性和进程退出可与绘图用例并行开发。
 
