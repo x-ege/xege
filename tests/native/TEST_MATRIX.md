@@ -14,6 +14,8 @@ premultiplication and blending.
 and direct buffer access. [`api.image`](../unit/image/README.md) checks creation,
 resizing and independent subimage ownership. Oversized resize failures are
 exercised only on backends that reject the dimensions before allocation.
+[`api.primitives`](../unit/primitives/README.md) checks lines, rectangles,
+circles, ellipses, polygons, pen and fill changes, clipping and XOR redraws.
 [`unit.utility`](../unit/utility/README.md) covers
 random sequences, vector math, compression and code page selection. The
 separate `internal.utility` executable tests private encoding helpers.
