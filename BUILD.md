@@ -1,6 +1,11 @@
 # EGE 编译指南
 
-EGE 源码使用 CMake 3.13 或更高版本构建。Windows 默认使用 GDI；macOS 可用
+从源码构建 EGE 26.12 需要 CMake 3.13 或更高版本和支持 **C++17** 的工具链。
+即使关闭相机，库源码也需要 C++17。`add_subdirectory` 引入的 `xege` 目标只在内部
+要求该标准，调用程序可按所用接口和工具链选择标准。旧配置中的 `EGE_ENABLE_CPP17=OFF`
+会触发警告，可从构建参数中删除。
+
+Windows 默认使用 GDI，macOS 可用
 AppleClang 直接生成 Mach-O 原生程序，默认绘制后端为 Core Graphics，窗口后端为
 AppKit；Linux 默认使用 Cairo 绘制与 Xlib 窗口。原生构建不需要 MinGW、Wine 或 OpenGL。
 
@@ -153,9 +158,8 @@ macOS 与 Linux 后端都以 CPU `PixelSurface` 作为图像像素的权威存�
 
 ## Windows 源码构建与 26.12 预编译库
 
-源码构建使用安装的工具链自身 ABI，当前至少 C++11（标准 `std::mt19937`），
-启用 camera 或编译完整现代示例建议 C++17。当前候选不承诺旧 VS2008～2017
-源码可以直接编过；历史脚本及后文旧环境说明仅供旧版本参考。
+从源码构建时，库使用本机工具链的 ABI，最低要求为 C++17。
+当前候选版尚未验证 Visual Studio 2017 的源码构建。
 
 预编译 MSVC 静态库使用 v142 14.29.30133+ / v143 14.44.35207+ linker。
 `lib/msvc/x86|x64` 是 v142 别名；`lib/vs2019` 为 v142 原始构建，
@@ -171,25 +175,17 @@ Windows MinGW 可指定 `-DEGE_MINGW_VARIANT=mingw64|codeblocks|clion|redpanda`�
 RedPanda GCC 11.4.0-r0 的 mingw-w64 9 头文件默认目标较旧；camera 借助私有
 Media Foundation 声明兼容层编译，不意味着生成的 camera 程序支持 Windows XP。
 
-## Windows 快速编译（历史脚本，非 26.12 验收矩阵）
+## Windows 快速编译
 
-windows端可以通过运行根目录下的`build_commands.bat`批处理脚本快速在windows下编译代码，
-此代码会尝试检查计算机中是否有配置好的MinGW、Visual Studio 2022等环境，并尝试编译，
-编译得到的文件位于新生成的`build`文件夹下，其中`build/lib`中会分别存放好编译得到的静态库。
+建议使用支持 C++17 的 MSVC 或 MinGW-w64。例如，使用 Visual Studio 2022 构建 x64 静态库。
 
-历史脚本识别的工具链列表如下；不代表当前候选源码/制品已验证：
+```sh
+cmake -S . -B build/vs2022 -G "Visual Studio 17 2022" -A x64
+cmake --build build/vs2022 --config Release --target xege
+```
 
- - MinGW
- - Visual Studio 2008
- - Visual Studio 2010
- - Visual Studio 2012
- - Visual Studio 2013
- - Visual Studio 2015
- - Visual Studio 2017
- - Visual Studio 2019
- - Visual Studio 2022
-
-详细信息请检查脚本具体内容。
+根目录的 `build_commands.bat` 包含用于历史版本的旧编译器命令。Visual Studio 2015
+及更早版本无法编译 26.12 的库源码。
 
 ## 在 Linux 上交叉编译 Windows 版
 
@@ -319,6 +315,8 @@ cmake .. -G "MSYS Makefiles" -DCMAKE_BUILD_TYPE=Release
 扩展阅读：[Windows 上的编译系统](https://www.chirsz.cc/blog/2020-03/compile-sys-on-win.html)
 
 ### Visual C++ 6.0
+
+以下步骤仅供维护历史版本时参考。26.12 源码需要 C++17。
 
 CMake 自 3.6 后停止了对生成 VC6 项目的支持，但仍可生成 NMake 编译系统以支持 VC6 编译。
 
