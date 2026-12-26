@@ -284,6 +284,22 @@ jobs:
           Write-Host "Collected libraries:"
           Get-ChildItem "artifacts/$libDir/"
       
+      - name: Verify packaged Windows MSVC consumers
+        if: matrix.name == 'VS2022' && matrix.arch == 'x64' && matrix.config == 'Release'
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path "package-smoke/lib/vs2022/x64"
+          Copy-Item -Recurse include,demo -Destination package-smoke
+          Copy-Item .github/release-assets/CMakeLists.txt package-smoke/
+          Copy-Item artifacts/VS2022/x64/Release/graphics.lib package-smoke/lib/vs2022/x64/
+          cmake -S package-smoke -B package-smoke-build -A x64 -T v143
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build package-smoke-build --target demos --config Release --parallel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path package-smoke-build/Release/game_cube_runner.exe)) {
+            throw "Packaged MSVC game_cube_runner demo missing"
+          }
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -416,6 +432,20 @@ jobs:
           Write-Host "Collected libraries:"
           Get-ChildItem "artifacts/${{ matrix.lib_dir }}/"
       
+      - name: Verify packaged Windows MinGW consumers
+        if: matrix.use_msys2
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          mkdir -p package-smoke/lib/mingw64
+          cp -r include demo package-smoke/
+          cp .github/release-assets/CMakeLists.txt package-smoke/
+          cp artifacts/mingw64/libgraphics.a package-smoke/lib/mingw64/
+          cmake -S package-smoke -B package-smoke-build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build package-smoke-build --target demos --parallel 3
+          test -s package-smoke-build/game_cube_runner.exe
+          test ! -e package-smoke-build/MandelbrotSet.exe
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:

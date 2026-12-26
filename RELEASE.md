@@ -30,7 +30,8 @@
 - Windows 保留 GDI/GDI+、MSVC 和 Windows MinGW 支持；非 Windows 平台默认原生。
 - 原生后端共享 CPU PixelSurface 和预乘 BGRA 像素语义。Windows 的 `sys_edit`、
   Win32 句柄和资源接口仍为平台特有，macOS/Linux 的兼容签名不代表等价执行；
-  Win32 屏保 demo `graph_star` 不在原生平台构建范围。
+  Win32 屏保 demo `graph_star` 不在原生平台构建范围；历史 GMP 例程只在 Windows 上
+  使用兼容 GMP 工具链并显式启用 `-DEGE_BUILD_LEGACY_GMP_DEMOS=ON` 时构建。
 - 修复二次 initgraph 残影、resize 后未绘图时 delay_ms 不刷新、VECTOR3D::GetAngle 钝角、
   低版本 mingw-w64 运行时头文件兼容性。
 - 修复 closegraph 后再次 initgraph 未应用窗口样式的回归（#306），保留可复用窗口资源语义。

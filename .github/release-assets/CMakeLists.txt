@@ -170,6 +170,11 @@ foreach(DEMO_SRC ${DEMO_SRCS})
 
     if(DEMO_NAME STREQUAL "game_cube_runner")
         target_compile_features(${DEMO_NAME} PRIVATE cxx_std_17)
+        if(WIN32)
+            # Windows.h's min/max macros break the demo's std::max and
+            # std::numeric_limits<T>::max(). Keep this private to the demo.
+            target_compile_definitions(${DEMO_NAME} PRIVATE NOMINMAX)
+        endif()
     elseif(DEMO_NAME MATCHES "^camera_")
         target_compile_features(${DEMO_NAME} PRIVATE cxx_std_17)
         target_compile_definitions(${DEMO_NAME} PRIVATE
@@ -186,19 +191,28 @@ if(WIN32)
     target_sources(graph_rotateimage PRIVATE demo/egelogo.rc)
 endif()
 
-# Historical GMP demos call Win32 APIs; match the source demo build.
-if(WIN32)
+# Historical GMP demos are Win32-only and need a compatible static GMP toolchain.
+option(EGE_BUILD_LEGACY_GMP_DEMOS "Build optional Win32-only GMP demos with a compatible static GMP toolchain" OFF)
+if(WIN32 AND EGE_BUILD_LEGACY_GMP_DEMOS)
     message(STATUS "Finding GMP Library")
     include(CheckCXXSourceCompiles)
     set(CMAKE_REQUIRED_LIBRARIES gmpxx gmp)
+    # Verify the same static-link mode as the packaged MinGW demos.
+    # A shared-library probe otherwise accepts DLL import libraries which
+    # later fail with unresolved __imp___gmpf_* symbols.
+    if(MINGW)
+        set(CMAKE_REQUIRED_LINK_OPTIONS -static -static-libgcc -static-libstdc++)
+    endif()
     check_cxx_source_compiles("
     #include <gmpxx.h>
     int main() {
-        mpz_class a;
-        return 0;
+        mpf_class a(2);
+        mpf_class b(3);
+        return (a * b > 0) ? 0 : 1;
     }
     " GMP_AVAILABLE)
     unset(CMAKE_REQUIRED_LIBRARIES)
+    unset(CMAKE_REQUIRED_LINK_OPTIONS)
 
     if(GMP_AVAILABLE)
         message(STATUS "Finding GMP Library - found")
@@ -217,6 +231,6 @@ if(WIN32)
             add_dependencies(demos ${DEMO_NAME})
         endforeach()
     else()
-        message(STATUS "Finding GMP Library - not found")
+        message(FATAL_ERROR "EGE_BUILD_LEGACY_GMP_DEMOS requires GMP/GMPXX compatible with the selected linker mode.")
     endif()
 endif()
