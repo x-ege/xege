@@ -1,4 +1,5 @@
 #include "test_support.h"
+#include "encodeconv.h"
 
 #include <cstdint>
 #include <filesystem>
@@ -45,7 +46,7 @@ std::filesystem::path writeSilentWav()
     appendLE32(bytes, dataSize);
     bytes.resize(bytes.size() + dataSize, 0);
 
-    const std::filesystem::path path = ege_test::artifacts() / "music-silence.wav";
+    const std::filesystem::path path = ege_test::artifacts() / "静音.wav";
     std::filesystem::create_directories(path.parent_path());
     std::ofstream output(path, std::ios::binary | std::ios::trunc);
     output.write(reinterpret_cast<const char*>(bytes.data()),
@@ -69,13 +70,13 @@ int main()
     EGE_CHECK(music.OpenFile("/definitely/missing/xege-audio.wav") == MUSIC_ERROR);
     EGE_CHECK(!music.IsOpen());
 
-    const std::filesystem::path wav = writeSilentWav();
+    const std::string wav = writeSilentWav().string();
     const std::filesystem::path corruptMidi = ege_test::artifacts() / "corrupt.mid";
     writeCorruptMidi(corruptMidi);
     EGE_CHECK(music.OpenFile(corruptMidi.string().c_str()) == MUSIC_ERROR);
     EGE_CHECK(!music.IsOpen());
 
-    EGE_CHECK(music.OpenFile(wav.string().c_str()) == 0);
+    EGE_CHECK(music.OpenFile(wav.c_str()) == 0);
     EGE_CHECK(music.IsOpen());
     const DWORD length = music.GetLength();
     EGE_CHECK(length >= 90 && length <= 110);
@@ -87,8 +88,7 @@ int main()
     EGE_CHECK(music.Close() == 0);
     EGE_CHECK(!music.IsOpen());
 
-    const std::string narrowPath = wav.string();
-    const std::wstring widePath(narrowPath.begin(), narrowPath.end());
+    const std::wstring widePath = ege::utf82w(wav.c_str());
     EGE_CHECK(music.OpenFile(widePath.c_str()) == 0);
     EGE_CHECK(music.Close() == 0);
 
