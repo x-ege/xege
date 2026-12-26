@@ -21,7 +21,8 @@ clipping, integer scaling, rotation, color keys, three source alpha formats
 and source preservation.
 [`api.codec`](../unit/codec/README.md) decodes independent PNG, BMP, GIF and
 JPEG fixtures, checks requested dimensions and scaled pixels, and verifies
-alpha PNG and odd-width BMP output, including BMP row layout.
+alpha PNG and odd-width BMP output, including BMP row layout. It reloads a
+valid BMP on the same image after each file or dimension error.
 [`unit.utility`](../unit/utility/README.md) covers
 random sequences, vector math, compression and code page selection. The
 separate `internal.utility` executable tests private encoding helpers.

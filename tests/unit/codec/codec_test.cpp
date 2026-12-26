@@ -225,6 +225,62 @@ void testOddBmpRoundTrip()
     }
 }
 
+bool writeFile(const char* path, const unsigned char* bytes, std::size_t size)
+{
+    std::ofstream output(path, std::ios::binary | std::ios::trunc);
+    if (output && size != 0) {
+        output.write(reinterpret_cast<const char*>(bytes), static_cast<std::streamsize>(size));
+    }
+    output.close();
+    if (!EGE_CHECK(!output.fail())) {
+        std::cerr << "cannot create error input=" << path << '\n';
+        return false;
+    }
+    return true;
+}
+
+void testErrorsAndRecovery()
+{
+    ege_test::Image image(1, 1);
+    const unsigned char signature[] = {137, 80, 78, 71, 13, 10, 26, 10};
+    const bool emptyReady = writeFile("codec-empty.png", nullptr, 0);
+    const bool corruptReady = writeFile("codec-corrupt.png", signature, sizeof(signature));
+    const struct {
+        const char* path;
+        int width, height, error;
+        bool exact, ready;
+    } samples[] = {
+        {"fixtures/not-present.png", 0, 0, ege::grFileNotFound, true, true},
+        {"codec-empty.png", 0, 0, ege::grOk, false, emptyReady},
+        {"codec-corrupt.png", 0, 0, ege::grOk, false, corruptReady},
+        {"fixtures/alpha.png", -1, 1, ege::grParamError, true, true},
+        {"fixtures/alpha.png", 1, -1, ege::grParamError, true, true}
+    };
+    for (const auto& sample : samples) {
+        if (!sample.ready) {
+            continue;
+        }
+        if (!load(image.value, "fixtures/alpha.png")) {
+            continue;
+        }
+        ege_test::checkPixels("valid target before decode failure", image.value, alphaPixels);
+        const int before = ege_test::failures();
+        const int result = ege::getimage(image.value, sample.path, sample.width, sample.height);
+        if (sample.exact) {
+            EGE_CHECK_EQ(result, sample.error);
+        } else {
+            EGE_CHECK(result != ege::grOk);
+        }
+        if (load(image.value, "fixtures/odd.bmp")) {
+            ege_test::checkPixels("same target recovered with odd.bmp", image.value, bmpPixels, 0x00ffffffU);
+        }
+        if (ege_test::failures() != before) {
+            std::cerr << "invalid input=" << sample.path << " requested size="
+                      << sample.width << 'x' << sample.height << " result=" << result << '\n';
+        }
+    }
+}
+
 } // namespace
 
 int main()
@@ -233,5 +289,6 @@ int main()
     testScaledLoad();
     testAlphaPngRoundTrip();
     testOddBmpRoundTrip();
+    testErrorsAndRecovery();
     return ege_test::finish("api.codec");
 }
