@@ -442,7 +442,7 @@ jobs:
           GCC_VERSION: ${{ matrix.gcc_version }}
         run: |
           $ErrorActionPreference = "Stop"
-          $bin = $env:EGE_MINGW_BIN
+          $bin = $env:EGE_MINGW_BIN.Replace('\', '/')
           if (!$bin -or !(Test-Path -LiteralPath "$bin/g++.exe")) { throw "Missing verified compiler root." }
           $actual = (& "$bin/g++.exe" -dumpfullversion -dumpversion).Trim()
           if ($LASTEXITCODE -ne 0 -or $actual -ne $env:GCC_VERSION) { throw "Wrong compiler version: $actual" }
