@@ -400,6 +400,16 @@ jobs:
           test -s package-smoke-build/game_cube_runner.exe
           test -s package-smoke-build/camera_base.exe
           test ! -e package-smoke-build/MandelbrotSet.exe
+          # Verify that the SDK refuses a binary compiled against a different ABI.
+          cp package-smoke/lib/mingw64/compiler-version.txt compiler-version.original
+          printf '%s\n' 0.0.0 > package-smoke/lib/mingw64/compiler-version.txt
+          if cmake -S package-smoke -B package-smoke-reject -G Ninja -DCMAKE_CXX_COMPILER=g++ -DCMAKE_BUILD_TYPE=Release > reject-profile.log 2>&1; then
+            cat reject-profile.log
+            echo "SDK incorrectly accepted a mismatched compiler profile" >&2
+            exit 1
+          fi
+          grep -q 'does not match selected compiler' reject-profile.log
+          cp compiler-version.original package-smoke/lib/mingw64/compiler-version.txt
 
       - name: Download, hash and verify fixed compiler
         if: ${{ !matrix.use_msys2 }}

@@ -85,7 +85,22 @@ foreach(_ege_required
         "xcrun lipo artifacts/macOS/libgraphics.a -verify_arch arm64 x86_64"
         "cmake --build build-release-smoke --target demos"
         "cp README.md \"$RELEASE_DIR/\""
-        "cp BUILD.md RELEASE.md LICENSE \"$RELEASE_DIR/\"")
+        "cp BUILD.md RELEASE.md LICENSE THIRD_PARTY_NOTICES.md \"$RELEASE_DIR/\""
+        "cp -R licenses \"$RELEASE_DIR/\""
+        "source_root=\"xege-"
+        "git -C 3rdparty/ccap archive HEAD"
+        "cmake/EgePrebuiltToolchain.cmake"
+        "record-mingw-toolchain.py"
+        "Compiler download failed; refusing PATH fallback."
+        "Compiler archive SHA256 mismatch"
+        "--expected-version"
+        "does not match selected compiler"
+        "source_tar="
+        "tar -xOzf"
+        "source-commit.txt"
+        "3rdparty/ccap/LICENSE"
+        "cmp - "
+        "EGE_BUILD_PACKAGE_TESTS=ON")
     ege_assert_contains("${_ege_release_workflow}" "${_ege_required}"
         "release workflow")
 endforeach()
@@ -119,7 +134,8 @@ foreach(_ege_required
         "AppKit CoreGraphics CoreText ImageIO"
         "-Wl,-dead_strip"
         "elseif(MINGW AND CMAKE_CXX_COMPILER_ID MATCHES \"GNU\")"
-        "set(osLibDir \"mingw-w64-debian\")")
+        "ege_select_mingw_prebuilt("
+        "EgePrebuiltToolchain.cmake")
     ege_assert_contains("${_ege_package_cmake}" "${_ege_required}"
         "release package CMake")
 endforeach()
@@ -130,6 +146,25 @@ ege_assert_not_contains("${_ege_package_cmake}"
     "set(osLibDir \"macos-native\")" "release package CMake")
 ege_assert_not_contains("${_ege_package_cmake}" "message(CHECK_"
     "release package CMake 3.13 compatibility")
+
+file(READ "${EGE_SOURCE_DIR}/cmake/EgePrebuiltToolchain.cmake" _ege_prebuilt_toolchain)
+foreach(_ege_required
+        "set(_dir mingw-w64-debian)"
+        "14.29.30133"
+        "14.44.35207"
+        "compiler-version"
+        "compiler-target"
+        "thread-model"
+        "exception-model"
+        "EGE_MINGW_VARIANT"
+        "Missing matching MinGW archive"
+        "provenance in"
+        "does not match selected compiler"
+        "Cannot identify MinGW exception model"
+        "Prebuilt MSVC SDK does not ship Windows ARM libraries")
+    ege_assert_contains("${_ege_prebuilt_toolchain}" "${_ege_required}"
+        "prebuilt toolchain compatibility contract")
+endforeach()
 
 file(READ "${EGE_SOURCE_DIR}/.github/workflows/msvc-build.yml"
     _ege_msvc_workflow)
