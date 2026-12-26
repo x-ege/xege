@@ -51,7 +51,8 @@ inline bool checkEqual(Actual actual, Expected expected, const char* input, cons
     ::ege::test::checkEqual((actual), (expected), #actual, __FILE__, __LINE__)
 
 template <std::size_t Height, std::size_t Width>
-void checkPixels(const char* input, PCIMAGE image, const color_t (&expected)[Height][Width])
+void checkPixels(const char* input, PCIMAGE image, const color_t (&expected)[Height][Width],
+                 color_t mask = 0xffffffffU)
 {
     if (!EGE_CHECK(image != nullptr) ||
         !EGE_CHECK_EQ(getwidth(image), static_cast<int>(Width)) ||
@@ -67,13 +68,21 @@ void checkPixels(const char* input, PCIMAGE image, const color_t (&expected)[Hei
     for (std::size_t y = 0; y < Height; ++y) {
         for (std::size_t x = 0; x < Width; ++x) {
             const color_t actual = pixels[y * Width + x];
-            if (actual == expected[y][x]) {
+            if ((actual & mask) == (expected[y][x] & mask)) {
                 continue;
             }
             ++differences;
             if (differences == 1) {
-                std::cerr << input << " ARGB32 at (" << x << ',' << y << ") expected=0x"
-                          << std::hex << expected[y][x] << " actual=0x" << actual << std::dec;
+                int left, top, right, bottom, clip;
+                getviewport(&left, &top, &right, &bottom, &clip, image);
+                std::cerr << input << " viewport=(" << left << ',' << top << ',' << right
+                          << ',' << bottom << ") clip=" << clip << " logical=("
+                          << static_cast<long long>(x) - left << ','
+                          << static_cast<long long>(y) - top << ") "
+                          << (mask == 0xffffffffU ? "ARGB32" : "RGB") << " at ("
+                          << x << ',' << y << ") expected=0x"
+                          << std::hex << (expected[y][x] & mask) << " actual=0x"
+                          << (actual & mask) << std::dec;
             }
         }
     }

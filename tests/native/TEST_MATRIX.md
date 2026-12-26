@@ -10,7 +10,10 @@ condition, not a pass by omission.
 
 [`unit.color`](../unit/color/README.md) checks premultiplication and alpha blending.
 [`api.pixel`](../unit/pixel/README.md) checks an offscreen viewport, pixel writes
-and direct buffer access. [`unit.utility`](../unit/utility/README.md) covers
+and direct buffer access. [`api.image`](../unit/image/README.md) checks creation,
+resizing and independent subimage ownership. Oversized resize failures are
+exercised only on backends that reject the dimensions before allocation.
+[`unit.utility`](../unit/utility/README.md) covers
 random sequences, vector math, compression and code page selection. The
 separate `internal.utility` executable tests private encoding helpers.
 Each must run exactly once per XEGE test job.

@@ -1,0 +1,255 @@
+#include "test_support.h"
+
+#include <limits>
+
+namespace {
+
+ege::color_t* checkedBuffer(const char* input, ege::PIMAGE image, int width, int height)
+{
+    if (!EGE_CHECK(image != nullptr) || !EGE_CHECK_EQ(ege::getwidth(image), width) ||
+        !EGE_CHECK_EQ(ege::getheight(image), height)) {
+        std::cerr << input << " expected size=" << width << 'x' << height << '\n';
+        return nullptr;
+    }
+    ege::color_t* pixels = ege::getbuffer(image);
+    if (!EGE_CHECK(pixels != nullptr)) {
+        std::cerr << input << " has no pixel buffer\n";
+        return nullptr;
+    }
+    return pixels;
+}
+
+void checkSolidColor(const char* input, ege::PIMAGE image, int width, int height, ege::color_t color)
+{
+    const ege::color_t* pixels = checkedBuffer(input, image, width, height);
+    if (!pixels) {
+        return;
+    }
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
+            if (!EGE_CHECK_EQ(pixels[y * width + x], color)) {
+                std::cerr << input << " at (" << x << ',' << y << ")\n";
+            }
+        }
+    }
+}
+
+void checkDefaultViewport(ege::PCIMAGE image, int width, int height)
+{
+    if (!EGE_CHECK(image != nullptr)) {
+        return;
+    }
+    int left = -1, top = -1, right = -1, bottom = -1, clip = -1;
+    ege::getviewport(&left, &top, &right, &bottom, &clip, image);
+    EGE_CHECK_EQ(left, 0);
+    EGE_CHECK_EQ(top, 0);
+    EGE_CHECK_EQ(right, width);
+    EGE_CHECK_EQ(bottom, height);
+    EGE_CHECK_EQ(clip, 0);
+}
+
+void testCreation()
+{
+    ege::PIMAGE defaultImage = ege::newimage();
+    checkSolidColor("newimage()", defaultImage, 1, 1, EGERGB(0, 0, 0));
+    if (defaultImage) {
+        EGE_CHECK_EQ(ege::getbkcolor(defaultImage), EGERGB(0, 0, 0));
+        checkDefaultViewport(defaultImage, 1, 1);
+    }
+    ege::delimage(defaultImage);
+    ege::delimage(nullptr);
+
+    const struct { const char* name; int width, height, expectedWidth, expectedHeight; } samples[] = {
+        {"newimage(0,3)", 0, 3, 1, 3},
+        {"newimage(5,-1)", 5, -1, 5, 1},
+        {"newimage(7,3)", 7, 3, 7, 3}
+    };
+    for (const auto& sample : samples) {
+        ege_test::Image image(sample.width, sample.height);
+        checkSolidColor(sample.name, image.value, sample.expectedWidth, sample.expectedHeight, EGERGB(0, 0, 0));
+        if (image.value) {
+            EGE_CHECK_EQ(ege::getbkcolor(image.value), EGERGB(0, 0, 0));
+            checkDefaultViewport(image.value, sample.expectedWidth, sample.expectedHeight);
+        }
+    }
+}
+
+void testResize(bool fast)
+{
+    const char* operation = fast ? "resize_f" : "resize";
+    const ege::color_t background = EGERGB(19, 37, 73);
+    const ege::color_t marker = 0xffab12cdU;
+    ege_test::Image image(2, 2);
+    ege::color_t* pixels = checkedBuffer(operation, image.value, 2, 2);
+    if (!pixels) {
+        return;
+    }
+    ege::setbkcolor_f(background, image.value);
+    pixels[3] = marker;
+
+    const int sizes[][2] = {{5, 4}, {1, 3}, {1, 3}};
+    for (const auto& size : sizes) {
+        const int width = size[0], height = size[1];
+        const int result = fast ? ege::resize_f(image.value, width, height)
+                                : ege::resize(image.value, width, height);
+        if (!EGE_CHECK_EQ(result, ege::grOk)) {
+            std::cerr << operation << " requested size=" << width << 'x' << height << '\n';
+            return;
+        }
+        pixels = checkedBuffer(operation, image.value, width, height);
+        if (!pixels) {
+            return;
+        }
+        EGE_CHECK_EQ(ege::getbkcolor(image.value), background);
+        checkDefaultViewport(image.value, width, height);
+        if (!fast) {
+            checkSolidColor(operation, image.value, width, height, background);
+        }
+        pixels[width * height - 1] = marker;
+        EGE_CHECK_EQ(ege::getpixel(width - 1, height - 1, image.value), marker);
+        const ege::color_t* readback = ege::getbuffer(static_cast<ege::PCIMAGE>(image.value));
+        if (!EGE_CHECK(readback != nullptr)) {
+            return;
+        }
+        EGE_CHECK_EQ(readback[width * height - 1], marker);
+    }
+}
+
+void testFailedResize(bool fast)
+{
+#if defined(__APPLE__) || defined(__linux__)
+    // Both native backends reject these dimensions before allocation.
+    const char* operation = fast ? "failed resize_f" : "failed resize";
+    ege_test::Image image(2, 2);
+    ege::color_t* pixels = checkedBuffer(operation, image.value, 2, 2);
+    if (!pixels) {
+        return;
+    }
+    const ege::color_t original[2][2] = {
+        {0xff102030U, 0x80402010U}, {0x40100804U, 0x20080402U}
+    };
+    for (int y = 0; y < 2; ++y) {
+        for (int x = 0; x < 2; ++x) {
+            pixels[y * 2 + x] = original[y][x];
+        }
+    }
+    const ege::color_t background = EGERGB(7, 11, 13);
+    ege::setbkcolor_f(background, image.value);
+    const int maximum = std::numeric_limits<int>::max();
+    const int result = fast ? ege::resize_f(image.value, maximum, maximum)
+                            : ege::resize(image.value, maximum, maximum);
+    if (!EGE_CHECK(result != ege::grOk)) {
+        std::cerr << operation << " size=INT_MAX x INT_MAX expected=nonzero actual=" << result << '\n';
+        return;
+    }
+    ege::color_t* after = checkedBuffer(operation, image.value, 2, 2);
+    if (!after) {
+        return;
+    }
+    EGE_CHECK_EQ(after, pixels);
+    EGE_CHECK_EQ(ege::getbkcolor(image.value), background);
+    checkDefaultViewport(image.value, 2, 2);
+    ege_test::checkPixels(operation, image.value, original);
+
+    const int recovered = fast ? ege::resize_f(image.value, 3, 2) : ege::resize(image.value, 3, 2);
+    if (!EGE_CHECK_EQ(recovered, ege::grOk)) {
+        return;
+    }
+    pixels = checkedBuffer("resize after failure", image.value, 3, 2);
+    if (!pixels) {
+        return;
+    }
+    checkDefaultViewport(image.value, 3, 2);
+    const ege::color_t restored[2][3] = {
+        {0xff112233U, 0xff223344U, 0xff334455U},
+        {0xff445566U, 0xff556677U, 0xff667788U}
+    };
+    for (int y = 0; y < 2; ++y) {
+        for (int x = 0; x < 3; ++x) {
+            pixels[y * 3 + x] = restored[y][x];
+        }
+    }
+    ege_test::checkPixels("write after resize failure", image.value, restored);
+    EGE_CHECK_EQ(ege::getpixel(2, 1, image.value), restored[1][2]);
+#else
+    // shortcut: GDI has no safe failure input; add it after deterministic size validation exists.
+    (void)fast;
+#endif
+}
+
+#ifdef _WIN32
+// BitBlt only guarantees the visible RGB channels.
+const ege::color_t copyMask = 0x00ffffffU;
+#else
+const ege::color_t copyMask = 0xffffffffU;
+#endif
+
+void testSubimageOwnership(bool releaseSourceFirst)
+{
+    ege_test::Image source(5, 4);
+    ege_test::Image copy(1, 1);
+    ege::color_t* sourcePixels = checkedBuffer("subimage source", source.value, 5, 4);
+    if (!sourcePixels || !checkedBuffer("subimage destination", copy.value, 1, 1)) {
+        return;
+    }
+    ege::color_t expectedSource[4][5] = {
+        {0xff101001U, 0xff201002U, 0xff301003U, 0xff401004U, 0xff501005U},
+        {0xff102011U, 0xff202012U, 0xff302013U, 0xff402014U, 0xff502015U},
+        {0xff103021U, 0xff203022U, 0xff303023U, 0xff403024U, 0xff503025U},
+        {0xff104031U, 0xff204032U, 0xff304033U, 0xff404034U, 0xff504035U}
+    };
+    for (int y = 0; y < 4; ++y) {
+        for (int x = 0; x < 5; ++x) {
+            sourcePixels[y * 5 + x] = expectedSource[y][x];
+        }
+    }
+    if (!EGE_CHECK_EQ(ege::getimage(copy.value, source.value, 1, 1, 3, 2), ege::grOk)) {
+        return;
+    }
+    ege::color_t* copyPixels = checkedBuffer("subimage(1,1,3,2)", copy.value, 3, 2);
+    if (!copyPixels) {
+        return;
+    }
+    ege::color_t expectedCopy[2][3] = {
+        {0xff202012U, 0xff302013U, 0xff402014U},
+        {0xff203022U, 0xff303023U, 0xff403024U}
+    };
+    ege_test::checkPixels("subimage six pixels", copy.value, expectedCopy, copyMask);
+    ege_test::checkPixels("source after copy", source.value, expectedSource);
+
+    copyPixels[0] = expectedCopy[0][0] = 0xff987654U;
+    ege_test::checkPixels("source after modifying copy", source.value, expectedSource);
+    sourcePixels[2 * 5 + 2] = expectedSource[2][2] = 0xff123456U;
+    ege_test::checkPixels("copy after modifying source", copy.value, expectedCopy, copyMask);
+    ege_test::checkPixels("modified source", source.value, expectedSource);
+
+    if (releaseSourceFirst) {
+        ege::delimage(source.value);
+        source.value = nullptr;
+        ege_test::checkPixels("copy after deleting source", copy.value, expectedCopy, copyMask);
+        copyPixels[5] = expectedCopy[1][2] = 0xff765432U;
+        ege_test::checkPixels("write copy after deleting source", copy.value, expectedCopy, copyMask);
+        EGE_CHECK_EQ(ege::getpixel(2, 1, copy.value), expectedCopy[1][2]);
+    } else {
+        ege::delimage(copy.value);
+        copy.value = nullptr;
+        ege_test::checkPixels("source after deleting copy", source.value, expectedSource);
+        sourcePixels[19] = expectedSource[3][4] = 0xff765432U;
+        ege_test::checkPixels("write source after deleting copy", source.value, expectedSource);
+        EGE_CHECK_EQ(ege::getpixel(4, 3, source.value), expectedSource[3][4]);
+    }
+}
+
+} // namespace
+
+int main()
+{
+    testCreation();
+    testResize(false);
+    testResize(true);
+    testFailedResize(false);
+    testFailedResize(true);
+    testSubimageOwnership(true);
+    testSubimageOwnership(false);
+    return ege_test::finish("api.image");
+}

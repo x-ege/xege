@@ -5,7 +5,7 @@ from xml.etree import ElementTree as ET
 
 
 # Keep this list independent of CMake registration so a missing test fails CI.
-REQUIRED_CASES = ("unit.color", "api.pixel", "unit.utility", "internal.utility")
+REQUIRED_CASES = ("unit.color", "api.pixel", "api.image", "unit.utility", "internal.utility")
 
 
 def check_required(suite):

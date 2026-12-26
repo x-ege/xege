@@ -41,6 +41,7 @@ ctest -C Release -R '^api\.pixel$' --output-on-failure
 | --- | --- |
 | [`unit.color`](unit/color/README.md) | 颜色计算 |
 | [`api.pixel`](unit/pixel/README.md) | 离屏像素读写和视口 |
+| [`api.image`](unit/image/README.md) | 创建、调整尺寸、子图复制与释放 |
 | [`unit.utility`](unit/utility/README.md) | 随机数、向量、压缩与代码页 |
 | [`internal.utility`](unit/utility/README.md) | 内部编码转换，单独使用 `-L '^internal$'` 运行 |
 
