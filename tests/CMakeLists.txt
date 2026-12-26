@@ -33,6 +33,7 @@ target_link_libraries(test_framework ${SYSTEM_LIBS})
 if(MSVC)
     target_compile_options(test_framework PUBLIC
         /Zc:__cplusplus
+        /utf-8
     )
 endif()
 
@@ -44,12 +45,6 @@ macro(add_test_executable name source)
         xege
         ${SYSTEM_LIBS}
     )
-    
-    if(MSVC)
-        if(MSVC_VERSION GREATER_EQUAL 1900) # MSVC 2015 及以上支持 /utf-8
-            target_compile_options(${name} PRIVATE /utf-8)
-        endif()
-    endif()
 endmacro()
 
 # 主性能测试程序

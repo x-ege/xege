@@ -4,8 +4,7 @@
 
 namespace {
 
-void checkPathHits()
-{
+void checkPathHits() {
     using namespace ege;
     ege_test::Image image(120, 100);
     PIMAGE target = image.value;
@@ -51,8 +50,7 @@ void checkPathHits()
     EGE_CHECK(!ege_path_instroke(&rect, 60, 50, target));
 }
 
-void checkViewportTransform()
-{
+void checkViewportTransform() {
     using namespace ege;
     ege_test::Image image(120, 100);
     PIMAGE target = image.value;
@@ -86,7 +84,7 @@ void checkViewportTransform()
     }
     EGE_CHECK(differences == 0);
 
-    const ege_transform_matrix world = {2, 0, 0, 3, 10, 5};
+    const ege_transform_matrix world = { 2, 0, 0, 3, 10, 5 };
     ege_set_transform(&world, target);
     EGE_CHECK(ege_path_inpath(&rect, 60, 70, target));
     EGE_CHECK(!ege_path_inpath(&rect, 15, 10, target));
@@ -96,7 +94,7 @@ void checkViewportTransform()
     EGE_CHECK(saved.m11 == 2 && saved.m22 == 3 && saved.m31 == 10 && saved.m32 == 5);
     ege_transform_reset(target);
     ege_set_transform(&saved, target);
-    const ege_point restored = ege_transform_calc(ege_point{2, 3}, target);
+    const ege_point restored = ege_transform_calc(ege_point{ 2, 3 }, target);
     EGE_CHECK(restored.x == 14 && restored.y == 14);
     EGE_CHECK(ege_path_inpath(&rect, 51, 69, target));
     EGE_CHECK(!ege_path_inpath(&rect, 11, 8, target));
@@ -104,8 +102,7 @@ void checkViewportTransform()
 
 } // namespace
 
-int main()
-{
+int main() {
     checkPathHits();
     checkViewportTransform();
     return ege_test::finish("Win32 path contract");
