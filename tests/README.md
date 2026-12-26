@@ -57,6 +57,19 @@ CI 在 [MSVC、MinGW、Core Graphics 和 Cairo 工作流](native/TEST_MATRIX.md#
 
 已知问题的样本随模块正常运行。断言不符合契约时测试返回非零，CI 也应失败。在构建目录运行 `ctest -C Release -j 4 --output-on-failure` 可继续执行其他独立用例，用 `ctest -C Release --rerun-failed --output-on-failure` 重跑上次失败项。开发完成和验收通过分别记录在[清单](CHECKLIST.md)中。
 
+### 第四批验收记录
+
+2026-12-26，`chore_unittest`，第四批代码截至 `6631909`。关闭摄像头采集和示例，未执行性能测试。各轮未跳过用例。CI 检查 [13 项跨平台必测和 3 项平台必测](common/README.md#必测用例检查)。离屏用例可用 `ctest -C Release -L '^(headers|sdk|music|lifecycle)$' -L '^headless$' --output-on-failure` 复测。源码标准检查另用 `ctest -C Release -R '^cmake\.source_cxx14$' -V`。
+
+| 源码库与运行方式 | 结果 |
+| --- | --- |
+| macOS 15.7.9，AppleClang 17，arm64 Debug、Release 与 Rosetta x86_64 Release，不开窗口 | 每轮 24/30 通过。保留第三批的 `unit.color`、`api.pixel`、`api.image`、`api.putimage`、`unit.utility` 五项失败。新增 [C++14 源码构建](cmake/README.md#源码标准回归)失败 |
+| 同机 arm64 Release，显式开启窗口，随机顺序 | 26/34 通过。原有两个窗口用例通过，另有[重开时未换样式](integration/lifecycle/README.md#窗口重开和候选版对照)和[系统调整尺寸丢失内容](integration/lifecycle/README.md#系统调整尺寸与主动调整尺寸)两项失败 |
+| Debian 12 x86_64 虚拟机，GCC 12.2，Cairo 1.16，Release，开启 Xvfb 窗口 | 19/29 通过。除上面 8 项外，`api.primitives` 有 22 处圆与椭圆偏差，[独立音乐程序](integration/music/README.md)缺少后端符号 |
+| Windows x64，MinGW-w64 GCC 16.2，交叉构建 | 默认构建与窗口目标均链接成功。宿主仅运行 4 项 CMake 检查，3 项通过，C++14 构建失败。Windows 运行未验收 |
+
+[独立 SDK](cmake/README.md#第四批实包记录)使用 #403 的 `3a03bff`，与上表源码版本分开计数。候选版像素调用、两条进程退出及两类窗口用例在 macOS 与 Linux 的本机验证环境通过。Linux 音乐链接仍然失败。Windows 两版 SDK 只比较了编译和链接。
+
 ### 第三批验收记录
 
 2026-12-26，`chore_unittest` 的 `7b1be8d`，macOS 15.7.9、AppleClang 17、CMake 3.31.8。关闭示例、窗口和摄像头。按名称复验两个新增程序可运行 `ctest -C Release -R '^api\.(putimage|codec)$' --output-on-failure`。

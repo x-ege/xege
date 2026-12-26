@@ -40,7 +40,7 @@ Windows 默认仅选中控件用例，调用 `initgraph` 的两条路径按窗�
 
 2026-12-26 本机以 macOS arm64、AppleClang 17、C++17、Release 断言有效的配置，手动链接第三批 Core Graphics 库，控件与两条离屏退出路径通过。退出程序另以 C++11 编译，两条路径同样通过。临时改错叶节点移除计数与新树焦点期望均返回失败。退出脚本能拒绝零退出码、异常终止、缺失/乱序进度、无效参数和缺失程序。常规与反向记录在 `build/phase4-sol-life/verification.log`。
 
-独立睡眠样本在 10 秒后被父脚本判失败，但本机 CMake 3.31.8 留下了仍存活的样本进程，验证时已清理。父脚本不能保证清理任意超时程序。随后将测试子程序的初始化、主动关闭和全局析构分别替换为挂起，三份副本均在约 8.03 秒由自身看门狗返回失败码 1，核对 PID 已不存在。调用程序级 ASan、UBSan 复查控件和两条退出路径通过。所链接的第三批库未插桩，Apple ASan 不支持的 LeakSanitizer 未验收。记录在 `build/phase4-sol-life/{timeout-recheck,watchdog-verification}.log`。
+独立睡眠样本在 10 秒后被父脚本判失败，但本机 CMake 3.31.8 留下了仍存活的样本进程，验证时已清理。父脚本不能保证清理任意超时程序。随后将测试子程序的初始化、主动关闭和全局析构分别替换为挂起，三份副本均在约 8.03 秒由自身看门狗返回失败码 1，核对 PID 已不存在。另外对第四批库和测试一起启用 ASan、UBSan，控件和两条退出路径通过。LeakSanitizer 未验收。记录在 `build/phase4-sol-life/{timeout-recheck,watchdog-verification}.log`。
 
 macOS arm64 Release 和 Linux x86_64 虚拟机选择 `-L '^lifecycle$' -L '^headless$'`，控件和两条退出路径全部通过，两个子进程都返回 42。Windows x64 使用 MinGW-w64 GCC 16.2 交叉链接，默认注册 1 个控件用例，开启窗口测试后还会注册两条退出路径和窗口重开。
 

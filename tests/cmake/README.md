@@ -19,17 +19,17 @@
 
 ## 独立 SDK 消费
 
-将 [`sdk/`](sdk/) 中的 `CMakeLists.txt` 和 `sdk_consumer.cpp` 一起复制到源码树外。工程只使用显式指定 SDK 的 `include/` 与静态库，不引入 XEGE 源码、私有头文件或测试辅助库。缺少公开头文件、库文件或库路径越出 SDK 时直接配置失败；不会搜索本机其它 XEGE，也不会改为源码构建。平台系统依赖沿用发布包配置。
+将 [`sdk/`](sdk/) 中的 `CMakeLists.txt` 和 `sdk_consumer.cpp` 一起复制到源码树外。工程只使用显式指定 SDK 的 `include/` 与静态库，不引入 XEGE 源码、私有头文件或测试辅助库。缺少公开头文件、库文件或库路径越出 SDK 时直接配置失败。不会搜索本机其它 XEGE，也不会改为源码构建。平台系统依赖沿用发布包配置。
 
-调用程序只使用 C++11 和公开 `graphics.h`，创建 `3×2` 离屏图像、检查尺寸、清除背景并在两角写入已知颜色，再逐点核对 `getpixel` 与 `getbuffer` 的 6 个 ARGB32 值。它不调用 `initgraph`、不访问窗口或设备、不读写文件。失败时报告尺寸或像素坐标和期望/实际值，释放图像后返回 `1`；全部通过返回 `0`。同一源码由仓库的 `api.sdk` 和独立工程的 `sdk.consumer` 使用，前者只证明源码构建的公开调用正常，不能代替候选包验收。
+调用程序只使用 C++11 和公开 `graphics.h`，创建 `3×2` 离屏图像、检查尺寸、清除背景并在两角写入已知颜色，再逐点核对 `getpixel` 与 `getbuffer` 的 6 个 ARGB32 值。它不调用 `initgraph`、不访问窗口或设备、不读写文件。失败时报告尺寸或像素坐标和期望/实际值，释放图像后返回 `1`。全部通过返回 `0`。同一源码由仓库的 `api.sdk` 和独立工程的 `sdk.consumer` 使用，前者只证明源码构建的公开调用正常，不能代替候选包验收。
 
 `EGE_SDK_ROOT` 指向完整解压包，`EGE_SDK_LIBRARY` 必须是包内相对路径。按目标平台、架构和工具链选择实际存在的库，不按宿主机推测：
 
 | SDK | `EGE_SDK_LIBRARY` 示例 | 条件 |
 | --- | --- | --- |
-| macOS 原生 | `lib/macOS/libgraphics.a` | AppleClang/Clang；部署目标默认 `11.0` |
-| Linux 原生 | `lib/linux/x86_64/libgraphics.a` | GCC/Clang；系统提供 Cairo、X11、Threads |
-| Windows MSVC | `lib/vs2022/x64/graphics.lib` 或 `lib/vs2019/x86/graphics.lib` | 目录、架构与工具链匹配；Debug 改选 `graphicsd.lib` 并构建 Debug |
+| macOS 原生 | `lib/macOS/libgraphics.a` | AppleClang/Clang。部署目标默认 `11.0` |
+| Linux 原生 | `lib/linux/x86_64/libgraphics.a` | GCC/Clang，系统提供 Cairo、X11、Threads |
+| Windows MSVC | `lib/vs2022/x64/graphics.lib` 或 `lib/vs2019/x86/graphics.lib` | 目录、架构与工具链匹配。Debug 改选 `graphicsd.lib` 并构建 Debug |
 | Windows MinGW | `lib/mingw64/libgraphics.a`、`lib/codeblocks/libgraphics.a`、`lib/redpanda/libgraphics.a` 或 `lib/mingw-w64-debian/libgraphics.a` | 与该变体的编译器、运行库和 ABI 匹配 |
 
 以下在仓库根目录复制后，于源码树外构建。将包路径及库路径改为待验收对象：
@@ -46,7 +46,7 @@ ctest --test-dir "$sdk_check/build" -C Release \
   -R '^sdk\.consumer$' --no-tests=error --output-on-failure
 ```
 
-Linux 原生只需替换 SDK 与库路径。MinGW 交叉编译须显式提供工具链文件；配置或链接通过不能算目标平台执行通过。MSVC 沿用 CMake 的 `/MD`、`/MDd` 默认运行库并禁用头文件自动链接；MinGW 也禁用自动链接，使用发布包的静态运行库选项，保留控制台输出。
+Linux 原生只需替换 SDK 与库路径。MinGW 交叉编译须显式提供工具链文件。配置或链接通过不能算目标平台执行通过。MSVC 沿用 CMake 的 `/MD`、`/MDd` 默认运行库并禁用头文件自动链接。MinGW 也禁用自动链接，使用发布包的静态运行库选项，保留控制台输出。
 
 Windows 先将两个文件复制到例如 `C:/sdk-consumer`，然后在相同工具链和机器上分别指定 `v25.11` 与候选版的完整 SDK。两个构建目录必须分开，同一份调用源码与期望保持不变：
 
@@ -60,7 +60,7 @@ ctest --test-dir C:/sdk-consumer/build-25.11 -C Release `
   -R '^sdk\.consumer$' --no-tests=error --output-on-failure
 ```
 
-候选版改用独立的 `build-26.12` 和对应包路径；若包内目录不同，按实际库文件修改 `EGE_SDK_LIBRARY`。工程对 GCC/Clang 强制 `-std=c++11`；MSVC 没有 C++11 模式，使用工具链的最低可用模式。程序输出 `__cplusplus`，MSVC 另输出 `_MSVC_LANG`，验收时保存编译命令与输出，不把 MSVC 的模式记为严格 C++11。独立包的测试名、退出状态与像素结果均需保留，候选制品核验结果另行记录。
+候选版改用独立的 `build-26.12` 和对应包路径。若包内目录不同，按实际库文件修改 `EGE_SDK_LIBRARY`。工程对 GCC/Clang 强制 `-std=c++11`。MSVC 没有 C++11 模式，使用工具链的最低可用模式。程序输出 `__cplusplus`，MSVC 另输出 `_MSVC_LANG`，验收时保存编译命令与输出，不把 MSVC 的模式记为严格 C++11。独立包的测试名、退出状态与像素结果均需保留，候选制品核验结果另行记录。
 
 ## 第四批实包记录
 
@@ -73,7 +73,7 @@ ctest --test-dir C:/sdk-consumer/build-25.11 -C Release `
 
 另用源码库副本在外部目录反测。缺参数、缺头、缺库、绝对库路径、越界相对路径和越界符号链接均配置失败。在临时副本改错第一个像素期望后，程序返回 1、CTest 返回 8。
 
-Linux x86_64 在无网络的 QEMU 虚拟机中使用 Debian 12 用户空间、内核 6.1、GCC 12.2、CMake 3.25.1、Cairo 1.16 和 X11 1.8.4。候选库 `lib/linux/x86_64/libgraphics.a` 的独立 C++11 Release 调用程序通过。源码库使用 `-O0 -DNDEBUG`，中英文头与 `api.sdk` 均通过。该结果不覆盖 Ubuntu 24.04 的发布作业或真实桌面。
+Linux x86_64 在无网络的 QEMU 虚拟机中使用 Debian 12 用户空间、内核 6.1、GCC 12.2、CMake 3.25.1、Cairo 1.16 和 X11 1.8.4。候选库 `lib/linux/x86_64/libgraphics.a` 的独立 C++11 Release 调用程序通过。源码库先以 `-O0 -DNDEBUG` 验证，随后按默认 Release 复验。中英文头与 `api.sdk` 均通过。该结果不覆盖 Ubuntu 24.04 的发布作业或真实桌面。
 
 ## 子项目隔离
 
@@ -81,11 +81,15 @@ Linux x86_64 在无网络的 QEMU 虚拟机中使用 Debian 12 用户空间、�
 
 macOS arm64、AppleClang 17、Release、关闭摄像头时，默认仅注册宿主的一项测试，未生成编解码样本目录。第三批显式开启后新增 7 项公开接口测试、1 项内部编码测试和 14 项原生测试。两种配置下宿主均通过，`__cplusplus` 保持 `201103L`，未定义 `EGE_TEST_ARTIFACT_DIR`。子项目中的 `api.codec` 通过，`api.putimage` 与[独立构建](../README.md#第三批验收记录)相同，旋转有 19 处断言失败。
 
+第四批复测时，默认仍只有 1 个宿主用例，显式开启后共 26 个。宿主仍以严格 C++11 通过。单独复跑 `api.codec`、`api.sdk`、`integration.music`、控件和两条进程用例均通过，`api.putimage` 保留 19 处失败。未在宿主注册 `cmake.source_cxx14`。
+
 ## Windows x64 交叉构建
 
 使用[仓库工具链](../../cmake/toolchains/mingw-w64.cmake)，在 macOS arm64 上以 MinGW-w64、GCC 16.2.0、Release、关闭摄像头交叉构建 GDI。第三批的 8 个模块程序和 7 个性能程序均已链接。8 个模块程序又单独以 `-std=c++11 -DNDEBUG` 链接默认库，全部生成 x86-64 PE32+ 控制台程序。
 
-宿主机只运行 `ctest -R '^cmake\.'` 的 3 项检查，全部通过。用 `ctest -N -LE performance` 核对公共测试名，在 Windows 上去掉 `-N` 复测。交叉构建结果不计入 Windows 运行通过数。
+第三批宿主机只运行 `ctest -R '^cmake\.'` 的 3 项检查，全部通过。用 `ctest -N -LE performance` 核对公共测试名，在 Windows 上去掉 `-N` 复测。交叉构建结果不计入 Windows 运行通过数。
+
+第四批默认共 23 项，其中 7 项性能测试。启用窗口后新增两条进程退出与一条重开用例，共 26 项。音乐目标在两种配置均编译、链接，不注册运行。4 项 `cmake.*` 中原有 3 项通过，新加的 C++14 编译失败。
 
 ## 源码标准回归
 
@@ -93,8 +97,14 @@ macOS arm64、AppleClang 17、Release、关闭摄像头时，默认仅注册宿�
 
 | 环境 | 默认库 | 关闭 `EGE_ENABLE_CPP17` |
 | --- | --- | --- |
-| AppleClang 17，arm64，Release | 成功 | 强制 C++17 构建成功。强制 `-std=c++11` 或 `-std=c++14` 时，`thread_queue.h` 的 5 处 `std::lock_guard` 缺模板实参 |
-| MinGW-w64 GCC 16.2.0，Windows x64 交叉构建，Release | 成功 | `-std=c++14` 在相同的 5 处失败 |
+| AppleClang 17，arm64，Release | 成功 | 强制 C++17 构建成功，强制 C++11 和 C++14 均失败。C++14 编译错误涉及线程队列、信号量、Core Graphics 和音乐 |
+| MinGW-w64 GCC 16.2.0，Windows x64 交叉构建，Release | 成功 | `-std=c++14` 的线程队列、信号量编译失败 |
+| Debian 12 x86_64，GCC 12.2，Release | 成功 | `-std=c++14` 的线程队列、信号量和 Cairo 编译失败 |
+
+Ninja 在首个任务失败后通常不再启动其他任务。进入主构建目录，运行 `ninja -C tests/cmake/source-cxx14/Release -k0 xege` 继续检查其余源文件。
+
+- 三个平台的 [thread_queue.h](../../src/thread_queue.h#L17) 和 [semaphore.cpp](../../src/sync/semaphore.cpp#L8) 使用 C++17 类模板实参推导。Xcode Release 的首条错误出现在信号量，Ninja 首先报告线程队列。
+- [Core Graphics](../../src/backend/macos/CoreGraphicsRenderTarget.cpp#L421)、[macOS 音乐](../../src/music_backend/music_macos.mm#L152) 和 [Cairo](../../src/backend/linux/CairoRenderTarget.cpp#L249) 还使用了 C++14 不提供的 `std::clamp`。
 
 ## 复现旧标准问题
 

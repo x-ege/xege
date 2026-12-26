@@ -39,6 +39,11 @@ duplicate, disabled, skipped and failed cases.
 | macOS Core Graphics | [AppleClang](../../.github/workflows/macos-native-coregraphics-build.yml) Debug and Release | arm64 Debug and Release and Rosetta x86_64 Release all failed `unit.color`, `api.pixel`, `api.image`, `unit.utility` and `api.putimage`. The other three passed. See the separate [UBSan findings](../unit/codec/README.md#缩放动态检查) for scaled image loading |
 | Linux Cairo | [Ubuntu 24.04](../../.github/workflows/linux-native-cairo-build.yml) Release with Xvfb | Linux execution pending. A macOS Cairo probe reproduced all five failures and also failed `api.primitives` on circles and ellipses |
 
+[Fourth-stage evidence](../README.md#第四批验收记录) separates the source build
+from the packaged SDK. Windows has 13 required cases. Linux and macOS also
+require the direct exit, explicit close and music cases. Window testing remains
+opt-in. The Linux job enables it under Xvfb.
+
 For the release record, attach all three platforms' run links for the same
 revision. On failure, inspect `xege-tests-<job>-<config>` for `xege-tests.xml`,
 CTest logs and generated files. See [local reproduction](../common/README.md#必测用例检查).

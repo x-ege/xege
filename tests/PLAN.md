@@ -42,7 +42,7 @@
 
 ## 何时可以勾选
 
-模块文档中 `native.*` 为 macOS 或 Linux 现有测试名，可在对应的构建目录用 `ctest -C Release -R '^native\.ege_raster_image_contract$' --output-on-failure` 单独运行。用 `ctest -C Release -L '^pixel$' --output-on-failure` 选取标有 `pixel` 的用例。
+模块文档中 `native.*` 为原生测试名，注册平台与窗口开关见[测试矩阵](native/TEST_MATRIX.md)，可在对应的构建目录用 `ctest -C Release -R '^native\.ege_raster_image_contract$' --output-on-failure` 单独运行。用 `ctest -C Release -L '^pixel$' --output-on-failure` 选取标有 `pixel` 的用例。
 
 1. 从模块文档的现有测试入口开始。新用例接入后，先用 `ctest -N` 核对注册，再单独运行并跑相关套件。选中零项、仅完成链接或跳过都不能证明运行通过。
 2. 在测试矩阵或关联的 CI、PR 中记录候选版本、平台与架构、编译器、配置、测试名、结果及产物位置。平台专属能力标明适用范围和理由。

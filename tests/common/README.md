@@ -68,6 +68,12 @@ ctest -C Release -L '^native$' -L '^headless$' --output-on-failure
 
 三平台都应列出并运行全部必测项。单跑、串行、并行结果一致，产物互不覆盖。关闭 `EGE_BUILD_TEST` 时不生成测试目标。
 
+### 第四阶段验收记录
+
+三平台共同检查 13 项。macOS 和 Linux 再检查两条退出及音乐用例，合计 16 项。按[第四批验收记录](../README.md#第四批验收记录)复核，本机 macOS、Linux 的 JUnit 各项均恰好执行一次，报告脚本因真实失败返回 1。MinGW-w64 使用 CTest 注册清单核对 13 个名字，未以交叉构建代替 JUnit 执行。
+
+macOS arm64 上，头文件、`api.sdk`、控件与两条退出路径、音乐共 9 项，在带空格构建目录的 Ninja Multi-Config Debug 和 Release、Xcode Release 以及库和测试均启用 ASan、UBSan 的 Debug 中全部通过。音乐程序分配置运行。两种生成器的独立 C++14 构建均失败。原生窗口测试与长时间资源增长不在这 9 项中。
+
 ### 第三阶段验收记录
 
 macOS arm64 下，两个新增用例单跑结果与全套一致。使用带空格的构建路径和 Ninja Multi-Config 分别运行 Debug 和 Release，再从各自工作目录并发运行两个配置的 `api.codec`。四个输入、两个保存结果和两个错误样本均与单配置构建的文件逐字节一致。此处比对同一环境的重复运行结果，跨平台编解码验收依据仍为[尺寸、布局与像素](../unit/codec/README.md#实现方案)。

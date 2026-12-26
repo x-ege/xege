@@ -30,7 +30,7 @@
 
 ## 本地验证与边界
 
-- macOS arm64、AppleClang 17、Release，`integration.music` 和 `native.ege_music_contract` 均通过。独立调用程序使用 C++11，Windows x64 的 MinGW-w64 GCC 16.2 交叉链接通过。
+- macOS arm64、AppleClang 17、Release，`integration.music` 和 `native.ege_music_contract` 均通过。独立调用程序使用 C++11。链接 [#403 候选版](../../cmake/README.md#第四批实包记录) 时，arm64 和 Rosetta x86_64 也都通过。Windows x64 的 MinGW-w64 GCC 16.2 交叉链接通过。
 - 在临时源码中把 `Play()` 的期望改为成功，两个对象均报告实际为 `MUSIC_ERROR`，退出码为 1，证明失败路径中的播放断言会执行。原始源码保持正确期望并通过。
 - 在另一个隔离目录预置同名非音乐哨兵，两个场景均在前置检查失败，退出码为 1。源码在该分支上不构造 `MUSIC`、不调用 `OpenFile`，保留已有文件。
 - Debian 12 x86_64 虚拟机、GCC 12.2，源码库和 [#403 候选包](../../cmake/README.md#第四批实包记录) 的 `lib/linux/x86_64/libgraphics.a` 都能链接普通像素程序。用同一份音乐调用源码分别链接，两者都报告 `undefined reference to ege::detail::CreateMiniaudioMusicBackend()`，普通构建成功，按名运行和整套执行均由 `integration.music` 单项报告链接失败，尚未执行 Linux 的状态断言。真实播放与长期资源占用未验收。
