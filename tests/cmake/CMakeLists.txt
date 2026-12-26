@@ -5,6 +5,7 @@ add_test(NAME cmake.source_cxx17
         --build-generator "${CMAKE_GENERATOR}"
         --build-generator-platform "${CMAKE_GENERATOR_PLATFORM}"
         --build-generator-toolset "${CMAKE_GENERATOR_TOOLSET}"
+        --build-makeprogram "${CMAKE_MAKE_PROGRAM}"
         --build-target xege --build-noclean -C "$<CONFIG>"
         --build-options
             "-DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"
