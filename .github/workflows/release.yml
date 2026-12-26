@@ -948,9 +948,10 @@ jobs:
           test "$(cat "extracted/$RELEASE_DIR/source-commit.txt")" = "$(git rev-parse HEAD)"
           test -s "extracted/$RELEASE_DIR/THIRD_PARTY_NOTICES.md"
           test -s "extracted/$RELEASE_DIR/licenses/ccap-MIT.txt"
-          source_tar="extracted/$RELEASE_DIR/source/$RELEASE_DIR-source.tar.gz"
-          test "$(tar -xOzf "$source_tar" "$RELEASE_DIR-source/source-commit.txt")" = "$(git rev-parse HEAD)"
-          tar -xOzf "$source_tar" "$RELEASE_DIR-source/3rdparty/ccap/LICENSE" | cmp - "extracted/$RELEASE_DIR/licenses/ccap-MIT.txt"
+          source_root="xege-${VERSION}-source"
+          source_tar="extracted/$RELEASE_DIR/source/$source_root.tar.gz"
+          test "$(tar -xOzf "$source_tar" "$source_root/source-commit.txt")" = "$(git rev-parse HEAD)"
+          tar -xOzf "$source_tar" "$source_root/3rdparty/ccap/LICENSE" | cmp - "extracted/$RELEASE_DIR/licenses/ccap-MIT.txt"
           cmake -S "extracted/$RELEASE_DIR" -B extracted-consumer -G Ninja -DCMAKE_BUILD_TYPE=Release -DEGE_BUILD_PACKAGE_TESTS=ON
           cmake --build extracted-consumer --target demos ege_sdk_random_contract --parallel 3
           ctest --test-dir extracted-consumer -R '^public.random_contract$' --output-on-failure
