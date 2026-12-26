@@ -1444,6 +1444,7 @@ static stbir__inline stbir_uint8 stbir__linear_to_srgb_uchar(float in)
       r0 = _mm_packus_epi16( r0, r2 ); \
       stbir__simdi_store( ptr, r0 ); \
 
+  #define stbir__simdi_32sub( out, a, b ) out = _mm_sub_epi32( a, b )
   #define stbir__simdi_32shr( out, reg, imm ) out = _mm_srli_epi32( reg, imm )
 
   #if defined(_MSC_VER) && !defined(__clang__)
@@ -1907,6 +1908,7 @@ static stbir__inline stbir_uint8 stbir__linear_to_srgb_uchar(float in)
     o3 = tmp.val[3]; \
   }
 
+  #define stbir__simdi_32sub( out, a, b ) out = vsubq_u32( a, b )
   #define stbir__simdi_32shr( out, reg, imm ) out = vshrq_n_u32( reg, imm )
 
   #if defined( _MSC_VER ) && !defined(__clang__)
@@ -2103,6 +2105,7 @@ static stbir__inline stbir_uint8 stbir__linear_to_srgb_uchar(float in)
     o3 = wasm_i32x4_shuffle(s1, s3, 2, 3, 6, 7); \
   }
 
+  #define stbir__simdi_32sub( out, a, b ) out = wasm_i32x4_sub( a, b )
   #define stbir__simdi_32shr( out, reg, imm ) out = wasm_u32x4_shr( reg, imm )
 
   typedef float stbir__f32x4 __attribute__((__vector_size__(16), __aligned__(16)));
@@ -8698,7 +8701,8 @@ static float * STBIR__CODER_NAME(stbir__decode_uint8_srgb)( float * decodep, int
 #define stbir__min_max_shift20( i, f ) \
     stbir__simdf_max( f, f, stbir_simdf_casti(STBIR__CONSTI( STBIR_almost_zero )) ); \
     stbir__simdf_min( f, f, stbir_simdf_casti(STBIR__CONSTI( STBIR_almost_one  )) ); \
-    stbir__simdi_32shr( i, stbir_simdi_castf( f ), 20 );
+    stbir__simdi_32sub( i, stbir_simdi_castf( f ), STBIR__CONSTI( STBIR_almost_zero ) ); \
+    stbir__simdi_32shr( i, i, 20 );
 
 #define stbir__scale_and_convert( i, f ) \
     stbir__simdf_madd( f, STBIR__CONSTF( STBIR_simd_point5 ), STBIR__CONSTF( STBIR_max_uint8_as_float ), f ); \
@@ -8783,7 +8787,7 @@ static void STBIR__CODER_NAME( stbir__encode_uint8_srgb )( void * outputp, int w
       stbir__min_max_shift20( i2, f2 );
       stbir__min_max_shift20( i3, f3 );
 
-      stbir__simdi_table_lookup4( i0, i1, i2, i3, ( fp32_to_srgb8_tab4 - (127-13)*8 ) );
+      stbir__simdi_table_lookup4( i0, i1, i2, i3, fp32_to_srgb8_tab4 );
 
       stbir__linear_to_srgb_finish( i0, f0 );
       stbir__linear_to_srgb_finish( i1, f1 );
@@ -8888,7 +8892,7 @@ static void STBIR__CODER_NAME( stbir__encode_uint8_srgb4_linearalpha )( void * o
       stbir__min_max_shift20( i2, f2 );
       stbir__scale_and_convert( i3, f3 );
 
-      stbir__simdi_table_lookup3( i0, i1, i2, ( fp32_to_srgb8_tab4 - (127-13)*8 ) );
+      stbir__simdi_table_lookup3( i0, i1, i2, fp32_to_srgb8_tab4 );
 
       stbir__linear_to_srgb_finish( i0, f0 );
       stbir__linear_to_srgb_finish( i1, f1 );
@@ -8982,7 +8986,7 @@ static void STBIR__CODER_NAME( stbir__encode_uint8_srgb2_linearalpha )( void * o
       stbir__min_max_shift20( i2, f2 );
       stbir__scale_and_convert( i3, f3 );
 
-      stbir__simdi_table_lookup2( i0, i2, ( fp32_to_srgb8_tab4 - (127-13)*8 ) );
+      stbir__simdi_table_lookup2( i0, i2, fp32_to_srgb8_tab4 );
 
       stbir__linear_to_srgb_finish( i0, f0 );
       stbir__linear_to_srgb_finish( i2, f2 );
