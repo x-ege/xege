@@ -7,7 +7,7 @@ from xml.etree import ElementTree as ET
 # Keep this list independent of CMake registration so a missing test fails CI.
 REQUIRED_CASES = (
     "unit.color", "api.pixel", "api.image", "api.primitives", "api.putimage",
-    "api.codec", "api.sdk", "unit.utility", "internal.utility",
+    "api.codec", "api.path", "api.sdk", "unit.utility", "internal.utility",
     "native.public_headers_en", "native.public_headers_zh",
     "native.ege_control_focus_contract", "cmake.source_cxx14",
 )

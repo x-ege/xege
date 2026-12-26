@@ -23,6 +23,8 @@ and source preservation.
 JPEG fixtures, checks requested dimensions and scaled pixels, and verifies
 alpha PNG and odd-width BMP output, including BMP row layout. It reloads a
 valid BMP on the same image after each file or dimension error.
+[`api.path`](../unit/path/README.md) checks transform order, per-image state,
+independent path copies, bounds, hit testing and viewport-relative fills.
 [`unit.utility`](../unit/utility/README.md) covers
 random sequences, vector math, compression and code page selection. The
 separate `internal.utility` executable tests private encoding helpers.
@@ -40,7 +42,7 @@ duplicate, disabled, skipped and failed cases.
 | Linux Cairo | [Ubuntu 24.04](../../.github/workflows/linux-native-cairo-build.yml) Release with Xvfb | Linux execution pending. A macOS Cairo probe reproduced all five failures and also failed `api.primitives` on circles and ellipses |
 
 [Fourth-stage evidence](../README.md#第四批验收记录) separates the source build
-from the packaged SDK. Windows has 13 required cases. Linux and macOS also
+from the packaged SDK. That stage had 13 common cases. Linux and macOS also
 require the direct exit, explicit close and music cases. Window testing remains
 opt-in. The Linux job enables it under Xvfb.
 
