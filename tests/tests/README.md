@@ -23,6 +23,12 @@
 - 峰值内存包含进程初始化、预热和测量，统一为字节。Windows 取 `PeakWorkingSetSize`，macOS 与 Linux 取 `getrusage(RUSAGE_SELF)` 的 `ru_maxrss`，macOS 直接取字节，Linux 从 KiB 乘 1024。保留统计口径，不能将进程峰值解释为单次调用的分配量。
 - [性能基线](../../spec/SPEC-performance-baseline.md)只使用完成全部采样并通过正确性检查的记录。按平台保留原始数据、汇总和缺测原因，与 CI 正确性报告分开。
 
+### R1 共用记录
+
+开启 `EGE_ENABLE_PERFORMANCE_TESTS` 后才构建共用记录。按[本机复核](../../tasks/todo.md#本机复核)显式执行 `ege_performance_record_check`。2026-12-26，macOS arm64 Release 自检通过，MinGW-w64 x64 交叉链接通过。覆盖缺批、非正耗时、逐帧与批耗时不符、CSV 转义、重复写入和文件系统错误。
+
+每个进程以启动本轮写入的时间和 PID 生成文件名。在构建目录运行 CTest，输出到 `performance/Release/`，完整文件以硬链接发布，需支持硬链接的本地文件系统。残留 `.part` 文件不参与比较。默认使用主机名，可设 `EGE_PERF_MACHINE` 使用稳定的机器代号。切换提交后重新配置。无 Git 元数据的源码包用 `-DEGE_PERF_REVISION=<完整提交 SHA>` 写明来源，未标版本时只用于本地诊断。
+
 ## 验收方式与标准
 
 1. 先用[贴图测试](../unit/putimage/README.md)核对输出。Release 下预热后分批测量，用相同的计时边界和同步方式，图像生成与写盘放在计时区间外。离屏吞吐量与真实窗口帧率分开记录。

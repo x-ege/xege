@@ -31,6 +31,7 @@ if(EGE_CLEAR_OPTIONS_CACHE AND EGE_IS_ROOT_PROJECT)
     foreach(_ege_cached_option
             EGE_BUILD_DEMO
             EGE_BUILD_TEST
+            EGE_ENABLE_PERFORMANCE_TESTS
             EGE_ENABLE_WINDOW_TESTS
             EGE_ENABLE_CAMERA_TESTS
             EGE_BUILD_TEMP
@@ -47,6 +48,7 @@ endif()
 
 option(EGE_BUILD_DEMO "Build EGE demos" ${EGE_IS_ROOT_PROJECT})
 option(EGE_BUILD_TEST "Build EGE tests" ${EGE_IS_ROOT_PROJECT})
+option(EGE_ENABLE_PERFORMANCE_TESTS "Enable opt-in Release benchmarks" OFF)
 option(EGE_ENABLE_WINDOW_TESTS
     "Register tests that create visible native windows (never enabled by default)" OFF)
 option(EGE_ENABLE_CAMERA_TESTS
@@ -381,6 +383,9 @@ if(EGE_BUILD_TEST)
     add_subdirectory(tests/unit)
     add_subdirectory(tests/visual)
     add_subdirectory(tests/integration/music)
+    if(EGE_ENABLE_PERFORMANCE_TESTS)
+        add_subdirectory(tests/performance)
+    endif()
     # 历史 putimage 测试直接链接 Win32 库，只用于 GDI 回归；原生平台测试放在
     # tests/native，不携带 Windows 链接依赖。
     if(WIN32 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/CMakeLists.txt")

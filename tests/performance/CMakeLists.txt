@@ -1,0 +1,29 @@
+# Keep the benchmark revision separate from the library being measured.
+if(NOT EGE_PERF_REVISION)
+    execute_process(COMMAND git rev-parse --verify HEAD
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        OUTPUT_VARIABLE EGE_PERF_REVISION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(NOT EGE_PERF_REVISION)
+        set(EGE_PERF_REVISION "unversioned")
+    endif()
+endif()
+
+add_library(ege_perf_record STATIC record.cpp)
+set_target_properties(ege_perf_record PROPERTIES
+    CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_definitions(ege_perf_record PRIVATE
+    EGE_PERF_CONFIG="$<CONFIG>"
+    EGE_PERF_REVISION="${EGE_PERF_REVISION}"
+    EGE_PERF_LIBRARY="${EGE_PERF_REVISION}"
+    EGE_PERF_BACKEND="${EGE_RESOLVED_BACKEND}"
+    EGE_PERF_COMPILER="${CMAKE_CXX_COMPILER_ID}-${CMAKE_CXX_COMPILER_VERSION}"
+    EGE_PERF_FLAGS="${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_RELEASE}")
+if(WIN32)
+    target_compile_definitions(ege_perf_record PRIVATE NOMINMAX)
+    target_link_libraries(ege_perf_record PRIVATE psapi)
+endif()
+
+add_executable(ege_performance_record_check EXCLUDE_FROM_ALL record_test.cpp)
+set_target_properties(ege_performance_record_check PROPERTIES
+    CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_link_libraries(ege_performance_record_check PRIVATE ege_perf_record)

@@ -175,7 +175,7 @@
 - [x] 起草[离屏规格](../spec/SPEC-offscreen-benchmark.md)，明确整图复制、Alpha 样本和计时范围。
 - [x] 起草[窗口规格](../spec/SPEC-window-benchmark.md)，区分应用提交速率和实测显示帧率。
 - [x] 起草[基线规格](../spec/SPEC-performance-baseline.md)，列出同机比较条件、归档要求与回退复核方式。
-- [ ] [R1](../tasks/todo.md#r1-共用记录) 接入独立性能开关，验证 CSV 与峰值内存。
+- [x] [R1](../tasks/todo.md#r1-共用记录) 接入独立性能开关，验证 CSV 与峰值内存。
 - [ ] [O1](../tasks/todo.md#o1-离屏整图复制) 实现两档离屏整图复制并核对源图保护。
 - [ ] [O2](../tasks/todo.md#o2-离屏混合) 实现两档 Alpha 混合并验证无窗口运行。
 - [ ] [W1](../tasks/todo.md#w1-窗口与退出) 接入窗口开关，验证可见性、尺寸与退出清理。
