@@ -25,6 +25,8 @@ alpha PNG and odd-width BMP output, including BMP row layout. It reloads a
 valid BMP on the same image after each file or dimension error.
 [`api.path`](../unit/path/README.md) checks transform order, per-image state,
 independent path copies, bounds, hit testing and viewport-relative fills.
+[`api.text`](../unit/text/README.md) checks ASCII, Chinese, mixed and empty
+strings, alignment offsets and clipped rendering against an unclipped image.
 [`unit.utility`](../unit/utility/README.md) covers
 random sequences, vector math, compression and code page selection. The
 separate `internal.utility` executable tests private encoding helpers.

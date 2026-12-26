@@ -20,6 +20,7 @@ ege_add_module_test(api primitives primitives/primitives_test.cpp)
 ege_add_module_test(api putimage putimage/putimage_test.cpp)
 ege_add_module_test(api codec codec/codec_test.cpp)
 ege_add_module_test(api path path/path_test.cpp)
+ege_add_module_test(api text text/text_test.cpp)
 ege_add_module_test(api sdk ../cmake/sdk/sdk_consumer.cpp)
 set_target_properties(ege_api_sdk PROPERTIES
     CXX_STANDARD 11 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)

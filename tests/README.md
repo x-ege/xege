@@ -47,6 +47,7 @@ ctest -C Release -j 4 -L '^(unit|api|internal)$' --output-on-failure
 | [`api.putimage`](unit/putimage/README.md) | 整图和局部复制、交集裁剪、缩放与旋转、透明色及 Alpha 混合 |
 | [`api.codec`](unit/codec/README.md) | 四种格式独立解码、指定尺寸加载、透明 PNG 和奇数宽 BMP 保存回读、加载失败后复用原图像 |
 | [`api.path`](unit/path/README.md) | 变换拼接与重置、图像隔离、路径副本与包围盒、非零视口命中及物理填充 |
+| [`api.text`](unit/text/README.md) | 中英文和混排度量、空串、可见范围、同一锚点的横纵对齐与半幅裁剪 |
 | [`api.sdk`](cmake/README.md) | 与独立 SDK 共用源码，检查源码库的公开离屏调用和缓冲区 |
 | [`native.public_headers_en`、`native.public_headers_zh`](cmake/README.md) | 英文与中文头文件的独立编译、链接和运行，使用 `-L '^headers$'` |
 | [`unit.utility`](unit/utility/README.md) | 随机数、向量、压缩与代码页 |
