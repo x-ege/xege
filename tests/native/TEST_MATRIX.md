@@ -8,7 +8,8 @@ condition, not a pass by omission.
 
 ## Required public tests
 
-[`unit.color`](../unit/color/README.md) checks premultiplication and alpha blending.
+[`unit.color`](../unit/color/README.md) checks channels, grayscale, HSL/HSV,
+premultiplication and blending.
 [`api.pixel`](../unit/pixel/README.md) checks an offscreen viewport, pixel writes
 and direct buffer access. [`api.image`](../unit/image/README.md) checks creation,
 resizing and independent subimage ownership. Oversized resize failures are

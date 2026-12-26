@@ -39,13 +39,21 @@ ctest -C Release -R '^api\.pixel$' --output-on-failure
 
 | 名称 | 范围 |
 | --- | --- |
-| [`unit.color`](unit/color/README.md) | 颜色计算 |
+| [`unit.color`](unit/color/README.md) | 通道、灰度、HSL/HSV、预乘和混合 |
 | [`api.pixel`](unit/pixel/README.md) | 离屏像素读写和视口 |
 | [`api.image`](unit/image/README.md) | 创建、调整尺寸、子图复制与释放 |
 | [`unit.utility`](unit/utility/README.md) | 随机数、向量、压缩与代码页 |
 | [`internal.utility`](unit/utility/README.md) | 内部编码转换，单独使用 `-L '^internal$'` 运行 |
 
 CI 在 [MSVC、MinGW、Core Graphics 和 Cairo 工作流](native/TEST_MATRIX.md#required-public-tests)中检查表中所有用例。失败时从对应作业下载 `xege-tests-<作业名>-<配置>`，在 `xege-tests.xml` 或 `Testing/Temporary/LastTest.log` 中按测试名查找输入与结果。标签和失败定位见[基础设施说明](common/README.md)。
+
+### 复现已知问题
+
+在构建目录中运行下列命令，将模块文档列出的缺陷样本加入本次检查。未修复的样本按正确期望报告失败，返回非零。默认 CI 只验收常规样本，复现与修复状态分列在[清单](CHECKLIST.md)中。
+
+```sh
+cmake -E env EGE_TEST_KNOWN_ISSUES=1 ctest -C Release -R '^unit\.color$' --output-on-failure
+```
 
 ## macOS 原生契约测试
 
