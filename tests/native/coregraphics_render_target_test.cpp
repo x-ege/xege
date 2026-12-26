@@ -5,8 +5,10 @@
 #include <cstdint>
 #include <iostream>
 
-namespace ege {
-namespace {
+namespace ege
+{
+namespace
+{
 
 int failures = 0;
 
@@ -20,9 +22,10 @@ int failures = 0;
 
 using ege::backend::CoreGraphicsRenderTarget;
 
-void testBufferResizeRopAndViewport() {
+void testBufferResizeRopAndViewport()
+{
     CoreGraphicsRenderTarget target(641, 3);
-    ege::color_t* const stable = target.getPixelBuffer();
+    ege::color_t* const      stable = target.getPixelBuffer();
     target.clear(0xFF010203U);
     target.putPixel(640, 2, 0xFF112233U);
     target.flush();
@@ -44,7 +47,8 @@ void testBufferResizeRopAndViewport() {
     target.putPixel(0, 0, 0xFFFFFFFFU);
     CHECK(target.getPixelBuffer()[1 * 643 + 2] == 0xFFFFFFFFU);
     target.putPixel(5, 0, 0xFFABCDEFU);
-    CHECK(std::find(target.getPixelBuffer(), target.getPixelBuffer() + 643 * 4, 0xFFABCDEFU) == target.getPixelBuffer() + 643 * 4);
+    CHECK(std::find(target.getPixelBuffer(), target.getPixelBuffer() + 643 * 4, 0xFFABCDEFU) ==
+        target.getPixelBuffer() + 643 * 4);
 
     target.clear(0xFF010203U);
     target.setBkColor(0xFF556677U);
@@ -56,7 +60,8 @@ void testBufferResizeRopAndViewport() {
     CHECK(target.getPixelBuffer()[3 * 643 + 642] == 0xFF556677U);
 }
 
-void testTransferAlphaBlurAndPrimitives() {
+void testTransferAlphaBlurAndPrimitives()
+{
     CoreGraphicsRenderTarget source(2, 2);
     source.getPixelBuffer()[0] = 0xFFFF0000U;
     source.getPixelBuffer()[1] = 0xFF00FF00U;
@@ -97,7 +102,7 @@ void testTransferAlphaBlurAndPrimitives() {
     target.drawLineF(1.5f, 1.5f, 10.5f, 1.5f);
     target.fillRect(2, 3, 5, 4);
     target.fillCircle(12, 12, 3);
-    const int triangle[] = { 16, 3, 22, 3, 19, 9 };
+    const int triangle[] = {16, 3, 22, 3, 19, 9};
     target.fillPolygon(triangle, 3);
     target.flush();
     CHECK(target.getPixel(5, 1) == 0xFFFFFFFFU);
@@ -106,9 +111,10 @@ void testTransferAlphaBlurAndPrimitives() {
     CHECK(target.getPixel(19, 5) == 0xFF00FF00U);
 }
 
-void testStraightStateColorsBecomePremultipliedPixels() {
-    constexpr ege::color_t straight = 0x80201008U;
-    constexpr ege::color_t premultiplied = 0x80100804U;
+void testStraightStateColorsBecomePremultipliedPixels()
+{
+    constexpr ege::color_t   straight      = 0x80201008U;
+    constexpr ege::color_t   premultiplied = 0x80100804U;
     CoreGraphicsRenderTarget target(96, 48);
 
     // Public drawing state is straight ARGB, while the backing surface is
@@ -142,15 +148,13 @@ void testStraightStateColorsBecomePremultipliedPixels() {
     target.clear(0);
     target.setLineWidth(2.0f);
     target.drawRoundRect(4, 4, 24, 16, 8, 8);
-    CHECK(std::find(target.getPixelBuffer(),
-        target.getPixelBuffer() + target.getWidth() * target.getHeight(),
-        premultiplied) != target.getPixelBuffer() + target.getWidth() * target.getHeight());
+    CHECK(std::find(target.getPixelBuffer(), target.getPixelBuffer() + target.getWidth() * target.getHeight(),
+              premultiplied) != target.getPixelBuffer() + target.getWidth() * target.getHeight());
 
     target.clear(0);
     target.drawEllipse(4, 4, 0, 180, 24, 16);
-    CHECK(std::find(target.getPixelBuffer(),
-        target.getPixelBuffer() + target.getWidth() * target.getHeight(),
-        premultiplied) != target.getPixelBuffer() + target.getWidth() * target.getHeight());
+    CHECK(std::find(target.getPixelBuffer(), target.getPixelBuffer() + target.getWidth() * target.getHeight(),
+              premultiplied) != target.getPixelBuffer() + target.getWidth() * target.getHeight());
 
     target.clear(0);
     target.setFont(24, 0, "Helvetica", 0, 0, 400, false, false, false);
@@ -160,7 +164,9 @@ void testStraightStateColorsBecomePremultipliedPixels() {
     bool foundTextPixel = false;
     for (int index = 0; index < target.getWidth() * target.getHeight(); ++index) {
         const ege::color_t pixel = target.getPixelBuffer()[index];
-        if ((pixel >> 24U) == 0) continue;
+        if ((pixel >> 24U) == 0) {
+            continue;
+        }
         foundTextPixel = true;
         CHECK(((pixel >> 16U) & 0xFFU) <= 17U);
         CHECK(((pixel >> 8U) & 0xFFU) <= 9U);
@@ -169,9 +175,10 @@ void testStraightStateColorsBecomePremultipliedPixels() {
     CHECK(foundTextPixel);
 }
 
-void testUpdateRotateAndText() {
+void testUpdateRotateAndText()
+{
     CoreGraphicsRenderTarget target(320, 100);
-    const ege::color_t rows[] = { 0xFF010203U, 0xFF040506U, 0xDEADBEEFU, 0xFF070809U, 0xFF0A0B0CU, 0xCAFEBABEU };
+    const ege::color_t       rows[] = {0xFF010203U, 0xFF040506U, 0xDEADBEEFU, 0xFF070809U, 0xFF0A0B0CU, 0xCAFEBABEU};
     CHECK(target.updatePixelBuffer(1, 1, 2, 2, rows, 3 * static_cast<int>(sizeof(ege::color_t))));
     CHECK(target.getPixel(2, 2) == 0xFF0A0B0CU);
     CHECK(!target.updatePixelBuffer(319, 99, 2, 2, rows, 8));
@@ -194,12 +201,14 @@ void testUpdateRotateAndText() {
     target.drawText(4, 4, "Native UTF-8");
     target.drawText(4, 40, L"原生文字");
     target.flush();
-    CHECK(std::count_if(target.getPixelBuffer(), target.getPixelBuffer() + 320 * 100, [](ege::color_t pixel) { return pixel != 0; }) > 50);
+    CHECK(std::count_if(target.getPixelBuffer(), target.getPixelBuffer() + 320 * 100,
+              [](ege::color_t pixel) { return pixel != 0; }) > 50);
 }
 
 } // namespace
 
-int runCoreGraphicsRenderTargetTests() {
+int runCoreGraphicsRenderTargetTests()
+{
     testBufferResizeRopAndViewport();
     testTransferAlphaBlurAndPrimitives();
     testStraightStateColorsBecomePremultipliedPixels();
@@ -214,6 +223,7 @@ int runCoreGraphicsRenderTargetTests() {
 
 } // namespace ege
 
-int main() {
+int main()
+{
     return ege::runCoreGraphicsRenderTargetTests();
 }

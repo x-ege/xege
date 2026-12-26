@@ -15,12 +15,12 @@ static_assert(std::is_pointer<HWND>::value, "HWND must remain an opaque handle")
 static_assert(std::is_pointer<HDC>::value, "HDC must remain an opaque handle");
 static_assert(LF_FACESIZE == 32, "LOGFONT face storage must remain source compatible");
 static_assert(sizeof(((LOGFONTW*)nullptr)->lfFaceName) / sizeof(WCHAR) == LF_FACESIZE,
-              "LOGFONTW must expose LF_FACESIZE wide characters");
+    "LOGFONTW must expose LF_FACESIZE wide characters");
 
 void public_headers_en_smoke()
 {
     ege::setinitmode(ege::INIT_DEFAULT);
     POINT point = {0, 0};
-    RECT rect = {point.x, point.y, 1, 1};
+    RECT  rect  = {point.x, point.y, 1, 1};
     (void)rect;
 }

@@ -15,50 +15,54 @@
 #endif
 
 #if defined(__APPLE__)
-namespace window_benchmark {
+namespace window_benchmark
+{
 bool hasMacDesktop();
 bool macWindowFits(int width, int height, std::string& reason);
-int inspectMacWindow(void* handle, int width, int height,
-    perf::Display& display, std::string& reason);
-}
+int  inspectMacWindow(void* handle, int width, int height, perf::Display& display, std::string& reason);
+} // namespace window_benchmark
 #endif
 
-namespace {
+namespace
+{
 
-struct WindowGuard {
+struct WindowGuard
+{
     ~WindowGuard() { ege::closegraph(); }
 };
 
 #if defined(__linux__)
 bool insideDesktopWorkArea(Display* display, ::Window root, int x, int y, int width, int height)
 {
-    Atom type = None;
-    int format = 0;
-    unsigned long count = 0, remaining = 0;
-    unsigned char* data = nullptr;
-    unsigned long desktop = 0;
-    const Atom current = XInternAtom(display, "_NET_CURRENT_DESKTOP", True);
-    if (current != None && XGetWindowProperty(display, root, current, 0, 1, False,
-        XA_CARDINAL, &type, &format, &count, &remaining, &data) == Success
-        && type == XA_CARDINAL && format == 32 && count == 1) {
+    Atom           type   = None;
+    int            format = 0;
+    unsigned long  count = 0, remaining = 0;
+    unsigned char* data    = nullptr;
+    unsigned long  desktop = 0;
+    const Atom     current = XInternAtom(display, "_NET_CURRENT_DESKTOP", True);
+    if (current != None &&
+        XGetWindowProperty(
+            display, root, current, 0, 1, False, XA_CARDINAL, &type, &format, &count, &remaining, &data) == Success &&
+        type == XA_CARDINAL && format == 32 && count == 1)
+    {
         desktop = *reinterpret_cast<unsigned long*>(data);
     }
     if (data) {
         XFree(data);
     }
-    data = nullptr;
+    data                = nullptr;
     const Atom workArea = XInternAtom(display, "_NET_WORKAREA", True);
-    bool inside = true;
-    if (workArea != None && desktop <= 65535
-        && XGetWindowProperty(display, root, workArea, static_cast<long>(desktop * 4), 4,
-            False, XA_CARDINAL, &type, &format, &count, &remaining, &data) == Success
-        && type == XA_CARDINAL && format == 32 && count == 4) {
+    bool       inside   = true;
+    if (workArea != None && desktop <= 65535 &&
+        XGetWindowProperty(display, root, workArea, static_cast<long>(desktop * 4), 4, False, XA_CARDINAL, &type,
+            &format, &count, &remaining, &data) == Success &&
+        type == XA_CARDINAL && format == 32 && count == 4)
+    {
         const auto* bounds = reinterpret_cast<unsigned long*>(data);
-        const auto left = static_cast<std::int32_t>(bounds[0]);
-        const auto top = static_cast<std::int32_t>(bounds[1]);
-        inside = x >= left && y >= top
-            && std::int64_t(x) + width <= std::int64_t(left) + std::int64_t(bounds[2])
-            && std::int64_t(y) + height <= std::int64_t(top) + std::int64_t(bounds[3]);
+        const auto  left   = static_cast<std::int32_t>(bounds[0]);
+        const auto  top    = static_cast<std::int32_t>(bounds[1]);
+        inside = x >= left && y >= top && std::int64_t(x) + width <= std::int64_t(left) + std::int64_t(bounds[2]) &&
+            std::int64_t(y) + height <= std::int64_t(top) + std::int64_t(bounds[3]);
     }
     if (data) {
         XFree(data);
@@ -67,10 +71,11 @@ bool insideDesktopWorkArea(Display* display, ::Window root, int x, int y, int wi
 }
 #endif
 
-class Desktop {
+class Desktop
+{
 public:
     bool available();
-    int inspect(int width, int height, perf::Display& display, std::string& reason) const;
+    int  inspect(int width, int height, perf::Display& display, std::string& reason) const;
 
 #if defined(__linux__)
 private:
@@ -104,7 +109,7 @@ bool Desktop::available()
 
 int Desktop::inspect(int width, int height, perf::Display& display, std::string& reason) const
 {
-    display.mode = "INIT_ANIMATION;event_pump=delay_ms(0);sync=backend-default;display_fps=unmeasured";
+    display.mode      = "INIT_ANIMATION;event_pump=delay_ms(0);sync=backend-default;display_fps=unmeasured";
     display.refreshHz = "unmeasured";
     const HWND handle = ege::getHWnd();
     if (!handle) {
@@ -112,9 +117,8 @@ int Desktop::inspect(int width, int height, perf::Display& display, std::string&
         return 1;
     }
     if (ege::getwidth() != width || ege::getheight() != height) {
-        reason = "canvas dimensions changed: expected=" + std::to_string(width) + "x"
-            + std::to_string(height) + " actual=" + std::to_string(ege::getwidth()) + "x"
-            + std::to_string(ege::getheight());
+        reason = "canvas dimensions changed: expected=" + std::to_string(width) + "x" + std::to_string(height) +
+            " actual=" + std::to_string(ege::getwidth()) + "x" + std::to_string(ege::getheight());
         return 1;
     }
 #if defined(__APPLE__)
@@ -129,40 +133,39 @@ int Desktop::inspect(int width, int height, perf::Display& display, std::string&
         reason = "native client dimensions do not match the canvas";
         return 77;
     }
-    POINT origin{0, 0}, end{width, height};
+    POINT          origin{0, 0}, end{width, height};
     MONITORINFOEXW monitor{};
     monitor.cbSize = sizeof(monitor);
-    if (!ClientToScreen(handle, &origin) || !ClientToScreen(handle, &end)
-        || !GetMonitorInfoW(MonitorFromWindow(handle, MONITOR_DEFAULTTONEAREST),
-            reinterpret_cast<MONITORINFO*>(&monitor))) {
+    if (!ClientToScreen(handle, &origin) || !ClientToScreen(handle, &end) ||
+        !GetMonitorInfoW(MonitorFromWindow(handle, MONITOR_DEFAULTTONEAREST), reinterpret_cast<MONITORINFO*>(&monitor)))
+    {
         reason = "monitor geometry query failed";
         return 1;
     }
-    if (!IsWindowVisible(handle) || IsIconic(handle)
-        || origin.x < monitor.rcWork.left || origin.y < monitor.rcWork.top
-        || end.x > monitor.rcWork.right || end.y > monitor.rcWork.bottom) {
+    if (!IsWindowVisible(handle) || IsIconic(handle) || origin.x < monitor.rcWork.left ||
+        origin.y < monitor.rcWork.top || end.x > monitor.rcWork.right || end.y > monitor.rcWork.bottom)
+    {
         reason = "client area is not fully visible inside one monitor work area";
         return 77;
     }
-    using GetDpi = UINT (WINAPI*)(HWND);
+    using GetDpi      = UINT(WINAPI*)(HWND);
     const auto getDpi = reinterpret_cast<GetDpi>(
-        reinterpret_cast<void(*)()>(GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetDpiForWindow")));
+        reinterpret_cast<void (*)()>(GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetDpiForWindow")));
     const UINT dpi = getDpi ? getDpi(handle) : 0;
-    display.scale = dpi ? std::to_string(dpi / 96.0) : "unmeasured";
+    display.scale  = dpi ? std::to_string(dpi / 96.0) : "unmeasured";
     DEVMODEW mode{};
     mode.dmSize = sizeof(mode);
-    if (EnumDisplaySettingsW(monitor.szDevice, ENUM_CURRENT_SETTINGS, &mode)
-        && mode.dmDisplayFrequency > 1) {
+    if (EnumDisplaySettingsW(monitor.szDevice, ENUM_CURRENT_SETTINGS, &mode) && mode.dmDisplayFrequency > 1) {
         display.refreshHz = std::to_string(mode.dmDisplayFrequency);
     }
     display.mode += ";screen=";
     for (const wchar_t* name = monitor.szDevice; *name; ++name) {
         display.mode += static_cast<char>(*name);
     }
-    display.mode += ";origin=" + std::to_string(origin.x) + ":" + std::to_string(origin.y);
-    using ToPhysical = BOOL (WINAPI*)(HWND, LPPOINT);
-    const auto toPhysical = reinterpret_cast<ToPhysical>(reinterpret_cast<void(*)()>(GetProcAddress(
-        GetModuleHandleW(L"user32.dll"), "LogicalToPhysicalPointForPerMonitorDPI")));
+    display.mode          += ";origin=" + std::to_string(origin.x) + ":" + std::to_string(origin.y);
+    using ToPhysical       = BOOL(WINAPI*)(HWND, LPPOINT);
+    const auto toPhysical  = reinterpret_cast<ToPhysical>(reinterpret_cast<void (*)()>(
+        GetProcAddress(GetModuleHandleW(L"user32.dll"), "LogicalToPhysicalPointForPerMonitorDPI")));
     if (toPhysical && toPhysical(handle, &origin) && toPhysical(handle, &end)) {
         display.pixels = std::to_string(end.x - origin.x) + "x" + std::to_string(end.y - origin.y);
     } else {
@@ -170,30 +173,29 @@ int Desktop::inspect(int width, int height, perf::Display& display, std::string&
     }
     return 0;
 #elif defined(__linux__)
-    const auto window = static_cast<::Window>(reinterpret_cast<std::uintptr_t>(handle));
+    const auto        window = static_cast<::Window>(reinterpret_cast<std::uintptr_t>(handle));
     XWindowAttributes attributes{};
-    ::Window child = None;
-    int x = 0, y = 0;
-    const bool queried = XGetWindowAttributes(connection.get(), window, &attributes)
-        && XTranslateCoordinates(connection.get(), window, attributes.root, 0, 0, &x, &y, &child);
+    ::Window          child = None;
+    int               x = 0, y = 0;
+    const bool        queried = XGetWindowAttributes(connection.get(), window, &attributes) &&
+        XTranslateCoordinates(connection.get(), window, attributes.root, 0, 0, &x, &y, &child);
     if (!queried) {
         reason = "native window geometry query failed";
         return 1;
     }
-    const bool visible = attributes.map_state == IsViewable
-        && attributes.width == width && attributes.height == height && x >= 0 && y >= 0
-        && x + width <= WidthOfScreen(attributes.screen)
-        && y + height <= HeightOfScreen(attributes.screen)
-        && insideDesktopWorkArea(connection.get(), attributes.root, x, y, width, height);
+    const bool visible = attributes.map_state == IsViewable && attributes.width == width &&
+        attributes.height == height && x >= 0 && y >= 0 && x + width <= WidthOfScreen(attributes.screen) &&
+        y + height <= HeightOfScreen(attributes.screen) &&
+        insideDesktopWorkArea(connection.get(), attributes.root, x, y, width, height);
     const std::string screen = std::to_string(XScreenNumberOfScreen(attributes.screen));
     if (!visible) {
         reason = "client dimensions or visible X11 screen range do not match";
         return 77;
     }
     // shortcut: X11 coordinates do not prove physical output scaling, require desktop evidence.
-    display.scale = "unmeasured";
-    display.pixels = "unmeasured";
-    display.mode += ";screen=" + screen + ";origin=" + std::to_string(x) + ":" + std::to_string(y);
+    display.scale   = "unmeasured";
+    display.pixels  = "unmeasured";
+    display.mode   += ";screen=" + screen + ";origin=" + std::to_string(x) + ":" + std::to_string(y);
     return 0;
 #else
     reason = "unsupported native window platform";
@@ -223,10 +225,10 @@ int main(int argc, char** argv)
         std::cerr << "usage: ege_window_benchmark 1080p|4k\n";
         return 1;
     }
-    const bool fullHD = std::string(argv[1]) == "1080p";
-    const int width = fullHD ? 1920 : 3840;
-    const int height = fullHD ? 1080 : 2160;
-    std::string reason;
+    const bool    fullHD = std::string(argv[1]) == "1080p";
+    const int     width  = fullHD ? 1920 : 3840;
+    const int     height = fullHD ? 1080 : 2160;
+    std::string   reason;
     perf::Samples samples{};
     perf::Display display;
     {
@@ -248,7 +250,7 @@ int main(int argc, char** argv)
             return 1;
         }
 
-        int status = 77;
+        int        status   = 77;
         const auto deadline = perf::Clock::now() + std::chrono::seconds(2);
         do {
             ege::delay_ms(0);
@@ -282,8 +284,9 @@ int main(int argc, char** argv)
                 std::cerr << "failed: window closed after refresh\n";
                 return false;
             }
-            if (ege::getwidth() != width || ege::getheight() != height
-                || (ege::getpixel(width - 1, height - 1) & 0x00ffffffU) != (marker & 0x00ffffffU)) {
+            if (ege::getwidth() != width || ege::getheight() != height ||
+                (ege::getpixel(width - 1, height - 1) & 0x00ffffffU) != (marker & 0x00ffffffU))
+            {
                 std::cerr << "failed: canvas or scene changed during sampling\n";
                 return false;
             }
@@ -291,13 +294,14 @@ int main(int argc, char** argv)
         };
         const auto checkEnvironment = [&]() {
             perf::Display current;
-            std::string error;
+            std::string   error;
             if (desktop.inspect(width, height, current, error) != 0) {
                 std::cerr << "failed: " << error << '\n';
                 return false;
             }
-            if (current.mode != display.mode || current.scale != display.scale
-                || current.pixels != display.pixels || current.refreshHz != display.refreshHz) {
+            if (current.mode != display.mode || current.scale != display.scale || current.pixels != display.pixels ||
+                current.refreshHz != display.refreshHz)
+            {
                 std::cerr << "failed: window environment changed during sampling\n";
                 return false;
             }
@@ -330,14 +334,14 @@ int main(int argc, char** argv)
                 if (i == 0) {
                     first = begin;
                 }
-                last = end;
+                last          = end;
                 const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(end - begin).count();
                 if (ns <= 0) {
                     std::cerr << "failed: non-positive refresh duration\n";
                     return 1;
                 }
-                batch.frameNs[i] = ns;
-                batch.elapsedNs += ns;
+                batch.frameNs[i]  = ns;
+                batch.elapsedNs  += ns;
                 if (!checkFrame()) {
                     return 1;
                 }

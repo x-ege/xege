@@ -2,20 +2,21 @@
 
 #include <algorithm>
 
-namespace {
+namespace
+{
 
-const int kSize = 32;
-const ege::color_t kRgb = 0x00FFFFFFU;
+const int          kSize       = 32;
+const ege::color_t kRgb        = 0x00FFFFFFU;
 const ege::color_t kBackground = EGERGB(7, 11, 19);
-const ege::color_t kLine = EGERGB(231, 76, 60);
-const ege::color_t kFill = EGERGB(46, 204, 113);
-const ege::color_t kOtherFill = EGERGB(52, 152, 219);
+const ege::color_t kLine       = EGERGB(231, 76, 60);
+const ege::color_t kFill       = EGERGB(46, 204, 113);
+const ege::color_t kOtherFill  = EGERGB(52, 152, 219);
 
 bool prepare(ege::PIMAGE image)
 {
     if (!EGE_CHECK(image != nullptr) || !EGE_CHECK_EQ(ege::getwidth(image), kSize) ||
-        !EGE_CHECK_EQ(ege::getheight(image), kSize) ||
-        !EGE_CHECK(ege::getbuffer(image) != nullptr)) {
+        !EGE_CHECK_EQ(ege::getheight(image), kSize) || !EGE_CHECK(ege::getbuffer(image) != nullptr))
+    {
         return false;
     }
     ege::setbkcolor(kBackground, image);
@@ -43,7 +44,7 @@ void checkRgbAt(const char* input, ege::PCIMAGE image, int x, int y, ege::color_
 
 void checkOutlineNear(const char* input, ege::PCIMAGE image, int x, int y)
 {
-    int count = 0;
+    int                 count  = 0;
     const ege::color_t* pixels = ege::getbuffer(image);
     if (!EGE_CHECK(pixels != nullptr)) {
         return;
@@ -77,9 +78,8 @@ void checkOutside(const char* input, ege::PCIMAGE image, int left, int top, int 
             }
             ++differences;
             if (differences == 1) {
-                std::cerr << input << " unchanged ARGB32 at (" << x << ',' << y
-                          << ") expected=0x" << std::hex << kBackground
-                          << " actual=0x" << actual << std::dec << '\n';
+                std::cerr << input << " unchanged ARGB32 at (" << x << ',' << y << ") expected=0x" << std::hex
+                          << kBackground << " actual=0x" << actual << std::dec << '\n';
             }
         }
     }
@@ -101,12 +101,11 @@ void testAxisLines()
         }
         for (int along = 3; along < 12; ++along) {
             for (int across = 3; across <= 5; ++across) {
-                checkRgbAt(input, image.value, vertical ? across : along,
-                    vertical ? along : across, across == 4 ? kLine : kBackground);
+                checkRgbAt(input, image.value, vertical ? across : along, vertical ? along : across,
+                    across == 4 ? kLine : kBackground);
             }
         }
-        checkOutside(input, image.value, vertical ? 3 : 1, vertical ? 1 : 3,
-            vertical ? 6 : 14, vertical ? 14 : 6);
+        checkOutside(input, image.value, vertical ? 3 : 1, vertical ? 1 : 3, vertical ? 6 : 14, vertical ? 14 : 6);
     }
 }
 
@@ -150,9 +149,8 @@ void testCirclesAndEllipses()
             if (!prepare(image.value)) {
                 return;
             }
-            const char* input = ellipse ? (filled ? "fillellipse(16,16,10,5)" :
-                "ellipse(16,16,0,360,10,5)") : (filled ? "fillcircle(16,16,8)" :
-                "circle(16,16,8)");
+            const char* input = ellipse ? (filled ? "fillellipse(16,16,10,5)" : "ellipse(16,16,0,360,10,5)") :
+                                          (filled ? "fillcircle(16,16,8)" : "circle(16,16,8)");
             if (ellipse) {
                 if (filled) {
                     ege::fillellipse(16, 16, radiusX, radiusY, image.value);
@@ -175,8 +173,7 @@ void testCirclesAndEllipses()
             checkRgbAt(input, image.value, 16, 14, inside);
             checkRgbAt(input, image.value, 16, 18, inside);
             checkRgbAt(input, image.value, ellipse ? 7 : 9, ellipse ? 12 : 9, kBackground);
-            checkOutside(input, image.value, 15 - radiusX, 15 - radiusY,
-                18 + radiusX, 18 + radiusY);
+            checkOutside(input, image.value, 15 - radiusX, 15 - radiusY, 18 + radiusX, 18 + radiusY);
         }
     }
 }
@@ -189,8 +186,7 @@ void testTriangle()
         if (!prepare(image.value)) {
             return;
         }
-        const char* input = filled ? "fillpoly triangle=(4,4),(24,4),(14,24)" :
-            "polygon triangle=(4,4),(24,4),(14,24)";
+        const char* input = filled ? "fillpoly triangle=(4,4),(24,4),(14,24)" : "polygon triangle=(4,4),(24,4),(14,24)";
         if (filled) {
             ege::fillpoly(3, points, image.value);
         } else {
@@ -255,14 +251,14 @@ void testClipping()
     if (!prepare(image.value)) {
         return;
     }
-    ege::color_t expected[kSize][kSize];
+    ege::color_t  expected[kSize][kSize];
     ege::color_t* pixels = ege::getbuffer(image.value);
     if (!EGE_CHECK(pixels != nullptr)) {
         return;
     }
     for (int y = 0; y < kSize; ++y) {
         for (int x = 0; x < kSize; ++x) {
-            expected[y][x] = EGERGB(40 + x, 64 + y, 12 + (x + y) % 15);
+            expected[y][x]        = EGERGB(40 + x, 64 + y, 12 + (x + y) % 15);
             pixels[y * kSize + x] = expected[y][x];
         }
     }
@@ -276,9 +272,9 @@ void testClipping()
     }
     for (int y = 0; y < kSize; ++y) {
         for (int x = 0; x < kSize; ++x) {
-            const bool filled = x >= 8 && x < 24 && y >= 9 && y < 16;
-            const bool stroked = x >= 8 && x < 24 && y == 21;
-            const ege::color_t color = filled ? kFill : stroked ? kLine : expected[y][x];
+            const bool         filled  = x >= 8 && x < 24 && y >= 9 && y < 16;
+            const bool         stroked = x >= 8 && x < 24 && y == 21;
+            const ege::color_t color   = filled ? kFill : stroked ? kLine : expected[y][x];
             // GDI drawing only guarantees RGB. Untouched pixels must keep all four channels.
             const ege::color_t mask = filled || stroked ? kRgb : 0xffffffffU;
             if (!EGE_CHECK_EQ(actual[y * kSize + x] & mask, color & mask)) {

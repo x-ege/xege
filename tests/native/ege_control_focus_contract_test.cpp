@@ -16,12 +16,13 @@ public:
     int children = 0;
 
     void onAddChild(egeControlBase*) override { ++children; }
+
     void onDelChild(egeControlBase*) override { --children; }
 };
 
 bool checkNoControls()
 {
-    const bool rootCleared = EGE_CHECK(graph_setting.egectrl_root == nullptr);
+    const bool rootCleared  = EGE_CHECK(graph_setting.egectrl_root == nullptr);
     const bool focusCleared = EGE_CHECK(graph_setting.egectrl_focus == nullptr);
     if (!focusCleared) {
         // 断言保留失败；避免后续存活控件析构时沿悬空焦点遍历父链。
@@ -70,8 +71,8 @@ void testReparentingPreservesReachableDescendantFocus()
 
 void testDestroyingIntermediateControlPreservesReparentedFocus()
 {
-    egeControlBase root;
-    egeControlBase child;
+    egeControlBase  root;
+    egeControlBase  child;
     egeControlBase* parent = new egeControlBase;
     parent->addchild(&child);
     graph_setting.egectrl_focus = &child;
@@ -85,7 +86,7 @@ void testDestroyingIntermediateControlPreservesReparentedFocus()
 
 void testDestroyingFocusedLeafRemovesParentReference()
 {
-    egeControlBase root;
+    egeControlBase       root;
     ChildCountingControl parent;
     {
         egeControlBase leaf;
@@ -108,8 +109,8 @@ void testDestroyingRootClearsStateAndAllowsRebuilding()
     for (int focusRoot = 0; focusRoot != 2; ++focusRoot) {
         std::cout << "destroy root with focus=" << (focusRoot ? "root" : "descendant") << std::endl;
         std::unique_ptr<ChildCountingControl> root(new ChildCountingControl);
-        ChildCountingControl parent;
-        egeControlBase leaf;
+        ChildCountingControl                  parent;
+        egeControlBase                        leaf;
         parent.addchild(&leaf);
         EGE_CHECK_EQ(root->children, 1);
         EGE_CHECK_EQ(parent.children, 1);
@@ -130,7 +131,7 @@ void testDestroyingRootClearsStateAndAllowsRebuilding()
 
         {
             ChildCountingControl newRoot;
-            egeControlBase newLeaf;
+            egeControlBase       newLeaf;
             EGE_CHECK(graph_setting.egectrl_root == &newRoot);
             EGE_CHECK(newLeaf.parent() == &newRoot);
             EGE_CHECK_EQ(newRoot.children, 1);
@@ -150,7 +151,7 @@ void testDestroyingRootClearsStateAndAllowsRebuilding()
 
 int main()
 {
-    void (*const cases[])() = {
+    void (* const cases[])() = {
         ege::testDetachingSubtreeClearsDescendantFocus,
         ege::testReparentingPreservesReachableDescendantFocus,
         ege::testDestroyingIntermediateControlPreservesReparentedFocus,

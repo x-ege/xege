@@ -4,11 +4,12 @@
 #include <cmath>
 #include <memory>
 
-namespace {
+namespace
+{
 
-const ege::color_t kBackground = EGERGB(7, 11, 19);
-const ege::color_t kFill = EGERGB(46, 204, 113);
-const ege::ege_transform_matrix kIdentity = {1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f};
+const ege::color_t                                                     kBackground = EGERGB(7, 11, 19);
+const ege::color_t                                                     kFill       = EGERGB(46, 204, 113);
+const ege::ege_transform_matrix                                        kIdentity = {1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f};
 typedef std::unique_ptr<ege::ege_path, void (*)(const ege::ege_path*)> PathPtr;
 
 void checkNear(const char* input, const char* component, float actual, float expected)
@@ -16,8 +17,8 @@ void checkNear(const char* input, const char* component, float actual, float exp
     if (std::isfinite(actual) && std::abs(actual - expected) <= 0.01f) {
         return;
     }
-    std::cerr << input << ' ' << component << " expected=" << expected
-              << " actual=" << actual << " absolute tolerance=0.01\n";
+    std::cerr << input << ' ' << component << " expected=" << expected << " actual=" << actual
+              << " absolute tolerance=0.01\n";
     ++ege_test::failures();
 }
 
@@ -58,8 +59,7 @@ bool prepare(ege::PIMAGE image, int width, int height)
     return true;
 }
 
-void checkFill(const char* input, ege::PCIMAGE image, int width, int height,
-               int left, int top, int right, int bottom)
+void checkFill(const char* input, ege::PCIMAGE image, int width, int height, int left, int top, int right, int bottom)
 {
     const ege::color_t* pixels = ege_test::checkedBuffer(input, image, width, height);
     if (!pixels) {
@@ -68,13 +68,13 @@ void checkFill(const char* input, ege::PCIMAGE image, int width, int height,
     int differences = 0;
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
-            const bool inside = x >= left && x < right && y >= top && y < bottom;
-            const ege::color_t mask = inside ? 0x00ffffffU : 0xffffffffU;
+            const bool         inside   = x >= left && x < right && y >= top && y < bottom;
+            const ege::color_t mask     = inside ? 0x00ffffffU : 0xffffffffU;
             const ege::color_t expected = (inside ? kFill : kBackground) & mask;
-            const ege::color_t actual = pixels[y * width + x] & mask;
+            const ege::color_t actual   = pixels[y * width + x] & mask;
             if (actual != expected && ++differences == 1) {
-                std::cerr << input << " physical=(" << x << ',' << y << ") expected=0x" << std::hex
-                          << expected << " actual=0x" << actual << std::dec << '\n';
+                std::cerr << input << " physical=(" << x << ',' << y << ") expected=0x" << std::hex << expected
+                          << " actual=0x" << actual << std::dec << '\n';
             }
         }
     }
@@ -92,8 +92,7 @@ void testTransformsAndImageIsolation()
     checkMatrix("new image B", second.value, kIdentity);
 
     ege::ege_transform_translate(20.0f, 10.0f, first.value);
-    checkPoint("A translate(20,10) point(2,3)",
-        ege::ege_transform_calc(2.0f, 3.0f, first.value), 22.0f, 13.0f);
+    checkPoint("A translate(20,10) point(2,3)", ege::ege_transform_calc(2.0f, 3.0f, first.value), 22.0f, 13.0f);
     const ege::ege_point input = {2.0f, 3.0f};
     checkPoint("B unaffected by A translation", ege::ege_transform_calc(input, second.value), 2.0f, 3.0f);
 
@@ -107,13 +106,10 @@ void testTransformsAndImageIsolation()
     checkMatrix("A reset after translation", first.value, kIdentity);
     checkPoint("A reset point(2,3)", ege::ege_transform_calc(input, first.value), 2.0f, 3.0f);
     ege::ege_transform_rotate(90.0f, first.value);
-    checkPoint("A rotate 90 degrees point(1,0)",
-        ege::ege_transform_calc(1.0f, 0.0f, first.value), 0.0f, 1.0f);
+    checkPoint("A rotate 90 degrees point(1,0)", ege::ege_transform_calc(1.0f, 0.0f, first.value), 0.0f, 1.0f);
     ege::ege_transform_translate(10.0f, 0.0f, first.value);
-    checkPoint("A rotate then translate origin",
-        ege::ege_transform_calc(0.0f, 0.0f, first.value), 0.0f, 10.0f);
-    checkPoint("A rotate then translate point(2,3)",
-        ege::ege_transform_calc(input, first.value), -3.0f, 12.0f);
+    checkPoint("A rotate then translate origin", ege::ege_transform_calc(0.0f, 0.0f, first.value), 0.0f, 10.0f);
+    checkPoint("A rotate then translate point(2,3)", ege::ege_transform_calc(input, first.value), -3.0f, 12.0f);
 
     ege::ege_transform_reset(first.value);
     ege::ege_transform_scale(2.0f, 3.0f, first.value);
@@ -131,8 +127,7 @@ void testTransformsAndImageIsolation()
     checkMatrix("A explicit matrix round trip", first.value, explicitMatrix);
     ege::ege_set_transform(nullptr, first.value);
     ege::ege_get_transform(nullptr, first.value);
-    checkPoint("A null matrix preserves point(2,3)",
-        ege::ege_transform_calc(input, first.value), 8.5f, 15.5f);
+    checkPoint("A null matrix preserves point(2,3)", ege::ege_transform_calc(input, first.value), 8.5f, 15.5f);
     checkMatrix("B unchanged after A matrix updates", second.value, kIdentity);
     ege::ege_transform_translate(-4.0f, 6.0f, second.value);
     ege::ege_transform_reset(first.value);
@@ -167,8 +162,8 @@ void testPathCopiesBoundsAndLifetime()
     EGE_CHECK_EQ(ege::ege_path_pointcount(&assigned), pointCount);
 
     const ege::ege_transform_matrix shift = {1.0f, 0.0f, 0.0f, 1.0f, 5.0f, 7.0f};
-    checkBounds("nonmutating shifted bounds", ege::ege_path_getbounds(original.get(), &shift),
-        15.0f, 19.0f, 30.0f, 20.0f);
+    checkBounds(
+        "nonmutating shifted bounds", ege::ege_path_getbounds(original.get(), &shift), 15.0f, 19.0f, 30.0f, 20.0f);
     ege::ege_path_transform(clone.get(), &shift);
     checkBounds("translated clone", ege::ege_path_getbounds(clone.get()), 15.0f, 19.0f, 30.0f, 20.0f);
     const ege::ege_transform_matrix scale = {2.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.0f};
@@ -177,8 +172,8 @@ void testPathCopiesBoundsAndLifetime()
     const ege::ege_transform_matrix rotate = {0.0f, 1.0f, -1.0f, 0.0f, 0.0f, 0.0f};
     ege::ege_path_transform(&assigned, &rotate);
     checkBounds("rotated assignment", ege::ege_path_getbounds(&assigned), -32.0f, 10.0f, 20.0f, 30.0f);
-    checkBounds("original survives copy transforms", ege::ege_path_getbounds(original.get()),
-        10.0f, 12.0f, 30.0f, 20.0f);
+    checkBounds(
+        "original survives copy transforms", ege::ege_path_getbounds(original.get()), 10.0f, 12.0f, 30.0f, 20.0f);
 
     ege::ege_path_reset(original.get());
     EGE_CHECK_EQ(ege::ege_path_pointcount(original.get()), 0);
@@ -186,16 +181,16 @@ void testPathCopiesBoundsAndLifetime()
     ege::ege_path_addrect(original.get(), -5.0f, -6.0f, 4.0f, 3.0f);
     checkBounds("original reused after reset", ege::ege_path_getbounds(original.get()), -5.0f, -6.0f, 4.0f, 3.0f);
     original.reset();
-    checkBounds("clone survives original destruction", ege::ege_path_getbounds(clone.get()),
-        15.0f, 19.0f, 30.0f, 20.0f);
+    checkBounds(
+        "clone survives original destruction", ege::ege_path_getbounds(clone.get()), 15.0f, 19.0f, 30.0f, 20.0f);
     EGE_CHECK_EQ(ege::ege_path_inpath(clone.get(), 20.0f, 25.0f), true);
     ege::ege_path_reset(clone.get());
     EGE_CHECK_EQ(ege::ege_path_pointcount(clone.get()), 0);
     clone.reset();
     checkBounds("copy survives clone destruction", ege::ege_path_getbounds(&copied), 20.0f, 36.0f, 60.0f, 60.0f);
     EGE_CHECK_EQ(ege::ege_path_inpath(&copied, 40.0f, 60.0f), true);
-    checkBounds("assignment survives clone destruction", ege::ege_path_getbounds(&assigned),
-        -32.0f, 10.0f, 20.0f, 30.0f);
+    checkBounds(
+        "assignment survives clone destruction", ege::ege_path_getbounds(&assigned), -32.0f, 10.0f, 20.0f, 30.0f);
     EGE_CHECK_EQ(ege::ege_path_inpath(&assigned, -20.0f, 20.0f), true);
 }
 
@@ -222,8 +217,8 @@ void testViewportHitAndPhysicalFill()
     ege::ege_fillpath(&rectangle, image.value);
 
     checkFill("viewport(20,15) plus translate(10,5)", image.value, 100, 80, 30, 20, 50, 40);
-    checkBounds("drawing leaves path coordinates unchanged", ege::ege_path_getbounds(&rectangle),
-        0.0f, 0.0f, 20.0f, 20.0f);
+    checkBounds(
+        "drawing leaves path coordinates unchanged", ege::ege_path_getbounds(&rectangle), 0.0f, 0.0f, 20.0f, 20.0f);
 }
 
 } // namespace

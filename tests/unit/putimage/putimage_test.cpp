@@ -5,30 +5,30 @@
 #include <cstdlib>
 #include <initializer_list>
 
-namespace {
+namespace
+{
 
 const ege::color_t background = EGERGB(7, 11, 19);
-const float halfPi = 1.5707963267948966f;
+const float        halfPi     = 1.5707963267948966f;
 
 using ege_test::writePixels;
 
 void testCopyAndClipping()
 {
-    const auto& pixels = ege_test::copyPixels;
+    const auto&     pixels = ege_test::copyPixels;
     ege_test::Image source(4, 3);
     ege_test::Image target(8, 6);
     if (!writePixels(source.value, pixels)) {
         return;
     }
-    const struct {
+
+    const struct
+    {
         const char* name;
-        int x, y, sourceX, sourceY, width, height;
-    } cases[] = {
-        {"whole (2,1)", 2, 1, 0, 0, 4, 3},
-        {"bottom-right 2x2", 2, 1, 2, 1, 2, 2},
-        {"negative (-1,1)", -1, 1, 0, 0, 4, 3},
-        {"no intersection (8,0)", 8, 0, 0, 0, 4, 3}
-    };
+        int         x, y, sourceX, sourceY, width, height;
+    } cases[] = {{"whole (2,1)", 2, 1, 0, 0, 4, 3}, {"bottom-right 2x2", 2, 1, 2, 1, 2, 2},
+        {"negative (-1,1)", -1, 1, 0, 0, 4, 3}, {"no intersection (8,0)", 8, 0, 0, 0, 4, 3}};
+
     for (const auto& sample : cases) {
         ege::color_t expected[6][8];
         for (auto& row : expected) {
@@ -40,8 +40,8 @@ void testCopyAndClipping()
         if (sample.sourceX == 0 && sample.sourceY == 0) {
             ege::putimage(target.value, sample.x, sample.y, source.value, SRCCOPY);
         } else {
-            ege::putimage(target.value, sample.x, sample.y, sample.width, sample.height,
-                          source.value, sample.sourceX, sample.sourceY, SRCCOPY);
+            ege::putimage(target.value, sample.x, sample.y, sample.width, sample.height, source.value, sample.sourceX,
+                sample.sourceY, SRCCOPY);
         }
         for (int y = 0; y < sample.height; ++y) {
             for (int x = 0; x < sample.width; ++x) {
@@ -59,9 +59,7 @@ void testCopyAndClipping()
 void makeMarkers(ege::color_t (&pixels)[16][16])
 {
     const ege::color_t quadrants[2][2] = {
-        {EGERGB(255, 0, 0), EGERGB(0, 255, 0)},
-        {EGERGB(0, 0, 255), EGERGB(255, 255, 0)}
-    };
+        {EGERGB(255, 0, 0), EGERGB(0, 255, 0)}, {EGERGB(0, 0, 255), EGERGB(255, 255, 0)}};
     for (int y = 0; y < 16; ++y) {
         for (int x = 0; x < 16; ++x) {
             pixels[y][x] = quadrants[y / 8][x / 8];
@@ -92,8 +90,7 @@ void testStretch()
         if (!writePixels(target.value, expected)) {
             return;
         }
-        ege::putimage(target.value, 4, 4, 16 * zoom, 16 * zoom,
-                      source.value, 0, 0, 16, 16, SRCCOPY);
+        ege::putimage(target.value, 4, 4, 16 * zoom, 16 * zoom, source.value, 0, 0, 16, 16, SRCCOPY);
         for (int y = 0; y < 16 * zoom; ++y) {
             for (int x = 0; x < 16 * zoom; ++x) {
                 expected[y + 4][x + 4] = pixels[y / zoom][x / zoom];
@@ -106,15 +103,14 @@ void testStretch()
 
 void testTransparentColor()
 {
-    const ege::color_t key = EGEARGB(173, 17, 34, 51);
+    const ege::color_t key          = EGEARGB(173, 17, 34, 51);
     const ege::color_t pixels[3][4] = {
         {EGEARGB(0, 17, 34, 51), EGERGB(255, 0, 0), EGEARGB(128, 17, 34, 51), EGERGB(0, 255, 0)},
         {EGERGB(0, 0, 255), EGERGB(17, 34, 51), EGERGB(255, 255, 0), EGERGB(17, 34, 51)},
-        {EGEARGB(128, 17, 34, 51), EGERGB(255, 0, 255), EGEARGB(0, 17, 34, 51), EGERGB(0, 255, 255)}
-    };
+        {EGEARGB(128, 17, 34, 51), EGERGB(255, 0, 255), EGEARGB(0, 17, 34, 51), EGERGB(0, 255, 255)}};
     ege_test::Image source(4, 3);
     ege_test::Image target(8, 6);
-    ege::color_t expected[6][8];
+    ege::color_t    expected[6][8];
     for (int y = 0; y < 6; ++y) {
         for (int x = 0; x < 8; ++x) {
             expected[y][x] = EGERGB(7 + x, 11 + y, 19);
@@ -138,20 +134,20 @@ void testTransparentColor()
 }
 
 template <std::size_t Height, std::size_t Width>
-const ege::color_t* checkOutside(const char* sample, ege::PCIMAGE image,
-                                 const ege::color_t (&before)[Height][Width],
-                                 int left, int top, int lastX, int lastY)
+const ege::color_t* checkOutside(const char* sample, ege::PCIMAGE image, const ege::color_t (&before)[Height][Width],
+    int left, int top, int lastX, int lastY)
 {
-    const ege::color_t* buffer = ege_test::checkedBuffer(
-        sample, image, static_cast<int>(Width), static_cast<int>(Height));
+    const ege::color_t* buffer =
+        ege_test::checkedBuffer(sample, image, static_cast<int>(Width), static_cast<int>(Height));
     if (!buffer) {
         return nullptr;
     }
     int differences = 0;
     for (std::size_t y = 0; y < Height; ++y) {
         for (std::size_t x = 0; x < Width; ++x) {
-            if (static_cast<int>(x) >= left && static_cast<int>(x) <= lastX &&
-                static_cast<int>(y) >= top && static_cast<int>(y) <= lastY) {
+            if (static_cast<int>(x) >= left && static_cast<int>(x) <= lastX && static_cast<int>(y) >= top &&
+                static_cast<int>(y) <= lastY)
+            {
                 continue;
             }
             if (buffer[y * Width + x] == before[y][x]) {
@@ -159,9 +155,8 @@ const ege::color_t* checkOutside(const char* sample, ege::PCIMAGE image,
             }
             ++differences;
             if (differences == 1) {
-                std::cerr << sample << " outside at (" << x << ',' << y << ") expected=0x"
-                          << std::hex << before[y][x] << " actual=0x" << buffer[y * Width + x]
-                          << std::dec << '\n';
+                std::cerr << sample << " outside at (" << x << ',' << y << ") expected=0x" << std::hex << before[y][x]
+                          << " actual=0x" << buffer[y * Width + x] << std::dec << '\n';
             }
         }
     }
@@ -171,17 +166,22 @@ const ege::color_t* checkOutside(const char* sample, ege::PCIMAGE image,
 
 void testAlphaFormats()
 {
-    const struct { const char* name; ege::color_type type; ege::color_t red; } formats[] = {
-        {"RGB32", ege::COLORTYPE_RGB32, 0x00ff0000U},
-        {"ARGB32", ege::COLORTYPE_ARGB32, 0x80ff0000U},
-        {"PRGB32", ege::COLORTYPE_PRGB32, 0x80800000U}
-    };
-    const struct { int factor, halfRed; } samples[] = {
-        {0, 0}, {1, 1}, {127, 64}, {128, 64}, {254, 127}, {255, 128}
-    };
+    const struct
+    {
+        const char*     name;
+        ege::color_type type;
+        ege::color_t    red;
+    } formats[] = {{"RGB32", ege::COLORTYPE_RGB32, 0x00ff0000U}, {"ARGB32", ege::COLORTYPE_ARGB32, 0x80ff0000U},
+        {"PRGB32", ege::COLORTYPE_PRGB32, 0x80800000U}};
+
+    const struct
+    {
+        int factor, halfRed;
+    } samples[] = {{0, 0}, {1, 1}, {127, 64}, {128, 64}, {254, 127}, {255, 128}};
+
     ege_test::Image source(2, 2);
     ege_test::Image target(6, 6);
-    ege::color_t before[6][6];
+    ege::color_t    before[6][6];
     for (auto& row : before) {
         std::fill(row, row + 6, EGERGB(0, 0, 255));
     }
@@ -196,11 +196,11 @@ void testAlphaFormats()
                     return;
                 }
                 const int position = scaled ? 1 : 2, width = scaled ? 4 : 2;
-                const int result = scaled
-                    ? ege::putimage_alphablend(target.value, source.value, position, position, width, width,
-                                              static_cast<unsigned char>(sample.factor), 0, 0, 2, 2, false, format.type)
-                    : ege::putimage_alphablend(target.value, source.value, position, position,
-                                              static_cast<unsigned char>(sample.factor), format.type);
+                const int result = scaled ?
+                    ege::putimage_alphablend(target.value, source.value, position, position, width, width,
+                        static_cast<unsigned char>(sample.factor), 0, 0, 2, 2, false, format.type) :
+                    ege::putimage_alphablend(target.value, source.value, position, position,
+                        static_cast<unsigned char>(sample.factor), format.type);
                 ege_test::checkPixels("alpha source", source.value, pixels);
                 if (!EGE_CHECK_EQ(result, ege::grOk)) {
                     continue;
@@ -209,14 +209,14 @@ void testAlphaFormats()
                     ege_test::checkPixels("alpha factor zero", target.value, before);
                     continue;
                 }
-                const ege::color_t* buffer = checkOutside(format.name, target.value, before,
-                    position, position, position + width - 1, position + width - 1);
+                const ege::color_t* buffer = checkOutside(
+                    format.name, target.value, before, position, position, position + width - 1, position + width - 1);
                 if (!buffer) {
                     return;
                 }
-                const int red = format.type == ege::COLORTYPE_RGB32 ? sample.factor : sample.halfRed;
-                const int expected[] = {red, 0, 255 - red};
-                const unsigned int shifts[] = {16, 8, 0};
+                const int          red        = format.type == ege::COLORTYPE_RGB32 ? sample.factor : sample.halfRed;
+                const int          expected[] = {red, 0, 255 - red};
+                const unsigned int shifts[]   = {16, 8, 0};
 #ifdef _WIN32
                 // System AlphaBlend and GDI+ may round a channel differently.
                 const int tolerance = scaled || format.type == ege::COLORTYPE_PRGB32 ? 1 : 0;
@@ -246,7 +246,7 @@ void testRotation()
     makeMarkers(pixels);
     ege_test::Image source(16, 16);
     ege_test::Image target(48, 48);
-    ege::color_t before[48][48];
+    ege::color_t    before[48][48];
     for (auto& row : before) {
         std::fill(row, row + 48, background);
     }
@@ -258,8 +258,8 @@ void testRotation()
     EGE_CHECK_EQ(ege::putimage_rotatezoom(target.value, nullptr, 24, 24, 0.5f, 0.5f, 0.0f, 1.0f), ege::grNullPointer);
     ege_test::checkPixels("null rotatezoom source", target.value, before);
 
-    const float angles[] = {0.0f, halfPi, 2.0f * halfPi};
-    const int markers[][2] = {{-5, -5}, {5, -5}, {-5, 5}, {5, 5}, {0, 0}, {5, 0}};
+    const float angles[]     = {0.0f, halfPi, 2.0f * halfPi};
+    const int   markers[][2] = {{-5, -5}, {5, -5}, {-5, 5}, {5, 5}, {0, 0}, {5, 0}};
     for (int rotateZoom = 0; rotateZoom <= 1; ++rotateZoom) {
         const char* name = rotateZoom ? "rotatezoom" : "rotate";
         for (int quarterTurns = 0; quarterTurns < 3; ++quarterTurns) {
@@ -267,17 +267,17 @@ void testRotation()
                 if (!writePixels(target.value, before)) {
                     return;
                 }
-                const int result = rotateZoom
-                    ? ege::putimage_rotatezoom(target.value, source.value, 24, 24, 0.5f, 0.5f,
-                                               angles[quarterTurns], static_cast<float>(zoom))
-                    : ege::putimage_rotate(target.value, source.value, 24, 24, 0.5f, 0.5f, angles[quarterTurns]);
+                const int result = rotateZoom ?
+                    ege::putimage_rotatezoom(target.value, source.value, 24, 24, 0.5f, 0.5f, angles[quarterTurns],
+                        static_cast<float>(zoom)) :
+                    ege::putimage_rotate(target.value, source.value, 24, 24, 0.5f, 0.5f, angles[quarterTurns]);
                 ege_test::checkPixels("rotation source", source.value, pixels);
                 if (!EGE_CHECK_EQ(result, ege::grOk)) {
                     continue;
                 }
-                const int extent = 8 * zoom;
-                const ege::color_t* buffer = checkOutside(name, target.value, before,
-                    24 - extent, 24 - extent, 24 + extent, 24 + extent);
+                const int           extent = 8 * zoom;
+                const ege::color_t* buffer =
+                    checkOutside(name, target.value, before, 24 - extent, 24 - extent, 24 + extent, 24 + extent);
                 if (!buffer) {
                     return;
                 }
@@ -285,21 +285,20 @@ void testRotation()
                     int x = marker[0] * zoom, y = marker[1] * zoom;
                     if (quarterTurns == 1) {
                         const int oldX = x;
-                        x = -y;
-                        y = oldX;
+                        x              = -y;
+                        y              = oldX;
                     } else if (quarterTurns == 2) {
                         x = -x;
                         y = -y;
                     }
-                    x += 24;
-                    y += 24;
-                    const ege::color_t expected = pixels[8 + marker[1]][8 + marker[0]] & 0x00ffffffU;
-                    const ege::color_t actual = buffer[y * 48 + x] & 0x00ffffffU;
+                    x                           += 24;
+                    y                           += 24;
+                    const ege::color_t expected  = pixels[8 + marker[1]][8 + marker[0]] & 0x00ffffffU;
+                    const ege::color_t actual    = buffer[y * 48 + x] & 0x00ffffffU;
                     if (!EGE_CHECK_EQ(actual, expected)) {
-                        std::cerr << name << " quarterTurns=" << quarterTurns << " zoom=" << zoom
-                                  << " source offset=(" << marker[0] << ',' << marker[1]
-                                  << ") target=(" << x << ',' << y << ") expected=0x" << std::hex
-                                  << expected << " actual=0x" << actual << std::dec << '\n';
+                        std::cerr << name << " quarterTurns=" << quarterTurns << " zoom=" << zoom << " source offset=("
+                                  << marker[0] << ',' << marker[1] << ") target=(" << x << ',' << y << ") expected=0x"
+                                  << std::hex << expected << " actual=0x" << actual << std::dec << '\n';
                     }
                 }
             }
@@ -327,10 +326,10 @@ void testRectangularQuarterTurn()
         if (!writePixels(target.value, before)) {
             return;
         }
-        const char* name = withZoom ? "rotatezoom 16x8" : "rotate 16x8";
-        const int result = withZoom
-            ? ege::putimage_rotatezoom(target.value, source.value, 16, 16, 0.5f, 0.5f, halfPi, 1.0f)
-            : ege::putimage_rotate(target.value, source.value, 16, 16, 0.5f, 0.5f, halfPi);
+        const char* name   = withZoom ? "rotatezoom 16x8" : "rotate 16x8";
+        const int   result = withZoom ?
+              ege::putimage_rotatezoom(target.value, source.value, 16, 16, 0.5f, 0.5f, halfPi, 1.0f) :
+              ege::putimage_rotate(target.value, source.value, 16, 16, 0.5f, 0.5f, halfPi);
         ege_test::checkPixels("quarter-turn source", source.value, pixels);
         if (!EGE_CHECK_EQ(result, ege::grOk)) {
             continue;

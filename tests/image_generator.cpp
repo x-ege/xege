@@ -19,7 +19,8 @@ using namespace ege;
 
 unsigned int ImageGenerator::randomSeed = static_cast<unsigned int>(time(nullptr));
 
-PIMAGE ImageGenerator::createImage(int width, int height, ImageType type, color_t color) {
+PIMAGE ImageGenerator::createImage(int width, int height, ImageType type, color_t color)
+{
     PIMAGE img = newimage(width, height);
 
     if (!img) {
@@ -42,7 +43,8 @@ PIMAGE ImageGenerator::createImage(int width, int height, ImageType type, color_
     return img;
 }
 
-PIMAGE ImageGenerator::createSolidImage(int width, int height, color_t color) {
+PIMAGE ImageGenerator::createSolidImage(int width, int height, color_t color)
+{
     PIMAGE img = newimage(width, height);
     if (!img) {
         abort();
@@ -56,7 +58,8 @@ PIMAGE ImageGenerator::createSolidImage(int width, int height, color_t color) {
     return img;
 }
 
-PIMAGE ImageGenerator::createGradientImage(int width, int height, color_t startColor, color_t endColor, bool horizontal) {
+PIMAGE ImageGenerator::createGradientImage(int width, int height, color_t startColor, color_t endColor, bool horizontal)
+{
     PIMAGE img = newimage(width, height);
     if (!img) {
         abort();
@@ -82,7 +85,8 @@ PIMAGE ImageGenerator::createGradientImage(int width, int height, color_t startC
     return img;
 }
 
-PIMAGE ImageGenerator::createNoiseImage(int width, int height) {
+PIMAGE ImageGenerator::createNoiseImage(int width, int height)
+{
     PIMAGE img = newimage(width, height);
     if (!img) {
         abort();
@@ -102,7 +106,8 @@ PIMAGE ImageGenerator::createNoiseImage(int width, int height) {
     return img;
 }
 
-PIMAGE ImageGenerator::createCheckerboardImage(int width, int height, int squareSize, color_t color1, color_t color2) {
+PIMAGE ImageGenerator::createCheckerboardImage(int width, int height, int squareSize, color_t color1, color_t color2)
+{
     PIMAGE img = newimage(width, height);
     if (!img) {
         abort();
@@ -112,9 +117,9 @@ PIMAGE ImageGenerator::createCheckerboardImage(int width, int height, int square
 
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
-            int squareX = x / squareSize;
-            int squareY = y / squareSize;
-            color_t color = ((squareX + squareY) % 2 == 0) ? color1 : color2;
+            int     squareX = x / squareSize;
+            int     squareY = y / squareSize;
+            color_t color   = ((squareX + squareY) % 2 == 0) ? color1 : color2;
             putpixel(x, y, color);
         }
     }
@@ -123,7 +128,9 @@ PIMAGE ImageGenerator::createCheckerboardImage(int width, int height, int square
     return img;
 }
 
-PIMAGE ImageGenerator::createStripesImage(int width, int height, int stripeWidth, bool horizontal, color_t color1, color_t color2) {
+PIMAGE ImageGenerator::createStripesImage(
+    int width, int height, int stripeWidth, bool horizontal, color_t color1, color_t color2)
+{
     PIMAGE img = newimage(width, height);
     if (!img) {
         abort();
@@ -148,7 +155,8 @@ PIMAGE ImageGenerator::createStripesImage(int width, int height, int stripeWidth
     return img;
 }
 
-PIMAGE ImageGenerator::createCirclesImage(int width, int height, int circleCount) {
+PIMAGE ImageGenerator::createCirclesImage(int width, int height, int circleCount)
+{
     PIMAGE img = newimage(width, height);
     if (!img) {
         abort();
@@ -160,10 +168,10 @@ PIMAGE ImageGenerator::createCirclesImage(int width, int height, int circleCount
 
     srand(randomSeed);
     for (int i = 0; i < circleCount; ++i) {
-        int x = rand() % width;
-        int y = rand() % height;
-        int radius = 10 + rand() % (std::min(width, height) / 10);
-        color_t color = randomColor();
+        int     x      = rand() % width;
+        int     y      = rand() % height;
+        int     radius = 10 + rand() % (std::min(width, height) / 10);
+        color_t color  = randomColor();
 
         setfillcolor(color);
         setlinecolor(color);
@@ -174,7 +182,8 @@ PIMAGE ImageGenerator::createCirclesImage(int width, int height, int circleCount
     return img;
 }
 
-PIMAGE ImageGenerator::createComplexPatternImage(int width, int height) {
+PIMAGE ImageGenerator::createComplexPatternImage(int width, int height)
+{
     PIMAGE img = newimage(width, height);
     if (!img) {
         abort();
@@ -188,12 +197,12 @@ PIMAGE ImageGenerator::createComplexPatternImage(int width, int height) {
             float fx = static_cast<float>(x) / width * 4.0f - 2.0f;
             float fy = static_cast<float>(y) / height * 4.0f - 2.0f;
 
-            float r = sqrt(fx * fx + fy * fy);
+            float r     = sqrt(fx * fx + fy * fy);
             float angle = atan2(fy, fx);
 
-            int red = static_cast<int>((sin(r * 10) + 1) * 127.5);
+            int red   = static_cast<int>((sin(r * 10) + 1) * 127.5);
             int green = static_cast<int>((cos(angle * 8) + 1) * 127.5);
-            int blue = static_cast<int>((sin(r * 5 + angle * 3) + 1) * 127.5);
+            int blue  = static_cast<int>((sin(r * 5 + angle * 3) + 1) * 127.5);
 
             color_t color = EGERGB(red, green, blue);
             putpixel(x, y, color);
@@ -204,13 +213,14 @@ PIMAGE ImageGenerator::createComplexPatternImage(int width, int height) {
     return img;
 }
 
-PIMAGE ImageGenerator::createAlphaImage(int width, int height, ImageType type, unsigned char alphaValue) {
+PIMAGE ImageGenerator::createAlphaImage(int width, int height, ImageType type, unsigned char alphaValue)
+{
     PIMAGE img = createImage(width, height, type);
     if (!img) {
         abort();
     }
 
-    auto imgWidth = getwidth(img);
+    auto imgWidth  = getwidth(img);
     auto imgHeight = getheight(img);
 
     // 设置Alpha值
@@ -227,10 +237,13 @@ PIMAGE ImageGenerator::createAlphaImage(int width, int height, ImageType type, u
     return img;
 }
 
-void ImageGenerator::fillImagePattern(PIMAGE img, ImageType type, color_t baseColor) {
-    if (!img) return;
+void ImageGenerator::fillImagePattern(PIMAGE img, ImageType type, color_t baseColor)
+{
+    if (!img) {
+        return;
+    }
 
-    int width = getwidth(img);
+    int width  = getwidth(img);
     int height = getheight(img);
 
     settarget(img);
@@ -277,9 +290,13 @@ void ImageGenerator::fillImagePattern(PIMAGE img, ImageType type, color_t baseCo
     settarget(nullptr);
 }
 
-color_t ImageGenerator::randomColor() { return EGERGB(rand() % 256, rand() % 256, rand() % 256); }
+color_t ImageGenerator::randomColor()
+{
+    return EGERGB(rand() % 256, rand() % 256, rand() % 256);
+}
 
-color_t ImageGenerator::blendColors(color_t color1, color_t color2, float ratio) {
+color_t ImageGenerator::blendColors(color_t color1, color_t color2, float ratio)
+{
     ratio = std::max(0.0f, std::min(1.0f, ratio));
 
     int r1 = EGEGET_R(color1), g1 = EGEGET_G(color1), b1 = EGEGET_B(color1);
@@ -292,7 +309,8 @@ color_t ImageGenerator::blendColors(color_t color1, color_t color2, float ratio)
     return EGERGB(r, g, b);
 }
 
-std::vector<PIMAGE> ImageGenerator::createTestImageSet(int width, int height) {
+std::vector<PIMAGE> ImageGenerator::createTestImageSet(int width, int height)
+{
     std::vector<PIMAGE> images;
 
     images.push_back(createSolidImage(width, height, RED));
@@ -309,7 +327,8 @@ std::vector<PIMAGE> ImageGenerator::createTestImageSet(int width, int height) {
     return images;
 }
 
-void ImageGenerator::cleanupImageSet(std::vector<PIMAGE>& images) {
+void ImageGenerator::cleanupImageSet(std::vector<PIMAGE>& images)
+{
     for (PIMAGE img : images) {
         if (img) {
             delimage(img);
@@ -318,38 +337,48 @@ void ImageGenerator::cleanupImageSet(std::vector<PIMAGE>& images) {
     images.clear();
 }
 
-void ImageGenerator::printImageInfo(PCIMAGE img, const std::string& name) {
+void ImageGenerator::printImageInfo(PCIMAGE img, const std::string& name)
+{
     if (!img) {
         std::cout << name << ": NULL image" << std::endl;
         return;
     }
 
-    std::cout << name << ": " << getwidth(img) << "x" << getheight(img) << " (" << (getwidth(img) * getheight(img) * 4 / 1024) << " KB)"
-              << std::endl;
+    std::cout << name << ": " << getwidth(img) << "x" << getheight(img) << " ("
+              << (getwidth(img) * getheight(img) * 4 / 1024) << " KB)" << std::endl;
 }
 
-bool ImageGenerator::validateImage(PCIMAGE img) {
-    if (!img) return false;
+bool ImageGenerator::validateImage(PCIMAGE img)
+{
+    if (!img) {
+        return false;
+    }
 
-    int width = getwidth(img);
+    int width  = getwidth(img);
     int height = getheight(img);
 
     return (width > 0 && height > 0 && getbuffer(img) != nullptr);
 }
 
 // ImageSetManager implementation
-ImageSetManager::ImageSetManager() {}
+ImageSetManager::ImageSetManager()
+{}
 
-ImageSetManager::~ImageSetManager() { cleanup(); }
+ImageSetManager::~ImageSetManager()
+{
+    cleanup();
+}
 
-void ImageSetManager::addImage(PIMAGE img, const std::string& name) {
+void ImageSetManager::addImage(PIMAGE img, const std::string& name)
+{
     if (img) {
         images.push_back(img);
         imageNames.push_back(name);
     }
 }
 
-void ImageSetManager::createStandardTestSet(int width, int height) {
+void ImageSetManager::createStandardTestSet(int width, int height)
+{
     cleanup();
 
     addImage(ImageGenerator::createSolidImage(width, height, RED), "Solid Red");
@@ -365,7 +394,8 @@ void ImageSetManager::createStandardTestSet(int width, int height) {
     addImage(ImageGenerator::createComplexPatternImage(width, height), "Complex Pattern");
 }
 
-void ImageSetManager::createHighResolutionTestSet() {
+void ImageSetManager::createHighResolutionTestSet()
+{
     cleanup();
 
     auto resolutions = TestFramework::getTestResolutions();
@@ -375,21 +405,24 @@ void ImageSetManager::createHighResolutionTestSet() {
             std::string baseName = res.name + " " + std::to_string(res.width) + "x" + std::to_string(res.height);
 
             addImage(ImageGenerator::createSolidImage(res.width, res.height, WHITE), baseName + " Solid");
-            addImage(ImageGenerator::createGradientImage(res.width, res.height, BLACK, WHITE, true), baseName + " Gradient");
+            addImage(
+                ImageGenerator::createGradientImage(res.width, res.height, BLACK, WHITE, true), baseName + " Gradient");
             addImage(ImageGenerator::createNoiseImage(res.width, res.height), baseName + " Noise");
             addImage(ImageGenerator::createComplexPatternImage(res.width, res.height), baseName + " Complex");
         }
     }
 }
 
-PIMAGE ImageSetManager::getImage(size_t index) const {
+PIMAGE ImageSetManager::getImage(size_t index) const
+{
     if (index < images.size()) {
         return images[index];
     }
     return nullptr;
 }
 
-PIMAGE ImageSetManager::getImage(const std::string& name) const {
+PIMAGE ImageSetManager::getImage(const std::string& name) const
+{
     for (size_t i = 0; i < imageNames.size(); ++i) {
         if (imageNames[i] == name) {
             return images[i];
@@ -398,14 +431,16 @@ PIMAGE ImageSetManager::getImage(const std::string& name) const {
     return nullptr;
 }
 
-std::string ImageSetManager::getImageName(size_t index) const {
+std::string ImageSetManager::getImageName(size_t index) const
+{
     if (index < imageNames.size()) {
         return imageNames[index];
     }
     return "Unknown";
 }
 
-void ImageSetManager::cleanup() {
+void ImageSetManager::cleanup()
+{
     for (PIMAGE img : images) {
         if (img) {
             delimage(img);

@@ -10,7 +10,8 @@ extern "C" void egeTestResizeNativeWindow(void* nativeWindow, int width, int hei
 #include <X11/Xlib.h>
 #endif
 
-namespace {
+namespace
+{
 
 bool resizeFromSystem(HWND window, int width, int height)
 {
@@ -32,8 +33,8 @@ bool resizeFromSystem(HWND window, int width, int height)
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     } while (std::chrono::steady_clock::now() < deadline);
-    std::cerr << "native resize expected=" << width << 'x' << height
-              << " actual=" << ege::getwidth() << 'x' << ege::getheight() << '\n';
+    std::cerr << "native resize expected=" << width << 'x' << height << " actual=" << ege::getwidth() << 'x'
+              << ege::getheight() << '\n';
     return false;
 }
 

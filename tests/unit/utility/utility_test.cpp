@@ -5,22 +5,22 @@
 #include <limits>
 #include <vector>
 
-namespace {
+namespace
+{
 
 const float tolerance = 1e-5f;
-const float halfPi = 1.57079632679489661923f;
+const float halfPi    = 1.57079632679489661923f;
 
 void checkNear(const char* input, float actual, float expected)
 {
     if (!EGE_CHECK(std::isfinite(actual) && std::fabs(actual - expected) <= tolerance)) {
-        std::cerr << input << " expected=" << expected << " actual=" << actual
-                  << " tolerance=" << tolerance << '\n';
+        std::cerr << input << " expected=" << expected << " actual=" << actual << " tolerance=" << tolerance << '\n';
     }
 }
 
 void checkVector(const char* input, const ege::VECTOR3D& actual, const ege::VECTOR3D& expected)
 {
-    const float values[] = {actual.x, actual.y, actual.z};
+    const float values[]         = {actual.x, actual.y, actual.z};
     const float expectedValues[] = {expected.x, expected.y, expected.z};
     for (std::size_t i = 0; i < 3; ++i) {
         if (!EGE_CHECK(std::isfinite(values[i]) && std::fabs(values[i] - expectedValues[i]) <= tolerance)) {
@@ -32,15 +32,15 @@ void checkVector(const char* input, const ege::VECTOR3D& actual, const ege::VECT
 
 void testRandomSequences()
 {
-    const unsigned int seed = 12345;
+    const unsigned int            seed = 12345;
     std::array<unsigned int, 700> integers{};
-    std::array<double, 700> fractions{};
+    std::array<double, 700>       fractions{};
     EGE_CHECK_EQ(ege::randomize(seed), seed);
     bool hasDifferentValues = false;
     for (std::size_t i = 0; i < integers.size(); ++i) {
-        integers[i] = ege::random();
+        integers[i]        = ege::random();
         hasDifferentValues = hasDifferentValues || integers[i] != integers[0];
-        fractions[i] = ege::randomf();
+        fractions[i]       = ege::randomf();
         if (!EGE_CHECK(std::isfinite(fractions[i]) && fractions[i] >= 0.0 && fractions[i] < 1.0)) {
             std::cerr << "randomf seed=" << seed << " index=" << i << " actual=" << fractions[i] << '\n';
         }
@@ -63,11 +63,11 @@ void testRandomSequences()
         bool varied = false;
         for (std::size_t i = 0; i < integers.size(); ++i) {
             const unsigned int value = ege::random(bound);
-            integers[i] = value;
-            varied = varied || value != integers[0];
+            integers[i]              = value;
+            varied                   = varied || value != integers[0];
             if (!EGE_CHECK(value < bound)) {
-                std::cerr << "random seed=" << seed << " index=" << i << " bound=" << bound
-                          << " actual=" << value << '\n';
+                std::cerr << "random seed=" << seed << " index=" << i << " bound=" << bound << " actual=" << value
+                          << '\n';
             }
         }
         if (bound > 1 && !EGE_CHECK(varied)) {
@@ -97,14 +97,14 @@ void testVectorArithmetic()
     checkVector("cross product", x & y, z);
     checkVector("reverse cross product", y & x, ege::VECTOR3D(0, 0, -1));
 
-    ege::VECTOR3D value = a;
-    value += b;
+    ege::VECTOR3D value  = a;
+    value               += b;
     checkVector("compound addition", value, ege::VECTOR3D(5, 0, 4));
     value -= b;
     checkVector("compound subtraction", value, a);
     value *= -2.0f;
     checkVector("compound scaling", value, ege::VECTOR3D(-2, -4, -6));
-    value = x;
+    value  = x;
     value &= y;
     checkVector("compound cross product", value, z);
 
@@ -121,7 +121,7 @@ void testVectorArithmetic()
 void testVectorRotations()
 {
     const ege::VECTOR3D x(1, 0, 0), y(0, 1, 0);
-    ege::VECTOR3D point = x;
+    ege::VECTOR3D       point = x;
     point.Rotate(halfPi, ege::VECTOR3D(0, 0, 2));
     checkVector("quarter turn around non-unit z", point, y);
     checkNear("rotated magnitude", point.GetModule(), 1);
@@ -153,17 +153,18 @@ void testVectorRotations()
 
 void testCompressionRoundTrip(const char* stage)
 {
-    constexpr std::array<unsigned char, 31> payload = {{
-        0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 0, 7, 7,
-        7, 9, 9, 9, 42, 42, 42, 42, 0, 255, 254, 253, 252, 251, 250}};
-    const uint32_t bound = ege::ege_compress_bound(static_cast<uint32_t>(payload.size()));
+    constexpr std::array<unsigned char, 31> payload = {{0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 0, 7, 7, 7, 9,
+        9, 9, 42, 42, 42, 42, 0, 255, 254, 253, 252, 251, 250}};
+    const uint32_t                          bound   = ege::ege_compress_bound(static_cast<uint32_t>(payload.size()));
     if (!EGE_CHECK(bound > sizeof(uint32_t))) {
         return;
     }
     std::vector<unsigned char> compressed(bound);
-    uint32_t compressedSize = bound;
-    if (!EGE_CHECK_EQ(ege::ege_compress(compressed.data(), &compressedSize, payload.data(),
-                                     static_cast<uint32_t>(payload.size())), ege::grOk)) {
+    uint32_t                   compressedSize = bound;
+    if (!EGE_CHECK_EQ(ege::ege_compress(
+                          compressed.data(), &compressedSize, payload.data(), static_cast<uint32_t>(payload.size())),
+            ege::grOk))
+    {
         std::cerr << "compression stage=" << stage << '\n';
         return;
     }
@@ -173,8 +174,9 @@ void testCompressionRoundTrip(const char* stage)
     }
     EGE_CHECK_EQ(ege::ege_uncompress_size(compressed.data(), compressedSize), payload.size());
     std::array<unsigned char, payload.size()> decoded{};
-    uint32_t decodedSize = static_cast<uint32_t>(decoded.size());
-    if (!EGE_CHECK_EQ(ege::ege_uncompress(decoded.data(), &decodedSize, compressed.data(), compressedSize), ege::grOk)) {
+    uint32_t                                  decodedSize = static_cast<uint32_t>(decoded.size());
+    if (!EGE_CHECK_EQ(ege::ege_uncompress(decoded.data(), &decodedSize, compressed.data(), compressedSize), ege::grOk))
+    {
         std::cerr << "decompression stage=" << stage << '\n';
         return;
     }
@@ -190,9 +192,9 @@ void testCompressionRoundTrip(const char* stage)
 
 void testCompressionErrors()
 {
-    unsigned char output[32] = {};
-    const unsigned char header[4] = {31, 0, 0, 0};
-    uint32_t outputSize = sizeof(output);
+    unsigned char       output[32] = {};
+    const unsigned char header[4]  = {31, 0, 0, 0};
+    uint32_t            outputSize = sizeof(output);
     EGE_CHECK_EQ(ege::ege_compress(output, &outputSize, header, 0), ege::grParamError);
     EGE_CHECK_EQ(ege::ege_compress(nullptr, &outputSize, header, sizeof(header)), ege::grParamError);
     EGE_CHECK_EQ(ege::ege_compress(output, nullptr, header, sizeof(header)), ege::grParamError);
@@ -204,7 +206,7 @@ void testCompressionErrors()
     EGE_CHECK_EQ(ege::ege_uncompress(output, &outputSize, header, sizeof(header)), ege::grParamError);
     EGE_CHECK_EQ(outputSize, 0U);
     const unsigned char stream[5] = {31, 0, 0, 0, 0};
-    outputSize = 0;
+    outputSize                    = 0;
     EGE_CHECK_EQ(ege::ege_uncompress(output, &outputSize, stream, sizeof(stream)), ege::grParamError);
     EGE_CHECK_EQ(outputSize, 0U);
     outputSize = sizeof(output);
@@ -218,7 +220,7 @@ void testCompressionErrors()
 
 void testCodepageState()
 {
-    const unsigned int original = ege::getcodepage();
+    const unsigned int original    = ege::getcodepage();
     const unsigned int codepages[] = {EGE_CODEPAGE_UTF8, EGE_CODEPAGE_GB2312, EGE_CODEPAGE_ANSI};
     for (unsigned int codepage : codepages) {
         ege::setcodepage(codepage);

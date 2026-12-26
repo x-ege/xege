@@ -6,14 +6,19 @@
 #include <cstring>
 #include <iostream>
 
-namespace ege {
-namespace test {
+namespace ege
+{
+namespace test
+{
 
-class Image final {
+class Image final
+{
 public:
     Image(int width, int height) : value(ege::newimage(width, height)) {}
+
     ~Image() { ege::delimage(value); }
-    Image(const Image&) = delete;
+
+    Image(const Image&)            = delete;
     Image& operator=(const Image&) = delete;
 
     ege::PIMAGE value = nullptr;
@@ -42,14 +47,12 @@ inline bool checkEqual(Actual actual, Expected expected, const char* input, cons
     if (actual == expected) {
         return true;
     }
-    std::cerr << file << ':' << line << ": " << input << " expected=" << expected
-              << " actual=" << actual << '\n';
+    std::cerr << file << ':' << line << ": " << input << " expected=" << expected << " actual=" << actual << '\n';
     ++failures();
     return false;
 }
 
-#define EGE_CHECK_EQ(actual, expected) \
-    ::ege::test::checkEqual((actual), (expected), #actual, __FILE__, __LINE__)
+#define EGE_CHECK_EQ(actual, expected) ::ege::test::checkEqual((actual), (expected), #actual, __FILE__, __LINE__)
 
 inline bool checkViewport(const char* input, PCIMAGE image, int left, int top, int right, int bottom, int clip)
 {
@@ -61,9 +64,9 @@ inline bool checkViewport(const char* input, PCIMAGE image, int left, int top, i
     if (l == left && t == top && r == right && b == bottom && enabled == clip) {
         return true;
     }
-    std::cerr << input << " viewport expected=(" << left << ',' << top << ',' << right << ','
-              << bottom << ") clip=" << clip << " actual=(" << l << ',' << t << ',' << r << ','
-              << b << ") clip=" << enabled << '\n';
+    std::cerr << input << " viewport expected=(" << left << ',' << top << ',' << right << ',' << bottom
+              << ") clip=" << clip << " actual=(" << l << ',' << t << ',' << r << ',' << b << ") clip=" << enabled
+              << '\n';
     ++failures();
     return false;
 }
@@ -71,9 +74,9 @@ inline bool checkViewport(const char* input, PCIMAGE image, int left, int top, i
 template <std::size_t Height, std::size_t Width>
 bool writePixels(ege::PIMAGE image, const ege::color_t (&pixels)[Height][Width])
 {
-    if (!EGE_CHECK(image != nullptr) ||
-        !EGE_CHECK_EQ(ege::getwidth(image), static_cast<int>(Width)) ||
-        !EGE_CHECK_EQ(ege::getheight(image), static_cast<int>(Height))) {
+    if (!EGE_CHECK(image != nullptr) || !EGE_CHECK_EQ(ege::getwidth(image), static_cast<int>(Width)) ||
+        !EGE_CHECK_EQ(ege::getheight(image), static_cast<int>(Height)))
+    {
         return false;
     }
     ege::color_t* buffer = ege::getbuffer(image);
@@ -92,8 +95,8 @@ inline const color_t* checkedBuffer(const char* input, PCIMAGE image, int width,
     }
     const int actualWidth = getwidth(image), actualHeight = getheight(image);
     if (actualWidth != width || actualHeight != height) {
-        std::cerr << input << " size expected=" << width << 'x' << height
-                  << " actual=" << actualWidth << 'x' << actualHeight << '\n';
+        std::cerr << input << " size expected=" << width << 'x' << height << " actual=" << actualWidth << 'x'
+                  << actualHeight << '\n';
         ++failures();
         return nullptr;
     }
@@ -105,8 +108,7 @@ inline const color_t* checkedBuffer(const char* input, PCIMAGE image, int width,
 }
 
 template <std::size_t Height, std::size_t Width>
-void checkPixels(const char* input, PCIMAGE image, const color_t (&expected)[Height][Width],
-                 color_t mask = 0xffffffffU)
+void checkPixels(const char* input, PCIMAGE image, const color_t (&expected)[Height][Width], color_t mask = 0xffffffffU)
 {
     const color_t* pixels = checkedBuffer(input, image, static_cast<int>(Width), static_cast<int>(Height));
     if (!pixels) {
@@ -124,14 +126,11 @@ void checkPixels(const char* input, PCIMAGE image, const color_t (&expected)[Hei
             if (differences == 1) {
                 int left, top, right, bottom, clip;
                 getviewport(&left, &top, &right, &bottom, &clip, image);
-                std::cerr << input << " viewport=(" << left << ',' << top << ',' << right
-                          << ',' << bottom << ") clip=" << clip << " logical=("
-                          << static_cast<long long>(x) - left << ','
-                          << static_cast<long long>(y) - top << ") "
-                          << (mask == 0xffffffffU ? "ARGB32" : "RGB") << " at ("
-                          << x << ',' << y << ") expected=0x"
-                          << std::hex << (expected[y][x] & mask) << " actual=0x"
-                          << (actual & mask) << std::dec;
+                std::cerr << input << " viewport=(" << left << ',' << top << ',' << right << ',' << bottom
+                          << ") clip=" << clip << " logical=(" << static_cast<long long>(x) - left << ','
+                          << static_cast<long long>(y) - top << ") " << (mask == 0xffffffffU ? "ARGB32" : "RGB")
+                          << " at (" << x << ',' << y << ") expected=0x" << std::hex << (expected[y][x] & mask)
+                          << " actual=0x" << (actual & mask) << std::dec;
             }
         }
     }

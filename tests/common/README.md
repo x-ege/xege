@@ -4,6 +4,14 @@
 
 支持范围见[平台与工具链](../README.md#平台与工具链)。修改测试依赖时，在该表中区分测试目标、库源码和 SDK 调用方的要求。
 
+## 格式检查
+
+测试源码直接使用[仓库根配置](../../.clang-format)。C++17，四空格缩进，函数定义的左花括号换行。修改后从仓库根目录检查，本轮使用 clang-format 21.1.4。
+
+```sh
+git ls-files -z -- 'tests/*.cpp' 'tests/*.mm' 'tests/*.h' | xargs -0 clang-format --dry-run --Werror
+```
+
 ## 注册与复用
 
 [顶层构建](../../CMakeLists.txt) 在 `EGE_BUILD_TEST` 下统一注册[公共用例](../unit/CMakeLists.txt)。[Windows 性能程序](../CMakeLists.txt)和[原生后端测试](../native/CMakeLists.txt)仍按平台加入。

@@ -5,8 +5,10 @@
 #include <limits>
 #include <stdexcept>
 
-namespace ege {
-namespace {
+namespace ege
+{
+namespace
+{
 
 int failures = 0;
 
@@ -18,17 +20,21 @@ int failures = 0;
         }                                                                                      \
     } while (false)
 
-template <typename Exception, typename Callable> void checkThrows(Callable callable) {
+template <typename Exception, typename Callable> void checkThrows(Callable callable)
+{
     try {
         callable();
         CHECK(false);
-    } catch (const Exception&) {
-    } catch (...) {
+    }
+    catch (const Exception&) {
+    }
+    catch (...) {
         CHECK(false);
     }
 }
 
-void testOddWidthAndStablePointer() {
+void testOddWidthAndStablePointer()
+{
     ege::backend::PixelSurface surface(641, 3);
     CHECK(surface.width() == 641);
     CHECK(surface.height() == 3);
@@ -49,7 +55,8 @@ void testOddWidthAndStablePointer() {
     CHECK(surface.getPixel(640, 2) == 0x80402010U);
 }
 
-void testByteLayoutAndPremultiplication() {
+void testByteLayoutAndPremultiplication()
+{
     ege::backend::PixelSurface surface(1, 1);
     surface.setPixel(0, 0, 0x80402010U);
 
@@ -63,13 +70,16 @@ void testByteLayoutAndPremultiplication() {
     CHECK(premultiplied == 0x80643219U);
 }
 
-void testBoundsAndOverflowSafety() {
+void testBoundsAndOverflowSafety()
+{
     using Surface = ege::backend::PixelSurface;
 
     checkThrows<std::invalid_argument>([] { Surface surface(0, 1); });
     checkThrows<std::invalid_argument>([] { Surface surface(1, 0); });
-    checkThrows<std::length_error>([] { Surface surface(std::numeric_limits<std::size_t>::max() / sizeof(Surface::Pixel) + 1, 1); });
-    checkThrows<std::length_error>([] { Surface surface(std::numeric_limits<std::size_t>::max() / sizeof(Surface::Pixel), 2); });
+    checkThrows<std::length_error>(
+        [] { Surface surface(std::numeric_limits<std::size_t>::max() / sizeof(Surface::Pixel) + 1, 1); });
+    checkThrows<std::length_error>(
+        [] { Surface surface(std::numeric_limits<std::size_t>::max() / sizeof(Surface::Pixel), 2); });
 
     Surface surface(2, 2);
     checkThrows<std::out_of_range>([&surface] { (void)surface.row(2); });
@@ -79,7 +89,8 @@ void testBoundsAndOverflowSafety() {
 
 } // namespace
 
-int runPixelSurfaceTests() {
+int runPixelSurfaceTests()
+{
     testOddWidthAndStablePointer();
     testByteLayoutAndPremultiplication();
     testBoundsAndOverflowSafety();
@@ -94,6 +105,7 @@ int runPixelSurfaceTests() {
 
 } // namespace ege
 
-int main() {
+int main()
+{
     return ege::runPixelSurfaceTests();
 }

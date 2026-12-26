@@ -4,7 +4,8 @@ void public_headers_zh_smoke();
 void public_headers_en_smoke();
 #endif
 
-int main() {
+int main()
+{
 #ifdef EGE_TEST_ZH_HEADER
     public_headers_zh_smoke();
 #else

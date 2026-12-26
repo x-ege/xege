@@ -7,19 +7,12 @@
 #include <iterator>
 #include <vector>
 
-namespace {
+namespace
+{
 
-const ege::color_t alphaPixels[1][3] = {
-    {0x00000000U, 0x80800000U, 0xff0000ffU}
-};
-const ege::color_t bmpPixels[2][3] = {
-    {0xffff0000U, 0xff00ff00U, 0xff0000ffU},
-    {0xffffff00U, 0xffff00ffU, 0xff00ffffU}
-};
-const ege::color_t gifPixels[2][3] = {
-    {0xff0000ffU, 0xffff0000U, 0xff00ff00U},
-    {0xff00ff00U, 0xffff0000U, 0xff0000ffU}
-};
+const ege::color_t alphaPixels[1][3] = {{0x00000000U, 0x80800000U, 0xff0000ffU}};
+const ege::color_t bmpPixels[2][3] = {{0xffff0000U, 0xff00ff00U, 0xff0000ffU}, {0xffffff00U, 0xffff00ffU, 0xff00ffffU}};
+const ege::color_t gifPixels[2][3] = {{0xff0000ffU, 0xffff0000U, 0xff00ff00U}, {0xff00ff00U, 0xffff0000U, 0xff0000ffU}};
 
 bool load(ege::PIMAGE image, const char* path, int width = 0, int height = 0)
 {
@@ -40,13 +33,12 @@ void checkGray(const char* input, ege::PCIMAGE image, int width, int height)
     if (!pixels) {
         return;
     }
-    const ege::color_t center = pixels[(height / 2) * width + width / 2];
+    const ege::color_t center     = pixels[(height / 2) * width + width / 2];
     const ege::color_t channels[] = {EGEGET_R(center), EGEGET_G(center), EGEGET_B(center)};
     for (int channel = 0; channel < 3; ++channel) {
         if (!EGE_CHECK(channels[channel] >= 127 && channels[channel] <= 129)) {
-            std::cerr << input << " center=(" << width / 2 << ',' << height / 2
-                      << ") channel=" << "RGB"[channel] << " expected=128 +/- 1 actual="
-                      << channels[channel] << '\n';
+            std::cerr << input << " center=(" << width / 2 << ',' << height / 2 << ") channel=" << "RGB"[channel]
+                      << " expected=128 +/- 1 actual=" << channels[channel] << '\n';
         }
     }
 }
@@ -71,7 +63,7 @@ void testIndependentDecoding()
 void testScaledLoad()
 {
     ege_test::Image image(1, 1);
-    const int dimensions[][4] = {{48, 32, 48, 32}, {0, 32, 8, 32}, {48, 0, 48, 8}};
+    const int       dimensions[][4] = {{48, 32, 48, 32}, {0, 32, 8, 32}, {48, 0, 48, 8}};
     for (const auto& size : dimensions) {
         if (load(image.value, "fixtures/gray.jpg", size[0], size[1])) {
             checkGray("scaled fixtures/gray.jpg", image.value, size[2], size[3]);
@@ -84,20 +76,23 @@ void testScaledLoad()
     if (!pixels) {
         return;
     }
-    const struct { int x, y; ege::color_t color; } samples[] = {
-        {4, 4, 0xffff0000U}, {43, 4, 0xff0000ffU},
-        {4, 27, 0xffffff00U}, {43, 27, 0xff00ffffU}
-    };
+
+    const struct
+    {
+        int          x, y;
+        ege::color_t color;
+    } samples[] = {{4, 4, 0xffff0000U}, {43, 4, 0xff0000ffU}, {4, 27, 0xffffff00U}, {43, 27, 0xff00ffffU}};
+
     for (const auto& sample : samples) {
-        const ege::color_t actual = pixels[sample.y * 48 + sample.x];
+        const ege::color_t actual     = pixels[sample.y * 48 + sample.x];
         const ege::color_t channels[] = {EGEGET_R(actual), EGEGET_G(actual), EGEGET_B(actual)};
         const ege::color_t expected[] = {EGEGET_R(sample.color), EGEGET_G(sample.color), EGEGET_B(sample.color)};
         for (int channel = 0; channel < 3; ++channel) {
             const bool bright = expected[channel] == 255;
             if (!EGE_CHECK(bright ? channels[channel] >= 192 : channels[channel] <= 64)) {
                 std::cerr << "scaled fixtures/odd.bmp at (" << sample.x << ',' << sample.y
-                          << ") channel=" << "RGB"[channel] << " expected="
-                          << (bright ? ">=192" : "<=64") << " actual=" << channels[channel] << '\n';
+                          << ") channel=" << "RGB"[channel] << " expected=" << (bright ? ">=192" : "<=64")
+                          << " actual=" << channels[channel] << '\n';
             }
         }
     }
@@ -117,7 +112,7 @@ void testAlphaPngRoundTrip()
 {
     ege_test::Image source(3, 1);
     ege_test::Image decoded(1, 1);
-    const char* output = "codec-alpha-roundtrip.png";
+    const char*     output = "codec-alpha-roundtrip.png";
     if (!ege_test::writePixels(source.value, alphaPixels) || !removeOutput(output)) {
         return;
     }
@@ -148,8 +143,7 @@ void checkBmpFile(const char* path)
         std::cerr << "cannot read BMP output=" << path << '\n';
         return;
     }
-    const std::vector<unsigned char> bytes((std::istreambuf_iterator<char>(input)),
-                                          std::istreambuf_iterator<char>());
+    const std::vector<unsigned char> bytes((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
     if (!EGE_CHECK(!input.bad()) || !EGE_CHECK(bytes.size() >= 54)) {
         std::cerr << path << " BMP header bytes=" << bytes.size() << '\n';
         return;
@@ -157,7 +151,7 @@ void checkBmpFile(const char* path)
     EGE_CHECK_EQ(littleEndian(bytes, 0, 2), 0x4d42U);
     EGE_CHECK_EQ(littleEndian(bytes, 2, 4), bytes.size());
     const std::size_t pixelOffset = littleEndian(bytes, 10, 4);
-    const std::size_t headerSize = littleEndian(bytes, 14, 4);
+    const std::size_t headerSize  = littleEndian(bytes, 14, 4);
     if (!EGE_CHECK(headerSize >= 40) || !EGE_CHECK(headerSize <= bytes.size() - 14)) {
         std::cerr << path << " DIB header size=" << headerSize << " file size=" << bytes.size() << '\n';
         return;
@@ -172,18 +166,17 @@ void checkBmpFile(const char* path)
         std::cerr << path << " BI_RGB image size expected=0 or 24 actual=" << imageSize << '\n';
     }
     if (!EGE_CHECK(pixelOffset >= 14 + headerSize) || !EGE_CHECK(pixelOffset <= bytes.size()) ||
-        !EGE_CHECK(bytes.size() - pixelOffset >= 24)) {
+        !EGE_CHECK(bytes.size() - pixelOffset >= 24))
+    {
         std::cerr << path << " BMP pixel offset=" << pixelOffset << " file size=" << bytes.size() << '\n';
         return;
     }
-    const unsigned char rows[2][9] = {
-        {0, 255, 255, 255, 0, 255, 255, 255, 0},
-        {0, 0, 255, 0, 255, 0, 255, 0, 0}
-    };
+    const unsigned char rows[2][9] = {{0, 255, 255, 255, 0, 255, 255, 255, 0}, {0, 0, 255, 0, 255, 0, 255, 0, 0}};
     for (int row = 0; row < 2; ++row) {
         for (int byte = 0; byte < 9; ++byte) {
             if (!EGE_CHECK_EQ(static_cast<unsigned int>(bytes[pixelOffset + row * 12 + byte]),
-                              static_cast<unsigned int>(rows[row][byte]))) {
+                    static_cast<unsigned int>(rows[row][byte])))
+            {
                 std::cerr << path << " stored bottom-up row=" << row << " BGR byte=" << byte << '\n';
             }
         }
@@ -194,7 +187,7 @@ void testOddBmpRoundTrip()
 {
     ege_test::Image source(3, 2);
     ege_test::Image decoded(1, 1);
-    const char* output = "codec-odd-roundtrip.bmp";
+    const char*     output = "codec-odd-roundtrip.bmp";
     if (!ege_test::writePixels(source.value, bmpPixels) || !removeOutput(output)) {
         return;
     }
@@ -226,21 +219,22 @@ bool writeFile(const char* path, const unsigned char* bytes, std::size_t size)
 
 void testErrorsAndRecovery()
 {
-    ege_test::Image image(1, 1);
-    const unsigned char signature[] = {137, 80, 78, 71, 13, 10, 26, 10};
-    const bool emptyReady = writeFile("codec-empty.png", nullptr, 0);
-    const bool corruptReady = writeFile("codec-corrupt.png", signature, sizeof(signature));
-    const struct {
+    ege_test::Image     image(1, 1);
+    const unsigned char signature[]  = {137, 80, 78, 71, 13, 10, 26, 10};
+    const bool          emptyReady   = writeFile("codec-empty.png", nullptr, 0);
+    const bool          corruptReady = writeFile("codec-corrupt.png", signature, sizeof(signature));
+
+    const struct
+    {
         const char* path;
-        int width, height, error;
-        bool exact, ready;
-    } samples[] = {
-        {"fixtures/not-present.png", 0, 0, ege::grFileNotFound, true, true},
+        int         width, height, error;
+        bool        exact, ready;
+    } samples[] = {{"fixtures/not-present.png", 0, 0, ege::grFileNotFound, true, true},
         {"codec-empty.png", 0, 0, ege::grOk, false, emptyReady},
         {"codec-corrupt.png", 0, 0, ege::grOk, false, corruptReady},
         {"fixtures/alpha.png", -1, 1, ege::grParamError, true, true},
-        {"fixtures/alpha.png", 1, -1, ege::grParamError, true, true}
-    };
+        {"fixtures/alpha.png", 1, -1, ege::grParamError, true, true}};
+
     for (const auto& sample : samples) {
         if (!sample.ready) {
             continue;
@@ -260,8 +254,8 @@ void testErrorsAndRecovery()
             ege_test::checkPixels("same target recovered with odd.bmp", image.value, bmpPixels, 0x00ffffffU);
         }
         if (ege_test::failures() != before) {
-            std::cerr << "invalid input=" << sample.path << " requested size="
-                      << sample.width << 'x' << sample.height << " result=" << result << '\n';
+            std::cerr << "invalid input=" << sample.path << " requested size=" << sample.width << 'x' << sample.height
+                      << " result=" << result << '\n';
         }
     }
 }

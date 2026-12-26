@@ -14,7 +14,7 @@ int main(int argc, char* argv[])
         return 2;
     }
 
-    char* end = nullptr;
+    char*      end      = nullptr;
     const long expected = std::strtol(argv[2], &end, 10);
     if (end == argv[2] || *end != '\0' || expected < 0 || expected > 255) {
         std::cerr << "invalid expected exit status: " << argv[2] << '\n';
@@ -31,7 +31,7 @@ int main(int argc, char* argv[])
         _exit(127);
     }
 
-    int status = 0;
+    int   status = 0;
     pid_t waited = -1;
     do {
         waited = waitpid(child, &status, 0);

@@ -11,15 +11,15 @@ namespace
 {
 void checkGray(ege::color_t color, int minimum, int maximum)
 {
-    const int red = EGEGET_R(color);
+    const int red   = EGEGET_R(color);
     const int green = EGEGET_G(color);
-    const int blue = EGEGET_B(color);
+    const int blue  = EGEGET_B(color);
     EGE_CHECK(EGEGET_A(color) == 255);
     EGE_CHECK(red >= minimum && red <= maximum);
     EGE_CHECK(std::abs(red - green) <= 3);
     EGE_CHECK(std::abs(red - blue) <= 3);
 }
-}
+} // namespace
 
 int main()
 {
@@ -27,7 +27,7 @@ int main()
     EGE_CHECK(std::filesystem::exists("/dev/video99"));
 
     ege::CameraCapture camera;
-    auto devices = camera.findDeviceNames();
+    auto               devices = camera.findDeviceNames();
     EGE_CHECK(devices.count == 1);
     EGE_CHECK(devices.info != nullptr);
     if (devices.count > 0 && devices.info) {
@@ -50,7 +50,9 @@ int main()
     EGE_CHECK(camera.isStarted());
     std::shared_ptr<ege::CameraFrame> frame = camera.grabFrame(1000);
     EGE_CHECK(frame != nullptr);
-    if (!frame) return ege_test::finish("EGE virtual camera capture");
+    if (!frame) {
+        return ege_test::finish("EGE virtual camera capture");
+    }
 
     EGE_CHECK(frame->getWidth() == 640);
     EGE_CHECK(frame->getHeight() == 480);

@@ -3,11 +3,12 @@
 #include <algorithm>
 #include <initializer_list>
 
-namespace {
+namespace
+{
 
 const ege::color_t background = EGERGB(7, 11, 19);
-const ege::color_t red = EGERGB(240, 16, 32);
-const ege::color_t blue = EGERGB(32, 16, 240);
+const ege::color_t red        = EGERGB(240, 16, 32);
+const ege::color_t blue       = EGERGB(32, 16, 240);
 
 void testViewport(bool clip)
 {
@@ -31,13 +32,7 @@ void testViewport(bool clip)
     }
 
     const int points[] = {
-        0, 0, static_cast<int>(red),
-        3, 3, static_cast<int>(blue),
-        -1, 0, 1,
-        0, -1, 2,
-        4, 0, 3,
-        0, 4, 4
-    };
+        0, 0, static_cast<int>(red), 3, 3, static_cast<int>(blue), -1, 0, 1, 0, -1, 2, 4, 0, 3, 0, 4, 4};
     for (int i = 0; i < 6; ++i) {
         const int* p = points + 3 * i;
         ege::putpixel(p[0], p[1], static_cast<ege::color_t>(p[2]), single.value);
@@ -83,14 +78,15 @@ void testBufferAndPhysicalCoordinates()
 {
     ege_test::Image image(7, 5);
     if (!EGE_CHECK(image.value != nullptr) || !EGE_CHECK_EQ(ege::getwidth(image.value), 7) ||
-        !EGE_CHECK_EQ(ege::getheight(image.value), 5)) {
+        !EGE_CHECK_EQ(ege::getheight(image.value), 5))
+    {
         return;
     }
     ege::color_t* pixels = ege::getbuffer(image.value);
     if (!EGE_CHECK(pixels != nullptr)) {
         return;
     }
-    pixels[0] = red;
+    pixels[0]         = red;
     pixels[4 * 7 + 6] = blue;
     EGE_CHECK_EQ(ege::getpixel(0, 0, image.value), red);
     EGE_CHECK_EQ(ege::getpixel(6, 4, image.value), blue);

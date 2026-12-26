@@ -3,19 +3,19 @@
 #include <cerrno>
 #include <sys/stat.h>
 
-namespace {
+namespace
+{
 
 const char* const missingFile = "music-not-present.wav";
 
 bool confirmMissingFile()
 {
     struct stat info;
-    errno = 0;
+    errno            = 0;
     const int result = stat(missingFile, &info);
-    const int error = errno;
+    const int error  = errno;
     if (!EGE_CHECK(result == -1 && error == ENOENT)) {
-        std::cerr << "expected absent input=" << missingFile << " stat=" << result
-                  << " errno=" << error << '\n';
+        std::cerr << "expected absent input=" << missingFile << " stat=" << result << " errno=" << error << '\n';
         return false;
     }
     return true;
@@ -24,7 +24,7 @@ bool confirmMissingFile()
 bool checkNotOpen(ege::MUSIC& music, const char* stage)
 {
     const bool closed = EGE_CHECK_EQ(music.IsOpen(), 0);
-    const bool idle = EGE_CHECK_EQ(music.GetPlayStatus(), ege::MUSIC_MODE_NOT_OPEN);
+    const bool idle   = EGE_CHECK_EQ(music.GetPlayStatus(), ege::MUSIC_MODE_NOT_OPEN);
     if (!closed || !idle) {
         std::cerr << stage << " input=" << missingFile << '\n';
     }
@@ -37,7 +37,7 @@ void testMissingFile(const char* construction)
         return;
     }
 
-    const int before = ege_test::failures();
+    const int  before = ege_test::failures();
     ege::MUSIC music;
     if (!checkNotOpen(music, "new MUSIC")) {
         return;

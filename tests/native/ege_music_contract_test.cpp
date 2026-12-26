@@ -6,7 +6,8 @@
 #include <string>
 #include <vector>
 
-namespace {
+namespace
+{
 
 void appendLE16(std::vector<unsigned char>& bytes, std::uint16_t value)
 {
@@ -24,11 +25,11 @@ void appendLE32(std::vector<unsigned char>& bytes, std::uint32_t value)
 
 std::filesystem::path writeSilentWav()
 {
-    constexpr std::uint32_t sampleRate = 8000;
-    constexpr std::uint32_t sampleCount = 800;
-    constexpr std::uint16_t channels = 1;
+    constexpr std::uint32_t sampleRate    = 8000;
+    constexpr std::uint32_t sampleCount   = 800;
+    constexpr std::uint16_t channels      = 1;
     constexpr std::uint16_t bitsPerSample = 16;
-    constexpr std::uint32_t dataSize = sampleCount * channels * bitsPerSample / 8;
+    constexpr std::uint32_t dataSize      = sampleCount * channels * bitsPerSample / 8;
 
     std::vector<unsigned char> bytes;
     bytes.insert(bytes.end(), {'R', 'I', 'F', 'F'});
@@ -46,9 +47,8 @@ std::filesystem::path writeSilentWav()
     bytes.resize(bytes.size() + dataSize, 0);
 
     const std::filesystem::path path = ege_test::artifacts() / "music-silence.wav";
-    std::ofstream output(path, std::ios::binary | std::ios::trunc);
-    output.write(reinterpret_cast<const char*>(bytes.data()),
-                 static_cast<std::streamsize>(bytes.size()));
+    std::ofstream               output(path, std::ios::binary | std::ios::trunc);
+    output.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
     EGE_CHECK(output.good());
     return path;
 }
@@ -68,7 +68,7 @@ int main()
     EGE_CHECK(music.OpenFile("/definitely/missing/xege-audio.wav") == MUSIC_ERROR);
     EGE_CHECK(!music.IsOpen());
 
-    const std::filesystem::path wav = writeSilentWav();
+    const std::filesystem::path wav         = writeSilentWav();
     const std::filesystem::path corruptMidi = ege_test::artifacts() / "corrupt.mid";
     writeCorruptMidi(corruptMidi);
     EGE_CHECK(music.OpenFile(corruptMidi.string().c_str()) == MUSIC_ERROR);
@@ -86,7 +86,7 @@ int main()
     EGE_CHECK(music.Close() == 0);
     EGE_CHECK(!music.IsOpen());
 
-    const std::string narrowPath = wav.string();
+    const std::string  narrowPath = wav.string();
     const std::wstring widePath(narrowPath.begin(), narrowPath.end());
     EGE_CHECK(music.OpenFile(widePath.c_str()) == 0);
     EGE_CHECK(music.Close() == 0);

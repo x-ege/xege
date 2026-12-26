@@ -6,17 +6,20 @@
 #include <cstdint>
 #include <memory>
 
-namespace ege {
-namespace test {
-namespace {
+namespace ege
+{
+namespace test
+{
+namespace
+{
 
-constexpr int kWidth = 180;
-constexpr int kHeight = 140;
+constexpr int kWidth      = 180;
+constexpr int kHeight     = 140;
 const color_t kBackground = EGERGB(3, 7, 13);
-const color_t kRed = EGERGB(231, 76, 60);
-const color_t kGreen = EGERGB(46, 204, 113);
-const color_t kBlue = EGERGB(52, 152, 219);
-const color_t kYellow = EGERGB(241, 196, 15);
+const color_t kRed        = EGERGB(231, 76, 60);
+const color_t kGreen      = EGERGB(46, 204, 113);
+const color_t kBlue       = EGERGB(52, 152, 219);
+const color_t kYellow     = EGERGB(241, 196, 15);
 
 using PathPtr = std::unique_ptr<ege_path, void (*)(const ege_path*)>;
 
@@ -32,9 +35,9 @@ bool near(float actual, float expected, float tolerance = 0.01f)
 
 int countNotColor(PCIMAGE image, color_t color)
 {
-    const color_t* pixels = getbuffer(image);
-    const int count = getwidth(image) * getheight(image);
-    int changed = 0;
+    const color_t* pixels  = getbuffer(image);
+    const int      count   = getwidth(image) * getheight(image);
+    int            changed = 0;
     for (int index = 0; index < count; ++index) {
         changed += pixels[index] != color;
     }
@@ -59,12 +62,8 @@ void testEnhancedPrimitivesAndAlpha()
     setfillcolor(kGreen, image.value);
     setlinestyle(PS_SOLID, 0, 1, image.value);
 
-    const ege_point open[] = {
-        {4.0f, 16.0f}, {16.0f, 4.0f}, {28.0f, 16.0f}, {40.0f, 4.0f}
-    };
-    const ege_point closed[] = {
-        {8.0f, 42.0f}, {22.0f, 28.0f}, {36.0f, 42.0f}, {22.0f, 54.0f}
-    };
+    const ege_point open[]   = {{4.0f, 16.0f}, {16.0f, 4.0f}, {28.0f, 16.0f}, {40.0f, 4.0f}};
+    const ege_point closed[] = {{8.0f, 42.0f}, {22.0f, 28.0f}, {36.0f, 42.0f}, {22.0f, 54.0f}};
 
     ege_enable_aa(false, image.value);
     ege_line(2.0f, 2.0f, 45.0f, 2.0f, image.value);
@@ -92,10 +91,8 @@ void testEnhancedPrimitivesAndAlpha()
     ege_fillpie(50.0f, 52.0f, 24.0f, 18.0f, 10.0f, 220.0f, image.value);
     ege_roundrect(78.0f, 52.0f, 30.0f, 20.0f, 5.0f, image.value);
     ege_fillroundrect(112.0f, 52.0f, 30.0f, 20.0f, 5.0f, image.value);
-    ege_roundrect(50.0f, 78.0f, 36.0f, 22.0f,
-                  2.0f, 4.0f, 6.0f, 8.0f, image.value);
-    ege_fillroundrect(92.0f, 78.0f, 36.0f, 22.0f,
-                      2.0f, 4.0f, 6.0f, 8.0f, image.value);
+    ege_roundrect(50.0f, 78.0f, 36.0f, 22.0f, 2.0f, 4.0f, 6.0f, 8.0f, image.value);
+    ege_fillroundrect(92.0f, 78.0f, 36.0f, 22.0f, 2.0f, 4.0f, 6.0f, 8.0f, image.value);
     ege_enable_aa(true, image.value);
 
     EGE_CHECK(getpixel(90, 12, image.value) == kGreen);
@@ -167,9 +164,7 @@ void testTransformsAndIsolation()
     const ege_point scaled = ege_transform_calc(2.0f, 3.0f, first.value);
     EGE_CHECK(near(scaled.x, 4.0f) && near(scaled.y, 9.0f));
 
-    const ege_transform_matrix explicitMatrix = {
-        1.5f, 0.25f, -0.5f, 2.0f, 7.0f, 9.0f
-    };
+    const ege_transform_matrix explicitMatrix = {1.5f, 0.25f, -0.5f, 2.0f, 7.0f, 9.0f};
     ege_set_transform(&explicitMatrix, first.value);
     ege_transform_matrix roundTrip{};
     ege_get_transform(&roundTrip, first.value);
@@ -285,9 +280,7 @@ void testEnhancedStrokeCapsAndJoins()
     EGE_CHECK(getpixel(17, 20, image.value) == kYellow);
     EGE_CHECK(getpixel(17, 17, image.value) == kBackground);
 
-    const ege_point corner[3] = {
-        {20.5f, 45.5f}, {40.5f, 45.5f}, {40.5f, 65.5f}
-    };
+    const ege_point corner[3] = {{20.5f, 45.5f}, {40.5f, 45.5f}, {40.5f, 65.5f}};
     clearStroke();
     setlinecap(LINECAP_FLAT, image.value);
     setlinejoin(LINEJOIN_BEVEL, image.value);
@@ -317,24 +310,19 @@ void testGradientGeometryAndTiling()
     EGE_CHECK(image.value != nullptr);
     clearImage(image.value);
 
-    ege_setpattern_lineargradient(10.0f, 0.0f, kRed,
-                                  30.0f, 0.0f, kBlue, image.value);
+    ege_setpattern_lineargradient(10.0f, 0.0f, kRed, 30.0f, 0.0f, kBlue, image.value);
     ege_fillrect(0.0f, 0.0f, 50.0f, 8.0f, image.value);
     EGE_CHECK(getpixel(14, 4, image.value) == getpixel(34, 4, image.value));
 
-    const std::array<ege_point, 4> diamond = {{
-        {60.0f, 10.0f}, {110.0f, 60.0f},
-        {60.0f, 110.0f}, {10.0f, 60.0f}
-    }};
-    const std::array<color_t, 4> surround = {{kRed, kGreen, kBlue, kYellow}};
-    ege_setpattern_pathgradient({60.0f, 60.0f}, EGERGB(0, 0, 0),
-        static_cast<int>(diamond.size()), diamond.data(),
+    const std::array<ege_point, 4> diamond  = {{{60.0f, 10.0f}, {110.0f, 60.0f}, {60.0f, 110.0f}, {10.0f, 60.0f}}};
+    const std::array<color_t, 4>   surround = {{kRed, kGreen, kBlue, kYellow}};
+    ege_setpattern_pathgradient({60.0f, 60.0f}, EGERGB(0, 0, 0), static_cast<int>(diamond.size()), diamond.data(),
         static_cast<int>(surround.size()), surround.data(), image.value);
     ege_fillrect(0.0f, 8.0f, 140.0f, 112.0f, image.value);
-    const color_t nearTop = getpixel(60, 12, image.value);
-    const color_t nearRight = getpixel(107, 60, image.value);
+    const color_t nearTop    = getpixel(60, 12, image.value);
+    const color_t nearRight  = getpixel(107, 60, image.value);
     const color_t nearBottom = getpixel(60, 107, image.value);
-    const color_t nearLeft = getpixel(12, 60, image.value);
+    const color_t nearLeft   = getpixel(12, 60, image.value);
     EGE_CHECK(EGEGET_R(nearTop) > EGEGET_G(nearTop) && EGEGET_R(nearTop) > EGEGET_B(nearTop));
     EGE_CHECK(EGEGET_G(nearRight) > EGEGET_R(nearRight) && EGEGET_G(nearRight) > EGEGET_B(nearRight));
     EGE_CHECK(EGEGET_B(nearBottom) > EGEGET_R(nearBottom) && EGEGET_B(nearBottom) > EGEGET_G(nearBottom));
@@ -343,17 +331,14 @@ void testGradientGeometryAndTiling()
     EGE_CHECK(getpixel(15, 60, image.value) == getpixel(115, 60, image.value));
 
     clearImage(image.value);
-    ege_setpattern_ellipsegradient({20.0f, 60.0f}, kRed,
-        10.0f, 40.0f, 60.0f, 40.0f, kBlue, image.value);
+    ege_setpattern_ellipsegradient({20.0f, 60.0f}, kRed, 10.0f, 40.0f, 60.0f, 40.0f, kBlue, image.value);
     ege_fillrect(10.0f, 40.0f, 60.0f, 40.0f, image.value);
-    const color_t halfwayLeft = getpixel(14, 60, image.value);
+    const color_t halfwayLeft  = getpixel(14, 60, image.value);
     const color_t halfwayRight = getpixel(44, 60, image.value);
     EGE_CHECK(EGEGET_R(halfwayLeft) > 70 && EGEGET_B(halfwayLeft) > 70);
     EGE_CHECK(EGEGET_R(halfwayRight) > 70 && EGEGET_B(halfwayRight) > 70);
-    EGE_CHECK(std::abs(static_cast<int>(EGEGET_R(halfwayLeft)) -
-                       static_cast<int>(EGEGET_R(halfwayRight))) < 30);
-    EGE_CHECK(std::abs(static_cast<int>(EGEGET_B(halfwayLeft)) -
-                       static_cast<int>(EGEGET_B(halfwayRight))) < 30);
+    EGE_CHECK(std::abs(static_cast<int>(EGEGET_R(halfwayLeft)) - static_cast<int>(EGEGET_R(halfwayRight))) < 30);
+    EGE_CHECK(std::abs(static_cast<int>(EGEGET_B(halfwayLeft)) - static_cast<int>(EGEGET_B(halfwayRight))) < 30);
 }
 
 void testPatternsAndTextureLifetime()
@@ -362,45 +347,37 @@ void testPatternsAndTextureLifetime()
     EGE_CHECK(image.value != nullptr);
     clearImage(image.value);
 
-    ege_setpattern_lineargradient(10.0f, 0.0f, kRed,
-                                  110.0f, 0.0f, kBlue, image.value);
+    ege_setpattern_lineargradient(10.0f, 0.0f, kRed, 110.0f, 0.0f, kBlue, image.value);
     ege_fillrect(10.0f, 4.0f, 100.0f, 20.0f, image.value);
-    const color_t linearLeft = getpixel(14, 12, image.value);
+    const color_t linearLeft  = getpixel(14, 12, image.value);
     const color_t linearRight = getpixel(106, 12, image.value);
     EGE_CHECK(EGEGET_R(linearLeft) > EGEGET_B(linearLeft));
     EGE_CHECK(EGEGET_B(linearRight) > EGEGET_R(linearRight));
     EGE_CHECK(linearLeft != linearRight);
 
-    const std::array<ege_point, 4> boundary = {{
-        {10.0f, 30.0f}, {110.0f, 30.0f},
-        {110.0f, 90.0f}, {10.0f, 90.0f}
-    }};
-    const std::array<color_t, 4> surround = {{kBlue, kBlue, kBlue, kBlue}};
-    ege_setpattern_pathgradient({60.0f, 60.0f}, kRed,
-                                static_cast<int>(boundary.size()), boundary.data(),
-                                static_cast<int>(surround.size()), surround.data(), image.value);
+    const std::array<ege_point, 4> boundary = {{{10.0f, 30.0f}, {110.0f, 30.0f}, {110.0f, 90.0f}, {10.0f, 90.0f}}};
+    const std::array<color_t, 4>   surround = {{kBlue, kBlue, kBlue, kBlue}};
+    ege_setpattern_pathgradient({60.0f, 60.0f}, kRed, static_cast<int>(boundary.size()), boundary.data(),
+        static_cast<int>(surround.size()), surround.data(), image.value);
     ege_fillrect(10.0f, 30.0f, 100.0f, 60.0f, image.value);
     const color_t pathCenter = getpixel(60, 60, image.value);
-    const color_t pathEdge = getpixel(108, 60, image.value);
+    const color_t pathEdge   = getpixel(108, 60, image.value);
     EGE_CHECK(EGEGET_R(pathCenter) > EGEGET_B(pathCenter));
     EGE_CHECK(EGEGET_B(pathEdge) > EGEGET_R(pathEdge));
 
-    ege_setpattern_ellipsegradient({32.0f, 64.0f}, kYellow,
-                                   12.0f, 44.0f, 40.0f, 40.0f, kBlue, image.value);
+    ege_setpattern_ellipsegradient({32.0f, 64.0f}, kYellow, 12.0f, 44.0f, 40.0f, 40.0f, kBlue, image.value);
     ege_fillcircle(32.0f, 64.0f, 20.0f, image.value);
     const color_t ellipseCenter = getpixel(32, 64, image.value);
-    const color_t ellipseEdge = getpixel(50, 64, image.value);
+    const color_t ellipseEdge   = getpixel(50, 64, image.value);
     EGE_CHECK(EGEGET_R(ellipseCenter) > EGEGET_R(ellipseEdge));
     EGE_CHECK(EGEGET_B(ellipseEdge) > EGEGET_B(ellipseCenter));
 
     // The legacy solid-fill setters replace any active enhanced brush.
-    ege_setpattern_lineargradient(112.0f, 4.0f, kRed,
-                                  124.0f, 4.0f, kBlue, image.value);
+    ege_setpattern_lineargradient(112.0f, 4.0f, kRed, 124.0f, 4.0f, kBlue, image.value);
     setfillcolor(kGreen, image.value);
     ege_fillrect(112.0f, 4.0f, 12.0f, 8.0f, image.value);
     EGE_CHECK(getpixel(118, 8, image.value) == kGreen);
-    ege_setpattern_lineargradient(112.0f, 14.0f, kRed,
-                                  124.0f, 14.0f, kBlue, image.value);
+    ege_setpattern_lineargradient(112.0f, 14.0f, kRed, 124.0f, 14.0f, kBlue, image.value);
     setfillstyle(SOLID_FILL, kYellow, image.value);
     ege_fillrect(112.0f, 14.0f, 12.0f, 8.0f, image.value);
     EGE_CHECK(getpixel(118, 18, image.value) == kYellow);
@@ -505,7 +482,7 @@ void testTextureAndImageTransfers()
 
 void exercisePathMutationOverloads(const ege_point* curve, PIMAGE image)
 {
-    PathPtr path = makePath();
+    PathPtr path  = makePath();
     PathPtr other = makePath();
     EGE_CHECK(path != nullptr && other != nullptr);
     if (!path || !other) {
@@ -517,8 +494,7 @@ void exercisePathMutationOverloads(const ege_point* curve, PIMAGE image)
     ege_path_addarc(path.get(), 2.0f, 2.0f, 8.0f, 6.0f, 0.0f, 180.0f);
     ege_path_addpolyline(path.get(), 4, curve);
     ege_path_addbezier(path.get(), 4, curve);
-    ege_path_addbezier(path.get(), 1.0f, 1.0f, 3.0f, 7.0f,
-                       7.0f, 3.0f, 9.0f, 9.0f);
+    ege_path_addbezier(path.get(), 1.0f, 1.0f, 3.0f, 7.0f, 7.0f, 3.0f, 9.0f, 9.0f);
     ege_path_addcurve(path.get(), 4, curve);
     ege_path_addcurve(path.get(), 4, curve, 0.4f);
     ege_path_addcircle(path.get(), 14.0f, 14.0f, 3.0f);
@@ -560,10 +536,8 @@ void exercisePathMutationOverloads(const ege_point* curve, PIMAGE image)
     ege_path_widen(widenedFlat.get(), 2.0f, &identity, 0.25f);
     ege_path_outline(outlined.get(), nullptr);
     ege_path_outline(outlinedFlat.get(), &identity, 0.25f);
-    const ege_rect warpRect = {0.0f, 0.0f, 60.0f, 30.0f};
-    const ege_point warpPoints[4] = {
-        {0.0f, 0.0f}, {60.0f, 2.0f}, {58.0f, 30.0f}, {2.0f, 28.0f}
-    };
+    const ege_rect  warpRect      = {0.0f, 0.0f, 60.0f, 30.0f};
+    const ege_point warpPoints[4] = {{0.0f, 0.0f}, {60.0f, 2.0f}, {58.0f, 30.0f}, {2.0f, 28.0f}};
     ege_path_warp(warped.get(), warpPoints, 4, &warpRect, nullptr);
     ege_path_warp(warpedFlat.get(), warpPoints, 4, &warpRect, &identity, 0.25f);
     EGE_CHECK(ege_path_pointcount(widened.get()) > 0);
@@ -578,28 +552,35 @@ void exercisePathMutationOverloads(const ege_point* curve, PIMAGE image)
 bool hasVerticalEdgeAt(const ege_path* path, float x, float top, float bottom)
 {
     const int count = ege_path_pointcount(path);
-    if (count <= 1) return false;
-    std::unique_ptr<ege_point[]> points(ege_path_getpathpoints(path));
+    if (count <= 1) {
+        return false;
+    }
+    std::unique_ptr<ege_point[]>     points(ege_path_getpathpoints(path));
     std::unique_ptr<unsigned char[]> types(ege_path_getpathtypes(path));
-    if (!points || !types) return false;
-    ege_point figureStart{};
-    ege_point previous{};
-    bool havePrevious = false;
-    const auto matches = [&](const ege_point& first, const ege_point& second) {
+    if (!points || !types) {
+        return false;
+    }
+    ege_point  figureStart{};
+    ege_point  previous{};
+    bool       havePrevious = false;
+    const auto matches      = [&](const ege_point& first, const ege_point& second) {
         return near(first.x, x) && near(second.x, x) &&
-            ((near(first.y, top) && near(second.y, bottom)) ||
-             (near(first.y, bottom) && near(second.y, top)));
+            ((near(first.y, top) && near(second.y, bottom)) || (near(first.y, bottom) && near(second.y, top)));
     };
     for (int index = 0; index < count; ++index) {
         if ((types[index] & 0x07) == 0) {
             figureStart = previous = points[index];
-            havePrevious = true;
+            havePrevious           = true;
             continue;
         }
-        if (havePrevious && matches(previous, points[index])) return true;
+        if (havePrevious && matches(previous, points[index])) {
+            return true;
+        }
         previous = points[index];
         if ((types[index] & 0x80) != 0) {
-            if (matches(previous, figureStart)) return true;
+            if (matches(previous, figureStart)) {
+                return true;
+            }
             havePrevious = false;
         }
     }
@@ -610,14 +591,12 @@ void testPathGeometryParity()
 {
     PathPtr bezier = makePath();
     EGE_CHECK(bezier != nullptr);
-    const ege_point curve[4] = {
-        {0.0f, 0.0f}, {8.0f, 0.0f}, {12.0f, 10.0f}, {20.0f, 10.0f}
-    };
+    const ege_point curve[4] = {{0.0f, 0.0f}, {8.0f, 0.0f}, {12.0f, 10.0f}, {20.0f, 10.0f}};
     ege_path_addbezier(bezier.get(), 4, curve);
     const ege_rect originalBounds = ege_path_getbounds(bezier.get());
     ege_path_reverse(bezier.get());
     EGE_CHECK(ege_path_pointcount(bezier.get()) == 4);
-    std::unique_ptr<ege_point[]> reversedPoints(ege_path_getpathpoints(bezier.get()));
+    std::unique_ptr<ege_point[]>     reversedPoints(ege_path_getpathpoints(bezier.get()));
     std::unique_ptr<unsigned char[]> reversedTypes(ege_path_getpathtypes(bezier.get()));
     EGE_CHECK(reversedPoints != nullptr && reversedTypes != nullptr);
     if (reversedPoints && reversedTypes) {
@@ -626,9 +605,7 @@ void testPathGeometryParity()
         EGE_CHECK(near(reversedPoints[2].x, curve[1].x) && near(reversedPoints[2].y, curve[1].y));
         EGE_CHECK(near(reversedPoints[3].x, curve[0].x) && near(reversedPoints[3].y, curve[0].y));
         EGE_CHECK((reversedTypes[0] & 0x07) == 0);
-        EGE_CHECK((reversedTypes[1] & 0x07) == 3 &&
-                  (reversedTypes[2] & 0x07) == 3 &&
-                  (reversedTypes[3] & 0x07) == 3);
+        EGE_CHECK((reversedTypes[1] & 0x07) == 3 && (reversedTypes[2] & 0x07) == 3 && (reversedTypes[3] & 0x07) == 3);
     }
     const ege_rect reversedBounds = ege_path_getbounds(bezier.get());
     EGE_CHECK(near(reversedBounds.x, originalBounds.x));
@@ -638,10 +615,8 @@ void testPathGeometryParity()
 
     PathPtr warped = makePath();
     ege_path_addline(warped.get(), 50.0f, 50.0f, 100.0f, 50.0f);
-    const ege_rect sourceRect = {0.0f, 0.0f, 100.0f, 100.0f};
-    const ege_point trapezoid[4] = {
-        {0.0f, 0.0f}, {100.0f, 0.0f}, {25.0f, 100.0f}, {75.0f, 100.0f}
-    };
+    const ege_rect  sourceRect   = {0.0f, 0.0f, 100.0f, 100.0f};
+    const ege_point trapezoid[4] = {{0.0f, 0.0f}, {100.0f, 0.0f}, {25.0f, 100.0f}, {75.0f, 100.0f}};
     ege_path_warp(warped.get(), trapezoid, 4, &sourceRect, nullptr);
     std::unique_ptr<ege_point[]> warpedPoints(ege_path_getpathpoints(warped.get()));
     EGE_CHECK(warpedPoints != nullptr);
@@ -673,10 +648,8 @@ void testPathGeometryParity()
 
     Image image(100, 80);
     clearImage(image.value);
-    PathPtr corner = makePath();
-    const ege_point cornerPoints[3] = {
-        {20.0f, 20.0f}, {40.0f, 20.0f}, {40.0f, 40.0f}
-    };
+    PathPtr         corner          = makePath();
+    const ege_point cornerPoints[3] = {{20.0f, 20.0f}, {40.0f, 20.0f}, {40.0f, 40.0f}};
     ege_path_addpolyline(corner.get(), 3, cornerPoints);
     ege_path_widen(corner.get(), 8.0f, nullptr);
     setlinecolor(kYellow, image.value);
@@ -727,7 +700,7 @@ void testPathGeometryParity()
     setviewport(0, 0, 100, 80, 1, image.value);
     ege_transform_reset(image.value);
 
-    PathPtr oneTurn = makePath();
+    PathPtr oneTurn  = makePath();
     PathPtr twoTurns = makePath();
     ege_path_addarc(oneTurn.get(), 0.0f, 0.0f, 20.0f, 10.0f, 0.0f, 360.0f);
     ege_path_addarc(twoTurns.get(), 0.0f, 0.0f, 20.0f, 10.0f, 0.0f, 720.0f);
@@ -740,19 +713,20 @@ void testPathGeometryParity()
 
 void testCoreTextPathOutlines()
 {
-    PathPtr narrow = makePath();
-    PathPtr wide = makePath();
-    PathPtr utf8 = makePath();
+    PathPtr narrow      = makePath();
+    PathPtr wide        = makePath();
+    PathPtr utf8        = makePath();
     PathPtr wideUnicode = makePath();
-    PathPtr ring = makePath();
+    PathPtr ring        = makePath();
     EGE_CHECK(narrow && wide && utf8 && wideUnicode && ring);
-    if (!(narrow && wide && utf8 && wideUnicode && ring)) return;
+    if (!(narrow && wide && utf8 && wideUnicode && ring)) {
+        return;
+    }
 
     ege_path_addtext(narrow.get(), 0.0f, 0.0f, L"ii", 32.0f);
-    ege_path_addtext(wide.get(), 0.0f, 0.0f, L"WW", 32.0f, -1, nullptr,
-        FONTSTYLE_BOLD | FONTSTYLE_ITALIC);
+    ege_path_addtext(wide.get(), 0.0f, 0.0f, L"WW", 32.0f, -1, nullptr, FONTSTYLE_BOLD | FONTSTYLE_ITALIC);
     const ege_rect narrowBounds = ege_path_getbounds(narrow.get());
-    const ege_rect wideBounds = ege_path_getbounds(wide.get());
+    const ege_rect wideBounds   = ege_path_getbounds(wide.get());
     EGE_CHECK(narrowBounds.w > 0.0f && narrowBounds.h > 0.0f);
 #if defined(__APPLE__)
     EGE_CHECK(wideBounds.w > narrowBounds.w * 1.5f);
@@ -760,7 +734,7 @@ void testCoreTextPathOutlines()
 
     ege_path_addtext(utf8.get(), 0.0f, 0.0f, "\xC3\xA9", 32.0f);
     ege_path_addtext(wideUnicode.get(), 0.0f, 0.0f, L"\u00E9", 32.0f);
-    const ege_rect utf8Bounds = ege_path_getbounds(utf8.get());
+    const ege_rect utf8Bounds        = ege_path_getbounds(utf8.get());
     const ege_rect wideUnicodeBounds = ege_path_getbounds(wideUnicode.get());
     EGE_CHECK(utf8Bounds.w > 0.0f && wideUnicodeBounds.w > 0.0f);
     EGE_CHECK(near(utf8Bounds.w, wideUnicodeBounds.w, 0.5f));
@@ -772,8 +746,7 @@ void testCoreTextPathOutlines()
 #if defined(__APPLE__)
     // A true glyph outline retains the counter in O; the rectangle placeholder
     // used by the old fallback reported this center as filled.
-    EGE_CHECK(!ege_path_inpath(ring.get(), ringBounds.x + ringBounds.w * 0.5f,
-        ringBounds.y + ringBounds.h * 0.42f));
+    EGE_CHECK(!ege_path_inpath(ring.get(), ringBounds.x + ringBounds.w * 0.5f, ringBounds.y + ringBounds.h * 0.42f));
 #endif
 }
 
@@ -809,10 +782,10 @@ void testPathContract()
     (void)ege_path_instroke(rectangle.get(), 10.0f, 12.0f);
     (void)ege_path_instroke(rectangle.get(), 10.0f, 12.0f, image.value);
 
-    std::unique_ptr<ege_point[]> allocatedPoints(ege_path_getpathpoints(rectangle.get()));
+    std::unique_ptr<ege_point[]>     allocatedPoints(ege_path_getpathpoints(rectangle.get()));
     std::unique_ptr<unsigned char[]> allocatedTypes(ege_path_getpathtypes(rectangle.get()));
     EGE_CHECK(allocatedPoints != nullptr && allocatedTypes != nullptr);
-    std::array<ege_point, 16> suppliedPoints{};
+    std::array<ege_point, 16>     suppliedPoints{};
     std::array<unsigned char, 16> suppliedTypes{};
     EGE_CHECK(ege_path_getpathpoints(rectangle.get(), suppliedPoints.data()) == suppliedPoints.data());
     EGE_CHECK(ege_path_getpathtypes(rectangle.get(), suppliedTypes.data()) == suppliedTypes.data());
@@ -832,8 +805,8 @@ void testPathContract()
     EGE_CHECK(ege_path_pointcount(&copied) == ege_path_pointcount(rectangle.get()));
     EGE_CHECK(ege_path_pointcount(&assigned) == ege_path_pointcount(rectangle.get()));
 
-    const ege_transform_matrix shift = {1.0f, 0.0f, 0.0f, 1.0f, 5.0f, 7.0f};
-    const ege_rect shiftedBounds = ege_path_getbounds(rectangle.get(), &shift);
+    const ege_transform_matrix shift         = {1.0f, 0.0f, 0.0f, 1.0f, 5.0f, 7.0f};
+    const ege_rect             shiftedBounds = ege_path_getbounds(rectangle.get(), &shift);
     EGE_CHECK(near(shiftedBounds.x, 15.0f) && near(shiftedBounds.y, 19.0f));
     const ege_rect penBounds = ege_path_getbounds(rectangle.get(), &shift, image.value);
     EGE_CHECK(penBounds.w >= shiftedBounds.w && penBounds.h >= shiftedBounds.h);
@@ -841,16 +814,14 @@ void testPathContract()
     const ege_rect transformedBounds = ege_path_getbounds(clone.get());
     EGE_CHECK(near(transformedBounds.x, 15.0f) && near(transformedBounds.y, 19.0f));
 
-    const ege_point triangle[] = {{2.0f, 2.0f}, {12.0f, 2.0f}, {7.0f, 10.0f}};
+    const ege_point     triangle[]      = {{2.0f, 2.0f}, {12.0f, 2.0f}, {7.0f, 10.0f}};
     const unsigned char triangleTypes[] = {0, 1, static_cast<unsigned char>(0x80 | 1)};
-    PathPtr fromFactory(ege_path_createfrom(triangle, triangleTypes, 3), ege_path_destroy);
-    ege_path fromConstructor(triangle, triangleTypes, 3);
+    PathPtr             fromFactory(ege_path_createfrom(triangle, triangleTypes, 3), ege_path_destroy);
+    ege_path            fromConstructor(triangle, triangleTypes, 3);
     EGE_CHECK(fromFactory != nullptr && ege_path_pointcount(fromFactory.get()) == 3);
     EGE_CHECK(ege_path_pointcount(&fromConstructor) == 3);
 
-    const ege_point curve[] = {
-        {1.0f, 1.0f}, {5.0f, 9.0f}, {9.0f, 1.0f}, {13.0f, 9.0f}
-    };
+    const ege_point curve[] = {{1.0f, 1.0f}, {5.0f, 9.0f}, {9.0f, 1.0f}, {13.0f, 9.0f}};
     exercisePathMutationOverloads(curve, image.value);
 
     ege_path_reset(&assigned);

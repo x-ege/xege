@@ -53,8 +53,7 @@ int main()
     ege::SetCloseHandler(closeHandler);
     egeTestPerformNativeClose(nativeWindow);
     ege::delay_ms(0);
-    if (closeCallbacks != 1 || ege::is_run()
-        || egeTestNativeWindowVisible(nativeWindow)) {
+    if (closeCallbacks != 1 || ege::is_run() || egeTestNativeWindowVisible(nativeWindow)) {
         return fail("SetCloseHandler vetoed or missed the native close");
     }
 

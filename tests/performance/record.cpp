@@ -18,13 +18,16 @@
 #endif
 #endif
 
-namespace perf {
+namespace perf
+{
 namespace fs = std::filesystem;
 
-namespace {
+namespace
+{
 
-struct Machine {
-    std::string name, system, cpu;
+struct Machine
+{
+    std::string   name, system, cpu;
     std::uint64_t peakBytes = 0;
 };
 
@@ -32,16 +35,17 @@ Machine machineInfo()
 {
     Machine m;
 #ifdef _WIN32
-    char host[MAX_COMPUTERNAME_LENGTH + 1]{};
+    char  host[MAX_COMPUTERNAME_LENGTH + 1]{};
     DWORD length = sizeof host;
     if (GetComputerNameA(host, &length)) {
         m.name = host;
     }
     m.system = "Windows";
-    char build[64]{};
+    char  build[64]{};
     DWORD bytes = sizeof build;
-    if (RegGetValueA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
-                     "CurrentBuildNumber", RRF_RT_REG_SZ, nullptr, build, &bytes) == ERROR_SUCCESS) {
+    if (RegGetValueA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "CurrentBuildNumber",
+            RRF_RT_REG_SZ, nullptr, build, &bytes) == ERROR_SUCCESS)
+    {
         m.system += std::string(" ") + build;
     }
     if (const char* cpu = std::getenv("PROCESSOR_IDENTIFIER")) {
@@ -54,9 +58,9 @@ Machine machineInfo()
 #else
     struct utsname info{};
     if (uname(&info) == 0) {
-        m.name = info.nodename;
+        m.name   = info.nodename;
         m.system = std::string(info.sysname) + " " + info.release;
-        m.cpu = info.machine;
+        m.cpu    = info.machine;
     }
     struct rusage usage{};
     if (getrusage(RUSAGE_SELF, &usage) == 0 && usage.ru_maxrss > 0) {
@@ -66,7 +70,7 @@ Machine machineInfo()
 #endif
     }
 #ifdef __APPLE__
-    char model[256]{};
+    char        model[256]{};
     std::size_t length = sizeof model;
     if (sysctlbyname("machdep.cpu.brand_string", model, &length, nullptr, 0) == 0) {
         m.cpu = model;
@@ -128,17 +132,18 @@ std::string runId()
 #else
     const auto pid = getpid();
 #endif
-    return std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(now).count())
-        + "-" + std::to_string(pid);
+    return std::to_string(std::chrono::duration_cast<std::chrono::nanoseconds>(now).count()) + "-" +
+        std::to_string(pid);
 }
 
-bool save(const fs::path& path, const std::string& operation, const std::string& size,
-          const Samples& samples, const Display& display)
+bool save(const fs::path& path, const std::string& operation, const std::string& size, const Samples& samples,
+    const Display& display)
 {
-    const auto m = machineInfo();
+    const auto m      = machineInfo();
     const bool window = operation == "window";
-    if (std::string_view(EGE_PERF_CONFIG) != "Release" || m.peakBytes == 0 || m.name.empty()
-        || m.system.empty() || m.cpu.empty() || (window && display.mode.empty())) {
+    if (std::string_view(EGE_PERF_CONFIG) != "Release" || m.peakBytes == 0 || m.name.empty() || m.system.empty() ||
+        m.cpu.empty() || (window && display.mode.empty()))
+    {
         std::cerr << "Release build, machine details and peak memory required\n";
         return false;
     }
@@ -151,8 +156,8 @@ bool save(const fs::path& path, const std::string& operation, const std::string&
 
     try {
         fs::create_directories(path.parent_path());
-        auto temp = path;
-        temp += "." + runId() + ".part";
+        auto temp  = path;
+        temp      += "." + runId() + ".part";
         if (fs::exists(path)) {
             std::cerr << "Run already exists: " << path << '\n';
             return false;
@@ -162,19 +167,20 @@ bool save(const fs::path& path, const std::string& operation, const std::string&
         out.open(temp);
         out << "run,operation,size,input,machine,system,cpu,arch,backend,compiler,flags,revision,library,"
                "config,warmup,batch,iterations,elapsed_ns,peak_bytes,mode,refresh_hz,scale,pixels,wall_ns,frame_ns\n";
-        const char* input = operation == "copy" ? "tile4x3-SRCCOPY"
-            : window ? "manual-frame-id" : "ARGB32-80ff0000-blue-128";
+        const char* input = operation == "copy" ? "tile4x3-SRCCOPY" :
+            window                              ? "manual-frame-id" :
+                                                  "ARGB32-80ff0000-blue-128";
         for (int i = 0; i < batches; ++i) {
             const auto& b = samples[i];
             out << path.stem().string() << ',' << operation << ',' << size << ',' << input << ','
                 << std::quoted(m.name, '"', '"') << ',' << std::quoted(m.system, '"', '"') << ','
-                << std::quoted(m.cpu, '"', '"') << ',' << architecture() << ',' << EGE_PERF_BACKEND
-                << ',' << EGE_PERF_COMPILER << ',' << std::quoted(EGE_PERF_FLAGS, '"', '"') << ','
-                << EGE_PERF_REVISION << ',' << EGE_PERF_LIBRARY << ',' << EGE_PERF_CONFIG << ','
-                << warmup << ',' << i + 1 << ',' << iterations << ',' << b.elapsedNs << ',' << m.peakBytes;
+                << std::quoted(m.cpu, '"', '"') << ',' << architecture() << ',' << EGE_PERF_BACKEND << ','
+                << EGE_PERF_COMPILER << ',' << std::quoted(EGE_PERF_FLAGS, '"', '"') << ',' << EGE_PERF_REVISION << ','
+                << EGE_PERF_LIBRARY << ',' << EGE_PERF_CONFIG << ',' << warmup << ',' << i + 1 << ',' << iterations
+                << ',' << b.elapsedNs << ',' << m.peakBytes;
             if (window) {
-                out << ',' << std::quoted(display.mode, '"', '"') << ',' << display.refreshHz << ','
-                    << display.scale << ',' << display.pixels << ',' << b.wallNs << ',';
+                out << ',' << std::quoted(display.mode, '"', '"') << ',' << display.refreshHz << ',' << display.scale
+                    << ',' << display.pixels << ',' << b.wallNs << ',';
                 for (int j = 0; j < iterations; ++j) {
                     out << (j ? " " : "") << b.frameNs[j];
                 }
@@ -193,17 +199,17 @@ bool save(const fs::path& path, const std::string& operation, const std::string&
             return false;
         }
         return true;
-    } catch (const std::exception& error) {
+    }
+    catch (const std::exception& error) {
         std::cerr << "Cannot save " << path << ": " << error.what() << '\n';
         return false;
     }
 }
 
-bool writeRecord(const std::string& operation, const std::string& size, const Samples& samples,
-                 const Display& display)
+bool writeRecord(const std::string& operation, const std::string& size, const Samples& samples, const Display& display)
 {
-    const auto path = fs::path("performance") / "Release" / ("performance." + operation + "." + size)
-        / (runId() + ".csv");
+    const auto path =
+        fs::path("performance") / "Release" / ("performance." + operation + "." + size) / (runId() + ".csv");
     if (!save(path, operation, size, samples, display)) {
         return false;
     }

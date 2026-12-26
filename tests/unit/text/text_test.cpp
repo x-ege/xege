@@ -5,25 +5,27 @@
 #include <cmath>
 #include <string>
 
-namespace {
+namespace
+{
 
 namespace samples = ege::test::text_samples;
 
-const int kWidth = 640;
-const int kHeight = 320;
-const int kAnchorX = kWidth / 2;
-const int kAnchorY = kHeight / 2;
-const ege::color_t kBackground = EGERGB(7, 11, 19);
-const ege::color_t kRgb = 0x00ffffffU;
-const int kHorizontal[] = {ege::LEFT_TEXT, ege::CENTER_TEXT, ege::RIGHT_TEXT};
-const int kVertical[] = {ege::TOP_TEXT, ege::CENTER_TEXT, ege::BOTTOM_TEXT};
+const int          kWidth        = 640;
+const int          kHeight       = 320;
+const int          kAnchorX      = kWidth / 2;
+const int          kAnchorY      = kHeight / 2;
+const ege::color_t kBackground   = EGERGB(7, 11, 19);
+const ege::color_t kRgb          = 0x00ffffffU;
+const int          kHorizontal[] = {ege::LEFT_TEXT, ege::CENTER_TEXT, ege::RIGHT_TEXT};
+const int          kVertical[]   = {ege::TOP_TEXT, ege::CENTER_TEXT, ege::BOTTOM_TEXT};
 
-struct Bounds {
-    int left = kWidth;
-    int top = kHeight;
-    int right = -1;
+struct Bounds
+{
+    int left   = kWidth;
+    int top    = kHeight;
+    int right  = -1;
     int bottom = -1;
-    int count = 0;
+    int count  = 0;
 };
 
 bool prepare(ege::PIMAGE image)
@@ -47,7 +49,7 @@ void clear(ege::PIMAGE image)
 
 Bounds bounds(const std::string& input, ege::PCIMAGE image)
 {
-    Bounds result;
+    Bounds              result;
     const ege::color_t* pixels = ege_test::checkedBuffer(input.c_str(), image, kWidth, kHeight);
     if (!pixels) {
         return result;
@@ -57,15 +59,15 @@ Bounds bounds(const std::string& input, ege::PCIMAGE image)
             if ((pixels[y * kWidth + x] & kRgb) == (kBackground & kRgb)) {
                 continue;
             }
-            result.left = std::min(result.left, x);
-            result.top = std::min(result.top, y);
-            result.right = std::max(result.right, x);
+            result.left   = std::min(result.left, x);
+            result.top    = std::min(result.top, y);
+            result.right  = std::max(result.right, x);
             result.bottom = std::max(result.bottom, y);
             ++result.count;
         }
     }
-    std::cout << input << " pixels=" << result.count << " bounds=(" << result.left
-              << ',' << result.top << ',' << result.right << ',' << result.bottom << ")\n";
+    std::cout << input << " pixels=" << result.count << " bounds=(" << result.left << ',' << result.top << ','
+              << result.right << ',' << result.bottom << ")\n";
     return result;
 }
 
@@ -73,9 +75,8 @@ void checkVisible(const std::string& input, const Bounds& actual)
 {
     ege_test::check(actual.count > 0, (input + " has visible text").c_str(), __FILE__, __LINE__);
     if (actual.count > 0) {
-        ege_test::check(actual.left > 0 && actual.top > 0 && actual.right < kWidth - 1 &&
-                            actual.bottom < kHeight - 1,
-                        (input + " fits inside canvas").c_str(), __FILE__, __LINE__);
+        ege_test::check(actual.left > 0 && actual.top > 0 && actual.right < kWidth - 1 && actual.bottom < kHeight - 1,
+            (input + " fits inside canvas").c_str(), __FILE__, __LINE__);
     }
 }
 
@@ -96,12 +97,12 @@ Bounds draw(const std::string& input, ege::PIMAGE image, const wchar_t* text, in
     return bounds(input, image);
 }
 
-void checkCrop(const std::string& input, ege::PCIMAGE image, ege::PCIMAGE reference,
-               int left, int top, int right, int bottom)
+void checkCrop(
+    const std::string& input, ege::PCIMAGE image, ege::PCIMAGE reference, int left, int top, int right, int bottom)
 {
-    const ege::color_t* actual = ege_test::checkedBuffer(input.c_str(), image, kWidth, kHeight);
-    const ege::color_t* original = reference
-        ? ege_test::checkedBuffer(input.c_str(), reference, kWidth, kHeight) : nullptr;
+    const ege::color_t* actual   = ege_test::checkedBuffer(input.c_str(), image, kWidth, kHeight);
+    const ege::color_t* original = reference ? ege_test::checkedBuffer(input.c_str(), reference, kWidth, kHeight) :
+                                               nullptr;
     if (!actual || (reference && !original)) {
         return;
     }
@@ -110,8 +111,8 @@ void checkCrop(const std::string& input, ege::PCIMAGE image, ege::PCIMAGE refere
     int insideDifferences = 0, outsideDifferences = 0;
     for (int y = 0; y < kHeight; ++y) {
         for (int x = 0; x < kWidth; ++x) {
-            const bool inside = x >= left && x < right && y >= top && y < bottom;
-            const int index = y * kWidth + x;
+            const bool         inside   = x >= left && x < right && y >= top && y < bottom;
+            const int          index    = y * kWidth + x;
             const ege::color_t expected = inside && original ? original[index] : kBackground;
             // Glyph coverage is RGB; the untouched area must preserve all 32 bits.
             const ege::color_t mask = inside ? kRgb : 0xffffffffU;
@@ -120,12 +121,11 @@ void checkCrop(const std::string& input, ege::PCIMAGE image, ege::PCIMAGE refere
             }
             int& differences = inside ? insideDifferences : outsideDifferences;
             if (++differences == 1) {
-                std::cerr << input << (inside ? " inside RGB" : " outside ARGB32")
-                          << " physical=(" << x << ',' << y << ") logical=(" << x - viewLeft
-                          << ',' << y - viewTop << ") viewport=(" << viewLeft << ',' << viewTop << ','
-                          << viewRight << ',' << viewBottom << ") clip=" << clip << " expected=0x" << std::hex
-                          << (expected & mask) << " actual=0x" << (actual[index] & mask)
-                          << std::dec << '\n';
+                std::cerr << input << (inside ? " inside RGB" : " outside ARGB32") << " physical=(" << x << ',' << y
+                          << ") logical=(" << x - viewLeft << ',' << y - viewTop << ") viewport=(" << viewLeft << ','
+                          << viewTop << ',' << viewRight << ',' << viewBottom << ") clip=" << clip << " expected=0x"
+                          << std::hex << (expected & mask) << " actual=0x" << (actual[index] & mask) << std::dec
+                          << '\n';
             }
         }
     }
@@ -139,8 +139,8 @@ void testEmpty(const samples::Sample& sample, ege::PIMAGE image)
     EGE_CHECK(ege::textheight(sample.text, image) >= 0);
     for (int horizontal : kHorizontal) {
         for (int vertical : kVertical) {
-            const std::string input = std::string(sample.name) + " h=" + std::to_string(horizontal)
-                + " v=" + std::to_string(vertical);
+            const std::string input =
+                std::string(sample.name) + " h=" + std::to_string(horizontal) + " v=" + std::to_string(vertical);
             draw(input, image, sample.text, horizontal, vertical);
             checkCrop(input, image, nullptr, 0, 0, 0, 0);
         }
@@ -158,7 +158,7 @@ void testSample(const samples::Sample& sample)
     if (!prepare(reference.value) || !prepare(image.value)) {
         return;
     }
-    const int width = ege::textwidth(sample.text, image.value);
+    const int width  = ege::textwidth(sample.text, image.value);
     const int height = ege::textheight(sample.text, image.value);
     std::cout << sample.name << " metrics=" << width << 'x' << height << '\n';
     if (!*sample.text) {
@@ -175,7 +175,7 @@ void testSample(const samples::Sample& sample)
     horizontal[0] = vertical[0] = baseline;
     for (int i = 1; i < 3; ++i) {
         const std::string name = input + " horizontal=" + std::to_string(i);
-        horizontal[i] = draw(name, image.value, sample.text, kHorizontal[i], ege::TOP_TEXT);
+        horizontal[i]          = draw(name, image.value, sample.text, kHorizontal[i], ege::TOP_TEXT);
         checkVisible(name, horizontal[i]);
         if (baseline.count > 0 && horizontal[i].count > 0) {
             checkNear(name + " left shift", baseline.left - horizontal[i].left, width * i / 2.0);
@@ -184,7 +184,7 @@ void testSample(const samples::Sample& sample)
             checkNear(name + " bottom", horizontal[i].bottom, baseline.bottom);
         }
         const std::string verticalName = input + " vertical=" + std::to_string(i);
-        vertical[i] = draw(verticalName, image.value, sample.text, ege::LEFT_TEXT, kVertical[i]);
+        vertical[i]                    = draw(verticalName, image.value, sample.text, ege::LEFT_TEXT, kVertical[i]);
         checkVisible(verticalName, vertical[i]);
         if (baseline.count > 0 && vertical[i].count > 0) {
             checkNear(verticalName + " top shift", baseline.top - vertical[i].top, height * i / 2.0);
@@ -194,9 +194,9 @@ void testSample(const samples::Sample& sample)
         }
     }
     ege_test::check(horizontal[0].left > horizontal[1].left && horizontal[1].left > horizontal[2].left,
-                    (input + " left/center/right order").c_str(), __FILE__, __LINE__);
+        (input + " left/center/right order").c_str(), __FILE__, __LINE__);
     ege_test::check(vertical[0].top > vertical[1].top && vertical[1].top > vertical[2].top,
-                    (input + " top/middle/bottom order").c_str(), __FILE__, __LINE__);
+        (input + " top/middle/bottom order").c_str(), __FILE__, __LINE__);
 
     if (baseline.count > 0) {
         const int left = baseline.left - 2, top = baseline.top - 2;
@@ -208,8 +208,8 @@ void testSample(const samples::Sample& sample)
         ege::outtextxy(kAnchorX - left, kAnchorY - top, sample.text, image.value);
         const Bounds clipped = bounds(input + " left half clipped", image.value);
         checkVisible(input + " left half clipped", clipped);
-        ege_test::check(clipped.count < baseline.count, (input + " clip removes visible pixels").c_str(),
-                        __FILE__, __LINE__);
+        ege_test::check(
+            clipped.count < baseline.count, (input + " clip removes visible pixels").c_str(), __FILE__, __LINE__);
         checkCrop(input + " half clip", image.value, reference.value, left, top, right, bottom);
     }
 
@@ -229,8 +229,8 @@ void testSample(const samples::Sample& sample)
 int main()
 {
     std::cout << "api.text font=" << samples::kFontFace << " height=" << samples::kFontHeight
-              << " width=0 canvas=" << kWidth << 'x' << kHeight
-              << " anchor=(" << kAnchorX << ',' << kAnchorY << ") aa=off bitmap-scale=1\n";
+              << " width=0 canvas=" << kWidth << 'x' << kHeight << " anchor=(" << kAnchorX << ',' << kAnchorY
+              << ") aa=off bitmap-scale=1\n";
     for (const samples::Sample& sample : samples::kSamples) {
         testSample(sample);
     }

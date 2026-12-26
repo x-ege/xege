@@ -20,7 +20,8 @@
 using namespace ege;
 
 // 测试指定的函数变体
-void testFunction(const std::string& testName, std::function<void()> testFunc, int iterations = 100) {
+void testFunction(const std::string& testName, std::function<void()> testFunc, int iterations = 100)
+{
     PerformanceTimer timer;
     timer.start();
     for (int i = 0; i < iterations; i++) {
@@ -29,14 +30,16 @@ void testFunction(const std::string& testName, std::function<void()> testFunc, i
     timer.stop();
 
     double avgTime = timer.getElapsedMs() / iterations;
-    double fps = 1000.0 / avgTime;
+    double fps     = 1000.0 / avgTime;
 
-    std::cout << "    " << std::setw(35) << std::left << testName << " - Avg: " << std::setw(8) << std::fixed << std::setprecision(3)
-              << avgTime << " ms" << " | FPS: " << std::setw(8) << std::fixed << std::setprecision(1) << fps
-              << " | Ops/sec: " << std::setw(10) << std::fixed << std::setprecision(1) << (1000.0 / avgTime) << std::endl;
+    std::cout << "    " << std::setw(35) << std::left << testName << " - Avg: " << std::setw(8) << std::fixed
+              << std::setprecision(3) << avgTime << " ms" << " | FPS: " << std::setw(8) << std::fixed
+              << std::setprecision(1) << fps << " | Ops/sec: " << std::setw(10) << std::fixed << std::setprecision(1)
+              << (1000.0 / avgTime) << std::endl;
 }
 
-int main() {
+int main()
+{
     TestFramework framework;
 
     if (!framework.initialize()) {
@@ -48,8 +51,8 @@ int main() {
 
     std::cout << "putimage_alphablend 详细性能测试" << std::endl;
     std::cout << "=================================================" << std::endl;
-    std::cout << "测试不同版本的函数和它们对应的代码路径" << std::endl;        // 测试分辨率
-    std::vector<ImageResolution> resolutions = { { 800, 600, "测试分辨率" } }; // 使用中等分辨率专注于性能差异
+    std::cout << "测试不同版本的函数和它们对应的代码路径" << std::endl;    // 测试分辨率
+    std::vector<ImageResolution> resolutions = {{800, 600, "测试分辨率"}}; // 使用中等分辨率专注于性能差异
 
     for (const auto& res : resolutions) {
         std::cout << "\n测试分辨率: " << res.width << "x" << res.height << std::endl;
@@ -60,19 +63,20 @@ int main() {
         setbkcolor(WHITE);
         cleardevice();
 
-        auto srcImg = ImageGenerator::createGradientImage(res.width, res.height, RED, BLUE);
+        auto srcImg      = ImageGenerator::createGradientImage(res.width, res.height, RED, BLUE);
         auto smallSrcImg = ImageGenerator::createGradientImage(res.width / 2, res.height / 2, GREEN, YELLOW);
-        auto bgImg = ImageGenerator::createSolidImage(res.width, res.height, WHITE);
+        auto bgImg       = ImageGenerator::createSolidImage(res.width, res.height, WHITE);
         ege::putimage(0, 0, bgImg);
 
         // 测试不同alpha值对性能的影响
         std::cout << "\n1. Alpha值对性能的影响 (软件实现路径)" << std::endl;
         std::cout << "--------------------------------------------" << std::endl;
 
-        std::vector<int> alphaValues = { 64, 128, 192, 255 };
+        std::vector<int> alphaValues = {64, 128, 192, 255};
         for (int alpha : alphaValues) {
             std::string testName = "Alpha=" + std::to_string(alpha) + " (基础版本)";
-            testFunction(testName, [&]() { ege::putimage_alphablend(nullptr, srcImg, 0, 0, (unsigned char)alpha, COLORTYPE_ARGB32); });
+            testFunction(testName,
+                [&]() { ege::putimage_alphablend(nullptr, srcImg, 0, 0, (unsigned char)alpha, COLORTYPE_ARGB32); });
         }
 
         // 测试不同的函数版本（避免重复的实现）
@@ -82,15 +86,17 @@ int main() {
         unsigned char testAlpha = 128;
 
         // 版本1：基础版本 - 只有位置
-        testFunction("版本1: 只有位置参数", [&]() { ege::putimage_alphablend(nullptr, srcImg, 10, 10, testAlpha, COLORTYPE_ARGB32); });
+        testFunction("版本1: 只有位置参数",
+            [&]() { ege::putimage_alphablend(nullptr, srcImg, 10, 10, testAlpha, COLORTYPE_ARGB32); });
 
         // 版本2：指定源起始位置
         testFunction("版本2: 指定源位置",
-                     [&]() { ege::putimage_alphablend(nullptr, srcImg, 10, 10, testAlpha, 0, 0, COLORTYPE_ARGB32); });
+            [&]() { ege::putimage_alphablend(nullptr, srcImg, 10, 10, testAlpha, 0, 0, COLORTYPE_ARGB32); });
 
         // 版本3：指定源矩形
         testFunction("版本3: 指定源矩形", [&]() {
-            ege::putimage_alphablend(nullptr, srcImg, 10, 10, testAlpha, 0, 0, res.width / 2, res.height / 2, COLORTYPE_ARGB32);
+            ege::putimage_alphablend(
+                nullptr, srcImg, 10, 10, testAlpha, 0, 0, res.width / 2, res.height / 2, COLORTYPE_ARGB32);
         });
 
         // 测试核心实现路径差异
@@ -99,17 +105,20 @@ int main() {
 
         // 路径1：软件实现 - alpha=255（优化路径）
         testFunction("软件实现 alpha=255", [&]() {
-            ege::putimage_alphablend(nullptr, srcImg, 10, 10, (unsigned char)255, 0, 0, res.width / 2, res.height / 2, COLORTYPE_ARGB32);
+            ege::putimage_alphablend(
+                nullptr, srcImg, 10, 10, (unsigned char)255, 0, 0, res.width / 2, res.height / 2, COLORTYPE_ARGB32);
         });
 
         // 路径2：软件实现 - alpha<255
         testFunction("软件实现 alpha<255", [&]() {
-            ege::putimage_alphablend(nullptr, srcImg, 10, 10, testAlpha, 0, 0, res.width / 2, res.height / 2, COLORTYPE_ARGB32);
+            ege::putimage_alphablend(
+                nullptr, srcImg, 10, 10, testAlpha, 0, 0, res.width / 2, res.height / 2, COLORTYPE_ARGB32);
         });
 
         // 路径3：Windows AlphaBlend API
         testFunction("Windows AlphaBlend API", [&]() {
-            ege::putimage_alphablend(nullptr, srcImg, 10, 10, testAlpha, 0, 0, res.width / 2, res.height / 2, COLORTYPE_PRGB32);
+            ege::putimage_alphablend(
+                nullptr, srcImg, 10, 10, testAlpha, 0, 0, res.width / 2, res.height / 2, COLORTYPE_PRGB32);
         });
 
         // 测试高级版本（缩放和平滑）
@@ -118,26 +127,26 @@ int main() {
 
         // 无缩放 - 基础GDI+路径
         testFunction("GDI+ 无缩放", [&]() {
-            ege::putimage_alphablend(nullptr, srcImg, 10, 10, res.width / 2, res.height / 2, testAlpha, 0, 0, res.width / 2, res.height / 2,
-                                     false, COLORTYPE_ARGB32);
+            ege::putimage_alphablend(nullptr, srcImg, 10, 10, res.width / 2, res.height / 2, testAlpha, 0, 0,
+                res.width / 2, res.height / 2, false, COLORTYPE_ARGB32);
         });
 
         // 缩放 - GDI+缩放
         testFunction("GDI+ 2x缩放", [&]() {
-            ege::putimage_alphablend(nullptr, smallSrcImg, 10, 10, res.width / 2, res.height / 2, testAlpha, 0, 0, res.width / 4,
-                                     res.height / 4, false, COLORTYPE_ARGB32);
+            ege::putimage_alphablend(nullptr, smallSrcImg, 10, 10, res.width / 2, res.height / 2, testAlpha, 0, 0,
+                res.width / 4, res.height / 4, false, COLORTYPE_ARGB32);
         });
 
         // 平滑缩放
         testFunction("GDI+ 2x缩放+平滑", [&]() {
-            ege::putimage_alphablend(nullptr, smallSrcImg, 10, 10, res.width / 2, res.height / 2, testAlpha, 0, 0, res.width / 4,
-                                     res.height / 4, true, COLORTYPE_ARGB32);
+            ege::putimage_alphablend(nullptr, smallSrcImg, 10, 10, res.width / 2, res.height / 2, testAlpha, 0, 0,
+                res.width / 4, res.height / 4, true, COLORTYPE_ARGB32);
         });
 
         // 预乘Alpha + 平滑（强制使用GDI+）
         testFunction("GDI+ 预乘Alpha+平滑", [&]() {
-            ege::putimage_alphablend(nullptr, srcImg, 10, 10, res.width / 2, res.height / 2, testAlpha, 0, 0, res.width / 2, res.height / 2,
-                                     true, COLORTYPE_PRGB32);
+            ege::putimage_alphablend(nullptr, srcImg, 10, 10, res.width / 2, res.height / 2, testAlpha, 0, 0,
+                res.width / 2, res.height / 2, true, COLORTYPE_PRGB32);
         });
 
         // 测试极端情况
@@ -146,11 +155,11 @@ int main() {
 
         // Alpha=0（应该直接返回）
         testFunction("Alpha=0 (直接返回)",
-                     [&]() { ege::putimage_alphablend(nullptr, srcImg, 10, 10, (unsigned char)0, COLORTYPE_ARGB32); });
+            [&]() { ege::putimage_alphablend(nullptr, srcImg, 10, 10, (unsigned char)0, COLORTYPE_ARGB32); });
 
         // 小矩形复制
         testFunction("小矩形 (100x100)",
-                     [&]() { ege::putimage_alphablend(nullptr, srcImg, 10, 10, testAlpha, 0, 0, 100, 100, COLORTYPE_ARGB32); });
+            [&]() { ege::putimage_alphablend(nullptr, srcImg, 10, 10, testAlpha, 0, 0, 100, 100, COLORTYPE_ARGB32); });
 
         // 大矩形复制
         testFunction("大矩形 (整个图像)", [&]() {
@@ -178,7 +187,8 @@ int main() {
             "多次大图像绘制 (10次)",
             [&]() {
                 for (int i = 0; i < 10; i++) {
-                    ege::putimage_alphablend(nullptr, srcImg, (i % 3) * 100, (i % 3) * 100, testAlpha, COLORTYPE_ARGB32);
+                    ege::putimage_alphablend(
+                        nullptr, srcImg, (i % 3) * 100, (i % 3) * 100, testAlpha, COLORTYPE_ARGB32);
                 }
             },
             batchIterations);

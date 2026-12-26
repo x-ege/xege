@@ -14,7 +14,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-namespace {
+namespace
+{
 
 bool hasWindowServerSession()
 {
@@ -91,21 +92,19 @@ int main(int argc, char* argv[])
         const int pipeError = errno;
         close(readinessPipe[0]);
         terminateChild(child);
-        std::cerr << "cannot make readiness pipe non-blocking: "
-                  << std::strerror(pipeError) << '\n';
+        std::cerr << "cannot make readiness pipe non-blocking: " << std::strerror(pipeError) << '\n';
         return 1;
     }
 
-    int status = 0;
-    bool ready = false;
-    constexpr int maxWindowPollAttempts = 30;
-    constexpr useconds_t windowPollIntervalUs = 100 * 1000;
+    int                  status                = 0;
+    bool                 ready                 = false;
+    constexpr int        maxWindowPollAttempts = 30;
+    constexpr useconds_t windowPollIntervalUs  = 100 * 1000;
     for (int attempt = 0; attempt < maxWindowPollAttempts; ++attempt) {
         const pid_t observed = waitpid(child, &status, WNOHANG);
         if (observed == child) {
             close(readinessPipe[0]);
-            std::cerr << "demo exited before presenting a native window: " << argv[1]
-                      << " (status " << status << ")\n";
+            std::cerr << "demo exited before presenting a native window: " << argv[1] << " (status " << status << ")\n";
             return 1;
         }
         if (isFrontmostApplication(child)) {
@@ -114,14 +113,13 @@ int main(int argc, char* argv[])
             std::cerr << "demo activated itself and stole focus: " << argv[1] << '\n';
             return 1;
         }
-        char signal = '\0';
+        char          signal   = '\0';
         const ssize_t received = read(readinessPipe[0], &signal, sizeof(signal));
         if (received > 0) {
             if (isFrontmostApplication(child)) {
                 close(readinessPipe[0]);
                 terminateChild(child);
-                std::cerr << "demo activated itself while presenting its window: "
-                          << argv[1] << '\n';
+                std::cerr << "demo activated itself while presenting its window: " << argv[1] << '\n';
                 return 1;
             }
             ready = true;
@@ -131,8 +129,7 @@ int main(int argc, char* argv[])
             const int readError = errno;
             close(readinessPipe[0]);
             terminateChild(child);
-            std::cerr << "cannot read native-window readiness: "
-                      << std::strerror(readError) << '\n';
+            std::cerr << "cannot read native-window readiness: " << std::strerror(readError) << '\n';
             return 1;
         }
         usleep(windowPollIntervalUs);

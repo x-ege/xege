@@ -8,15 +8,20 @@
 namespace
 {
 int failures = 0;
-#define CHECK(value) do { if (!(value)) { std::cerr << __FILE__ << ':' << __LINE__ \
-    << ": check failed: " #value << '\n'; ++failures; } } while (false)
+#define CHECK(value)                                                                       \
+    do {                                                                                   \
+        if (!(value)) {                                                                    \
+            std::cerr << __FILE__ << ':' << __LINE__ << ": check failed: " #value << '\n'; \
+            ++failures;                                                                    \
+        }                                                                                  \
+    } while (false)
 
 using ege::backend::CairoRenderTarget;
 
 void testSurfaceAndRasterOperations()
 {
     CairoRenderTarget target(641, 3);
-    ege::color_t* stable = target.getPixelBuffer();
+    ege::color_t*     stable = target.getPixelBuffer();
     target.clear(0xFF010203U);
     target.putPixel(640, 2, 0xFF112233U);
     CHECK(target.valid());
@@ -37,8 +42,8 @@ void testSurfaceAndRasterOperations()
     target.putPixel(0, 0, 0xFFFFFFFFU);
     CHECK(target.getPixelBuffer()[1 * 643 + 2] == 0xFFFFFFFFU);
     target.putPixel(5, 0, 0xFFABCDEFU);
-    CHECK(std::find(target.getPixelBuffer(), target.getPixelBuffer() + 643 * 4,
-        0xFFABCDEFU) == target.getPixelBuffer() + 643 * 4);
+    CHECK(std::find(target.getPixelBuffer(), target.getPixelBuffer() + 643 * 4, 0xFFABCDEFU) ==
+        target.getPixelBuffer() + 643 * 4);
 }
 
 void testPrimitivesTransfersAndAlpha()
@@ -84,12 +89,9 @@ void testPrimitivesTransfersAndAlpha()
 
 void testTextAndExternalUpdates()
 {
-    CairoRenderTarget target(320, 100);
-    const ege::color_t rows[] = {
-        0xFF010203U, 0xFF040506U, 0xDEADBEEFU,
-        0xFF070809U, 0xFF0A0B0CU, 0xCAFEBABEU};
-    CHECK(target.updatePixelBuffer(1, 1, 2, 2, rows,
-        3 * static_cast<int>(sizeof(ege::color_t))));
+    CairoRenderTarget  target(320, 100);
+    const ege::color_t rows[] = {0xFF010203U, 0xFF040506U, 0xDEADBEEFU, 0xFF070809U, 0xFF0A0B0CU, 0xCAFEBABEU};
+    CHECK(target.updatePixelBuffer(1, 1, 2, 2, rows, 3 * static_cast<int>(sizeof(ege::color_t))));
     CHECK(target.getPixel(2, 2) == 0xFF0A0B0CU);
     CHECK(!target.updatePixelBuffer(319, 99, 2, 2, rows, 8));
 
@@ -105,9 +107,9 @@ void testTextAndExternalUpdates()
     target.drawText(4, 40, L"Linux Cairo");
     target.flush();
     CHECK(std::count_if(target.getPixelBuffer(), target.getPixelBuffer() + 320 * 100,
-        [](ege::color_t pixel) { return pixel != 0; }) > 50);
+              [](ege::color_t pixel) { return pixel != 0; }) > 50);
 }
-}
+} // namespace
 
 int main()
 {

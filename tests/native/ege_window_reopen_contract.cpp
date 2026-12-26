@@ -7,7 +7,8 @@ extern "C" bool egeTestNativeWindowBorderless(void* nativeWindow);
 #include <X11/Xlib.h>
 #endif
 
-namespace {
+namespace
+{
 
 bool isBorderless(HWND window)
 {
@@ -22,17 +23,17 @@ bool isBorderless(HWND window)
         return false;
     }
     // Xvfb has no window manager. Check the client hint that requests no decorations.
-    const Atom hints = XInternAtom(display, "_MOTIF_WM_HINTS", False);
-    Atom type = None;
-    int format = 0;
-    unsigned long count = 0, remaining = 0;
+    const Atom     hints  = XInternAtom(display, "_MOTIF_WM_HINTS", False);
+    Atom           type   = None;
+    int            format = 0;
+    unsigned long  count = 0, remaining = 0;
     unsigned char* data = nullptr;
-    const int result = XGetWindowProperty(display, reinterpret_cast<std::uintptr_t>(window),
-        hints, 0, 5, False, hints, &type, &format, &count, &remaining, &data);
+    const int result = XGetWindowProperty(display, reinterpret_cast<std::uintptr_t>(window), hints, 0, 5, False, hints,
+        &type, &format, &count, &remaining, &data);
     EGE_CHECK_EQ(result, Success);
     const auto* values = reinterpret_cast<const unsigned long*>(data);
-    const bool borderless = type == hints && format == 32 && count >= 3 && values
-        && (values[0] & 2) != 0 && values[2] == 0;
+    const bool  borderless =
+        type == hints && format == 32 && count >= 3 && values && (values[0] & 2) != 0 && values[2] == 0;
     if (data) {
         XFree(data);
     }

@@ -10,10 +10,10 @@
 
 #include <iostream>
 
-
 using namespace ege;
 
-int main() {
+int main()
+{
     TestFramework framework;
 
     if (!framework.initialize()) {
@@ -30,12 +30,14 @@ int main() {
     auto resolutions = TestFramework::getTestResolutions();
 
     for (const auto& res : resolutions) {
-        if (res.width > 2048) continue; // 限制最大分辨率
+        if (res.width > 2048) {
+            continue; // 限制最大分辨率
+        }
 
         std::cout << "Testing " << res.name << " (" << res.width << "x" << res.height << ")" << std::endl;
 
         PIMAGE dest = newimage(res.width, res.height);
-        PIMAGE src = ImageGenerator::createGradientImage(res.width / 2, res.height / 2, RED, BLUE);
+        PIMAGE src  = ImageGenerator::createGradientImage(res.width / 2, res.height / 2, RED, BLUE);
 
         if (!dest || !src) {
             std::cout << "  Failed to create images" << std::endl;

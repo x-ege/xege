@@ -16,20 +16,20 @@
 #include <string>
 #include <vector>
 
-
 using namespace ege;
 
 // 测试配置
 const int DEFAULT_ITERATIONS = 100;
-const int WARMUP_ITERATIONS = 10;
+const int WARMUP_ITERATIONS  = 10;
 
 // 全局变量
-TestFramework testFramework;
+TestFramework   testFramework;
 ImageSetManager imageManager;
-PIMAGE destinationImage = nullptr;
+PIMAGE          destinationImage = nullptr;
 
 // 测试辅助函数
-void setupDestinationImage(int width, int height) {
+void setupDestinationImage(int width, int height)
+{
     if (destinationImage) {
         delimage(destinationImage);
     }
@@ -42,7 +42,8 @@ void setupDestinationImage(int width, int height) {
     }
 }
 
-void cleanupDestinationImage() {
+void cleanupDestinationImage()
+{
     if (destinationImage) {
         delimage(destinationImage);
         destinationImage = nullptr;
@@ -52,26 +53,32 @@ void cleanupDestinationImage() {
 // 性能测试函数
 
 // 测试 putimage 基本功能
-bool testPutimageBasic() {
+bool testPutimageBasic()
+{
     TEST_LOG("Testing putimage basic functionality...");
 
     auto resolutions = TestFramework::getTestResolutions();
-    bool allPassed = true;
+    bool allPassed   = true;
 
     for (const auto& res : resolutions) {
-        if (res.width > 4096) continue; // 跳过超大分辨率以节省时间
+        if (res.width > 4096) {
+            continue; // 跳过超大分辨率以节省时间
+        }
 
-        TEST_LOG("Testing resolution: " + res.name + " (" + std::to_string(res.width) + "x" + std::to_string(res.height) + ")");
+        TEST_LOG("Testing resolution: " + res.name + " (" + std::to_string(res.width) + "x" +
+            std::to_string(res.height) + ")");
 
         // 创建测试图像
         setupDestinationImage(res.width, res.height);
         imageManager.createStandardTestSet(res.width / 4, res.height / 4); // 使用较小的源图像
 
         for (size_t i = 0; i < imageManager.getImageCount(); ++i) {
-            PIMAGE srcImg = imageManager.getImage(i);
+            PIMAGE      srcImg    = imageManager.getImage(i);
             std::string imageName = imageManager.getImageName(i);
 
-            if (!srcImg) continue;
+            if (!srcImg) {
+                continue;
+            }
 
             BatchPerformanceTest batchTest("putimage " + res.name + " " + imageName, DEFAULT_ITERATIONS);
 
@@ -84,7 +91,7 @@ bool testPutimageBasic() {
             batchTest.runBatch([&]() { putimage(destinationImage, 0, 0, srcImg); }, DEFAULT_ITERATIONS);
 
             TEST_LOG("  " + imageName + ": " + std::to_string(batchTest.getAverageMs()) + " ms avg, " +
-                     std::to_string(batchTest.getOperationsPerSecond()) + " ops/s");
+                std::to_string(batchTest.getOperationsPerSecond()) + " ops/s");
 
             if (batchTest.getAverageMs() <= 0) {
                 allPassed = false;
@@ -99,10 +106,12 @@ bool testPutimageBasic() {
 }
 
 // 测试 putimage_transparent
-bool testPutimageTransparent() {
+bool testPutimageTransparent()
+{
     TEST_LOG("Testing putimage_transparent...");
 
-    auto resolutions = { ImageResolution(512, 512, "Medium"), ImageResolution(1024, 768, "XGA"), ImageResolution(1920, 1080, "Full HD") };
+    auto resolutions = {
+        ImageResolution(512, 512, "Medium"), ImageResolution(1024, 768, "XGA"), ImageResolution(1920, 1080, "Full HD")};
 
     bool allPassed = true;
 
@@ -117,13 +126,15 @@ bool testPutimageTransparent() {
             continue;
         }
 
-        color_t transparentColors[] = { BLACK, WHITE, RED, GREEN, BLUE };
+        color_t transparentColors[] = {BLACK, WHITE, RED, GREEN, BLUE};
         for (color_t transColor : transparentColors) {
             BatchPerformanceTest batchTest("transparent " + res.name, DEFAULT_ITERATIONS);
 
-            batchTest.runBatch([&]() { putimage_transparent(destinationImage, srcImg, 0, 0, transColor); }, DEFAULT_ITERATIONS);
+            batchTest.runBatch(
+                [&]() { putimage_transparent(destinationImage, srcImg, 0, 0, transColor); }, DEFAULT_ITERATIONS);
 
-            TEST_LOG("  Transparent color " + std::to_string(transColor) + ": " + std::to_string(batchTest.getAverageMs()) + " ms avg");
+            TEST_LOG("  Transparent color " + std::to_string(transColor) + ": " +
+                std::to_string(batchTest.getAverageMs()) + " ms avg");
         }
 
         delimage(srcImg);
@@ -134,10 +145,12 @@ bool testPutimageTransparent() {
 }
 
 // 测试 putimage_alphablend
-bool testPutimageAlphablend() {
+bool testPutimageAlphablend()
+{
     TEST_LOG("Testing putimage_alphablend...");
 
-    auto resolutions = { ImageResolution(512, 512, "Medium"), ImageResolution(1024, 768, "XGA"), ImageResolution(1920, 1080, "Full HD") };
+    auto resolutions = {
+        ImageResolution(512, 512, "Medium"), ImageResolution(1024, 768, "XGA"), ImageResolution(1920, 1080, "Full HD")};
 
     bool allPassed = true;
 
@@ -152,11 +165,12 @@ bool testPutimageAlphablend() {
             continue;
         }
 
-        unsigned char alphaValues[] = { 64, 128, 192, 255 };
+        unsigned char alphaValues[] = {64, 128, 192, 255};
         for (unsigned char alpha : alphaValues) {
             BatchPerformanceTest batchTest("alphablend " + res.name, DEFAULT_ITERATIONS);
 
-            batchTest.runBatch([&]() { putimage_alphablend(destinationImage, srcImg, 0, 0, alpha); }, DEFAULT_ITERATIONS);
+            batchTest.runBatch(
+                [&]() { putimage_alphablend(destinationImage, srcImg, 0, 0, alpha); }, DEFAULT_ITERATIONS);
 
             TEST_LOG("  Alpha " + std::to_string(alpha) + ": " + std::to_string(batchTest.getAverageMs()) + " ms avg");
         }
@@ -169,10 +183,12 @@ bool testPutimageAlphablend() {
 }
 
 // 测试 putimage_withalpha
-bool testPutimageWithalpha() {
+bool testPutimageWithalpha()
+{
     TEST_LOG("Testing putimage_withalpha...");
 
-    auto resolutions = { ImageResolution(512, 512, "Medium"), ImageResolution(1024, 768, "XGA"), ImageResolution(1920, 1080, "Full HD") };
+    auto resolutions = {
+        ImageResolution(512, 512, "Medium"), ImageResolution(1024, 768, "XGA"), ImageResolution(1920, 1080, "Full HD")};
 
     bool allPassed = true;
 
@@ -180,7 +196,8 @@ bool testPutimageWithalpha() {
         TEST_LOG("Testing withalpha at " + res.name);
 
         setupDestinationImage(res.width, res.height);
-        PIMAGE srcImg = ImageGenerator::createAlphaImage(res.width / 2, res.height / 2, ImageGenerator::COMPLEX_PATTERN, 128);
+        PIMAGE srcImg =
+            ImageGenerator::createAlphaImage(res.width / 2, res.height / 2, ImageGenerator::COMPLEX_PATTERN, 128);
 
         if (!srcImg) {
             allPassed = false;
@@ -199,10 +216,12 @@ bool testPutimageWithalpha() {
 }
 
 // 测试 putimage_rotate
-bool testPutimageRotate() {
+bool testPutimageRotate()
+{
     TEST_LOG("Testing putimage_rotate...");
 
-    auto resolutions = { ImageResolution(256, 256, "Small"), ImageResolution(512, 512, "Medium"), ImageResolution(1024, 1024, "Large") };
+    auto resolutions = {
+        ImageResolution(256, 256, "Small"), ImageResolution(512, 512, "Medium"), ImageResolution(1024, 1024, "Large")};
 
     bool allPassed = true;
 
@@ -217,14 +236,16 @@ bool testPutimageRotate() {
             continue;
         }
 
-        float angles[] = { 0.0f, 0.785f, 1.57f, 3.14f }; // 0°, 45°, 90°, 180°
+        float angles[] = {0.0f, 0.785f, 1.57f, 3.14f}; // 0°, 45°, 90°, 180°
         for (float angle : angles) {
             BatchPerformanceTest batchTest("rotate " + res.name, DEFAULT_ITERATIONS / 2); // 旋转较慢，减少迭代
 
-            batchTest.runBatch([&]() { putimage_rotate(destinationImage, srcImg, 0, 0, res.width / 4.0f, res.height / 4.0f, angle); },
-                               DEFAULT_ITERATIONS / 2);
+            batchTest.runBatch(
+                [&]() { putimage_rotate(destinationImage, srcImg, 0, 0, res.width / 4.0f, res.height / 4.0f, angle); },
+                DEFAULT_ITERATIONS / 2);
 
-            TEST_LOG("  Angle " + std::to_string(angle) + " rad: " + std::to_string(batchTest.getAverageMs()) + " ms avg");
+            TEST_LOG(
+                "  Angle " + std::to_string(angle) + " rad: " + std::to_string(batchTest.getAverageMs()) + " ms avg");
         }
 
         delimage(srcImg);
@@ -235,11 +256,12 @@ bool testPutimageRotate() {
 }
 
 // 高分辨率压力测试
-bool testHighResolutionStress() {
+bool testHighResolutionStress()
+{
     TEST_LOG("Testing high resolution stress...");
 
-    auto highResolutions = { ImageResolution(2560, 1440, "QHD"), ImageResolution(3840, 2160, "4K UHD"),
-                             ImageResolution(4096, 4096, "4K Square") };
+    auto highResolutions = {ImageResolution(2560, 1440, "QHD"), ImageResolution(3840, 2160, "4K UHD"),
+        ImageResolution(4096, 4096, "4K Square")};
 
     bool allPassed = true;
 
@@ -274,10 +296,11 @@ bool testHighResolutionStress() {
 }
 
 // 内存性能测试
-bool testMemoryPerformance() {
+bool testMemoryPerformance()
+{
     TEST_LOG("Testing memory performance...");
 
-    const int imageCount = 20;
+    const int           imageCount = 20;
     std::vector<PIMAGE> images;
 
     // 创建多个图像
@@ -312,7 +335,8 @@ bool testMemoryPerformance() {
 }
 
 // 主函数
-int main() {
+int main()
+{
     std::cout << "EGE putimage* Performance Test Suite" << std::endl;
     std::cout << "====================================" << std::endl;
 
@@ -338,9 +362,9 @@ int main() {
     bool success = testFramework.runAllTests();
 
     // 显示结果
-    testFramework.printResults();    // 保存结果到文件
+    testFramework.printResults(); // 保存结果到文件
     testFramework.saveResultsToFile("putimage_performance_results.txt");
-    
+
     // Release global image owners before the framework tears down graphics.
     cleanupDestinationImage();
     imageManager.cleanup();

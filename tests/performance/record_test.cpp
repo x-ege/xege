@@ -8,7 +8,8 @@
 
 namespace fs = std::filesystem;
 
-namespace {
+namespace
+{
 
 void require(bool ok, const char* message)
 {
@@ -50,21 +51,21 @@ int main()
         const perf::Display display{"manual,\"test\"", "60", "2", "3840x2160"};
         for (auto& batch : samples) {
             batch.frameNs.fill(10);
-            batch.wallNs = 250;
+            batch.wallNs    = 250;
             batch.elapsedNs = 200;
         }
         require(perf::save(root / "window.csv", "window", "1080p", samples, display), "window");
-        require(read(root / "window.csv").find("\"manual,\"\"test\"\"\"") != std::string::npos,
-                "CSV escaping");
+        require(read(root / "window.csv").find("\"manual,\"\"test\"\"\"") != std::string::npos, "CSV escaping");
         samples[0].frameNs[0] = 11;
         require(!perf::save(root / "bad.csv", "window", "1080p", samples, display), "frame sum");
         samples[0].frameNs[0] = 10;
-        samples[0].wallNs = 199;
+        samples[0].wallNs     = 199;
         require(!perf::save(root / "bad.csv", "window", "1080p", samples, display), "wall time");
         require(!fs::exists(root / "bad.csv"), "incomplete file published");
         fs::remove_all(root);
         std::cout << "record checks passed\n";
-    } catch (const std::exception& e) {
+    }
+    catch (const std::exception& e) {
         std::cerr << root << ": " << e.what() << '\n';
         return 1;
     }

@@ -4,8 +4,10 @@
 #include <cstdint>
 #include <iostream>
 
-namespace ege {
-namespace {
+namespace ege
+{
+namespace
+{
 
 int failures = 0;
 
@@ -17,11 +19,12 @@ int failures = 0;
         }                                                                                      \
     } while (false)
 
-using Pixel = ege::backend::PixelSurface::Pixel;
+using Pixel   = ege::backend::PixelSurface::Pixel;
 using Surface = ege::backend::PixelSurface;
 
-void testDirectBufferAndTopDownCoordinates() {
-    Surface surface(641, 5);
+void testDirectBufferAndTopDownCoordinates()
+{
+    Surface                           surface(641, 5);
     ege::backend::CoreGraphicsSurface graphics(surface);
 
     CHECK(CGBitmapContextGetData(graphics.context()) == surface.data());
@@ -49,10 +52,11 @@ void testDirectBufferAndTopDownCoordinates() {
     CHECK(surface.getPixel(320, 2) == 0xFFABCDEFU);
 }
 
-void testPremultipliedAlphaLayout() {
-    Surface surface(3, 2);
+void testPremultipliedAlphaLayout()
+{
+    Surface                           surface(3, 2);
     ege::backend::CoreGraphicsSurface graphics(surface);
-    const Pixel semiTransparent = Surface::makePremultipliedPixel(200, 100, 50, 128);
+    const Pixel                       semiTransparent = Surface::makePremultipliedPixel(200, 100, 50, 128);
 
     graphics.clear(0);
     graphics.setAntialiasing(false);
@@ -69,8 +73,9 @@ void testPremultipliedAlphaLayout() {
     CHECK(bytes[3] == 128U);
 }
 
-void testDrawingPrimitivesAndPath() {
-    Surface surface(24, 24);
+void testDrawingPrimitivesAndPath()
+{
+    Surface                           surface(24, 24);
     ege::backend::CoreGraphicsSurface graphics(surface);
     graphics.clear(0);
     graphics.setAntialiasing(false);
@@ -83,7 +88,7 @@ void testDrawingPrimitivesAndPath() {
     graphics.fillEllipse(CGRectMake(10, 2, 8, 8), 0xFF0000FFU);
     graphics.strokeEllipse(CGRectMake(10, 11, 8, 8), 1, 0xFFFF0000U);
 
-    const CGPoint triangle[] = { CGPointMake(2, 12), CGPointMake(8, 12), CGPointMake(5, 18) };
+    const CGPoint triangle[] = {CGPointMake(2, 12), CGPointMake(8, 12), CGPointMake(5, 18)};
     graphics.fillPath(triangle, 3, 0xFFFFFF00U);
     graphics.flush();
 
@@ -99,7 +104,8 @@ void testDrawingPrimitivesAndPath() {
 
 } // namespace
 
-int runCoreGraphicsSurfaceTests() {
+int runCoreGraphicsSurfaceTests()
+{
     testDirectBufferAndTopDownCoordinates();
     testPremultipliedAlphaLayout();
     testDrawingPrimitivesAndPath();
@@ -114,6 +120,7 @@ int runCoreGraphicsSurfaceTests() {
 
 } // namespace ege
 
-int main() {
+int main()
+{
     return ege::runCoreGraphicsSurfaceTests();
 }

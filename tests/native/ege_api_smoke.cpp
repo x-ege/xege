@@ -63,31 +63,25 @@ int main()
         return fail("newimage failed");
     }
     ege::putpixel(5, 2, direct, image);
-    const bool offscreenMatches = ege::getpixel(5, 2, image) == direct
-        && ege::getbuffer(image)[2 * 13 + 5] == direct;
+    const bool offscreenMatches = ege::getpixel(5, 2, image) == direct && ege::getbuffer(image)[2 * 13 + 5] == direct;
     ege::delimage(image);
     if (!offscreenMatches) {
         return fail("offscreen IMAGE is not CPU-authoritative");
     }
 
     const std::filesystem::path artifact = ege_test::artifacts() / "ege-api-headless.png";
-    if (ege::savepng(static_cast<ege::PCIMAGE>(nullptr), artifact.string().c_str(), false)
-        != ege::grOk) {
+    if (ege::savepng(static_cast<ege::PCIMAGE>(nullptr), artifact.string().c_str(), false) != ege::grOk) {
         return fail("headless canvas could not be written to PNG");
     }
-    if (!std::filesystem::is_regular_file(artifact)
-        || std::filesystem::file_size(artifact) <= 64) {
+    if (!std::filesystem::is_regular_file(artifact) || std::filesystem::file_size(artifact) <= 64) {
         return fail("headless PNG artifact is missing or empty");
     }
 
-    ege::PIMAGE decoded = ege::newimage(1, 1);
-    const bool decodedMatches = decoded != nullptr
-        && ege::getimage(decoded, artifact.string().c_str()) == ege::grOk
-        && ege::getwidth(decoded) == width
-        && ege::getheight(decoded) == height
-        && ege::getpixel(3, 4, decoded) == direct
-        && ege::getpixel(9, 7, decoded) == bufferEdit
-        && ege::getpixel(25, 15, decoded) == fill;
+    ege::PIMAGE decoded        = ege::newimage(1, 1);
+    const bool  decodedMatches = decoded != nullptr && ege::getimage(decoded, artifact.string().c_str()) == ege::grOk &&
+        ege::getwidth(decoded) == width && ege::getheight(decoded) == height &&
+        ege::getpixel(3, 4, decoded) == direct && ege::getpixel(9, 7, decoded) == bufferEdit &&
+        ege::getpixel(25, 15, decoded) == fill;
     ege::delimage(decoded);
     if (!decodedMatches) {
         return fail("saved headless PNG did not preserve the rendered pixels");
