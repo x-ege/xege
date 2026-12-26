@@ -4,7 +4,7 @@
 
 ## 实现方案
 
-公共入口为 `unit.utility`，源码是 [utility_test.cpp](utility_test.cpp)，只包含发布头文件和[公共断言](../../common/test_support.h)，使用 C++11。复用[文本与工具测试](../../native/ege_text_utility_contract_test.cpp)的 31 字节二进制样本和固定种子，保留原有后端测试。用例按功能拆分，不创建图像、窗口或设备，不写共享文件，可独立并行运行。
+公共入口为 `unit.utility`，源码是 [utility_test.cpp](utility_test.cpp)，只包含发布头文件和[公共断言](../../common/test_support.h)，使用 C++17。复用[文本与工具测试](../../native/ege_text_utility_contract_test.cpp)的 31 字节二进制样本和固定种子，保留原有后端测试。用例按功能拆分，不创建图像、窗口或设备，不写共享文件，可独立并行运行。
 
 | 功能 | 样本与验收标准 |
 | --- | --- |

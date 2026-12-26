@@ -28,6 +28,7 @@ add_library(test_framework STATIC
     performance_timer.h
 )
 
+target_compile_features(test_framework PUBLIC cxx_std_17)
 target_link_libraries(test_framework ${SYSTEM_LIBS})
 
 if(MSVC)

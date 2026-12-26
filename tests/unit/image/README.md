@@ -4,7 +4,7 @@
 
 ## 开发记录
 
-[`api.image`](image_test.cpp) 使用 `graphics.h` 公开接口和[公共断言](../../common/test_support.h)，保持 C++11、Release 下有效，不调用 `initgraph`，不创建窗口或访问设备。常规样本使用 `ege_test::Image`。显式释放其中一个句柄后将所有者置空，保证每个有效句柄只释放一次。
+[`api.image`](image_test.cpp) 使用 `graphics.h` 公开接口和[公共断言](../../common/test_support.h)，按 C++17 构建，Release 下仍执行断言，不调用 `initgraph`，不创建窗口或访问设备。常规样本使用 `ege_test::Image`。显式释放其中一个句柄后将所有者置空，保证每个有效句柄只释放一次。
 
 原有场景已在 macOS arm64 以 Core Graphics 基线和本机 Cairo 探针独立编译、运行通过。新增的两条自定义视口还原用例默认执行，当前均暴露实现偏差，使 `api.image` 返回失败。Cairo 探针只证明该后端在本机的离屏结果，不代表 Linux 实跑。
 

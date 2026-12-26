@@ -16,7 +16,7 @@
 
 ## 生成和自动核对
 
-[`visual_scenes.cpp`](visual_scenes.cpp) 是 C++11 无窗口程序，只调用公开接口，复用 [`test_support.h`](../common/test_support.h) 和[排版样本](../common/text_samples.h)。[CTest 注册](CMakeLists.txt)将五个场景分别放在独立进程中，带 `visual`、场景名和 `headless` 标签。在构建目录中运行以下命令。
+[`visual_scenes.cpp`](visual_scenes.cpp) 是 C++17 无窗口程序，只调用公开接口，复用 [`test_support.h`](../common/test_support.h) 和[排版样本](../common/text_samples.h)。[CTest 注册](CMakeLists.txt)将五个场景分别放在独立进程中，带 `visual`、场景名和 `headless` 标签。在构建目录中运行以下命令。
 
 ```sh
 cmake --build . --target ege_visual_scenes --config Release
@@ -39,7 +39,7 @@ ctest -C Release -R '^visual\.rotate$' -V
 
 文字场景固定 `setfont(24,0,face)`、透明背景及关闭几何抗锯齿；字体请求为 macOS `Heiti SC`、Windows `Microsoft YaHei`、Linux `Noto Sans CJK SC`。日志记录请求字体和离屏像素比例 1，实际字体解析、回退和中文字形覆盖仍须按平台记录。系统高分屏与输入法不属于离屏 PNG 检查，沿用[文字排版实机验收](../unit/text/README.md)。
 
-在 macOS arm64、AppleClang 17、Core Graphics 上，以 C++11、`NDEBUG` 独立编译并链接 Release 库，五张图均成功保存及逐点回读。`alpha/path/text` 返回 0。`clip` 返回 1，报告左侧 `(47,72)` 和上侧 `(80,39)` 两点越界。`rotate` 返回 1，报告 2 倍缩放的五个内点和非方形旋转的两个内点漏绘。两项均正常保留失败。
+在 macOS arm64、AppleClang 17、Core Graphics 上，以 C++17、`NDEBUG` 独立编译并链接 Release 库，五张图均成功保存及逐点回读。`alpha/path/text` 返回 0。`clip` 返回 1，报告左侧 `(47,72)` 和上侧 `(80,39)` 两点越界。`rotate` 返回 1，报告 2 倍缩放的五个内点和非方形旋转的两个内点漏绘。两项均正常保留失败。
 
 在临时副本中分别使半透明红分量期望偏差 1、路径平移多 8 像素、去掉混排一行，三个对应场景分别报告 2、2、3 处失败。另验证了缺参数、未知场景、旧文件替换以及清理失败的退出状态。
 

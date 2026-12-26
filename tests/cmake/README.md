@@ -8,7 +8,7 @@
 
 | 验证对象 | 做法 | 通过标准 |
 | --- | --- | --- |
-| 从源码构建库 | 按[顶层选项](../../CMakeLists.txt)分别配置默认值和 `EGE_ENABLE_CPP17=OFF`，旧标准验证关闭摄像头、示例和测试，只构建 `xege` | 约定的编译器与标准能生成静态库，实际编译参数与指定标准一致 |
+| 从源码构建库 | 按[顶层选项](../../CMakeLists.txt)开启 C++17，独立构建时关闭摄像头、示例和测试，只构建 `xege` | 约定的编译器与标准能生成静态库，实际编译参数与指定标准一致 |
 | 预编译 SDK | 在源码树外解压候选包，使用包内头文件、库及平台系统依赖构建独立程序 | 编译、链接、运行均成功，不引用源码私有头文件、本机其他 XEGE 或测试辅助库 |
 
 复用[英文头文件](../native/public_headers_en.cpp)和[中文头文件](../native/public_headers_zh.cpp)的布局检查，各自单独编译。另用[独立调用源码](sdk/sdk_consumer.cpp)检查 `graphics.h` 的离屏像素与进程状态。macOS 保留 AppKit 两种包含顺序。`HWND` 等类型可声明与资源功能可用分别记录。
@@ -21,7 +21,7 @@
 
 将 [`sdk/`](sdk/) 中的 `CMakeLists.txt` 和 `sdk_consumer.cpp` 一起复制到源码树外。工程只使用显式指定 SDK 的 `include/` 与静态库，不引入 XEGE 源码、私有头文件或测试辅助库。缺少公开头文件、库文件或库路径越出 SDK 时直接配置失败。不会搜索本机其它 XEGE，也不会改为源码构建。平台系统依赖沿用发布包配置。
 
-调用程序只使用 C++11 和公开 `graphics.h`，创建 `3×2` 离屏图像、检查尺寸、清除背景并在两角写入已知颜色，再逐点核对 `getpixel` 与 `getbuffer` 的 6 个 ARGB32 值。它不调用 `initgraph`、不访问窗口或设备、不读写文件。失败时报告尺寸或像素坐标和期望/实际值，释放图像后返回 `1`。全部通过返回 `0`。同一源码由仓库的 `api.sdk` 和独立工程的 `sdk.consumer` 使用，前者只证明源码构建的公开调用正常，不能代替候选包验收。
+调用程序使用 C++17 和公开 `graphics.h`，创建 `3×2` 离屏图像、检查尺寸、清除背景并在两角写入已知颜色，再逐点核对 `getpixel` 与 `getbuffer` 的 6 个 ARGB32 值。它不调用 `initgraph`、不访问窗口或设备、不读写文件。失败时报告尺寸或像素坐标和期望/实际值，释放图像后返回 `1`。全部通过返回 `0`。同一源码由仓库的 `api.sdk` 和独立工程的 `sdk.consumer` 使用，前者只证明源码构建的公开调用正常，不能代替候选包验收。
 
 `EGE_SDK_ROOT` 指向完整解压包，`EGE_SDK_LIBRARY` 必须是包内相对路径。按目标平台、架构和工具链选择实际存在的库，不按宿主机推测：
 
@@ -60,7 +60,7 @@ ctest --test-dir C:/sdk-consumer/build-25.11 -C Release `
   -R '^sdk\.consumer$' --no-tests=error --output-on-failure
 ```
 
-候选版改用独立的 `build-26.12` 和对应包路径。若包内目录不同，按实际库文件修改 `EGE_SDK_LIBRARY`。工程对 GCC/Clang 强制 `-std=c++11`。MSVC 没有 C++11 模式，使用工具链的最低可用模式。程序输出 `__cplusplus`，MSVC 另输出 `_MSVC_LANG`，验收时保存编译命令与输出，不把 MSVC 的模式记为严格 C++11。独立包的测试名、退出状态与像素结果均需保留，候选制品核验结果另行记录。
+候选版改用独立的 `build-26.12` 和对应包路径。若包内目录不同，按实际库文件修改 `EGE_SDK_LIBRARY`。独立工程使用 C++17，禁用语言扩展。保存实际编译命令和程序输出的 `__cplusplus`，MSVC 另记录 `_MSVC_LANG`。保留测试名、退出状态与像素结果。
 
 ## 第四批实包记录
 
@@ -77,11 +77,9 @@ Linux x86_64 在无网络的 QEMU 虚拟机中使用 Debian 12 用户空间、�
 
 ## 子项目隔离
 
-在仓库外创建 CMake 宿主工程，先调用 `enable_testing()`，再用 `add_subdirectory` 引入 XEGE。宿主程序只链接 `xege`，要求严格 C++11，创建 `2×2` 图像并读回写入的像素。用两个独立构建目录比较默认设置和 `-DEGE_BUILD_TEST=ON`。
+在仓库外创建 C++17 宿主工程，先调用 `enable_testing()`，再用 `add_subdirectory` 引入 XEGE。宿主目标只链接 `xege`，用 `static_assert` 检查 `__cplusplus == 201703L`，并创建和释放离屏图像。用两个独立构建目录比较默认设置和 `-DEGE_BUILD_TEST=ON`。
 
-macOS arm64、AppleClang 17、Release、关闭摄像头时，默认仅注册宿主的一项测试，未生成编解码样本目录。第三批显式开启后新增 7 项公开接口测试、1 项内部编码测试和 14 项原生测试。两种配置下宿主均通过，`__cplusplus` 保持 `201103L`，未定义 `EGE_TEST_ARTIFACT_DIR`。子项目中的 `api.codec` 通过，`api.putimage` 与[独立构建](../README.md#第三批验收记录)相同，旋转有 19 处断言失败。
-
-第四批复测时，默认仍只有 1 个宿主用例，显式开启后共 26 个。宿主仍以严格 C++11 通过。单独复跑 `api.codec`、`api.sdk`、`integration.music`、控件和两条进程用例均通过，`api.putimage` 保留 19 处失败。未在宿主注册 `cmake.source_cxx14`。
+macOS arm64、AppleClang 17、Release 关闭摄像头后，默认只注册宿主一项。第五批显式开启后共 33 项。两次宿主均通过，根项目专有的 `cmake.source_cxx17` 不会在子项目注册。
 
 ## Windows x64 交叉构建
 
@@ -93,33 +91,9 @@ macOS arm64、AppleClang 17、Release、关闭摄像头时，默认仅注册宿�
 
 ## 源码标准回归
 
-根项目使用 [`cmake.source_cxx14`](CMakeLists.txt) 单独编译库。执行 `ctest -C Release -R '^cmake\.source_cxx14$' -V`，检查 `tests/cmake/source-cxx14/Release` 下的缓存和编译命令。沿用外层生成器、编译器、架构和工具链文件，关闭示例、相机、临时程序及测试，显式要求 C++14 且不启用语言扩展。只构建 `xege`，配置或编译失败直接使该项失败。作为子项目时不注册这项嵌套构建。
+根项目用 [`cmake.source_cxx17`](CMakeLists.txt) 单独编译库。在构建目录执行 `ctest -C Release -R '^cmake\.source_cxx17$' -V`，检查 `tests/cmake/source-cxx17/Release` 的缓存和编译命令。沿用外层生成器、编译器、架构和工具链文件，关闭示例、摄像头、临时程序和测试，启用 `EGE_ENABLE_CPP17`。C++ 与 Objective-C++ 均要求标准 17，关闭扩展。配置或编译失败会使该项失败。
 
-| 环境 | 默认库 | 关闭 `EGE_ENABLE_CPP17` |
-| --- | --- | --- |
-| AppleClang 17，arm64，Release | 成功 | 强制 C++17 构建成功，强制 C++11 和 C++14 均失败。C++14 编译错误涉及线程队列、信号量、Core Graphics 和音乐 |
-| MinGW-w64 GCC 16.2.0，Windows x64 交叉构建，Release | 成功 | `-std=c++14` 的线程队列、信号量编译失败 |
-| Debian 12 x86_64，GCC 12.2，Release | 成功 | `-std=c++14` 的线程队列、信号量和 Cairo 编译失败 |
-
-Ninja 在首个任务失败后通常不再启动其他任务。进入主构建目录，运行 `ninja -C tests/cmake/source-cxx14/Release -k0 xege` 继续检查其余源文件。
-
-- 三个平台的 [thread_queue.h](../../src/thread_queue.h#L17) 和 [semaphore.cpp](../../src/sync/semaphore.cpp#L8) 使用 C++17 类模板实参推导。Xcode Release 的首条错误出现在信号量，Ninja 首先报告线程队列。
-- [Core Graphics](../../src/backend/macos/CoreGraphicsRenderTarget.cpp#L421)、[macOS 音乐](../../src/music_backend/music_macos.mm#L152) 和 [Cairo](../../src/backend/linux/CairoRenderTarget.cpp#L249) 还使用了 C++14 不提供的 `std::clamp`。
-
-## 复现旧标准问题
-
-在 macOS 仓库根目录使用独立构建目录。C++14 是复现条件，最低支持版本按各工具链分别确认。
-
-```sh
-cmake -S . -B build/compat-cxx14 -DCMAKE_BUILD_TYPE=Release \
-  -DEGE_BUILD_DEMO=OFF -DEGE_BUILD_TEST=OFF -DEGE_BUILD_TEMP=OFF \
-  -DEGE_ENABLE_CAMERA_CAPTURE=OFF -DEGE_ENABLE_CPP17=OFF \
-  -DCMAKE_CXX_STANDARD=14 -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF \
-  -DCMAKE_OBJCXX_STANDARD=14 -DCMAKE_OBJCXX_STANDARD_REQUIRED=ON -DCMAKE_OBJCXX_EXTENSIONS=OFF
-cmake --build build/compat-cxx14 --target xege --config Release
-```
-
-macOS arm64、AppleClang 17 下，简单的 C++14 调用程序可以链接默认库。上述源码构建在 [thread_queue.h](../../src/thread_queue.h#L17) 的 `std::lock_guard` 模板参数推导处失败。修复后需完整构建，首条报错消失只说明通过了该编译点。
+第四批曾用旧标准探测源码，结果留在[历史记录](../README.md#第四批验收记录)。当前测试和 CI 统一按 C++17 验收。
 
 ## 验收
 

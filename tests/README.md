@@ -20,10 +20,9 @@
 
 - [顶层配置](../CMakeLists.txt)声明 CMake 3.13 起。使用同版本 CTest，旧版本用 `cmake -E chdir <构建目录> ctest`。根项目默认启用 `EGE_BUILD_TEST`，作为子项目时默认关闭。
 - [必测用例检查](common/README.md#必测用例检查)使用 CTest 3.21 起提供的 `--output-junit` 和 Python 3 标准库。常规编译和本地运行测试无需 Python。
-- 从源码构建建议使用 C++17。`EGE_ENABLE_CPP17` 只给库内部请求 C++17，关闭开关不等于强制使用更早的标准。[旧标准验证](cmake/README.md)记录了 C++14 源码构建问题。
-- [模块测试](unit/CMakeLists.txt)单独请求至少 C++11。第三批的 7 个公开接口程序和 1 个内部编码程序均用 `-std=c++11 -DNDEBUG` 在 macOS arm64 编译、链接并执行，也已用 MinGW-w64 交叉编译并链接 Windows x64 程序。运行结果见[第三批验收记录](#第三批验收记录)。
-- `native.*` 原生 C++ 测试使用 C++17，文件产物依赖 `std::filesystem`。实际摄像头采集需要支持 C++17 的编译器和 `3rdparty/ccap`。基础测试可关闭采集，无需初始化该子模块。
-- 调用方须用 C++ 编译 `graphics.h`。macOS arm64、AppleClang 17 已验证简单的 C++11 子项目调用程序和 C++14 例程可链接默认库。各平台、各模块的最低调用标准需在候选 SDK 上分别核对。
+- 库源码、测试程序及 SDK 验收调用方统一使用 **C++17**。构建时保留 `EGE_ENABLE_CPP17=ON`，根项目的 [`cmake.source_cxx17`](cmake/README.md#源码标准回归) 另行编译不含测试和摄像头依赖的库。
+- [模块用例](unit/CMakeLists.txt)、[渲染场景](visual/CMakeLists.txt)、[音乐程序](integration/music/CMakeLists.txt)和[独立 SDK 工程](cmake/sdk/CMakeLists.txt)在各自目标指定 C++17。测试设置不写入宿主或 SDK 的编译选项。
+- `native.*` 原生测试的文件产物使用 `std::filesystem`。实际摄像头采集还需要 `3rdparty/ccap`。基础测试可关闭采集。
 
 ## 运行公共测试
 
@@ -62,11 +61,11 @@ CI 在 [MSVC、MinGW、Core Graphics 和 Cairo 工作流](native/TEST_MATRIX.md#
 
 ### 第四批验收记录
 
-2026-12-26，`chore_unittest`，第四批代码截至 `6631909`。关闭摄像头采集和示例，未执行性能测试。各轮未跳过用例。CI 检查 [13 项跨平台必测和 3 项平台必测](common/README.md#必测用例检查)。离屏用例可用 `ctest -C Release -L '^(headers|sdk|music|lifecycle)$' -L '^headless$' --output-on-failure` 复测。源码标准检查另用 `ctest -C Release -R '^cmake\.source_cxx14$' -V`。
+2026-12-26，`chore_unittest`，第四批代码截至 `6631909`。关闭摄像头采集和示例，未执行性能测试。各轮未跳过用例。CI 检查 [13 项跨平台必测和 3 项平台必测](common/README.md#必测用例检查)。离屏用例可用 `ctest -C Release -L '^(headers|sdk|music|lifecycle)$' -L '^headless$' --output-on-failure` 复测。旧标准编译结果仅为第四批历史记录，当前按[源码标准回归](cmake/README.md#源码标准回归)验收。
 
 | 源码库与运行方式 | 结果 |
 | --- | --- |
-| macOS 15.7.9，AppleClang 17，arm64 Debug、Release 与 Rosetta x86_64 Release，不开窗口 | 每轮 24/30 通过。保留第三批的 `unit.color`、`api.pixel`、`api.image`、`api.putimage`、`unit.utility` 五项失败。新增 [C++14 源码构建](cmake/README.md#源码标准回归)失败 |
+| macOS 15.7.9，AppleClang 17，arm64 Debug、Release 与 Rosetta x86_64 Release，不开窗口 | 每轮 24/30 通过。保留第三批的 `unit.color`、`api.pixel`、`api.image`、`api.putimage`、`unit.utility` 五项失败。当时的 C++14 源码检查也失败 |
 | 同机 arm64 Release，显式开启窗口，随机顺序 | 26/34 通过。原有两个窗口用例通过，另有[重开时未换样式](integration/lifecycle/README.md#窗口重开和候选版对照)和[系统调整尺寸丢失内容](integration/lifecycle/README.md#系统调整尺寸与主动调整尺寸)两项失败 |
 | Debian 12 x86_64 虚拟机，GCC 12.2，Cairo 1.16，Release，开启 Xvfb 窗口 | 19/29 通过。除上面 8 项外，`api.primitives` 有 22 处圆与椭圆偏差，[独立音乐程序](integration/music/README.md)缺少后端符号 |
 | Windows x64，MinGW-w64 GCC 16.2，交叉构建 | 默认构建与窗口目标均链接成功。宿主仅运行 4 项 CMake 检查，3 项通过，C++14 构建失败。Windows 运行未验收 |

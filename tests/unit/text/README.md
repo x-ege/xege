@@ -4,7 +4,7 @@
 
 ## 公开用例
 
-[`api.text`](text_test.cpp) 只使用 `graphics.h` 的公开接口，直接创建 `640×320` 离屏图像，不调用 `initgraph`。沿用[公共断言](../../common/test_support.h)，按 C++11 编写，`NDEBUG` 下仍执行检查。原有 `native.ege_text_utility_contract` 保留其后端与工具覆盖。
+[`api.text`](text_test.cpp) 只使用 `graphics.h` 的公开接口，直接创建 `640×320` 离屏图像，不调用 `initgraph`。沿用[公共断言](../../common/test_support.h)，按 C++17 编写，`NDEBUG` 下仍执行检查。原有 `native.ege_text_utility_contract` 保留其后端与工具覆盖。
 
 [共享样本](../../common/text_samples.h)同时供[排版候选图](../../visual/README.md)使用：`EGE 123`、`原生文字`、`EGE 绘图`、空串。中文采用宽字符串的 Unicode 转义，不依赖编译器的源码编码；ASCII 与空串另外核对窄字符串公开重载，编码转换的边界样本仍在[基础工具](../utility/README.md)。
 
@@ -32,7 +32,7 @@ ctest --test-dir build/mac-tests -C Release -R '^api\.text$' --output-on-failure
 
 ## 本机验证记录
 
-macOS 15.7.9 arm64、AppleClang 17.0.0 下，以 `-std=c++11 -O3 -DNDEBUG` 编译本用例，直接链接 `build/phase4-release/libgraphics.a`，返回 0；`-Wall -Wextra -pedantic` 语法检查通过。离屏结果如下，数字只记录此环境：
+macOS 15.7.9 arm64、AppleClang 17.0.0 下，以 `-std=c++17 -O3 -DNDEBUG` 编译本用例，直接链接 `build/phase5-release/libgraphics.a`，返回 0；`-Wall -Wextra -pedantic` 语法检查通过。离屏结果如下，数字只记录此环境：
 
 | 输入 | 度量 | 左顶对齐可见像素 | 半幅裁剪后可见像素 |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ macOS 15.7.9 arm64、AppleClang 17.0.0 下，以 `-std=c++11 -O3 -DNDEBUG` 编�
 
 Debian 12 x86_64 虚拟机（GCC 12.2、Cairo 1.16）按表中顺序测得 `89×35`、`96×35`、`98×35`、`0×35`。三个非空样本的左顶对齐可见像素数为 629、854、935，裁剪后为 335、462、335。两平台的源码库与 [#403 候选 SDK](../../cmake/README.md#第四批实包记录) 均通过，空串高度不同，均未改写背景。Windows x64 两版仅完成 MinGW-w64 GCC 16.2 交叉链接。
 
-在 `build/phase5-sol-text/` 的临时副本分别去掉绘制、强制左对齐、强制顶对齐、关闭裁剪、让空串输出 `X`、只改变视口外一个像素的 Alpha。六种反例均返回 1。最后一例保留 RGB，仍报告 `(0,0)` 的 ARGB32 从 `0xff070b13` 变为 `0xfe070b13`。正例和反例日志分别为该目录的 `text.log` 和对应反例名的 `.log`。
+在 `build/phase5-probes/strict17/` 的临时副本分别去掉绘制、强制左对齐、强制顶对齐、关闭裁剪、让空串输出 `X`、只改变视口外一个像素的 Alpha。六种反例均返回 1。最后一例保留 RGB，仍报告 `(0,0)` 的 ARGB32 从 `0xff070b13` 变为 `0xfe070b13`。正例和反例日志分别为该目录的 `text.log` 和对应反例名的 `.log`。
 
 ## 实机验收
 

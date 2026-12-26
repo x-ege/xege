@@ -11,7 +11,7 @@
 1. 在 `tests/unit/<模块>/` 下创建测试源文件并包含 `"test_support.h"`。用 `ege_add_module_test(unit color color/color_test.cpp)` 注册纯计算，用 `ege_add_module_test(api pixel pixel/pixel_test.cpp)` 注册离屏调用。内部接口单独使用 `internal` 类型，私有头文件路径仅加到对应目标。测试名为 `<类型>.<模块>`，标签为类型、模块和 `headless`，超时 15 秒。
 2. [公共辅助代码](test_support.h)提供 `Image`、`EGE_CHECK`、`EGE_CHECK_EQ(实际值, 期望值)`、`checkViewport`、`writePixels`、`checkedBuffer` 和 `checkPixels`。用 `writePixels` 核对尺寸并写入已知像素。用 `checkedBuffer` 读取指定尺寸的图像，句柄无效、尺寸不符或缓冲区为空时报告样本名并返回空指针。用 `return ege_test::finish("测试名")` 返回结果。Release 下断言仍生效。
 3. 公共用例只链接 `xege`，Windows 显式定义 `EGE_GRAPH_NO_LIB`。直接创建 `PIMAGE` 并传给绘图接口，避免 GDI 的 `initgraph` 创建窗口。`EGE_HEADLESS=1` 只用于支持它的原生全局画布测试。
-4. `std::filesystem` 产物处理留在[原生辅助代码](../native/test_support.h)，公共测试按 C++11 编写。
+4. `std::filesystem` 产物处理留在[原生辅助代码](../native/test_support.h)，公共测试和候选 SDK 调用统一使用 C++17。
 
 ## 隔离和诊断
 
@@ -37,7 +37,7 @@
 
 第五批加入 `api.path`、`api.text` 及 `visual.alpha`、`visual.clip`、`visual.rotate`、`visual.path`、`visual.text`。三平台共同检查 20 项，macOS 和 Linux 共检查 23 项。按 `api` 筛选不会执行渲染用例，单独用 `-L '^visual$'` 运行。
 
-第四批加入与独立 SDK 共用源文件的 `api.sdk` 和 `native.public_headers_en`、`native.public_headers_zh`。中文与英文头在两个独立目标编译，各自调用 `setinitmode`。三平台还检查 `native.ege_control_focus_contract` 的控件销毁和焦点清理。根项目的 `cmake.source_cxx14` 单独构建关闭 C++17 的库，编译错误会作为测试失败保留。独立工程的 `sdk.consumer` 在仓库外运行，不计入源码树的 JUnit 报告。
+第四批加入与独立 SDK 共用源文件的 `api.sdk` 和 `native.public_headers_en`、`native.public_headers_zh`。中文与英文头在两个独立目标编译，各自调用 `setinitmode`。三平台还检查 `native.ege_control_focus_contract` 的控件销毁和焦点清理。根项目现用 [`cmake.source_cxx17`](../cmake/README.md#源码标准回归) 单独构建 C++17 库，保留编译错误。独立工程的 `sdk.consumer` 在仓库外运行，不计入源码树的 JUnit 报告。
 
 CI 在执行测试的平台检查 JUnit。macOS 和 Linux 还要求 `native.ege_process_exit_contract`、`native.ege_process_close_contract`、`integration.music` 各执行一次。Windows 的两条退出路径会创建 HWND，只在窗口套件运行。Windows 的音乐程序只编译和链接。
 

@@ -1,5 +1,6 @@
 add_executable(ege_visual_scenes visual_scenes.cpp)
-target_compile_features(ege_visual_scenes PRIVATE cxx_std_11)
+set_target_properties(ege_visual_scenes PROPERTIES
+    CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_include_directories(ege_visual_scenes PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../common")
 target_link_libraries(ege_visual_scenes PRIVATE xege)
 if(WIN32)

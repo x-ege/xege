@@ -6,7 +6,7 @@
 
 ## 实现方案
 
-1. [独立程序](music_test.cpp)通过公共断言包含 `graphics.h`，使用 C++11，实际调用 `OpenFile`、`IsOpen`、`GetPlayStatus`、`Play` 和 `Close`。链接时使用 XEGE 目标或候选 SDK，不补写后端符号，也不依赖私有头文件。Release 下断言仍有效。
+1. [独立程序](music_test.cpp)通过公共断言包含 `graphics.h`，使用 C++17，实际调用 `OpenFile`、`IsOpen`、`GetPlayStatus`、`Play` 和 `Close`。链接时使用 XEGE 目标或候选 SDK，不补写后端符号，也不依赖私有头文件。Release 下断言仍有效。
 2. 每次构造前，对当前目录下的 `music-not-present.wav` 调用 `stat`，只接受 `ENOENT`。若文件已存在或路径检查失败，测试失败并在构造和打开前返回，不删除或读取文件内容。运行目录必须按配置、测试名隔离，且没有其他进程写入这个文件名。
 3. 核对新对象和打开失败后的未打开状态。仅在 `OpenFile` 返回非零、`IsOpen()` 为零且 `GetPlayStatus()` 为未打开时调用 `Play`，再检查状态。随后显式关闭并检查状态。首次对象离开函数作用域、析构完成后，再次构造并重复同一流程。不调用 `initgraph`，不创建音乐样本，不尝试打开成功后的播放。
 4. 保留 [macOS 文件契约](../../native/ege_music_contract_test.cpp)的静音 WAV、损坏 MIDI 和宽字符路径验收。它与仅检查缺失文件的 `integration.music` 分开。Linux 成功解码按实际可用后端单列。

@@ -4,7 +4,7 @@
 
 ## 开发记录
 
-[`api.putimage`](putimage_test.cpp) 使用 `graphics.h` 公开入口和[公共断言](../../common/test_support.h)，保持 C++11、Release 下有效，不创建窗口或设备。与[编解码](../codec/README.md)共用 `writePixels` 填入已知像素。原有 `native.ege_raster_image_contract` 保留。
+[`api.putimage`](putimage_test.cpp) 使用 `graphics.h` 公开入口和[公共断言](../../common/test_support.h)，按 C++17 构建，Release 下仍执行断言，不创建窗口或设备。与[编解码](../codec/README.md)共用 `writePixels` 填入已知像素。原有 `native.ege_raster_image_contract` 保留。
 
 已补齐 `4×3` 整图、右下 `2×2` 子区、`(-1,1)` 的 `3×3` 交集与 `(8,0)` 无交集场景。每次重置目标，逐像素精确核对源图、复制内容及区外背景。另用 `16×16` 四象限、中心白块和右侧洋红标记检查普通贴图的 `1`、`2` 倍整数缩放，独立按每个源像素扩展为 `zoom×zoom` 目标块构造期望。
 

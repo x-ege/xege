@@ -56,7 +56,7 @@ endif()
 
 add_executable(ege_sdk_consumer sdk_consumer.cpp)
 set_target_properties(ege_sdk_consumer PROPERTIES
-    CXX_STANDARD 11 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_definitions(ege_sdk_consumer PRIVATE
     EGE_GRAPH_NO_LIB SHOW_CONSOLE=1 NOMINMAX)
 if(MSVC)

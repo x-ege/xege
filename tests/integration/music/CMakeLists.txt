@@ -2,7 +2,7 @@ add_executable(ege_integration_music music_test.cpp)
 target_include_directories(ege_integration_music PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../common")
 target_link_libraries(ege_integration_music PRIVATE xege)
 set_target_properties(ege_integration_music PROPERTIES
-    CXX_STANDARD 11 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 
 if(WIN32)
     # MCI_OPEN may contact a device even for a missing file.

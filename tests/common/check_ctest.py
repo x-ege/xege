@@ -9,7 +9,7 @@ REQUIRED_CASES = (
     "unit.color", "api.pixel", "api.image", "api.primitives", "api.putimage",
     "api.codec", "api.path", "api.text", "api.sdk", "unit.utility", "internal.utility",
     "native.public_headers_en", "native.public_headers_zh",
-    "native.ege_control_focus_contract", "cmake.source_cxx14",
+    "native.ege_control_focus_contract", "cmake.source_cxx17",
     "visual.alpha", "visual.clip", "visual.rotate", "visual.path", "visual.text",
 )
 if sys.platform in ("darwin", "linux"):

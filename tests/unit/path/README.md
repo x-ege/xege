@@ -31,8 +31,8 @@
 
 ## 本机记录
 
-2026-12-26，macOS arm64、AppleClang 17，程序以严格 C++11、`-O3 -DNDEBUG=1` 编译，链接第四批 Release 的 Core Graphics 库，`api.path` 全部通过。命令与结果位于 `build/phase5-sol-path/{compile,run}.log`。
+2026-12-26，macOS arm64、AppleClang 17，程序以严格 C++17、`-O3 -DNDEBUG=1` 编译，链接本批 Release 的 Core Graphics 库，`api.path` 全部通过。命令与结果位于 `build/phase5-probes/strict17/{compile,path}.log`。
 
-临时源码副本分别将平移坐标期望 `22` 改为 `23`、向变换输入注入 NaN、将克隆包围盒横坐标期望 `15` 改为 `16`、将物理填充左边界期望 `30` 改为 `31`，均返回 `1`。坐标、包围盒反例报告实际值；像素反例定位物理坐标 `(30,20)`，统计 `20` 个差异点，证明 Release 下检查仍有效。反例源码和日志保存在同一构建目录，不进入测试源码。
+临时源码副本分别将平移坐标期望 `22` 改为 `23`、向变换输入注入 NaN、将克隆包围盒横坐标期望 `15` 改为 `16`、将物理填充左边界期望 `30` 改为 `31`，均返回 `1`。坐标、包围盒反例报告实际值；像素反例定位物理坐标 `(30,20)`，统计 `20` 个差异点，证明 Release 下检查仍有效。反例在临时副本中运行，验证日志与正例放在同一目录。
 
-在 macOS arm64 和 Debian 12 x86_64 虚拟机（GCC 12.2、Cairo 1.16）上，分别链接源码库与 [#403 候选 SDK](../../cmake/README.md#第四批实包记录)，四次 C++11 运行全部通过。Windows x64 以 MinGW-w64 GCC 16.2 交叉链接两版，仍需在 Windows 核对 GDI+ 的命中和实际填充。
+在 macOS arm64 和 Debian 12 x86_64 虚拟机（GCC 12.2、Cairo 1.16）上，分别链接源码库与 [#403 候选 SDK](../../cmake/README.md#第四批实包记录)，四次 C++17 运行全部通过。Windows x64 以 MinGW-w64 GCC 16.2 交叉链接两版，仍需在 Windows 核对 GDI+ 的命中和实际填充。
