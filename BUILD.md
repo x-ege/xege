@@ -20,6 +20,19 @@ git submodule update --init --recursive 3rdparty/ccap
 使用 MSVC 或 MinGW-w64；Linux 使用 GCC/Clang、Cairo 与 X11 开发包。Linux 主机仍可
 通过显式 toolchain 交叉编译 Windows 版，但默认会生成原生 ELF。
 
+## stb 图像库
+
+`src/external/` 随源码提供官方头文件，构建时无需下载。
+
+| 文件 | 版本 | 官方源码 |
+| --- | --- | --- |
+| `stb_image.h` | 2.34 | [nothings/stb 2186693](https://github.com/nothings/stb/blob/21866938dc8288aec83f31bb02e655a0d3847cd7/stb_image.h) |
+| `stb_image_write.h` | 1.19 | [nothings/stb 2186693](https://github.com/nothings/stb/blob/21866938dc8288aec83f31bb02e655a0d3847cd7/stb_image_write.h) |
+| `stb_image_resize2.h` | 2.52 | [nothings/stb_image_resize 7ac3d1f](https://github.com/nothings/stb_image_resize/blob/7ac3d1fd2d38e4b5969b3c1a472c8e6eb0dfea2b/stb_image_resize2.h) |
+
+更新时从对应官方仓库直接替换头文件，保留原始换行并同步上表。缩放库已迁至独立仓库。
+用 `native.ege_raster_image_contract` 复测 BMP 掩码、PNG 读写和缩放。
+
 ## Linux 原生 Cairo/Xlib 构建
 
 Debian/Ubuntu 安装依赖并构建：
