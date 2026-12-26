@@ -1238,6 +1238,81 @@ bool getunicodecharmessage()
     return graph_setting.unicode_char_message;
 }
 
+static void reopen_graph_window(_graph_setting* pg, int width, int height)
+{
+    // closegraph() intentionally hides the reusable window, but the next
+    // initgraph() must honor the new mode rather than only resize/show.
+    const bool reinitialize = g_reinitialize_hidden_window;
+    g_reinitialize_hidden_window = false;
+    bool resumeAutoRender = false;
+    if (reinitialize) {
+#ifdef _WIN32
+        // Attached/child windows retain their hosting relationship.
+        // Never reparent or overwrite the parent's window style.
+        HWND hwnd = getHWnd();
+        if (hwnd != NULL && !(GetWindowLongPtrW(hwnd, GWL_STYLE) & WS_CHILD)
+            && getParentWindow() == NULL && !(g_initoption & INIT_CHILD)) {
+            SetWindowLongPtrW(hwnd, GWL_STYLE, g_windowstyle & ~WS_VISIBLE);
+            SetWindowPos(hwnd, (g_initoption & INIT_TOPMOST) ? HWND_TOPMOST : HWND_NOTOPMOST,
+                0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        }
+#else
+        if (pg->getNativeWindow() != NULL) {
+            WindowOptions options;
+            options.borderless = (g_initoption & INIT_NOBORDER) != 0;
+            options.topmost = (g_initoption & INIT_TOPMOST) != 0;
+            pg->getNativeWindow()->setOptions(options);
+        }
+#endif
+        pg->use_force_exit = (g_initoption & INIT_NOFORCEEXIT) == 0;
+        pg->close_manually = true;
+        // Preserve a caller's custom handler across a logical close.
+        if (pg->callback_close == NULL || pg->callback_close == DefCloseHandler) {
+            SetCloseHandler((g_initoption & INIT_NOFORCEEXIT) ? DefCloseHandler : NULL);
+        }
+        const bool manualRender = (g_initoption & INIT_RENDERMANUAL) != 0;
+        if (pg->lock_window != manualRender) {
+            if (manualRender) {
+                setrendermode(RENDER_MANUAL);
+            } else {
+                // The public setrendermode(RENDER_AUTO) pumps delay_ms(0),
+                // which would re-enter an onUpdate() that called initgraph.
+                // Reinitialization already presents the resized window below.
+                resumeAutoRender = true;
+            }
+        }
+    }
+    resizewindow(width, height);
+    const bool shouldHide = reinitialize && (g_initoption & INIT_HIDE);
+    if (pg->getNativeWindow() != NULL) {
+        if (reinitialize && g_windowpos_x != CW_USEDEFAULT && g_windowpos_y != CW_USEDEFAULT) {
+            pg->getNativeWindow()->setPosition(g_windowpos_x, g_windowpos_y);
+        }
+        if (shouldHide) pg->getNativeWindow()->hide();
+        else pg->getNativeWindow()->show();
+    }
+#ifdef _WIN32
+    else {
+        HWND hwnd = getHWnd();
+        if (shouldHide) {
+            ::ShowWindow(hwnd, SW_HIDE);
+        } else if (!::IsWindowVisible(hwnd)) {
+            ::ShowWindow(hwnd, SW_SHOW);
+        }
+    }
+#endif
+    graphupdate(pg); // 立即刷新，否则会体现为不变或残影
+    if (resumeAutoRender) {
+        pg->lock_window = false;
+        // The outer delay loop owns its repaint-suppression period.
+        // A stop acknowledgement outside a delay must not remain set.
+        pg->skip_timer_mark = isDelayUpdateActive();
+#ifdef _WIN32
+        SetTimer(pg->hwnd, RENDER_TIMER_ID, 50, NULL);
+#endif
+    }
+}
+
 void initgraph(int* gdriver, int* gmode, const char* path)
 {
     struct _graph_setting* pg = &graph_setting;
@@ -1251,77 +1326,7 @@ void initgraph(int* gdriver, int* gmode, const char* path)
     if (pg->init_sem.acquirable()) {
         int width  = (short)(*gmode & 0xFFFF);
         int height = (short)((unsigned int)(*gmode) >> 16);
-        // closegraph() intentionally hides the reusable window, but the next
-        // initgraph() must honor the new mode rather than only resize/show.
-        const bool reinitialize = g_reinitialize_hidden_window;
-        g_reinitialize_hidden_window = false;
-        bool resumeAutoRender = false;
-        if (reinitialize) {
-#ifdef _WIN32
-            // Attached/child windows retain their hosting relationship.
-            // Never reparent or overwrite the parent's window style.
-            HWND hwnd = getHWnd();
-            if (hwnd != NULL && !(GetWindowLongPtrW(hwnd, GWL_STYLE) & WS_CHILD)
-                && getParentWindow() == NULL && !(g_initoption & INIT_CHILD)) {
-                SetWindowLongPtrW(hwnd, GWL_STYLE, g_windowstyle & ~WS_VISIBLE);
-                SetWindowPos(hwnd, (g_initoption & INIT_TOPMOST) ? HWND_TOPMOST : HWND_NOTOPMOST,
-                    0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED);
-            }
-#else
-            if (pg->getNativeWindow() != NULL) {
-                WindowOptions options;
-                options.borderless = (g_initoption & INIT_NOBORDER) != 0;
-                options.topmost = (g_initoption & INIT_TOPMOST) != 0;
-                pg->getNativeWindow()->setOptions(options);
-            }
-#endif
-            pg->use_force_exit = (g_initoption & INIT_NOFORCEEXIT) == 0;
-            pg->close_manually = true;
-            // Preserve a caller's custom handler across a logical close.
-            if (pg->callback_close == NULL || pg->callback_close == DefCloseHandler) {
-                SetCloseHandler((g_initoption & INIT_NOFORCEEXIT) ? DefCloseHandler : NULL);
-            }
-            const auto renderMode = (g_initoption & INIT_RENDERMANUAL) ? RENDER_MANUAL : RENDER_AUTO;
-            if (pg->lock_window != (renderMode == RENDER_MANUAL)) {
-                if (renderMode == RENDER_MANUAL) {
-                    setrendermode(RENDER_MANUAL);
-                } else {
-                    // The public setrendermode(RENDER_AUTO) pumps delay_ms(0),
-                    // which would re-enter an onUpdate() that called initgraph.
-                    // Reinitialization already presents the resized window below.
-                    resumeAutoRender = true;
-                }
-            }
-        }
-        resizewindow(width, height);
-        const bool shouldHide = reinitialize && (g_initoption & INIT_HIDE);
-        if (pg->getNativeWindow() != NULL) {
-            if (reinitialize && g_windowpos_x != CW_USEDEFAULT && g_windowpos_y != CW_USEDEFAULT) {
-                pg->getNativeWindow()->setPosition(g_windowpos_x, g_windowpos_y);
-            }
-            if (shouldHide) pg->getNativeWindow()->hide();
-            else pg->getNativeWindow()->show();
-        }
-#ifdef _WIN32
-        else {
-            HWND hwnd = getHWnd();
-            if (shouldHide) {
-                ::ShowWindow(hwnd, SW_HIDE);
-            } else if (!::IsWindowVisible(hwnd)) {
-                ::ShowWindow(hwnd, SW_SHOW);
-            }
-        }
-#endif
-		graphupdate(pg); // 立即刷新，否则会体现为不变或残影
-        if (resumeAutoRender) {
-            pg->lock_window = false;
-            // The outer delay loop owns its repaint-suppression period.
-            // A stop acknowledgement outside a delay must not remain set.
-            pg->skip_timer_mark = isDelayUpdateActive();
-#ifdef _WIN32
-            SetTimer(pg->hwnd, RENDER_TIMER_ID, 50, NULL);
-#endif
-        }
+        reopen_graph_window(pg, width, height);
         return;
     }
 
