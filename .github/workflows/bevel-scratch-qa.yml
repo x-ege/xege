@@ -1,0 +1,43 @@
+name: Native bevel crop scratch QA
+on:
+  push:
+    branches: [agent/xege-26.12-bevel-qa-20261226]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Cairo and X11 dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build pkg-config libcairo2-dev libx11-dev
+      - name: Verify old crop defect and repaired exact RGBA output
+        shell: bash
+        run: |
+          set -euo pipefail
+          old=97b47765a7f6e3d2b6b50fce1afae194f98e7677
+          fix=380a99f21b0826e8873639934538a39a90002f73
+          git diff --exit-code "$fix" -- src tests CMakeLists.txt
+          git checkout "$old" -- src
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEGE_DEFAULT_BACKEND=CAIRO -DEGE_BUILD_TEST=ON -DEGE_ENABLE_WINDOW_TESTS=OFF -DEGE_ENABLE_CAMERA_CAPTURE=OFF -DEGE_BUILD_DEMO=OFF
+          cmake --build build --target ege_native_stroke_tile_contract --parallel 2
+          build/tests/native/ege_native_stroke_tile_contract before.rgba
+          if build/tests/native/ege_native_stroke_tile_contract --degenerate-bevel-crop >old.log; then
+            echo 'old bevel test unexpectedly passed'
+            exit 1
+          fi
+          cat old.log
+          grep -E 'Degenerate bevel crop differences=[1-9][0-9]*, no phantom=0' old.log
+          git checkout "$fix" -- src
+          git diff --exit-code "$fix" -- src tests CMakeLists.txt
+          cmake --build build --target ege_native_stroke_tile_contract --parallel 2
+          build/tests/native/ege_native_stroke_tile_contract after.rgba
+          cmp before.rgba after.rgba
+          sha256sum before.rgba after.rgba
+          build/tests/native/ege_native_stroke_tile_contract --degenerate-bevel-crop | tee fixed.log
+          grep -F 'Degenerate bevel crop differences=0, no phantom=1' fixed.log
+          ctest --test-dir build -R '^native.stroke_(tile_contract|degenerate_bevel_crop|large_outline)$' --no-tests=error --output-on-failure
