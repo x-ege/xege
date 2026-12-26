@@ -167,6 +167,17 @@ cmake -E chdir build/linux-tests ctest --output-on-failure
 
 [Linux CI](../.github/workflows/linux-native-cairo-build.yml) 还显式开启 Xvfb 窗口测试和虚拟 V4L2 摄像头测试。
 
+## 跨平台性能测量
+
+默认关闭 `EGE_ENABLE_PERFORMANCE_TESTS`。使用 C++17，按[离屏命令](../spec/SPEC-offscreen-benchmark.md#命令目录与风格)配置 Release 并构建，可跑 4 项。按[窗口命令](../spec/SPEC-window-benchmark.md#命令目录与风格)另启 `EGE_ENABLE_WINDOW_TESTS` 并构建，增加 2 项。先按名称核对数量，再执行各规格的串行命令。
+
+```sh
+cmake -E chdir build/perf-offscreen ctest -C Release -N -L '^offscreen$' -R '^performance\.(copy|alpha)\.(1080p|4k)$'
+cmake -E chdir build/perf-window ctest -C Release -N -L '^window$' -R '^performance\.window\.(1080p|4k)$'
+```
+
+零项或跳过均不能计为完成。`-LE performance` 一并排除新增测量及 Windows 历史套件。[记录约定](tests/README.md#第六阶段记录约定)说明运行编号、环境、校验和汇总方法。
+
 ## Windows putimage/性能套件
 
 `tests/tests/` 是历史 Win32 GDI 性能/运行烟雾套件，直接链接 Windows 系统
