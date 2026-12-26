@@ -42,3 +42,11 @@
 360×240 · [Core Graphics](coregraphics/path.png) · [Cairo](cairo/path.png) · `visual.path`
 
 两平台各自与候选图相差 0 点，均通过。原图与变换副本各有 1,476 个填充色像素，白色轮廓保留，两个凹口未填色。橙色轮廓位于手算设备包围盒，灰框与视口外背景保持不变。
+
+## 中英文排版
+
+720×360 · [Core Graphics](coregraphics/text.png) · [Cairo](cairo/text.png) · `visual.text`
+
+两平台各自与候选图相差 0 点，离屏复核通过。原尺寸查看三行九格，`原生文字` 与 `EGE 绘图` 的汉字完整，无方框、重叠或意外截断。三列分别按左顶、居中、右底对齐。下方混排样本刻意裁掉左边和上边，区外无残留。
+
+`setfont(24,0,face)`，位图比例 1。macOS 请求 `Heiti SC`，Core Text 解析为 `STHeitiSC-Light 17.0d1e2`，逐字符检查得到非零字形。Debian 的 `fonts-noto-cjk` 版本为 `1:20220127+repack1-1`，`fc-match` 将 `Noto Sans CJK SC` 匹配到 `NotoSansCJK-Regular.ttc` 的 SC Regular。换字体或发生回退时需重新核对，勿跨系统比较字形像素。实机中文输入及高分屏按[文字排版](../../unit/text/README.md#实机验收)另验。
