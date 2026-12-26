@@ -47,3 +47,14 @@ ctest -C Release -L '^codec$' --output-on-failure
 ImageIO 独立解码两个后端保存的文件，PNG 三点和 BMP 六点均符合期望。临时让 PNG 保存只返回成功且不写文件，已有的正确旧图未造成误过。改动一处 BMP 字节期望后，测试定位到对应行和通道字节。
 
 AppleClang 17、C++11、`-DNDEBUG -O2` 下，两个后端均通过五组错误与恢复检查。用临时副本逐次模拟恢复时只返回成功、未写入新图，两后端共十次运行均因尺寸仍为 `3×1` 而失败。另将五次错误调用的返回值都改为 `grOk`，两后端各报告五处断言失败。
+
+### 缩放动态检查
+
+macOS arm64 Debug 下，[指定尺寸加载](../../../src/image_ex.cpp#L142)的普通像素断言通过。以 `-fsanitize=address,undefined -fno-omit-frame-pointer` 编译库和测试后，UBSan 在两个有效样本缩放到 `48×32` 时报告问题。分别调用 `getimage` 加载原始尺寸时未收到这两类诊断。
+
+| 输入 | UBSan 结果 |
+| --- | --- |
+| `gray.jpg` | [sRGB 查表](../../../src/external/stb_image_resize2.h#L8888)构造了数组范围外的中间指针 |
+| `odd.bmp` | [缩放系数打包](../../../src/external/stb_image_resize2.h#L3699)时的 64 位写入未满足 8 字节对齐要求 |
+
+在上述构建目录运行 `ctest -C Debug -R '^api\.codec$' -V` 查看完整诊断。默认可恢复模式下程序仍能返回 0。设置 `UBSAN_OPTIONS=halt_on_error=1` 后会在首个查表诊断处中止。单独运行 ASan 未报告越界读写。

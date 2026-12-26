@@ -21,7 +21,7 @@
 - [顶层配置](../CMakeLists.txt)声明 CMake 3.13 起。使用同版本 CTest，旧版本用 `cmake -E chdir <构建目录> ctest`。根项目默认启用 `EGE_BUILD_TEST`，作为子项目时默认关闭。
 - [必测用例检查](common/README.md#必测用例检查)使用 CTest 3.21 起提供的 `--output-junit` 和 Python 3 标准库。常规编译和本地运行测试无需 Python。
 - 从源码构建建议使用 C++17。`EGE_ENABLE_CPP17` 只给库内部请求 C++17，关闭开关不等于强制使用更早的标准。[旧标准验证](cmake/README.md)记录了 C++14 源码构建问题。
-- [模块测试](unit/CMakeLists.txt)单独请求至少 C++11。第二批的 5 个公开接口程序和 1 个内部编码程序均用 `-std=c++11 -DNDEBUG` 在 macOS arm64 编译、链接并执行，也已用 MinGW-w64 交叉编译并链接 Windows x64 程序。运行结果见[第二批验收记录](#第二批验收记录)。
+- [模块测试](unit/CMakeLists.txt)单独请求至少 C++11。7 个公开接口程序和 1 个内部编码程序均用 `-std=c++11 -DNDEBUG` 在 macOS arm64 编译、链接并执行，也已用 MinGW-w64 交叉编译并链接 Windows x64 程序。运行结果见[第三批验收记录](#第三批验收记录)。
 - `native.*` 原生 C++ 测试使用 C++17，文件产物依赖 `std::filesystem`。实际摄像头采集需要支持 C++17 的编译器和 `3rdparty/ccap`。基础测试可关闭采集，无需初始化该子模块。
 - 调用方须用 C++ 编译 `graphics.h`。macOS arm64、AppleClang 17 已验证简单的 C++11 子项目调用程序和 C++14 例程可链接默认库。各平台、各模块的最低调用标准需在候选 SDK 上分别核对。
 
@@ -54,6 +54,18 @@ CI 在 [MSVC、MinGW、Core Graphics 和 Cairo 工作流](native/TEST_MATRIX.md#
 ### 失败处理
 
 已知问题的样本随模块正常运行。断言不符合契约时测试返回非零，CI 也应失败。在构建目录运行 `ctest -C Release -j 4 --output-on-failure` 可继续执行其他独立用例，用 `ctest -C Release --rerun-failed --output-on-failure` 重跑上次失败项。开发完成和验收通过分别记录在[清单](CHECKLIST.md)中。
+
+### 第三批验收记录
+
+2026-12-26，`chore_unittest` 的 `7b1be8d`，macOS 15.7.9、AppleClang 17、CMake 3.31.8。关闭示例、窗口和摄像头。按名称复验两个新增程序可运行 `ctest -C Release -R '^api\.(putimage|codec)$' --output-on-failure`。
+
+| 环境 | 结果 |
+| --- | --- |
+| Core Graphics，Ninja，arm64 Debug 和 Release、Rosetta x86_64 Release | 每轮 26 项中 21 项通过，无跳过。[第二批](#第二批验收记录)的 4 项失败仍在。新增失败为 [`api.putimage`](unit/putimage/README.md#旋转本地验证)，放大漏绘 15 点、非方形旋转漏绘 4 点。[`api.codec`](unit/codec/README.md) 及原生光栅、保存回读用例均通过 |
+| macOS arm64，Cairo 1.18.4 离屏探针 | 8 个模块中 `api.codec`、`internal.utility` 通过。除上述 5 项失败外，`api.primitives` 仍有圆和椭圆偏差。两项新增程序的输出与 Core Graphics 一致 |
+| Windows x64，MinGW-w64 GCC 16.2.0 | [交叉链接](cmake/README.md#windows-x64-交叉构建)通过，Windows 和 Linux 系统运行待验收 |
+
+8 项必测程序在 arm64 Release 随机排序后串行、四路并行的结果及日志一致。编解码样本和产物按配置隔离。两项新增程序单独启用 ASan 时未收到额外诊断。UBSan 在[指定尺寸加载](unit/codec/README.md#缩放动态检查)中报告两类问题。
 
 ### 第二批验收记录
 

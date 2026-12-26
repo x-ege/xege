@@ -14,7 +14,7 @@
 
 ### 旋转本地验证
 
-macOS 15.7.9 arm64、AppleClang 17 下以 C++11、`NDEBUG` 独立编译，无窗口运行 Core Graphics 和本机 Cairo 探针，两者日志完全一致，均有 19 处断言失败并返回 1。两个接口都返回 `grOk`，中心、方形图的 1 倍方向、所有区外像素和源图检查都通过。
+macOS 15.7.9 arm64、AppleClang 17 下以 C++11、`NDEBUG` 独立编译，无窗口运行 Core Graphics 和本机 Cairo 探针，两者日志完全一致，均有 19 处断言失败并返回 1。两个接口都返回 `grOk`，中心、方形图的 1 倍方向、所有区外像素和源图检查都通过。Core Graphics 的 Debug 构建启用 ASan 和 UBSan 后没有额外诊断。各配置结果见[第三批验收记录](../../README.md#第三批验收记录)。
 
 | 输入 | 预期与结果 |
 | --- | --- |
