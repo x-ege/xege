@@ -4,6 +4,10 @@
 
 ## 26.12（发布候选；尚未正式发布）
 
+### 图像读写
+
+- 更新到官方 `stb_image` 2.34，支持 40 字节头的外置 BMP 掩码和 V3 头的内置掩码。新版已移除 Softimage PIC 解码，仍使用该格式的项目请先将图片转换为 PNG。
+
 ### 原生 macOS 支持
 
 - 新增 Core Graphics CPU PixelSurface 绘图后端和 AppKit 窗口/输入后端，
