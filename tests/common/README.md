@@ -8,7 +8,7 @@
 
 [顶层构建](../../CMakeLists.txt) 在 `EGE_BUILD_TEST` 下统一注册[公共用例](../unit/CMakeLists.txt)。[Windows 性能程序](../CMakeLists.txt)和[原生后端测试](../native/CMakeLists.txt)仍按平台加入。
 
-1. 在 `tests/unit/<模块>/<模块>_test.cpp` 中包含 `"test_support.h"`。用 `ege_add_module_test(unit color)` 注册纯计算，用 `ege_add_module_test(api pixel)` 注册离屏调用。测试名为 `<类型>.<模块>`，标签为类型、模块和 `headless`，超时 15 秒。
+1. 在 `tests/unit/<模块>/` 下创建测试源文件并包含 `"test_support.h"`。用 `ege_add_module_test(unit color color_test.cpp)` 注册纯计算，用 `ege_add_module_test(api pixel pixel_test.cpp)` 注册离屏调用。内部接口单独使用 `internal` 类型，私有头文件路径仅加到对应目标。测试名为 `<类型>.<模块>`，标签为类型、模块和 `headless`，超时 15 秒。
 2. [公共辅助代码](test_support.h)提供 `Image`、`EGE_CHECK`、`EGE_CHECK_EQ(实际值, 期望值)` 和 `checkPixels`。用 `return ege_test::finish("测试名")` 返回结果。创建图像或获取缓冲区失败时停止访问，Release 下断言仍生效。
 3. 公共用例只链接 `xege`，Windows 显式定义 `EGE_GRAPH_NO_LIB`。直接创建 `PIMAGE` 并传给绘图接口，避免 GDI 的 `initgraph` 创建窗口。`EGE_HEADLESS=1` 只用于支持它的原生全局画布测试。
 4. `std::filesystem` 产物处理留在[原生辅助代码](../native/test_support.h)，公共测试按 C++11 编写。
@@ -33,7 +33,7 @@
 
 ### 必测用例检查
 
-[报告检查脚本](check_ctest.py)独立列出 `unit.color` 和 `api.pixel`。每项须恰好有一条 `status="run"` 记录且没有跳过或失败标记。必测项缺失、重复、禁用、跳过、失败或报告不可读时返回非零。可选项仍按各自的 CTest 规则处理。增加必测项时同时更新脚本、[脚本测试](test_check_ctest.py)和[测试矩阵](../native/TEST_MATRIX.md)。
+[报告检查脚本](check_ctest.py)用 `REQUIRED_CASES` 独立列出[必测项](../README.md#运行公共测试)。每项须恰好有一条 `status="run"` 记录且没有跳过或失败标记。必测项缺失、重复、禁用、跳过、失败或报告不可读时返回非零。可选项仍按各自的 CTest 规则处理。增加必测项时同时更新脚本和[测试矩阵](../native/TEST_MATRIX.md)，运行[脚本测试](test_check_ctest.py)。
 
 在仓库根目录复查，以 macOS Release 为例。先检查 CTest 自身的退出码，再检查实际执行的用例。`--no-tests=error` 只能发现整组为空，不能发现单个用例缺失。
 
@@ -58,7 +58,9 @@ ctest -C Release -L '^headless$' -j 4 --output-on-failure
 ctest -C Release -L '^native$' -L '^headless$' --output-on-failure
 ```
 
-三平台都应列出并运行 `unit.color`、`api.pixel`。单跑、串行、并行结果一致，产物互不覆盖。关闭 `EGE_BUILD_TEST` 时不生成测试目标。
+三平台都应列出并运行全部必测项。单跑、串行、并行结果一致，产物互不覆盖。关闭 `EGE_BUILD_TEST` 时不生成测试目标。
+
+### 第一阶段验收记录
 
 本地已在 macOS arm64 分别以 Debug 和 Release 运行 20 项测试，x86_64 Release 通过 Rosetta 运行相同 20 项，全部通过。关闭测试重新配置后注册数为零。用临时副本交换两个角点的期望色，Release 返回 1，首个物理坐标为 `(2,2)`，期望 `0xff2010f0`，实际 `0xfff01020`，差异点数为 2。
 

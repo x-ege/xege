@@ -1,13 +1,15 @@
 import unittest
 from xml.etree import ElementTree as ET
 
-from check_ctest import check_required
+from check_ctest import REQUIRED_CASES, check_required
 
 
 class RequiredTests(unittest.TestCase):
     def test_required_cases_must_run_once(self):
         suite = ET.Element("testsuite")
-        ET.SubElement(suite, "testcase", name="unit.color", status="run")
+        for name in REQUIRED_CASES:
+            if name != "api.pixel":
+                ET.SubElement(suite, "testcase", name=name, status="run")
         with self.assertRaisesRegex(ValueError, "api.pixel"):
             check_required(suite)
 

@@ -1,12 +1,15 @@
-"""Check the required public cases in CTest's JUnit report."""
+"""Check the required cross-platform cases in CTest's JUnit report."""
 
 import sys
 from xml.etree import ElementTree as ET
 
 
+# Keep this list independent of CMake registration so a missing test fails CI.
+REQUIRED_CASES = ("unit.color", "api.pixel", "unit.utility", "internal.utility")
+
+
 def check_required(suite):
-    # Keep this list independent of CMake registration so a missing test fails CI.
-    for name in ("unit.color", "api.pixel"):
+    for name in REQUIRED_CASES:
         cases = suite.findall(f"testcase[@name='{name}']")
         statuses = [case.get("status") for case in cases]
         if statuses != ["run"]:

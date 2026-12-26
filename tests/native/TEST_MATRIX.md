@@ -10,11 +10,14 @@ condition, not a pass by omission.
 
 [`unit.color`](../unit/color/README.md) checks premultiplication and alpha blending.
 [`api.pixel`](../unit/pixel/README.md) checks an offscreen viewport, pixel writes
-and direct buffer access. Both use `graphics.h` and must run exactly once per
-XEGE test job. The [report check](../common/check_ctest.py) rejects missing,
+and direct buffer access. [`unit.utility`](../unit/utility/README.md) covers
+random sequences, vector math, compression and code page selection. The
+separate `internal.utility` executable tests private encoding helpers.
+Each must run exactly once per XEGE test job.
+The [report check](../common/check_ctest.py) rejects missing,
 duplicate, disabled, skipped and failed cases.
 
-| Backend | Required test jobs | Local evidence for this change |
+| Backend | Required test jobs | First-stage evidence for `unit.color` and `api.pixel` |
 | --- | --- | --- |
 | Windows GDI | [MSVC](../../.github/workflows/msvc-build.yml) v142 and v143, v145 when available, [MSYS2](../../.github/workflows/mingw-windows-build.yml) Debug and Release | [Cross-compiled and linked](../cmake/README.md#windows-x64-交叉构建) x64 Release using MinGW-w64. Windows execution pending |
 | macOS Core Graphics | [AppleClang](../../.github/workflows/macos-native-coregraphics-build.yml) Debug and Release | Passed both configurations on arm64 and Release under Rosetta x86_64 |

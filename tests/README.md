@@ -21,7 +21,7 @@
 - [顶层配置](../CMakeLists.txt)声明 CMake 3.13 起。使用同版本 CTest，旧版本用 `cmake -E chdir <构建目录> ctest`。根项目默认启用 `EGE_BUILD_TEST`，作为子项目时默认关闭。
 - [必测用例检查](common/README.md#必测用例检查)使用 CTest 3.21 起提供的 `--output-junit` 和 Python 3 标准库。常规编译和本地运行测试无需 Python。
 - 从源码构建建议使用 C++17。`EGE_ENABLE_CPP17` 只给库内部请求 C++17，关闭开关不等于强制使用更早的标准。[旧标准验证](cmake/README.md)记录了 C++14 源码构建问题。
-- [公共测试](unit/CMakeLists.txt)单独请求至少 C++11。两个用例已在 macOS arm64 用 `-std=c++11 -DNDEBUG` 链接默认构建的库并运行通过。Windows x64 已用 MinGW-w64 交叉编译并链接相同用例，运行待验收。
+- [模块测试](unit/CMakeLists.txt)单独请求至少 C++11。首批 `unit.color`、`api.pixel` 已在 macOS arm64 用 `-std=c++11 -DNDEBUG` 链接默认库并运行通过，Windows x64 已用 MinGW-w64 交叉编译并链接首批用例，运行待验收。
 - `native.*` 原生 C++ 测试使用 C++17，文件产物依赖 `std::filesystem`。实际摄像头采集需要支持 C++17 的编译器和 `3rdparty/ccap`。基础测试可关闭采集，无需初始化该子模块。
 - 调用方须用 C++ 编译 `graphics.h`。macOS arm64、AppleClang 17 已验证简单的 C++11 子项目调用程序和 C++14 例程可链接默认库。各平台、各模块的最低调用标准需在候选 SDK 上分别核对。
 
@@ -37,9 +37,14 @@ ctest -C Release -L '^pixel$' --output-on-failure
 ctest -C Release -R '^api\.pixel$' --output-on-failure
 ```
 
-公共用例为 [`unit.color`](unit/color/README.md) 和 [`api.pixel`](unit/pixel/README.md)。前者验证颜色计算，后者直接创建离屏图，不调用 `initgraph`。按名称精确重跑时应只选中一项。标签和失败定位见[基础设施说明](common/README.md)。
+| 名称 | 范围 |
+| --- | --- |
+| [`unit.color`](unit/color/README.md) | 颜色计算 |
+| [`api.pixel`](unit/pixel/README.md) | 离屏像素读写和视口 |
+| [`unit.utility`](unit/utility/README.md) | 随机数、向量、压缩与代码页 |
+| [`internal.utility`](unit/utility/README.md) | 内部编码转换，单独使用 `-L '^internal$'` 运行 |
 
-CI 在 [MSVC、MinGW、Core Graphics 和 Cairo 工作流](native/TEST_MATRIX.md#required-public-tests)中检查两项执行结果。失败时从对应作业下载 `xege-tests-<作业名>-<配置>`，在 `xege-tests.xml` 或 `Testing/Temporary/LastTest.log` 中按测试名查找输入与结果。
+CI 在 [MSVC、MinGW、Core Graphics 和 Cairo 工作流](native/TEST_MATRIX.md#required-public-tests)中检查表中所有用例。失败时从对应作业下载 `xege-tests-<作业名>-<配置>`，在 `xege-tests.xml` 或 `Testing/Temporary/LastTest.log` 中按测试名查找输入与结果。标签和失败定位见[基础设施说明](common/README.md)。
 
 ## macOS 原生契约测试
 
