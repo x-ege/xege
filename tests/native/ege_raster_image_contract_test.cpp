@@ -425,6 +425,16 @@ void testSaveDecodeAndVisualRecognition()
     EGE_CHECK(ege::getimage(scaled.value, png.string().c_str(), 48, 32) == ege::grOk);
     EGE_CHECK(ege::getwidth(scaled.value) == 48 && ege::getheight(scaled.value) == 32);
     EGE_CHECK(ege::getimage(scaled.value, png.string().c_str(), -1, 32) == ege::grParamError);
+
+    // Three horizontal filter weights put alternate rows on a float boundary.
+    ege_test::Image small(3, 2);
+    ege::setbkcolor(kFill, small.value);
+    ege::cleardevice(small.value);
+    const auto smallPng = output / "raster-3x2.png";
+    EGE_CHECK(ege::savepng(small.value, smallPng.string().c_str(), true) == ege::grOk);
+    EGE_CHECK(ege::getimage(scaled.value, smallPng.string().c_str(), 48, 32) == ege::grOk);
+    EGE_CHECK(ege::getwidth(scaled.value) == 48 && ege::getheight(scaled.value) == 32);
+    EGE_CHECK(ege_test::countPixels(scaled.value, kFill) == 48 * 32);
 }
 
 } // namespace
