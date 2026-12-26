@@ -42,7 +42,23 @@ Windows 默认仅选中控件用例，调用 `initgraph` 的两条路径按窗�
 
 独立睡眠样本在 10 秒后被父脚本判失败，但本机 CMake 3.31.8 留下了仍存活的样本进程，验证时已清理。父脚本不能保证清理任意超时程序。随后将测试子程序的初始化、主动关闭和全局析构分别替换为挂起，三份副本均在约 8.03 秒由自身看门狗返回失败码 1，核对 PID 已不存在。调用程序级 ASan、UBSan 复查控件和两条退出路径通过。所链接的第三批库未插桩，Apple ASan 不支持的 LeakSanitizer 未验收。记录在 `build/phase4-sol-life/{timeout-recheck,watchdog-verification}.log`。
 
-macOS arm64 Release 按 `-L '^lifecycle$'` 运行，控件和两条退出路径全部通过，两个子进程都返回 42。Windows x64 使用 MinGW-w64 GCC 16.2 交叉链接，默认注册 1 个控件用例，开启窗口测试后共 3 个生命周期用例。Windows 实跑、真实窗口关闭、长期资源增长仍待验收。
+macOS arm64 Release 和 Linux x86_64 虚拟机默认离屏配置按 `-L '^lifecycle$'` 运行，控件和两条退出路径全部通过，两个子进程都返回 42。Windows x64 使用 MinGW-w64 GCC 16.2 交叉链接，默认注册 1 个控件用例，开启窗口测试后还会注册两条退出路径和窗口重开。
+
+## 窗口重开和候选版对照
+
+显式配置 `EGE_ENABLE_WINDOW_TESTS=ON` 后，在相应桌面或 Xvfb 中运行 `ctest -C Release -R '^native\.ege_window_reopen_contract$' -V`。用例串行运行，限时 15 秒。macOS 不激活应用，缺少 WindowServer 会话时返回 77，须另行验收。
+
+[重开用例](../../native/ege_window_reopen_contract.cpp)复现 [#306](https://github.com/x-ege/xege/issues/306) 的最小序列。创建默认的 160×120 窗口，调用 `closegraph` 后改用 `INIT_NOBORDER` 重开同尺寸窗口。Windows 检查 `WS_CAPTION`，macOS 检查标题栏样式，X11 检查客户端 `_MOTIF_WM_HINTS` 的装饰请求。两次都检查右下角像素。即使样式不符也继续调用 `resizewindow(192, 144)`，复查画布尺寸和新右下角，最后关闭窗口。
+
+2026-12-26，源码库与 [#403](https://github.com/x-ege/xege/pull/403) 的[候选 SDK](../../cmake/README.md#第四批实包记录) 各自链接相同测试源码。另用临时副本只执行首次无边框创建作为对照。[候选分支的完整重开测试](https://github.com/x-ege/xege/blob/3a03bff935bcaad1284dcbb40c40b703bc0a9804/tests/native/public_reinitialize_window.cpp)还验证隐藏、置顶和第三次恢复默认样式，Linux 先检查 X11 原生调整尺寸。这里单独判断边框，避免前面的失败遮蔽 #306。
+
+| 平台 | 当前分支 | 候选 SDK，`3a03bff` |
+| --- | --- | --- |
+| macOS 15.7.9 arm64，AppleClang 17 | 第一次直接无边框成功。重开时仍有标题栏，只有样式断言失败。原有窗口和公开关闭回调用例通过 | arm64 及 Rosetta x86_64 均通过重开用例和候选分支的完整测试，两条退出路径也都返回 42 |
+| Debian 12 x86_64 虚拟机，GCC 12.2，Xvfb | 直接无边框成功。重开时缺少无边框请求，只有样式断言失败。原有 Xlib 窗口测试通过 | 重开用例和候选分支的完整测试通过，两条退出路径都返回 42 |
+| Windows x64，MinGW-w64 GCC 16.2 | 交叉链接通过，未运行 | 暂无本机实跑结果 |
+
+两套源码库在换样式失败后均完成调整尺寸、写入、读回及关闭。Xvfb 不提供桌面窗口管理器，画布读回也不能确认屏幕上没有残影。发版清单中的 [Win32 窗口作业](https://github.com/x-ege/xege/actions/runs/51830632711)和 [Linux 原生作业](https://github.com/x-ege/xege/actions/runs/51830632723) 属于先前的验收记录，不计入本分支通过数。
 
 实机沿用 [#403](https://github.com/x-ege/xege/pull/403) 的窗口结果。按 [#306](https://github.com/x-ege/xege/issues/306) 关闭后换样式重开，再分别拖动窗口边缘和调用 `resizewindow`。核对新样式、画布尺寸、重绘和关闭后的进程状态。
 

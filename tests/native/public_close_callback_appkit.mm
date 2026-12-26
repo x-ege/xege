@@ -32,3 +32,9 @@ extern "C" bool egeTestNativeWindowVisible(void* nativeWindow)
     NSWindow* window = (__bridge NSWindow*)nativeWindow;
     return window.visible;
 }
+
+extern "C" bool egeTestNativeWindowBorderless(void* nativeWindow)
+{
+    NSWindow* window = (__bridge NSWindow*)nativeWindow;
+    return (window.styleMask & NSWindowStyleMaskTitled) == 0;
+}

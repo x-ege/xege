@@ -77,6 +77,23 @@ if(NOT WIN32 OR EGE_ENABLE_WINDOW_TESTS)
     ege_add_exit_test(native.ege_process_close_contract closegraph)
 endif()
 
+if(EGE_ENABLE_WINDOW_TESTS)
+    ege_add_native_test(ege_native_window_reopen_contract
+        native.ege_window_reopen_contract "window;lifecycle"
+        ege_window_reopen_contract.cpp)
+    set_tests_properties(native.ege_window_reopen_contract PROPERTIES
+        ENVIRONMENT "EGE_HEADLESS=0"
+        RUN_SERIAL TRUE TIMEOUT 15)
+    if(APPLE)
+        target_sources(ege_native_window_reopen_contract PRIVATE public_close_callback_appkit.mm)
+        ege_enable_objc_arc(ege_native_window_reopen_contract)
+        set_tests_properties(native.ege_window_reopen_contract PROPERTIES
+            ENVIRONMENT "EGE_HEADLESS=0;EGE_MACOS_TEST_NO_ACTIVATE=1" SKIP_RETURN_CODE 77)
+    elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        target_link_libraries(ege_native_window_reopen_contract PRIVATE PkgConfig::EGE_X11)
+    endif()
+endif()
+
 if(WIN32)
     return()
 endif()

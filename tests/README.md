@@ -117,7 +117,7 @@ cmake -S . -B build/mac-window-tests \
   -DEGE_ENABLE_WINDOW_TESTS=ON
 cmake --build build/mac-window-tests --parallel
 cmake -E chdir build/mac-window-tests ctest --output-on-failure \
-  -R 'native\.(mac_window_smoke|public_close_callback_contract)|demo\..*\.launch'
+  -R 'native\.(mac_window_smoke|public_close_callback_contract|ege_window_reopen_contract)|demo\..*\.launch'
 ```
 
 这组测试会短暂显示 AppKit 窗口，需要登录的 WindowServer 会话。无 GUI
