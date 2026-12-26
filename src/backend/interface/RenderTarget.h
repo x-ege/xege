@@ -161,16 +161,20 @@ public:
     virtual void fillRoundRect(int x, int y, int w, int h, int ew, int eh) = 0;
     virtual void draw3DBar(int x, int y, int w, int h, int depth, int fillStyle) = 0;
 
-    virtual void drawCircle(int x, int y, int r) = 0;
-    virtual void fillCircle(int x, int y, int r) = 0;
-    virtual void drawEllipse(int x, int y, int sa, int ea, int rx, int ry) = 0;
-    virtual void fillEllipse(int x, int y, int sa, int ea, int rx, int ry) = 0;
-    virtual void drawSector(int x, int y, int sa, int ea, int rx, int ry) = 0;
-    virtual void fillSector(int x, int y, int sa, int ea, int rx, int ry) = 0;
-    virtual void drawPie(int x, int y, int sa, int ea, int rx, int ry) = 0;
-    virtual void fillPie(int x, int y, int sa, int ea, int rx, int ry) = 0;
-    virtual void drawArc(int x, int y, int sa, int ea, int rx, int ry) = 0;
-    virtual void drawChord(int x, int y, int sa, int ea, int rx, int ry) = 0;
+    // Circle methods use center coordinates and a radius. All ellipse-family
+    // methods use the bounding rectangle (left, top, width, height), not the
+    // public EGE center/radius representation. Legacy angles are degrees
+    // counterclockwise from +X, with +90 toward the top of the image.
+    virtual void drawCircle(int centerX, int centerY, int radius) = 0;
+    virtual void fillCircle(int centerX, int centerY, int radius) = 0;
+    virtual void drawEllipse(int left, int top, int startAngle, int endAngle, int width, int height) = 0;
+    virtual void fillEllipse(int left, int top, int startAngle, int endAngle, int width, int height) = 0;
+    virtual void drawSector(int left, int top, int startAngle, int endAngle, int width, int height) = 0;
+    virtual void fillSector(int left, int top, int startAngle, int endAngle, int width, int height) = 0;
+    virtual void drawPie(int left, int top, int startAngle, int endAngle, int width, int height) = 0;
+    virtual void fillPie(int left, int top, int startAngle, int endAngle, int width, int height) = 0;
+    virtual void drawArc(int left, int top, int startAngle, int endAngle, int width, int height) = 0;
+    virtual void drawChord(int left, int top, int startAngle, int endAngle, int width, int height) = 0;
 
     // Coordinates use the public EGE layout: x0, y0, x1, y1, ...
     virtual void drawPolygon(const int* points, int count) = 0;
