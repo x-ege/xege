@@ -12,7 +12,8 @@ EGE (Easy Graphics Engine) 是一个提供类似 BGI (`graphics.h`) 接口的简
 支持 Windows GDI、macOS Core Graphics/AppKit 和 Linux Cairo/Xlib 原生后端，专为 C/C++ 初学者设计。
 
 > 26.12 发布候选首次同时准备 macOS 和 Linux 原生 SDK，已正式发布的 v25.11
-> 不包含这些原生后端。正式发布前仍需完成三平台制品与真实 GUI 验收。
+> 不包含这些原生后端。26.12 候选已完成三平台的构建、SDK 消费及真实窗口验收；
+> 最终发布仍须核对最终源码、制品与验收记录的一致性。
 
 ## 目录
 
@@ -166,7 +167,8 @@ cmake --build build/native --target xege
 
 `11.0` 是原生库的最低部署目标（Mach-O 对象元数据），不是 Xcode/SDK 最低版本。
 编译机可以使用更高版本 SDK；构建配置不得把 SDK 版本误当作部署目标。
-候选已在较新 Intel/Apple Silicon 系统验收，未在真实 macOS 11 系统全量测试。
+候选已在较新 Intel/Apple Silicon 系统验证通用库的构建、独立链接、实际窗口和示例，
+未在真实 macOS 11 系统全量测试，也未覆盖实体摄像头/音频设备。
 
 Linux 原生最小构建为：
 

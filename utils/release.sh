@@ -52,7 +52,7 @@ prepare_package_smoke() {
     cmake --build "$smoke_build" --target demos --parallel 3
     if [[ $(uname -s) == "Darwin" || "$LINUX_TARGET" == "native" ]]; then
         cmake --build "$smoke_build" --target ege_sdk_random_contract --parallel 3
-        ctest --test-dir "$smoke_build" -R '^public.random_contract$' --output-on-failure
+        (cd "$smoke_build" && ctest -R '^public.random_contract$' --output-on-failure)
     fi
 
     if [[ $(uname -s) == "Linux" && "$LINUX_TARGET" == "native" ]]; then
@@ -85,7 +85,7 @@ prepare_package_smoke() {
                 -verify_arch "$arch"
             xcrun lipo "$arch_smoke_build/ege_sdk_random_contract" -verify_arch "$arch"
             if [[ $(uname -m) == "$arch" ]]; then
-                ctest --test-dir "$arch_smoke_build" -R '^public.random_contract$' --output-on-failure
+                (cd "$arch_smoke_build" && ctest -R '^public.random_contract$' --output-on-failure)
             fi
         done
     fi

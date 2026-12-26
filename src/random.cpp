@@ -31,8 +31,10 @@ uint32_t mtirand()
 double mtdrand()
 {
     // MT19937 returns a 32-bit value on every platform. Dividing by 2^32
-    // preserves the Win32/Win64 seeded sequence and [0,1) normalization;
-    // unsigned long is 64 bits on LP64 hosts and must not set this scale.
+    // preserves Win32/Win64 [0,1) normalization; explicitly reseeded
+    // legacy sequences skipped a word at the first 624-value boundary,
+    // whereas the standardized engine returns consecutive words.
+    // Unsigned long is 64 bits on LP64 hosts and must not set this scale.
     return static_cast<double>(mtirand()) / 4294967296.0;
 }
 

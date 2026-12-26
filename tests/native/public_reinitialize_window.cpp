@@ -97,12 +97,21 @@ bool egeTestNativeResizeRepaint(HWND handle)
         || (ege::getpixel(12, 12) & 0x00FFFFFFu) != (EGERGB(51, 102, 153) & 0x00FFFFFFu)
         || (ege::getpixel(200, 120) & 0x00FFFFFFu) != 0) return false;
     ege::flushwindow();
-    XImage* image = XGetImage(observation, window, 12, 12, 1, 1, AllPlanes, ZPixmap);
-    if (!image) return false;
-    const unsigned long pixel = XGetPixel(image, 0, 0);
-    const bool presented = image->red_mask == 0xFF0000 && image->green_mask == 0x00FF00
-        && image->blue_mask == 0x0000FF && (pixel & 0xFFFFFFu) == 0x336699u;
-    XDestroyImage(image);
+    // The drawing and observation X connections are independent; a single
+    // XGetImage could precede server processing of the drawing request.
+    bool presented = false;
+    const auto presentDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    do {
+        XImage* image = XGetImage(observation, window, 12, 12, 1, 1, AllPlanes, ZPixmap);
+        if (image) {
+            const unsigned long pixel = XGetPixel(image, 0, 0);
+            presented = image->red_mask == 0xFF0000 && image->green_mask == 0x00FF00
+                && image->blue_mask == 0x0000FF && (pixel & 0xFFFFFFu) == 0x336699u;
+            XDestroyImage(image);
+        }
+        if (presented) break;
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    } while (std::chrono::steady_clock::now() < presentDeadline);
     // Explicit API preserves the existing clearing rule.
     ege::resizewindow(256, 192);
     return presented && (ege::getpixel(12, 12) & 0x00FFFFFFu) == 0;

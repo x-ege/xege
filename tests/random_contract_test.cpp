@@ -29,6 +29,18 @@ int main()
     CHECK(ege::randomize(5489u) == 5489u);
     for (auto value : known) CHECK(ege::random(0) == value);
 
+    // The legacy explicit reseed path skipped its first 624th value.
+    // Contract now follows the standard sequence continuously, including
+    // its first two state boundaries (and remains reproducible after reseed).
+    ege::randomize(5489u);
+    std::mt19937 seeded_reference(5489u);
+    for (int i = 0; i < 1250; ++i) {
+        const unsigned int actual = ege::random(0);
+        CHECK(actual == seeded_reference());
+        if (i == 623) CHECK(actual == 4020325887u);
+        if (i == 624) CHECK(actual == 4178893912u);
+    }
+
     // Legacy Windows normalized each raw word by exactly 2^32, not
     // unsigned-long max; one raw word is consumed by each public call.
     ege::randomize(5489u);

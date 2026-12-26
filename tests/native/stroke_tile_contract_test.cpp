@@ -150,7 +150,7 @@ int main(int argc, char** argv)
     if (argc == 2 && !output) return 1;
     bool ok = true;
     for (const StrokeCase& c : cases) ok = render(c, output) && ok;
-    if (output) std::fclose(output);
+    if (output && std::fclose(output) != 0) ok = false;
     if (!ok) std::fprintf(stderr, "Stroke contract produced an empty image or failed to write pixels.\n");
     return ok ? 0 : 1;
 }
