@@ -212,6 +212,15 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND EGE_RESOLVED_BACKEND STREQUAL "CAIRO")
             RUN_SERIAL TRUE
             TIMEOUT 15)
 
+        ege_add_native_test(ege_native_linux_public_ellipse_window
+            native.linux_public_ellipse_window
+            linux_public_ellipse_window.cpp)
+        target_link_libraries(ege_native_linux_public_ellipse_window PRIVATE PkgConfig::EGE_X11)
+        target_compile_definitions(ege_native_linux_public_ellipse_window PRIVATE
+            EGE_TEST_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/test-artifacts")
+        set_tests_properties(native.linux_public_ellipse_window PROPERTIES
+            RUN_SERIAL TRUE TIMEOUT 15)
+
         ege_add_native_test(ege_native_public_reinitialize_window
             native.public_reinitialize_window
             public_reinitialize_window.cpp)
