@@ -15,6 +15,28 @@ set(_ege_common_configure_args
     -DEGE_ENABLE_CAMERA_CAPTURE=OFF
 )
 
+# Both fresh builds must use the toolchain that registered this test. In
+# particular, Ninja can otherwise pick cl.exe in a MinGW build on Windows.
+if(EGE_GENERATOR)
+    list(APPEND _ege_common_configure_args -G "${EGE_GENERATOR}")
+endif()
+if(EGE_GENERATOR_PLATFORM)
+    list(APPEND _ege_common_configure_args -A "${EGE_GENERATOR_PLATFORM}")
+endif()
+if(EGE_GENERATOR_TOOLSET)
+    list(APPEND _ege_common_configure_args -T "${EGE_GENERATOR_TOOLSET}")
+endif()
+if(EGE_TOOLCHAIN_FILE)
+    list(APPEND _ege_common_configure_args "-DCMAKE_TOOLCHAIN_FILE=${EGE_TOOLCHAIN_FILE}")
+endif()
+if(EGE_GENERATOR MATCHES "Ninja|Makefiles")
+    foreach(_tool IN ITEMS MAKE_PROGRAM C_COMPILER CXX_COMPILER)
+        if(EGE_${_tool})
+            list(APPEND _ege_common_configure_args "-DCMAKE_${_tool}=${EGE_${_tool}}")
+        endif()
+    endforeach()
+endif()
+
 set(_ege_configure_command
     "${CMAKE_COMMAND}"
     -S "${EGE_SOURCE_DIR}"
@@ -22,13 +44,6 @@ set(_ege_configure_command
     ${_ege_common_configure_args}
     -DEGE_DEFAULT_BACKEND=AUTO
 )
-if(DEFINED EGE_GENERATOR AND NOT EGE_GENERATOR STREQUAL "")
-    list(APPEND _ege_configure_command -G "${EGE_GENERATOR}")
-endif()
-if(DEFINED EGE_TOOLCHAIN_FILE AND NOT EGE_TOOLCHAIN_FILE STREQUAL "")
-    list(APPEND _ege_configure_command
-        "-DCMAKE_TOOLCHAIN_FILE=${EGE_TOOLCHAIN_FILE}")
-endif()
 
 execute_process(
     COMMAND ${_ege_configure_command}
@@ -62,13 +77,6 @@ set(_ege_invalid_configure_command
     ${_ege_common_configure_args}
     -DEGE_DEFAULT_BACKEND=NOT_A_BACKEND
 )
-if(DEFINED EGE_GENERATOR AND NOT EGE_GENERATOR STREQUAL "")
-    list(APPEND _ege_invalid_configure_command -G "${EGE_GENERATOR}")
-endif()
-if(DEFINED EGE_TOOLCHAIN_FILE AND NOT EGE_TOOLCHAIN_FILE STREQUAL "")
-    list(APPEND _ege_invalid_configure_command
-        "-DCMAKE_TOOLCHAIN_FILE=${EGE_TOOLCHAIN_FILE}")
-endif()
 
 execute_process(
     COMMAND ${_ege_invalid_configure_command}

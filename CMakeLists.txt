@@ -403,6 +403,11 @@ if(EGE_BUILD_TEST)
                 -DEGE_CONTRACT_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/tests/cmake/backend-default
                 -DEGE_EXPECTED_BACKEND=${EGE_RESOLVED_BACKEND}
                 -DEGE_GENERATOR=${CMAKE_GENERATOR}
+                "-DEGE_GENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+                "-DEGE_GENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}"
+                "-DEGE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+                "-DEGE_C_COMPILER=${CMAKE_C_COMPILER}"
+                "-DEGE_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
                 -DEGE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/backend_contract.cmake)
         add_test(NAME cmake.mingw_toolchain_contract
