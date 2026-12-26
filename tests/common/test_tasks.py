@@ -44,7 +44,9 @@ endif()
     def tasks(self, *args):
         env = os.environ.copy()
         env.pop('CMAKE_CONFIG_DEFINE', None)
-        return subprocess.run(['bash', str(ROOT / 'tasks.sh'), '--build-dir', str(self.build), *args],
+        # Windows can resolve bare "bash" to the System32 WSL launcher before Git Bash on PATH.
+        bash = shutil.which('bash') or 'bash'
+        return subprocess.run([bash, (ROOT / 'tasks.sh').as_posix(), '--build-dir', self.build.as_posix(), *args],
                               env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
     def assertSuccess(self, result):
