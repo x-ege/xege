@@ -1,67 +1,11 @@
 cmake_minimum_required(VERSION 3.13)
+include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/EgePrebuiltToolchain.cmake")
 
 
 # 设置静态库搜索路径
 if(MSVC)
-    # 设置 MSVC 编译选项, 当版本大于 vs2019 时, 使用 c++17 标准.
+    ege_select_msvc_prebuilt("${CMAKE_CURRENT_SOURCE_DIR}/../Release/lib" osLibDir)
     set(CPP_COMPILE_OPTIONS "/std:c++17")
-
-    if(MSVC_VERSION GREATER_EQUAL 1950)
-        # vs2026 以上, 静态库是兼容的.
-        if(CMAKE_CL_64)
-            set(osLibDir "vs2026/x64")
-        else()
-            set(osLibDir "vs2026/x86")
-        endif()
-    elseif(MSVC_VERSION GREATER_EQUAL 1930)
-        # vs2022 以上, 静态库是兼容的.
-        if(CMAKE_CL_64)
-            set(osLibDir "vs2022/x64")
-        else()
-            set(osLibDir "vs2022/x86")
-        endif()
-    elseif(MSVC_VERSION GREATER_EQUAL 1920)
-        # vs2019 以上, 静态库是兼容的.
-        if(CMAKE_CL_64)
-            set(osLibDir "vs2019/x64")
-        else()
-            set(osLibDir "vs2019/x86")
-        endif()
-    elseif(MSVC_VERSION GREATER_EQUAL 1910)
-        # vs2017
-        if(CMAKE_CL_64)
-            set(osLibDir "vs2017/x64")
-        else()
-            set(osLibDir "vs2017/x86")
-        endif()
-
-        # 设置 MSVC 编译选项, 当版本为 vs2017 时, 使用 c++14 标准.
-        set(CPP_COMPILE_OPTIONS "/std:c++14")
-    elseif(MSVC_VERSION GREATER_EQUAL 1900)
-        # vs2015
-        if(CMAKE_CL_64)
-            set(osLibDir "vs2015/x64")
-        else()
-            set(osLibDir "vs2015/x86")
-        endif()
-
-        # 设置 MSVC 编译选项, 当版本为 vs2015 时, 使用 c++14 标准.
-        set(CPP_COMPILE_OPTIONS "/std:c++14")
-    elseif(MSVC_VERSION GREATER_EQUAL 1600)
-        if(MSVC_VERSION GREATER_EQUAL 1700)
-            message(WARNING "You are using vs2012/vs2013, which is not tested, please use vs2010, vs2015 or later version of MSVC compiler.")
-        endif()
-
-        # vs2010
-        if(CMAKE_CL_64)
-            set(osLibDir "vs2010/x64")
-        else()
-            set(osLibDir "vs2010/x86")
-        endif()
-
-    else()
-        message(FATAL_ERROR "Your MSVC version is too old. Please use a modern version of MSVC compiler.")
-    endif()
 
     # MSVC 通过头文件的 #pragma comment(lib, ...) 自动选择 Debug/Release 库
     # 这里只需设置库搜索路径
@@ -125,15 +69,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "GNU
     find_package(Threads REQUIRED)
     target_link_libraries(xege INTERFACE PkgConfig::EGE_CAIRO PkgConfig::EGE_X11 Threads::Threads)
 elseif(MINGW AND CMAKE_CXX_COMPILER_ID MATCHES "GNU")
-    if(CMAKE_HOST_APPLE)
-        message(FATAL_ERROR
-            "The macOS MinGW prebuilt package was retired. Build natively with "
-            "AppleClang, or use an older EGE release for that workflow.")
-    elseif(CMAKE_HOST_UNIX)
-        set(osLibDir "mingw-w64-debian")
-    else()
-        set(osLibDir "mingw64")
-    endif()
+    ege_select_mingw_prebuilt("${CMAKE_CURRENT_SOURCE_DIR}/../Release/lib" osLibDir)
 
     add_library(xege STATIC IMPORTED)
     set_target_properties(xege PROPERTIES IMPORTED_LOCATION ${CMAKE_CURRENT_SOURCE_DIR}/../Release/lib/${osLibDir}/libgraphics.a)

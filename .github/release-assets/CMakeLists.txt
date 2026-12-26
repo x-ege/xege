@@ -8,6 +8,7 @@ endif()
 # Linux and macOS are native by default. To cross-compile a Windows binary,
 # provide an explicit MinGW toolchain file before project().
 project(ege-demos LANGUAGES CXX)
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/EgePrebuiltToolchain.cmake")
 
 add_library(ege-common INTERFACE)
 target_include_directories(ege-common INTERFACE
@@ -17,6 +18,9 @@ message(STATUS "ege include dir: ${CMAKE_CURRENT_SOURCE_DIR}/include")
 
 # Select by target platform, not host. MinGW is a Windows target only.
 if(APPLE AND CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang")
+    if(CMAKE_OSX_DEPLOYMENT_TARGET AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS "11.0")
+        message(FATAL_ERROR "XEGE 26.12 native prebuilt macOS minimum deployment target is 11.0.")
+    endif()
     set(osLibDir "macOS")
     add_library(ege-macos STATIC IMPORTED)
     set_target_properties(ege-macos PROPERTIES
@@ -57,51 +61,9 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "GNU
     target_link_libraries(ege-common INTERFACE
         ege-linux PkgConfig::EGE_CAIRO PkgConfig::EGE_X11 Threads::Threads)
 elseif(MSVC)
-    # 设置 MSVC 编译选项, 当版本大于 vs2019 时, 使用 c++17 标准.
+    ege_select_msvc_prebuilt("${CMAKE_CURRENT_SOURCE_DIR}/lib" osLibDir)
     set(CPP_COMPILE_OPTIONS "/std:c++17")
-
-    if(MSVC_VERSION GREATER_EQUAL 1950)
-        # VS2026 (speculative - MSVC_VERSION value not confirmed by Microsoft yet)
-        # This is forward-looking support; will be updated when VS2026 is officially released
-        # Falls back to VS2022 libraries which should be ABI compatible
-        if(CMAKE_CL_64)
-            set(osLibDir "vs2022/x64")
-        else()
-            set(osLibDir "vs2022/x86")
-        endif()
-        message(WARNING "Using VS2026 or newer detected. Using VS2022 libraries for compatibility.")
-    elseif(MSVC_VERSION GREATER_EQUAL 1930)
-        # vs2022 以上, 静态库是兼容的.
-        if(CMAKE_CL_64)
-            set(osLibDir "vs2022/x64")
-        else()
-            set(osLibDir "vs2022/x86")
-        endif()
-    elseif(MSVC_VERSION GREATER_EQUAL 1920)
-        # vs2019 以上, 静态库是兼容的.
-        if(CMAKE_CL_64)
-            set(osLibDir "vs2019/x64")
-        else()
-            set(osLibDir "vs2019/x86")
-        endif()
-    else()
-        message(FATAL_ERROR
-            "This release package contains MSVC libraries for VS2019 and "
-            "VS2022 only. Build XEGE from source when using an older compiler.")
-    endif()
-
-    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/lib/${osLibDir}/graphics.lib")
-        if(CMAKE_CL_64)
-            set(osLibDir "msvc/x64")
-        else()
-            set(osLibDir "msvc/x86")
-        endif()
-    endif()
-
-    # /Zc:__cplusplus 选项仅在 VS2017 15.7 (MSVC_VERSION >= 1914) 及以上版本支持
-    if(MSVC_VERSION GREATER_EQUAL 1914)
-        set(MSVC_CXXPLUSPLUS_FLAG "/Zc:__cplusplus")
-    endif()
+    set(MSVC_CXXPLUSPLUS_FLAG "/Zc:__cplusplus")
 
     target_compile_options(ege-common INTERFACE
         /source-charset:utf-8
@@ -119,20 +81,7 @@ elseif(MSVC)
     # source CMake target's Windows Media Foundation link interface.
     target_link_libraries(ege-common INTERFACE mf mfplat mfreadwrite mfuuid shlwapi propsys)
 elseif(MINGW AND CMAKE_CXX_COMPILER_ID MATCHES "GNU")
-    if(CMAKE_HOST_APPLE)
-        message(FATAL_ERROR
-            "The macOS MinGW prebuilt package was retired. Build natively with "
-            "AppleClang, or use an older EGE release for that workflow.")
-    elseif(CMAKE_HOST_UNIX)
-        set(osLibDir "mingw-w64-debian")
-    else()
-        # Note: Automatic detection of MinGW variant (MSYS2/Code::Blocks/RedPanda) is not reliable
-        # Default to mingw64 (MSYS2). Users should download the package matching their compiler.
-        # Available variants: mingw64 (MSYS2), codeblocks, redpanda (CLion/小熊猫C++)
-        # To use a specific variant, use the matching release package
-        set(osLibDir "mingw64")
-        message(STATUS "Using default MinGW libraries (mingw64). Ensure you downloaded the correct package for your compiler.")
-    endif()
+    ege_select_mingw_prebuilt("${CMAKE_CURRENT_SOURCE_DIR}/lib" osLibDir)
 
     target_compile_options(ege-common INTERFACE -D_FORTIFY_SOURCE=0)
     target_link_options(ege-common INTERFACE -mwindows -static -static-libgcc -static-libstdc++)

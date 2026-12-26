@@ -24,6 +24,8 @@ prepare_package_smoke() {
     cmake -E make_directory "$smoke_source/lib"
     cp -R "$EGE_DIR/include" "$EGE_DIR/demo" "$smoke_source/"
     cp "$EGE_DIR/.github/release-assets/CMakeLists.txt" "$smoke_source/"
+    mkdir -p "$smoke_source/cmake"
+    cp "$EGE_DIR/cmake/EgePrebuiltToolchain.cmake" "$smoke_source/cmake/"
 
     if [[ $(uname -s) == "Darwin" ]]; then
         cmake -E make_directory "$smoke_source/lib/macOS"
@@ -40,7 +42,7 @@ prepare_package_smoke() {
             -DCMAKE_BUILD_TYPE=Release
     else
         cmake -E make_directory "$smoke_source/lib/mingw-w64-debian"
-        cp "$RELEASE_DIR/lib/mingw-w64-debian/libgraphics.a" \
+        cp "$RELEASE_DIR/lib/mingw-w64-debian/"* \
             "$smoke_source/lib/mingw-w64-debian/"
         cmake -S "$smoke_source" -B "$smoke_build" \
             -DCMAKE_BUILD_TYPE=Release \
@@ -143,6 +145,8 @@ elif [[ $(uname -s) == "Linux" ]]; then
     cmake -E make_directory "$RELEASE_DIR/lib/mingw-w64-debian"
     cp "$linux_build/libgraphics.a" \
         "$RELEASE_DIR/lib/mingw-w64-debian/libgraphics.a"
+    python3 "$EGE_DIR/utils/record-mingw-toolchain.py" \
+        --compiler x86_64-w64-mingw32-g++ --output "$RELEASE_DIR/lib/mingw-w64-debian"
     prepare_package_smoke
     echo "Created and verified MinGW library: $RELEASE_DIR/lib/mingw-w64-debian/libgraphics.a"
 else

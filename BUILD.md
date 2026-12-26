@@ -83,8 +83,10 @@ file build/native-coregraphics/demo/graph_5star
 
 `file` 的最后一行应包含 `Mach-O`，而不是 `PE32` 或 `.exe`。`COREGRAPHICS` 是 macOS
 的默认后端，但建议 CI 与验收脚本显式指定，避免缓存污染。
-macOS 11.0 是当前支持下限。根项目和发布工作流会固定该值，
-以免滚动 Xcode SDK 将制品错标成只支持构建机的新系统。
+macOS 11.0 是当前发布制品的 **部署目标**，即 Mach-O 最低系统版本标记，
+不是构建所用的 macOS/Xcode SDK 版本。使用现代 Xcode/CLT（含所需 framework、
+arm64/x86_64 与 C++17 能力）；根项目和发布工作流固定 deployment target，
+并检查每个对象的 minos。较新系统真实 GUI 验收不证明旧 macOS 11 的运行结果。
 
 默认 CTest 严格使用无头模式，不创建 `NSApplication` 或 `NSWindow`。公共 API 测试通过
 `EGE_HEADLESS=1` 初始化全局画布，将结果写入
@@ -133,8 +135,7 @@ Windows 专用的 `utils/release-msvc.sh`、`utils/release-mingw.sh` 和
 `utils/test-release-libs.sh` 不会隐式执行 `git clean`。前两个脚本默认使用按工具集/架构
 隔离的构建目录，仅在显式传入 `--force-clean` 时删除仓库内准确的 `build/` 与
 `Release/` 目录；调用前请先确认其中没有需要保留的生成物。`--help` 只显示帮助，
-不修改工作树。VS2010 构建需要临时为
-部分源码添加 BOM，脚本通过退出 trap 恢复编码；仍建议在专用发布工作树中运行。
+不修改工作树。早期 VS2010 历史构建脚本会临时为部分源码添加 BOM 并恢复编码；26.12 未验证该环境。
 `utils/release.sh` 的 macOS 路径也不清理工作树，并可用上述环境变量完全隔离输出。
 
 `utils/test-run-demos.sh --directory <demo-build-dir>` 可在交互式桌面会话中启动
@@ -150,13 +151,31 @@ macOS 与 Linux 后端都以 CPU `PixelSurface` 作为图像像素的权威存�
 直接绘制到同一块 CPU buffer，所以常规逐像素读写不发生 GPU readback 或 CPU/GPU
 双向同步。指针在对应 `IMAGE` 不重建、不缩放且不销毁期间有效。
 
-## Windows 快速编译
+## Windows 源码构建与 26.12 预编译库
+
+源码构建使用安装的工具链自身 ABI，当前至少 C++11（标准 `std::mt19937`），
+启用 camera 或编译完整现代示例建议 C++17。当前候选不承诺旧 VS2008～2017
+源码可以直接编过；历史脚本及后文旧环境说明仅供旧版本参考。
+
+预编译 MSVC 静态库使用 v142 14.29.30133+ / v143 14.44.35207+ linker。
+`lib/msvc/x86|x64` 是 v142 别名；`lib/vs2019` 为 v142 原始构建，
+`lib/vs2022` 为 v143。最终 link.exe 必须与所有输入中最新构建工具版本一样新或更高；
+Debug/Release、架构及 CRT 模式必须匹配。26.12 不提供 v141、v140 或更早预编译库，
+旧版 VS2017/2015 等不得误用 v142/v143 库。使用新版工具链或对应旧 EGE 版本。
+参见 [Microsoft 官方二进制兼容规则](https://learn.microsoft.com/en-us/cpp/porting/binary-compat-2015-2017)。
+
+解压候选 SDK 后，根 CMakeLists 会根据实际 linker 或 MinGW ABI 元数据验证匹配关系。
+Windows MinGW 可指定 `-DEGE_MINGW_VARIANT=mingw64|codeblocks|clion|redpanda`，
+默认 mingw64；精确编译器版本、目标、线程、CRT、异常模型不符时拒绝链接，
+应使用匹配库或源码构建。Linux 主机显式交叉编译则使用 `mingw-w64-debian`。
+
+## Windows 快速编译（历史脚本，非 26.12 验收矩阵）
 
 windows端可以通过运行根目录下的`build_commands.bat`批处理脚本快速在windows下编译代码，
 此代码会尝试检查计算机中是否有配置好的MinGW、Visual Studio 2022等环境，并尝试编译，
 编译得到的文件位于新生成的`build`文件夹下，其中`build/lib`中会分别存放好编译得到的静态库。
 
-具体而言，目前支持快速编译的列表如下：
+历史脚本识别的工具链列表如下；不代表当前候选源码/制品已验证：
 
  - MinGW
  - Visual Studio 2008
@@ -348,20 +367,20 @@ cmake .. -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release
 ### Visual Studio
 
 使用 `cmake -G` 命令查看支持的 Visual Studio 版本，选择自己安装的 VS 版本，
-如“Visual Studio 14 2015”作为 `-G` 的参数传递给 CMake。可用 `-A` 参数指定
+例如当前推荐的 “Visual Studio 17 2022” 作为 `-G` 的参数传递给 CMake。可用 `-A` 参数指定
 目标平台，VS2017 及更早的 Visual Studio 默认为 32 位 x86 平台 `Win32`，
 VS2019 则与所在平台一致。可选的参数有 `Win32`，`x64`，`ARM`，`ARM64`。
 
 因此编译 32 位 EGE 库需要执行：
 
 ```sh
-cmake .. -G "Visual Studio 14 2015" -A Win32
+cmake .. -G "Visual Studio 17 2022" -A Win32
 ```
 
 编译 64 位 EGE 库：
 
 ```sh
-cmake .. -G "Visual Studio 14 2015" -A x64
+cmake .. -G "Visual Studio 17 2022" -A x64
 ```
 
 另外要注意的一点是，Visual Studio 的步骤三应该是：

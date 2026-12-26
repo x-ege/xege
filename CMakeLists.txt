@@ -147,6 +147,8 @@ elseif(NOT _ege_ccap_ready)
 endif()
 
 add_library(xege STATIC ${EGE_FRONTEND_SOURCES})
+# The standard random engine requires C++11; camera still requires C++17.
+target_compile_features(xege PRIVATE cxx_std_11)
 target_include_directories(xege
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -363,6 +365,11 @@ endif()
 # enable_testing() 具有目录作用域，必须在此调用，子目录注册的测试才能从顶层看到。
 if(EGE_BUILD_TEST)
     enable_testing()
+    add_executable(ege_random_contract tests/random_contract_test.cpp)
+    target_compile_features(ege_random_contract PRIVATE cxx_std_11)
+    target_compile_definitions(ege_random_contract PRIVATE EGE_GRAPH_NO_LIB SHOW_CONSOLE=1 NOMINMAX)
+    target_link_libraries(ege_random_contract PRIVATE xege)
+    add_test(NAME public.random_contract COMMAND ege_random_contract)
     # 历史 putimage 测试直接链接 Win32 库，只用于 GDI 回归；原生平台测试放在
     # tests/native，不携带 Windows 链接依赖。
     if(WIN32 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/CMakeLists.txt")

@@ -285,14 +285,17 @@ jobs:
           Get-ChildItem "artifacts/$libDir/"
       
       - name: Verify packaged Windows MSVC consumers
-        if: matrix.name == 'VS2022' && matrix.arch == 'x64' && matrix.config == 'Release'
+        if: matrix.arch == 'x64' && matrix.config == 'Release'
         shell: powershell
         run: |
-          New-Item -ItemType Directory -Force -Path "package-smoke/lib/vs2022/x64"
+          $ErrorActionPreference = "Stop"
+          $vs = "${{ matrix.name }}".ToLowerInvariant()
+          New-Item -ItemType Directory -Force -Path "package-smoke/lib/$vs/x64", "package-smoke/cmake"
           Copy-Item -Recurse include,demo -Destination package-smoke
           Copy-Item .github/release-assets/CMakeLists.txt package-smoke/
-          Copy-Item artifacts/VS2022/x64/Release/graphics.lib package-smoke/lib/vs2022/x64/
-          cmake -S package-smoke -B package-smoke-build -A x64 -T v143
+          Copy-Item cmake/EgePrebuiltToolchain.cmake package-smoke/cmake/
+          Copy-Item artifacts/${{ matrix.name }}/x64/Release/graphics.lib "package-smoke/lib/$vs/x64/"
+          cmake -S package-smoke -B package-smoke-build -A x64 -T ${{ matrix.toolset }}
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build package-smoke-build --target demos --config Release --parallel
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -307,43 +310,50 @@ jobs:
           path: artifacts/${{ matrix.name }}/${{ matrix.arch }}/${{ matrix.config }}/
           retention-days: 90
   
-  # Job 2: Build MinGW libraries on Windows
+  # Job 2: Build each native Windows MinGW library with its real toolchain.
   build-mingw-windows-libraries:
     name: Build MinGW Windows (${{ matrix.name }})
     needs: validate-and-setup
     permissions:
       contents: read
     strategy:
+      fail-fast: false
       matrix:
         include:
           - name: MSYS2-GCC-Latest
             lib_dir: mingw64
             use_msys2: true
-          
           - name: CodeBlocks-GCC14
             lib_dir: codeblocks
             use_msys2: false
-            # WinLibs GCC 14.2.0posix-19.1.1-12.0.0-msvcrt-r2 - matches Code::Blocks 25.03 bundled compiler
-            # URL from: https://github.com/brechtsanders/winlibs_mingw/releases
-            gcc_url: "https://github.com/brechtsanders/winlibs_mingw/releases/download/14.2.0posix-19.1.1-12.0.0-msvcrt-r2/winlibs-x86_64-posix-seh-gcc-14.2.0-mingw-w64msvcrt-12.0.0-r2.zip"
-          
+            gcc_version: "14.2.0"
+            crt: msvcrt
+            thread: posix
+            gcc_url: "https://github.com/brechtsanders/winlibs_mingw/releases/download/14.2.0posix-19.1.1-12.0.0-msvcrt-r2/winlibs-x86_64-posix-seh-gcc-14.2.0-mingw-w64msvcrt-12.0.0-r2.7z"
+            gcc_sha256: "d365412e6f2ad53321c982919c9c679be2ae4dce3f695dc0f1e995c603649682"
           - name: CLion-GCC13
+            lib_dir: clion
+            use_msys2: false
+            gcc_version: "13.1.0"
+            crt: msvcrt
+            thread: posix
+            gcc_url: "https://github.com/brechtsanders/winlibs_mingw/releases/download/13.1.0-16.0.5-11.0.0-msvcrt-r5/winlibs-x86_64-posix-seh-gcc-13.1.0-mingw-w64msvcrt-11.0.0-r5.7z"
+            gcc_sha256: "4aa182a6ecf05140e66189ef38673482cb910164d2b8ee65c9297b080445deb5"
+          - name: RedPanda-GCC11
             lib_dir: redpanda
             use_msys2: false
-            # WinLibs GCC 13.1.0-16.0.5-11.0.0-msvcrt-r5 - compatible with CLion/RedPanda C++ bundled compiler
-            # URL from: https://github.com/brechtsanders/winlibs_mingw/releases
-            gcc_url: "https://github.com/brechtsanders/winlibs_mingw/releases/download/13.1.0-16.0.5-11.0.0-msvcrt-r5/winlibs-x86_64-posix-seh-gcc-13.1.0-mingw-w64msvcrt-11.0.0-r5.zip"
-    
+            gcc_version: "11.4.0"
+            gcc_url: "https://github.com/redpanda-cpp/toolchain-win32-mingw-xp/releases/download/11.4.0-r0/mingw64-11.4.0-r0.7z"
+            gcc_sha256: "21b7a5c0caabd35961cd7ccf0658d0bda4f88444056f37c48d6a6addee0ef8a1"
     runs-on: windows-latest
-    
+    timeout-minutes: 35
+
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           submodules: recursive
-      
       - name: Setup MSYS2 MinGW
         if: matrix.use_msys2
         uses: msys2/setup-msys2@v2
@@ -355,104 +365,106 @@ jobs:
             mingw-w64-x86_64-cmake
             mingw-w64-x86_64-make
             mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-python
             make
             git
-      
-      - name: Build with MSYS2
-        if: matrix.use_msys2
-        shell: msys2 {0}
-        run: |
-          rm -rf build-release
-          mkdir -p build-release
-          cd build-release
-          
-          cmake .. -G "MinGW Makefiles" \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DEGE_ENABLE_CAMERA_CAPTURE=ON \
-            -DEGE_BUILD_TEST=OFF \
-            -DEGE_BUILD_DEMO=OFF \
-            -DEGE_BUILD_TEMP=OFF
-          cmake --build . --target xege --parallel $(nproc)
-          
-          mkdir -p ../artifacts/${{ matrix.lib_dir }}
-          test -f libgraphics.a
-          cp libgraphics.a ../artifacts/${{ matrix.lib_dir }}/libgraphics.a
-          
-          echo "Collected libraries:"
-          ls -la ../artifacts/${{ matrix.lib_dir }}/
-      
-      - name: Download and Setup WinLibs GCC
-        if: ${{ !matrix.use_msys2 }}
-        shell: powershell
-        run: |
-          $url = "${{ matrix.gcc_url }}"
-          $output = "mingw64.zip"
-          
-          Write-Host "Downloading ${{ matrix.name }}..."
-          try {
-            Invoke-WebRequest -Uri $url -OutFile $output -UseBasicParsing
-            Write-Host "✓ Download completed"
-          } catch {
-            Write-Error "Failed to download from $url"
-            exit 1
-          }
-          
-          Write-Host "Extracting..."
-          try {
-            Expand-Archive -Path $output -DestinationPath "C:\mingw-custom" -Force
-            Remove-Item $output
-            Write-Host "✓ Extraction completed"
-          } catch {
-            Write-Error "Failed to extract archive"
-            exit 1
-          }
-      
-      - name: Build with WinLibs
-        if: ${{ !matrix.use_msys2 }}
-        shell: cmd
-        run: |
-          set PATH=C:\mingw-custom\mingw64\bin;%PATH%
-          
-          mkdir build-release
-          cd build-release
-          
-          cmake .. -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DEGE_ENABLE_CAMERA_CAPTURE=ON -DEGE_BUILD_TEST=OFF -DEGE_BUILD_DEMO=OFF -DEGE_BUILD_TEMP=OFF
-          cmake --build . --target xege --parallel
-      
-      - name: Collect WinLibs artifacts
-        if: ${{ !matrix.use_msys2 }}
-        shell: powershell
-        run: |
-          New-Item -ItemType Directory -Force -Path "artifacts/${{ matrix.lib_dir }}"
-          $matches = @(Get-ChildItem -Path "build-release" -Recurse -File -Filter "libgraphics.a")
-          if ($matches.Count -ne 1) {
-            throw "Expected exactly one libgraphics.a, found $($matches.Count)"
-          }
-          Copy-Item $matches[0].FullName -Destination "artifacts/${{ matrix.lib_dir }}/libgraphics.a"
-          Write-Host "Collected libraries:"
-          Get-ChildItem "artifacts/${{ matrix.lib_dir }}/"
-      
-      - name: Verify packaged Windows MinGW consumers
+      - name: Build and verify exact MSYS2 consumers
         if: matrix.use_msys2
         shell: msys2 {0}
         run: |
           set -euo pipefail
-          mkdir -p package-smoke/lib/mingw64
+          cmake -S . -B build-release -G "MinGW Makefiles" \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ \
+            -DCMAKE_RC_COMPILER=windres -DCMAKE_MAKE_PROGRAM=mingw32-make \
+            -DEGE_ENABLE_CAMERA_CAPTURE=ON -DEGE_BUILD_TEST=OFF -DEGE_BUILD_DEMO=OFF -DEGE_BUILD_TEMP=OFF
+          cmake --build build-release --target xege --parallel 3
+          mkdir -p artifacts/mingw64
+          test -s build-release/libgraphics.a
+          cp build-release/libgraphics.a artifacts/mingw64/
+          python utils/record-mingw-toolchain.py --compiler g++ --output artifacts/mingw64
+          mkdir -p package-smoke/lib/mingw64 package-smoke/cmake
           cp -r include demo package-smoke/
           cp .github/release-assets/CMakeLists.txt package-smoke/
-          cp artifacts/mingw64/libgraphics.a package-smoke/lib/mingw64/
-          cmake -S package-smoke -B package-smoke-build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cp cmake/EgePrebuiltToolchain.cmake package-smoke/cmake/
+          cp artifacts/mingw64/* package-smoke/lib/mingw64/
+          cmake -S package-smoke -B package-smoke-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++
           cmake --build package-smoke-build --target demos --parallel 3
           test -s package-smoke-build/game_cube_runner.exe
+          test -s package-smoke-build/camera_base.exe
           test ! -e package-smoke-build/MandelbrotSet.exe
+
+      - name: Download, hash and verify fixed compiler
+        if: ${{ !matrix.use_msys2 }}
+        shell: powershell
+        env:
+          GCC_URL: ${{ matrix.gcc_url }}
+          GCC_SHA256: ${{ matrix.gcc_sha256 }}
+          GCC_VERSION: ${{ matrix.gcc_version }}
+          EXPECTED_CRT: ${{ matrix.crt }}
+          EXPECTED_THREAD: ${{ matrix.thread }}
+          LIB_DIR: ${{ matrix.lib_dir }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $archive = Join-Path $env:RUNNER_TEMP "xege-mingw.7z"
+          $root = Join-Path $env:RUNNER_TEMP "xege-mingw"
+          curl.exe --fail --location --retry 3 --connect-timeout 30 --max-time 1200 "$env:GCC_URL" --output "$archive"
+          if ($LASTEXITCODE -ne 0) { throw "Compiler download failed; refusing PATH fallback." }
+          $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash.ToLowerInvariant()
+          if ($actual -ne $env:GCC_SHA256) { throw "Compiler archive SHA256 mismatch: $actual" }
+          7z x -y "-o$root" "$archive"
+          if ($LASTEXITCODE -ne 0) { throw "Compiler extraction failed." }
+          $bin = Join-Path $root "mingw64\bin"
+          foreach ($exe in @("gcc.exe","g++.exe","windres.exe","mingw32-make.exe")) {
+            if (!(Test-Path -LiteralPath (Join-Path $bin $exe) -PathType Leaf)) { throw "Compiler missing $exe; refusing PATH fallback." }
+          }
+          $env:PATH = "$bin;$env:PATH"
+          $profile = @("--compiler", (Join-Path $bin "g++.exe"), "--output", "artifacts/$env:LIB_DIR", "--expected-version", $env:GCC_VERSION, "--archive-sha256", $actual)
+          if ($env:EXPECTED_CRT) { $profile += @("--expected-crt", $env:EXPECTED_CRT) }
+          if ($env:EXPECTED_THREAD) { $profile += @("--expected-thread", $env:EXPECTED_THREAD) }
+          python utils/record-mingw-toolchain.py @profile
+          if ($LASTEXITCODE -ne 0) { throw "Wrong compiler version/ABI." }
+          "EGE_MINGW_BIN=$bin" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Build and verify fixed compiler package consumers
+        if: ${{ !matrix.use_msys2 }}
+        shell: powershell
+        env:
+          LIB_DIR: ${{ matrix.lib_dir }}
+          GCC_VERSION: ${{ matrix.gcc_version }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $bin = $env:EGE_MINGW_BIN
+          if (!$bin -or !(Test-Path -LiteralPath "$bin/g++.exe")) { throw "Missing verified compiler root." }
+          $actual = (& "$bin/g++.exe" -dumpfullversion -dumpversion).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:GCC_VERSION) { throw "Wrong compiler version: $actual" }
+          cmake -S . -B build-release -G "MinGW Makefiles" "-DCMAKE_C_COMPILER=$bin/gcc.exe" "-DCMAKE_CXX_COMPILER=$bin/g++.exe" "-DCMAKE_RC_COMPILER=$bin/windres.exe" "-DCMAKE_MAKE_PROGRAM=$bin/mingw32-make.exe" -DCMAKE_BUILD_TYPE=Release -DEGE_ENABLE_CAMERA_CAPTURE=ON -DEGE_BUILD_TEST=OFF -DEGE_BUILD_DEMO=OFF -DEGE_BUILD_TEMP=OFF
+          if ($LASTEXITCODE -ne 0) { throw "Configure failed." }
+          cmake --build build-release --target xege --parallel 3
+          if ($LASTEXITCODE -ne 0) { throw "Build failed." }
+          if (!(Test-Path -LiteralPath build-release/libgraphics.a)) { throw "Missing exact compiler archive." }
+          Copy-Item build-release/libgraphics.a "artifacts/$env:LIB_DIR/"
+          New-Item -ItemType Directory -Force -Path "package-smoke/lib/$env:LIB_DIR", "package-smoke/cmake"
+          Copy-Item -Recurse include,demo -Destination package-smoke
+          Copy-Item .github/release-assets/CMakeLists.txt package-smoke/
+          Copy-Item cmake/EgePrebuiltToolchain.cmake package-smoke/cmake/
+          Copy-Item "artifacts/$env:LIB_DIR/*" "package-smoke/lib/$env:LIB_DIR/"
+          cmake -S package-smoke -B package-smoke-build -G "MinGW Makefiles" "-DCMAKE_CXX_COMPILER=$bin/g++.exe" "-DCMAKE_RC_COMPILER=$bin/windres.exe" "-DCMAKE_MAKE_PROGRAM=$bin/mingw32-make.exe" "-DEGE_MINGW_VARIANT=$env:LIB_DIR" -DCMAKE_BUILD_TYPE=Release
+          if ($LASTEXITCODE -ne 0) { throw "Package consumer configure failed." }
+          cmake --build package-smoke-build --target demos --parallel 3
+          if ($LASTEXITCODE -ne 0) { throw "Package consumer build failed." }
+          foreach ($file in @("game_cube_runner.exe","camera_base.exe")) {
+            if (!(Test-Path -LiteralPath "package-smoke-build/$file")) { throw "Missing $file" }
+          }
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: libs-${{ matrix.name }}
           path: artifacts/${{ matrix.lib_dir }}/
+          if-no-files-found: error
           retention-days: 7
-  
+
   # Job 3: Build the Windows library from Linux with an explicit toolchain.
   # Keep this as an optional Windows-target cross-compile artifact.
   build-linux-cross-library:
@@ -489,6 +501,7 @@ jobs:
           mkdir -p artifacts/mingw-w64-debian
           test -f build-release/libgraphics.a
           cp build-release/libgraphics.a artifacts/mingw-w64-debian/libgraphics.a
+          python3 utils/record-mingw-toolchain.py --compiler x86_64-w64-mingw32-g++ --output artifacts/mingw-w64-debian
           
           echo "Collected libraries:"
           ls -la artifacts/mingw-w64-debian/
@@ -593,6 +606,8 @@ jobs:
           mkdir -p release-smoke/lib/macOS
           cp -R include demo release-smoke/
           cp .github/release-assets/CMakeLists.txt release-smoke/
+          mkdir -p release-smoke/cmake
+          cp cmake/EgePrebuiltToolchain.cmake release-smoke/cmake/
           cp artifacts/macOS/libgraphics.a release-smoke/lib/macOS/
 
           cmake -S release-smoke -B build-release-smoke \
@@ -723,10 +738,23 @@ jobs:
             cp README.md "$RELEASE_DIR/"
             cp README.md "$RELEASE_DIR/说明.txt"
           fi
-          cp BUILD.md RELEASE.md LICENSE "$RELEASE_DIR/"
+          cp BUILD.md RELEASE.md LICENSE THIRD_PARTY_NOTICES.md "$RELEASE_DIR/"
+          cp -R licenses "$RELEASE_DIR/"
           cp -R docs "$RELEASE_DIR/"
           mkdir -p "$RELEASE_DIR/cmake"
           cp -R cmake/toolchains "$RELEASE_DIR/cmake/"
+          cp cmake/EgePrebuiltToolchain.cmake "$RELEASE_DIR/cmake/"
+          # Include complete corresponding tracked source, not local or generated files.
+          source_root="xege-${VERSION}-source"
+          mkdir -p "$source_root" "$RELEASE_DIR/source"
+          git archive HEAD | tar -x -C "$source_root"
+          mkdir -p "$source_root/3rdparty/ccap"
+          git -C 3rdparty/ccap archive HEAD | tar -x -C "$source_root/3rdparty/ccap"
+          git rev-parse HEAD > "$source_root/source-commit.txt"
+          git submodule status --recursive > "$source_root/source-submodules.txt"
+          tar -czf "$RELEASE_DIR/source/$source_root.tar.gz" "$source_root"
+          test -s "$RELEASE_DIR/source/$source_root.tar.gz"
+          test -s "$source_root/3rdparty/ccap/LICENSE"
           
           # Organize library artifacts
           echo "Organizing library artifacts..."
@@ -795,7 +823,8 @@ jobs:
           declare -A mingw_mappings=(
             ["MSYS2-GCC-Latest"]="mingw64"
             ["CodeBlocks-GCC14"]="codeblocks"
-            ["CLion-GCC13"]="redpanda"
+            ["CLion-GCC13"]="clion"
+            ["RedPanda-GCC11"]="redpanda"
             ["Ubuntu-MinGW"]="mingw-w64-debian"
           )
           
@@ -808,6 +837,10 @@ jobs:
               lib_count=$(find "$artifact_dir" -name "*.a" -type f | wc -l)
               if [ "$lib_count" -gt 0 ]; then
                 find "$artifact_dir" -name "*.a" -exec cp {} "$RELEASE_DIR/lib/${target_dir}/" \;
+                for meta in compiler-version.txt compiler-target.txt thread-model.txt crt.txt exception-model.txt toolchain.json; do
+                  test -s "$artifact_dir/$meta" || exit 1
+                  cp "$artifact_dir/$meta" "$RELEASE_DIR/lib/${target_dir}/"
+                done
                 echo "✓ Copied $lib_count library files for ${artifact_name} to lib/${target_dir}"
               else
                 echo "ERROR: No .a files found for ${artifact_name}"
@@ -887,6 +920,11 @@ jobs:
           mkdir -p extracted
           7z x -oextracted "${RELEASE_DIR}.zip"
           test "$(cat "extracted/$RELEASE_DIR/source-commit.txt")" = "$(git rev-parse HEAD)"
+          test -s "extracted/$RELEASE_DIR/THIRD_PARTY_NOTICES.md"
+          test -s "extracted/$RELEASE_DIR/licenses/ccap-MIT.txt"
+          source_tar="extracted/$RELEASE_DIR/source/$RELEASE_DIR-source.tar.gz"
+          test "$(tar -xOzf "$source_tar" "$RELEASE_DIR-source/source-commit.txt")" = "$(git rev-parse HEAD)"
+          tar -xOzf "$source_tar" "$RELEASE_DIR-source/3rdparty/ccap/LICENSE" | cmp - "extracted/$RELEASE_DIR/licenses/ccap-MIT.txt"
           cmake -S "extracted/$RELEASE_DIR" -B extracted-consumer -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build extracted-consumer --target demos --parallel 3
           file extracted-consumer/graph_5star | grep -q 'ELF 64-bit'
@@ -954,7 +992,8 @@ jobs:
               - vs2022/vs2019 - Visual Studio 静态库 (x86/x64, Debug/Release)
               - mingw64 - MinGW-w64 (MSYS2) 静态库 (x64)
               - codeblocks - Code::Blocks 25.03 静态库 (x64)
-              - redpanda - CLion/小熊猫C++ (RedPanda C++) 静态库 (x64)
+              - clion - WinLibs GCC 13.1.0 MSVCRT POSIX SEH (x64)
+              - redpanda - RedPanda C++ GCC 11.4.0-r0 (x64)
               - mingw-w64-debian - explicit Windows-target cross-compile static library (x64)
               - linux/x86_64 - native Linux Cairo/Xlib static library (ELF, x86_64)
               - macOS - AppleClang/Core Graphics 原生通用静态库 (arm64/x86_64)
@@ -962,7 +1001,8 @@ jobs:
             - **CMakeLists.txt** - CMake 项目文件
             - **README.md / 说明.txt** - 中英文入口说明
             - **BUILD.md / RELEASE.md** - 构建指南与发布记录
-            - **LICENSE** - 开源许可证
+            - **LICENSE / THIRD_PARTY_NOTICES.md / licenses/** - 原始许可证与组件声明
+            - **source/** - 对应的完整源码归档
             - **version.txt** - 发布版本信息
             - **source-commit.txt / source-submodules.txt** - pinned source provenance
             - **ege-*.sha256** - archive integrity hashes

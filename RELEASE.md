@@ -11,7 +11,7 @@
 - 新增基于 AVFAudio/AudioToolbox 的 macOS `MUSIC` 实现，并覆盖
   无效/损坏文件的错误边界。
 - 官方 macOS 预编译库为 `arm64`/`x86_64` universal archive，
-  最低目标固定为 macOS 11.0。
+  最低部署目标固定为 macOS 11.0；构建使用现代 SDK，不代表在旧版 macOS 11 上全量实测。
 - 增加 headless 像素/API 契约、MUSIC 契约、退出码保留、
   AppKit 窗口以及 demo 启动测试。真实窗口测试仍为显式 opt-in，
   摄像头实机/权限测试仍需人工验收。
@@ -32,10 +32,20 @@
   Win32 句柄和资源接口仍为平台特有，macOS/Linux 的兼容签名不代表等价执行；
   Win32 屏保 demo `graph_star` 不在原生平台构建范围；历史 GMP 例程只在 Windows 上
   使用兼容 GMP 工具链并显式启用 `-DEGE_BUILD_LEGACY_GMP_DEMOS=ON` 时构建。
-- 修复二次 initgraph 残影、resize 后未绘图时 delay_ms 不刷新、VECTOR3D::GetAngle 钝角、
-  低版本 mingw-w64 运行时头文件兼容性。
+- 修复二次 initgraph 残影、resize 后未绘图时 delay_ms 不刷新、窗口扩大时白边、
+  VECTOR3D::GetAngle 钝角、程序自动退出后进程残留以及 Win32 系统键事件异常。
+- 原生窗口管理器调整大小时保留原画布重叠区域并刷新，显式 resizewindow 保留原清屏语义。
+- 以标准库 MT19937 实现随机数，保持确定性种子与 Windows 序列并修复 LP64 下 randomf
+  接近零、random(n) 几乎恒为零；历史第三方许可说明见 THIRD_PARTY_NOTICES.md。
+- Windows sys_edit 新增 select/setborder，单行回车不再响铃；新增 Cube Runner 与光污染示例。
+- 分离 stb_image、ege_path 等模块，降低未使用相应功能的静态链接负担；统一跨平台线程、
+  时间与消息队列，兼容较旧的 mingw-w64 运行时头文件。
+- 候选 Windows 库仅提供 v142/v143，预编译最低 linker 14.29.30133；
+  不再发布 VS2017 专用 v141 库。MinGW 制品记录实际 GCC/CRT/线程/异常模型，
+  Code::Blocks、CLion、RedPanda 分别独立使用匹配工具链，失败不回退其他编译器。
 - 修复 closegraph 后再次 initgraph 未应用窗口样式的回归（#306），保留可复用窗口资源语义。
-- 增加 native SDK CMake 消费路径、固定源提交与子模块记录、压缩包 SHA-256 校验。
+- 增加 native SDK CMake 消费路径、固定源提交与子模块记录、压缩包 SHA-256 校验、
+  原始组件许可文本与完整对应源码归档。
   旧插件仍可能只支持 MinGW/Wine，不应视为原生 IDE 集成验收通过。
 
 > 本节是 26.12 候选说明；最终发布须先通过三个平台真实 GUI 验收、SDK 制品独立

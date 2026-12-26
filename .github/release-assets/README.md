@@ -16,12 +16,12 @@
 - 包含 demo 目录下所有示例程序的编译配置
 
 **库目录映射：**
-- MSVC: 根据编译器版本自动选择 `lib/vs2019/` 或 `lib/vs2022/`
+- MSVC: 实际 linker 至少 14.29.30133；v142 使用 vs2019/msvc，14.44.35207+ 可选择 vs2022
 - MinGW (Windows): 默认使用 `lib/mingw64/`
 - MinGW (Ubuntu): 使用 `lib/mingw-w64-debian/`
 - AppleClang (macOS): 使用 `lib/macOS/` 原生通用静态库
 - Code::Blocks: 使用 `lib/codeblocks/`
-- CLion/小熊猫C++: 使用 `lib/redpanda/`
+- CLion: `lib/clion/`（GCC 13.1）；小熊猫 C++: `lib/redpanda/`（GCC 11.4-r0）
 
 ## 发布包结构
 
@@ -32,6 +32,8 @@ ege-{version}/
 ├── CMakeLists.txt          # 根目录 CMake 配置（来自本目录）
 ├── README.md / BUILD.md   # 使用与构建指南
 ├── RELEASE.md / LICENSE  # 变更记录与许可证
+├── THIRD_PARTY_NOTICES.md / licenses/ # 组件原始许可证文本
+├── source/                # 完整对应源码归档及子模块
 ├── demo/                   # 示例程序源代码（不含编译配置）
 │   ├── *.cpp               # 示例程序
 │   ├── *.rc                # 资源文件
@@ -46,7 +48,8 @@ ege-{version}/
 │   ├── vs2019/x64/         # Visual Studio 2019 静态库
 │   ├── mingw64/            # MinGW-w64 (MSYS2) 静态库
 │   ├── codeblocks/         # Code::Blocks 25.03 静态库
-│   ├── redpanda/           # CLion/小熊猫C++ 静态库
+│   ├── clion/              # WinLibs GCC 13.1 静态库
+│   ├── redpanda/           # 小熊猫 C++ GCC 11.4-r0 静态库
 │   ├── mingw-w64-debian/   # Ubuntu 交叉编译静态库
 │   └── macOS/              # macOS 原生通用静态库 (arm64/x86_64)
 ├── man/                    # API 文档
@@ -138,13 +141,13 @@ cmake --build .
    - MSVC: `graphics.lib` (Release), `graphicsd.lib` (Debug)
    - MinGW: `libgraphics.a`
 
-2. **子模块**: 发布包不包含源码编译需要的子模块（如 3rdparty）
+2. **对应源码**: source/ 下源码归档包含固定 core 与 ccap 子模块、构建脚本及原始许可文件；主 SDK 仍为预编译消费目录。
 
 3. **Demo 文件**: 发布包中的 demo 目录不包含 `CMakeLists.txt` 和 `ege_release.cmake`，这些文件仅用于源码编译
 
 4. **版本兼容性**: 
-   - 当前正式包仅提供 VS2022/VS2019 目录；旧 MSVC 需从源码构建
-   - 不同 MinGW 版本的静态库可能不兼容，因此分别提供
+   - 候选包仅有 v142/v143；最小实测 linker 14.29.30133，旧 MSVC 不可直接消费当前库；源码另需现代编译器
+   - MinGW 库按实际 GCC/目标/CRT/线程/异常模型区分，CMake 不匹配时拒绝；Windows 可显式设 EGE_MINGW_VARIANT
 
 5. **macOS**:
    - 原生库是 `arm64`/`x86_64` universal archive，最低目标为 macOS 11.0

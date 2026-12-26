@@ -84,6 +84,8 @@ jobs:
           mkdir -p "$package_dir/lib/macOS"
           cp -R include demo "$package_dir/"
           cp .github/release-assets/CMakeLists.txt "$package_dir/"
+          mkdir -p "$package_dir/cmake"
+          cp cmake/EgePrebuiltToolchain.cmake "$package_dir/cmake/"
           cp build/native-coregraphics/libgraphics.a \
             "$package_dir/lib/macOS/"
 
