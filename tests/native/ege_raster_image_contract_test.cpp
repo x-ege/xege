@@ -393,24 +393,34 @@ void testFailedResizePreservesImage()
     }
 }
 
-void checkBmpBitfields(unsigned char headerSize, unsigned char alphaMask, unsigned char expectedAlpha)
+void checkBmpMasks(unsigned char headerSize, unsigned char bits, unsigned char compression,
+                   unsigned alphaMask, unsigned redPixel, unsigned char expectedAlpha)
 {
-    // BI_BITFIELDS stores RGB masks after the 40-byte header, RGBA masks inside the 56-byte header.
-    const unsigned char offset = headerSize == 40 ? 66 : 70;
+    // Only BITMAPINFOHEADER stores the three BI_BITFIELDS masks after the header.
+    const int offset = 14 + headerSize + (headerSize == 40 && compression == 3 ? 12 : 0);
     std::array<unsigned char, 74> bmp{'B', 'M'};
-    bmp[2] = offset + 4;
-    bmp[10] = offset;
+    const auto put32 = [&](int pos, unsigned value) {
+        for (int i = 0; i < 4; ++i) {
+            bmp[pos + i] = static_cast<unsigned char>(value >> (8 * i));
+        }
+    };
+    put32(2, offset + 4);
+    put32(10, offset);
     bmp[14] = headerSize;
     bmp[18] = bmp[22] = bmp[26] = 1; // width, height, planes
-    bmp[28] = 32;
-    bmp[30] = 3; // BI_BITFIELDS
+    bmp[28] = bits;
+    bmp[30] = compression;
     bmp[34] = 4;
-    bmp[56] = bmp[59] = bmp[62] = 0xff;
-    if (headerSize == 56) {
-        bmp[69] = alphaMask;
+    if (headerSize == 56 || compression == 3) {
+        const bool rgb565 = bits == 16 && !alphaMask;
+        put32(54, bits == 32 ? 0xff0000 : (rgb565 ? 0xf800 : 0x7c00));
+        put32(58, bits == 32 ? 0x00ff00 : (rgb565 ? 0x07e0 : 0x03e0));
+        put32(62, bits == 32 ? 0x0000ff : 0x001f);
+        if (headerSize == 56) {
+            put32(66, alphaMask);
+        }
     }
-    bmp[offset + 2] = 255;
-    bmp[offset + 3] = 0x48;
+    put32(offset, redPixel);
 
     const auto path = ege_test::artifacts() / "raster-bitfields.bmp";
     std::ofstream file(path, std::ios::binary);
@@ -431,17 +441,20 @@ void checkBmpBitfields(unsigned char headerSize, unsigned char alphaMask, unsign
 
 void testTwoChannelSrgbResize()
 {
-    const unsigned char pixel[] = {128, 64};
-    for (auto layout : {STBIR_RA, STBIR_AR}) {
-        unsigned char scaled[4] = {};
-        EGE_CHECK(stbir_resize_uint8_srgb(pixel, 1, 1, 0, scaled, 2, 1, 0, layout) == scaled);
-        EGE_CHECK(std::equal(scaled, scaled + 2, pixel));
-        EGE_CHECK(std::equal(scaled + 2, scaled + 4, pixel));
+    const unsigned char input[] = {128, 64, 128, 64, 128, 64};
+    for (auto layout : {STBIR_RA, STBIR_AR, STBIR_RA_PM, STBIR_AR_PM}) {
+        for (int width : {1, 2, 3}) {
+            unsigned char scaled[12] = {};
+            EGE_CHECK(stbir_resize_uint8_srgb(input, width, 1, 0, scaled, 2 * width, 1, 0, layout) == scaled);
+            for (int i = 0; i < 2 * width; ++i) {
+                EGE_CHECK(std::equal(input, input + 2, scaled + 2 * i));
+            }
+        }
     }
 
     // getimage expands gray+alpha to RGBA before resizing, then premultiplies the result.
     const auto path = ege_test::artifacts() / "raster-gray-alpha.png";
-    EGE_CHECK(stbi_write_png(path.string().c_str(), 1, 1, 2, pixel, 2) != 0);
+    EGE_CHECK(stbi_write_png(path.string().c_str(), 1, 1, 2, input, 2) != 0);
     ege_test::Image image(1, 1);
     EGE_CHECK(ege::getimage(image.value, path.string().c_str(), 2, 1) == ege::grOk);
     EGE_CHECK(ege::getwidth(image.value) == 2 && ege::getheight(image.value) == 1);
@@ -508,10 +521,15 @@ int main()
     testRasterOpPreservesPremultipliedAlpha();
     testPatternFillContract();
     testFailedResizePreservesImage();
-    checkBmpBitfields(40, 0, 255);
-    checkBmpBitfields(56, 0, 255);
-    checkBmpBitfields(56, 0xff, 0x48);
-    checkBmpBitfields(56, 0x0f, 0x88); // The low nibble of 0x48 expands to eight bits.
+    // BI_RGB ignores the reserved bits, even when the V3 header includes an alpha mask.
+    checkBmpMasks(40, 32, 0, 0, 0x48ff0000, 255);
+    checkBmpMasks(56, 32, 0, 0xff000000, 0x48ff0000, 255);
+    checkBmpMasks(56, 16, 0, 0x8000, 0x7c00, 255);
+    checkBmpMasks(40, 16, 3, 0, 0xf800, 255);
+    checkBmpMasks(40, 32, 3, 0, 0x48ff0000, 255);
+    checkBmpMasks(56, 32, 3, 0, 0x48ff0000, 255);
+    checkBmpMasks(56, 32, 3, 0xff000000, 0x48ff0000, 0x48);
+    checkBmpMasks(56, 32, 3, 0x0f000000, 0x48ff0000, 0x88);
     testTwoChannelSrgbResize();
     testSaveDecodeAndVisualRecognition();
     return ege_test::finish("EGE raster/image contract");
