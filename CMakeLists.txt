@@ -384,10 +384,26 @@ if(EGE_BUILD_TEST)
                 -DEGE_GENERATOR=${CMAKE_GENERATOR}
                 -DEGE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/backend_contract.cmake)
+        # Exercise the outer target, including Win32 on a 64-bit host. Ninja
+        # and the compiler may have been selected by path instead of PATH.
+        set(_ege_standard_args -G "${CMAKE_GENERATOR}")
+        if(CMAKE_GENERATOR_PLATFORM)
+            list(APPEND _ege_standard_args -A "${CMAKE_GENERATOR_PLATFORM}")
+        endif()
+        if(CMAKE_GENERATOR_TOOLSET)
+            list(APPEND _ege_standard_args -T "${CMAKE_GENERATOR_TOOLSET}")
+        endif()
+        if(CMAKE_GENERATOR MATCHES "Ninja|Makefiles")
+            list(APPEND _ege_standard_args
+                "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+                "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
+                "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}")
+        endif()
         add_test(NAME cmake.source_standard
-            COMMAND "${CMAKE_COMMAND}" -G "${CMAKE_GENERATOR}"
+            COMMAND "${CMAKE_COMMAND}" ${_ege_standard_args}
                 -S "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake/source_standard"
                 -B "${CMAKE_CURRENT_BINARY_DIR}/tests/cmake/source-standard"
+                "-DEGE_EXPECTED_POINTER_SIZE=${CMAKE_SIZEOF_VOID_P}"
                 "-DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}")
         add_test(NAME cmake.mingw_toolchain_contract
             COMMAND "${CMAKE_COMMAND}"

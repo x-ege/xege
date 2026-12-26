@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.13)
 project(xege_standard_contract LANGUAGES CXX)
 
+if(DEFINED EGE_EXPECTED_POINTER_SIZE AND NOT CMAKE_SIZEOF_VOID_P EQUAL EGE_EXPECTED_POINTER_SIZE)
+    message(FATAL_ERROR
+        "Target mismatch: expected ${EGE_EXPECTED_POINTER_SIZE}-byte pointers, got ${CMAKE_SIZEOF_VOID_P}")
+endif()
+
 # A legacy parent must neither lower XEGE's standard nor inherit it.
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_OBJCXX_STANDARD 14)
