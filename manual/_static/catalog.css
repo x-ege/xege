@@ -1,0 +1,57 @@
+.catalog main { position: relative; padding: 48px 0 72px }
+.catalog h1 { font-size: 38px; line-height: 1.3; letter-spacing: -1px }
+.catalog h2 { font-size: 21px; margin: 32px 0 16px }
+.catalog .headerlink,.catalog .toctree-wrapper { display: none }
+.quick { position: absolute; right: 0; top: 52px; display: flex; gap: 8px; align-items: center; min-height: 40px; font-size: 14px; font-weight: 550 }
+.quick .icon { width: 17px }
+.catalog article > section > p { margin: 10px 0 28px; font-size: 15px }
+.filters,.filters > div { display: flex; align-items: center }
+.filters { justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--edge); margin-bottom: 24px }
+.filters > div { gap: 28px }
+.filters button { position: relative; font-size: 15px; min-height: 42px; font-weight: 550 }
+.filters button:hover,.filters [aria-pressed=true] { color: var(--accent) }
+.filters [aria-pressed=true]::after { content: ""; position: absolute; inset: auto 0 -13px; height: 2px; background: currentColor }
+.catalog ul,.filterable > section { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; list-style: none; padding: 0 }
+.filterable > section { row-gap: 0 }
+.filterable :is(h1,.filters,section > p) { grid-column: 1/-1 }
+.filterable li { margin-bottom: 20px }
+.filterable h2 { display: none }
+.filterable section section,.filterable ul { display: contents }
+.catalog li {
+  display: flex; flex-direction: column; gap: 12px; position: relative; padding: 22px 24px;
+  background: var(--paper); border: 1px solid var(--edge); border-radius: 12px;
+}
+.catalog li:hover,.catalog li:focus-within { border-color: var(--accent) }
+.catalog li p:first-child a { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 18px; font-weight: 640 }
+.catalog li p:first-child a::after { content: ""; position: absolute; inset: 0 }
+.catalog li .icon:first-child { padding: 10px; width: 40px; height: 40px; border-radius: 10px; background: var(--tint); color: var(--accent) }
+.catalog li .icon:last-child { width: 17px; margin-left: auto; color: var(--muted) }
+.catalog li p:first-child a:hover,.catalog li p:first-child a:hover .icon:last-child { color: var(--accent) }
+.catalog li p:nth-child(2) { flex: 1; font-size: 14px; line-height: 1.7 }
+.catalog li p:nth-child(n+3) { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px }
+.catalog li p:nth-child(n+3) a {
+  position: relative; background: var(--wash); color: var(--text); border: 1px solid var(--edge);
+  font: 12px/1.5 var(--mono); padding: 4px 7px; border-radius: 5px; overflow-wrap: anywhere;
+}
+.catalog li p:nth-child(n+3) a:hover { color: var(--accent); background: var(--tint); border-color: var(--accent) }
+@media(max-width: 1120px) {
+  .catalog ul,.filterable > section { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media(max-width: 800px) {
+  .catalog main { padding-top: 28px }
+  .catalog h1 { font-size: 30px }
+  .quick { top: 28px }
+  .filters { flex-direction: column-reverse; align-items: stretch; gap: 8px; padding: 0 }
+  .filters > div { gap: 12px; justify-content: space-between }
+  .filters button { font-size: 14px }
+  .filters [aria-pressed=true]::after { bottom: -1px }
+  .catalog li { padding: 18px; gap: 8px }
+}
+@media(max-width: 660px) {
+  .catalog ul,.filterable > section { grid-template-columns: minmax(0,1fr) }
+  .catalog li p:nth-child(n+3) a { padding: 6px 8px }
+}
+@media(max-width: 390px) {
+  .filters > div { gap: 4px }
+  .filters button { font-size: 12px }
+}

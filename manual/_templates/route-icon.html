@@ -1,0 +1,26 @@
+<svg class="route-icon" viewBox="0 0 84 80" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="var(--paper)">
+  <path d="M4 55 43 36l38 19-39 20Z" fill="var(--tint)" stroke="none"/>
+  {% if path == 'setup/index' %}
+    <path d="M13 24 42 10l29 14v32L42 70 13 56Z" fill="var(--tint)"/>
+    <path d="m13 24 29 14 29-14-29-14Z"/>
+    <path d="M42 38 71 24v32L42 70Z" fill="var(--plot)" fill-opacity=".25"/>
+    <path d="m24 19 29 14v12l7-4V29L31 15Z" fill="var(--plot)" fill-opacity=".65"/>
+    <path d="m20 49 11 5m-11-1 6 3"/>
+  {% elif path == 'tutorial/index' %}
+    <path d="M9 50 41 35l33 15v6L42 71 9 56Z" fill="var(--plot)" fill-opacity=".4"/>
+    <path d="m9 50 32-15 33 15-32 15Z"/>
+    <path d="M9 39 41 24l33 15-32 15Z" fill="var(--tint)"/>
+    <path d="M9 26 41 11l33 15v5L42 46 9 31Z" fill="var(--plot)" fill-opacity=".55"/>
+    <path d="M9 26 41 11l33 15-32 15Z"/>
+    <path d="m31 25 8-4 13 5-9 4Z" fill="var(--tint)"/>
+    <path d="m24 34 6 3v11l-3-3-3 1Z" fill="var(--point)" stroke="none"/>
+  {% else %}
+    <path d="m9 27 49-17 7 4v38L16 69l-7-4Z" fill="var(--tint)"/>
+    <path d="m16 31 49-17v38L16 69Z"/>
+    <path d="m16 31 49-17v9L16 40Z" fill="var(--plot)" fill-opacity=".28"/>
+    <path d="m21 34 1-.4m4-1.4 1-.4m4-1.4 1-.4" stroke-width="2"/>
+    <path d="m24 57 10-16 8 7 7-12 12 8Z" fill="var(--plot)" fill-opacity=".28"/>
+    <path d="m56 43 18 10-8 2 4 9-5 2-4-9-6 5Z" fill="var(--plot)" stroke="var(--paper)"/>
+    <circle cx="53" cy="31" r="3" fill="var(--point)" stroke="none"/>
+  {% endif %}
+</svg>

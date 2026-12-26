@@ -23,7 +23,7 @@ py -3.12 -m venv build/manual-env
 
 打开 `build/manual/index.htm` 即可离线预览。也可以运行 `python -m http.server 8000 --directory build/manual`，访问 [本地首页](http://localhost:8000/index.htm)。每次构建会替换 `build/manual/`，请把修改保存在源码目录。
 
-在 macOS 或 Linux 上可继续执行 `python manual/check.py`。它会检查新版对旧版页面路径的覆盖、教程下载和展示代码的一致性，并用 `c++` 对成品中的完整程序做 C++17 语法检查。可通过 `CXX` 指定 GCC 或 Clang 的编译器路径。
+在 macOS 或 Linux 上可继续执行 `python manual/check.py`。它会检查旧版路径覆盖、API 分类入口、代码组标题和示例附件的一致性，并用 `c++` 对成品中的完整程序做 C++17 语法检查。可通过 `CXX` 指定 GCC 或 Clang 的编译器路径。
 
 ## 新增函数或类
 
@@ -35,6 +35,10 @@ py -3.12 -m venv build/manual-env
 函数页可以从以下结构开始。标题只有一个一级标题，二级标题自动生成页内目录。示例片段请写明调用前提。
 
 ````md
+---
+api_header: graphics.h
+---
+
 # circle
 
 按圆心和半径绘制圆的轮廓。
@@ -64,6 +68,32 @@ circle(160, 100, 64);
 ```
 ````
 
+可选的 `api_header` 会在面包屑旁显示头文件。参数较多时，参考 [initgraph](api/env/initgraph.md) 的三列表格，按参数、类型、说明排列。手机上最后一列在参数名下方显示。
+
+## 多组重载或示例
+
+在同一个 `code-group` 容器内放两段或更多带 `:caption:` 的 `code-block` 或 `literalinclude`。标题就是切换按钮的文字。每段完整程序的下载链接都放在容器外，指向引用的源文件。直接写一个代码块即可展示单个示例。
+
+````md
+:::{container} code-group
+
+```{literalinclude} ../../intro/main.cpp
+:language: cpp
+:caption: 静态绘图
+```
+
+```{literalinclude} animation.cpp
+:language: cpp
+:caption: 动画循环
+```
+
+:::
+
+下载源码　[静态绘图](../../intro/main.cpp) · [动画循环](animation.cpp)
+````
+
+上例相对于 `api/env/initgraph.md`。普通二级标题可用 `[初始化模式](#初始化模式)` 跳转，跨页也可以写 `[播放](../music/MUSIC.md#播放与定位)`。
+
 ## 示例、插图和链接
 
 短片段用 `cpp` 围栏。完整程序保存为 UTF-8 的 `.cpp` 文件。用 `literalinclude` 展示源码，下载链接指向同一个文件。一节可以放多组示例，浏览器按链接路径保存对应的源文件。快速开始和教程中的完整源码应与下载文件一致。
@@ -88,12 +118,15 @@ circle(160, 100, 64);
 
 | 修改内容 | 对应文件 |
 | --- | --- |
-| 主题颜色、字体、全站导航、搜索与代码块 | `_templates/layout.html`、`_static/manual.css`、`_static/manual.js` |
-| 首页结构、分类入口与插画 | `_templates/home.html`、`_templates/drawing.html`、`_static/home.css` |
-| 首页画圆示例 | `intro/main.cpp`、`_templates/home.html`、`_static/home.js` |
-| 阅读页布局、标题、行距、表格与页内目录 | `_templates/reader.html`、`_static/reader.css` |
+| 主题色、主题选择器 | `_static/themes.css`、`_templates/layout.html` |
+| 字体、全站导航、搜索与代码复制 | `_templates/layout.html`、`_static/manual.css`、`_static/manual.js` |
+| 首页入口、交互曲面与画圆示例 | `_templates/home.html`、`_templates/drawing.html`、`_templates/route-icon.html`、`_static/home.css`、`_static/home.js`、`intro/main.cpp` |
+| API 分类、筛选与图标 | `api/index.md`、`_templates/catalog.html`、`_templates/icons.html`、`_static/catalog.css`、`_static/catalog.js` |
+| 阅读页、分类表格、页内目录与代码组 | `_templates/reader.html`、`_static/reader.css`、`_static/reader.js` |
 
-共用样式先加载，然后只加载当前页面对应的样式。局部样式优先复用 `manual.css` 的颜色变量，避免给每个 Markdown 页面单独加样式。改动后分别检查小屏和桌面宽度下的浅色、深色显示，尤其是长函数名和参数表。
+在 `api/index.md` 用二级标题分组。每个模块写成一个列表项，分三段写模块入口、用途和常用接口链接，段落间保留空行。把同一入口加入页末的 `toctree`。新增函数只需维护所属模块的表格和函数页，分类页的筛选会自动使用构建出的页面标题。模块图标按 `cat-目录名` 查找，未指定时使用通用图标。
+
+样式按主题、共用规则和当前页面的顺序加载。改配色时在 `themes.css` 调整变量，新增主题时在 `layout.html` 的选项列表中注册，并为主题选择按钮指定明暗图标。检查首页、API 分类、绘图环境与 `initgraph` 在桌面和手机宽度下的显示，尤其是长函数名、参数表和代码复制。
 
 ## 构建与发布
 

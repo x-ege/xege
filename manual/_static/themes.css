@@ -1,0 +1,69 @@
+/* 主题只改变界面色。示例输出、色卡等内容保留源码指定的颜色。 */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --paper: #fff;
+  --wash: #f5f7fb;
+  --edge: #e2e7f0;
+  --ink: #111c33;
+  --text: #3c4b62;
+  --muted: #61718a;
+  --accent: #2059dd;
+  --active: #113eae;
+  --tint: #edf4ff;
+  --action: #215bea;
+  --code-bg: #131f36;
+  --plot: #2058ec;
+  --peak: #55d9ff;
+  --point: #ff823e;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0d1421;
+  --wash: #131e30;
+  --edge: #253349;
+  --ink: #edf4ff;
+  --text: #c1cde2;
+  --muted: #9baeca;
+  --accent: #86b7ff;
+  --active: #b4d8ff;
+  --tint: #172c4c;
+  --action: #235edb;
+  --code-bg: #101b2c;
+  --plot: #477dff;
+  --peak: #73efff;
+  --point: #ffad56;
+}
+[data-theme="paper"] {
+  color-scheme: light;
+  --paper: #fffaf1;
+  --wash: #f7f0e4;
+  --edge: #e7dccc;
+  --ink: #362820;
+  --text: #5b4b41;
+  --muted: #7b695b;
+  --accent: #a53d21;
+  --active: #752008;
+  --tint: #fbe7d5;
+  --action: #b14424;
+  --code-bg: #302627;
+  --plot: #d65429;
+  --peak: #ffca6d;
+  --point: #0e918e;
+}
+[data-theme="forest"] {
+  color-scheme: dark;
+  --paper: #0e1c1b;
+  --wash: #162826;
+  --edge: #2a413c;
+  --ink: #e4f5eb;
+  --text: #bcd5cc;
+  --muted: #98b5ab;
+  --accent: #6fe0b4;
+  --active: #b0f5de;
+  --tint: #163c34;
+  --action: #007350;
+  --code-bg: #102321;
+  --plot: #00ae91;
+  --peak: #b8ffac;
+  --point: #ffd070;
+}
