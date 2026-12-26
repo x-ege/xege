@@ -26,6 +26,8 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+python3 "$EGE_DIR/manual/build.py" || exit 1
+
 # 检查 Release/lib 目录是否存在且不为空
 if [[ $FORCE_RELEASE == false ]] && [[ -d "$EGE_DIR/Release/lib" ]] && [[ -n "$(ls -A "$EGE_DIR/Release/lib" 2>/dev/null)" ]]; then
     echo "Release/lib directory exists and is not empty. Skipping release.sh (use -f to force)."
@@ -99,7 +101,7 @@ cp -rf "$EGE_DIR/include" "$LIBS_DIR/." || {
     echo "Failed to copy include directory" >&2
     exit 1
 }
-cp -rf "$EGE_DIR/man" "$LIBS_DIR/." || {
+cp -rf "$EGE_DIR/man" "$EGE_DIR/build/manual" "$LIBS_DIR/." || {
     echo "Failed to copy man directory" >&2
     exit 1
 }

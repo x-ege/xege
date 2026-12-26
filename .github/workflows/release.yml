@@ -665,10 +665,18 @@ jobs:
           path: artifacts/macOS/
           retention-days: 7
   
+  build-manual:
+    needs: validate-and-setup
+    uses: ./.github/workflows/manual.yml
+    with:
+      ref: ${{ github.event.pull_request.head.sha || github.sha }}
+    permissions:
+      contents: read
+
   # Job 5: Create release package
   create-release-package:
     name: Assemble Candidate or Release Package
-    needs: [validate-and-setup, build-msvc-libraries, build-mingw-windows-libraries, build-linux-cross-library, build-linux-native-library, build-macos-native-library]
+    needs: [validate-and-setup, build-msvc-libraries, build-mingw-windows-libraries, build-linux-cross-library, build-linux-native-library, build-macos-native-library, build-manual]
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -710,6 +718,12 @@ jobs:
           pattern: libs-*
           path: artifacts/
       
+      - name: Download the verified static manual
+        uses: actions/download-artifact@v4
+        with:
+          name: manual-site
+          path: manual-site
+
       - name: Install packaging tools
         run: |
           sudo apt-get update
@@ -742,11 +756,9 @@ jobs:
             cp -r doc "$RELEASE_DIR/"
           fi
           
-          # Copy man directory
-          echo "Copying man directory..."
-          if [ -d "man" ]; then
-            cp -r man "$RELEASE_DIR/"
-          fi
+          test -s manual-site/man/index.htm
+          test -s manual-site/manual/index.htm
+          cp -r manual-site/man manual-site/manual "$RELEASE_DIR/"
           
           # Copy release CMakeLists.txt
           echo "Copying CMakeLists.txt..."
@@ -1025,7 +1037,8 @@ jobs:
               - mingw-w64-debian - explicit Windows-target cross-compile static library (x64)
               - linux/x86_64 - native Linux Cairo/Xlib static library (ELF, x86_64)
               - macOS - AppleClang/Core Graphics 原生通用静态库 (arm64/x86_64)
-            - **man/** - API 文档
+            - **manual/index.htm** - EGE 开发文档（离线搜索）
+            - **man/index.htm** - 旧版手册
             - **CMakeLists.txt** - CMake 项目文件
             - **README.md / 说明.txt** - 中英文入口说明
             - **BUILD.md / RELEASE.md** - 构建指南与发布记录

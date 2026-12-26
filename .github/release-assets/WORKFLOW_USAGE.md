@@ -136,7 +136,8 @@ ege-{version}/
 │   ├── redpanda/           # CLion/小熊猫C++
 │   ├── mingw-w64-debian/   # Ubuntu cross-compile
 │   └── macOS/              # macOS native universal archive
-├── man/                     # API 文档 / API docs
+├── manual/                  # 静态手册 / Offline manual (manual/index.htm)
+├── man/                     # 旧版手册 / Legacy manual (man/index.htm)
 ├── egelogo.jpg
 ├── version.txt
 └── 说明.txt                # README copy
