@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <limits>
 
@@ -390,6 +391,42 @@ void testFailedResizePreservesImage()
     }
 }
 
+void checkBmpBitfields(unsigned char headerSize, unsigned char alphaMask, unsigned char expectedAlpha)
+{
+    // BI_BITFIELDS stores RGB masks after the 40-byte header, RGBA masks inside the 56-byte header.
+    const unsigned char offset = headerSize == 40 ? 66 : 70;
+    std::array<unsigned char, 74> bmp{'B', 'M'};
+    bmp[2] = offset + 4;
+    bmp[10] = offset;
+    bmp[14] = headerSize;
+    bmp[18] = bmp[22] = bmp[26] = 1; // width, height, planes
+    bmp[28] = 32;
+    bmp[30] = 3; // BI_BITFIELDS
+    bmp[34] = 4;
+    bmp[56] = bmp[59] = bmp[62] = 0xff;
+    if (headerSize == 56) {
+        bmp[69] = alphaMask;
+    }
+    bmp[offset + 2] = 255;
+    bmp[offset + 3] = 0x48;
+
+    const auto path = ege_test::artifacts() / "raster-bitfields.bmp";
+    std::ofstream file(path, std::ios::binary);
+    file.write(reinterpret_cast<const char*>(bmp.data()), offset + 4);
+    file.close();
+    EGE_CHECK(file.good());
+    if (!file) {
+        return;
+    }
+
+    ege_test::Image image(1, 1);
+    const int result = ege::getimage(image.value, path.string().c_str());
+    EGE_CHECK(result == ege::grOk);
+    if (result == ege::grOk) {
+        EGE_CHECK(ege::getbuffer(image.value)[0] == EGEARGB(expectedAlpha, expectedAlpha, 0, 0));
+    }
+}
+
 void testSaveDecodeAndVisualRecognition()
 {
     ege_test::Image original(kWidth, kHeight);
@@ -450,6 +487,8 @@ int main()
     testRasterOpPreservesPremultipliedAlpha();
     testPatternFillContract();
     testFailedResizePreservesImage();
+    checkBmpBitfields(40, 0, 255);
+    checkBmpBitfields(56, 0xff, 0x48);
     testSaveDecodeAndVisualRecognition();
     return ege_test::finish("EGE raster/image contract");
 }
