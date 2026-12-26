@@ -6,6 +6,7 @@
 
 #if defined(_WIN32)
 #include <windows.h>
+#include <ege/egecontrolbase.h>
 #elif defined(__linux__)
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
@@ -111,6 +112,24 @@ void egeTestCloseObservation() { if (observation) XCloseDisplay(observation); }
 
 namespace
 {
+#ifdef _WIN32
+class ReinitializeInUpdate final : public ege::egeControlBase {
+public:
+    bool armed = true;
+    bool finished = false;
+
+    int onUpdate() override
+    {
+        if (!armed) return 0;
+        armed = false;
+        ege::closegraph();
+        ege::initgraph(120, 80, ege::INIT_NOFORCEEXIT | ege::INIT_RENDERMANUAL);
+        finished = true;
+        return 0;
+    }
+};
+#endif
+
 bool waitForWindow(bool visible, bool borderless, bool topmost)
 {
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
@@ -152,6 +171,17 @@ int main()
     ege::initgraph(96, 64, ege::INIT_DEFAULT | ege::INIT_NOFORCEEXIT);
     if (ege::getHWnd() != first || !waitForWindow(true, false, false))
         return fail("third window did not restore default style/topmost");
+#ifdef _WIN32
+    // delay_ms() suppresses timer repaint while calling onUpdate(). The
+    // manual mode switch must still receive its independent stop ack.
+    {
+        ReinitializeInUpdate control;
+        ege::delay_ms(100);
+        if (!control.finished || ege::getHWnd() != first
+            || !egeTestWindowMatches(first, true, false, false))
+            return fail("control callback reinitialization did not complete");
+    }
+#endif
     ege::closegraph();
     egeTestCloseObservation();
     std::puts("Public closegraph/re-init contract passed");

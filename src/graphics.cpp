@@ -565,15 +565,16 @@ static void on_repaint(struct _graph_setting* pg, HWND hwnd, HDC dc)
 /*private function*/
 static void on_timer(struct _graph_setting* pg, HWND hwnd, unsigned id)
 {
-    if (!pg->skip_timer_mark && id == RENDER_TIMER_ID) {
-        if (pg->update_mark_count < UPDATE_MAX_CALL) {
-            pg->update_mark_count = UPDATE_MAX_CALL;
-            on_repaint(pg, hwnd, NULL);
-        }
-        if (pg->timer_stop_mark) {
-            pg->timer_stop_mark = false;
-            pg->skip_timer_mark = true;
-        }
+    if (id != RENDER_TIMER_ID) return;
+    if (!pg->skip_timer_mark && pg->update_mark_count < UPDATE_MAX_CALL) {
+        pg->update_mark_count = UPDATE_MAX_CALL;
+        on_repaint(pg, hwnd, NULL);
+    }
+    // A control callback can switch to manual mode while delay_ms() has
+    // suppressed timer repaint. Always acknowledge the stop request.
+    if (pg->timer_stop_mark) {
+        pg->skip_timer_mark = true;
+        pg->timer_stop_mark = false;
     }
 }
 

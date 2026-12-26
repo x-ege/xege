@@ -29,6 +29,7 @@
 #include "ege.h"
 #include "ege/types.h"
 #include "backend/interface/Window.h"
+#include <atomic>
 
 // EGE_GDIPLUS also gates the historical enhanced public API. Keep those
 // declarations visible to native callers, but never compile GDI+ internals on
@@ -228,8 +229,8 @@ struct _graph_setting
     bool         close_manually;
     bool         use_force_exit; // 强制关闭进程标记
     bool         lock_window;
-    bool         timer_stop_mark;
-    bool         skip_timer_mark;
+    std::atomic<bool> timer_stop_mark{false};
+    std::atomic<bool> skip_timer_mark{false};
     bool         first_show;
 
     thread_queue<EGEMSG>*msgkey_queue, *msgmouse_queue;
