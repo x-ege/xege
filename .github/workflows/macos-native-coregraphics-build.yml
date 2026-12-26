@@ -16,12 +16,18 @@ concurrency:
 jobs:
   native-coregraphics:
     name: AppleClang / CoreGraphics / ${{ matrix.build_type }}
-    runs-on: macos-latest
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        build_type: [Release, Debug]
+        include:
+          - build_type: Release
+            runner: macos-latest
+            arch: arm64
+          - build_type: Debug
+            runner: macos-15-intel
+            arch: x86_64
 
     steps:
       - name: Checkout repository
@@ -32,6 +38,9 @@ jobs:
       - name: Show native toolchain
         run: |
           sw_vers
+          actual_arch="$(uname -m)"
+          echo "Host architecture: ${actual_arch}"
+          test "$actual_arch" = "${{ matrix.arch }}"
           cmake --version
           xcrun clang++ --version
 
@@ -65,9 +74,11 @@ jobs:
           otool -l build/native-coregraphics/demo/camera_base | grep -q __info_plist
           strings build/native-coregraphics/demo/camera_base | grep -q NSCameraUsageDescription
           file build/native-coregraphics/libgraphics.a
+          test "$(lipo -archs build/native-coregraphics/libgraphics.a)" = "${{ matrix.arch }}"
           demo_type="$(file build/native-coregraphics/demo/graph_5star)"
           echo "$demo_type"
           grep -q "Mach-O" <<<"$demo_type"
+          test "$(lipo -archs build/native-coregraphics/demo/graph_5star)" = "${{ matrix.arch }}"
           minos_values="$(find build/native-coregraphics/CMakeFiles/xege.dir \
             -name '*.o' -print0 | while IFS= read -r -d '' object; do \
               xcrun vtool -show-build "$object"; \
@@ -100,3 +111,4 @@ jobs:
           demo_type="$(file build/native-package-consumer/graph_5star)"
           echo "$demo_type"
           grep -q "Mach-O" <<<"$demo_type"
+          test "$(lipo -archs build/native-package-consumer/graph_5star)" = "${{ matrix.arch }}"
