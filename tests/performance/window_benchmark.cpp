@@ -1,4 +1,5 @@
 #include <graphics.h>
+#include "record.h"
 
 #include <chrono>
 #include <cstdint>
@@ -17,7 +18,7 @@ namespace window_benchmark {
 bool hasMacDesktop();
 bool macWindowFits(int width, int height, std::string& reason);
 int inspectMacWindow(void* handle, int width, int height,
-    std::string& scale, std::string& pixels, std::string& reason);
+    perf::Display& display, std::string& reason);
 }
 #endif
 
@@ -92,9 +93,10 @@ bool hasDesktop()
 #endif
 }
 
-int inspectWindow(int width, int height, std::string& scale,
-    std::string& pixels, std::string& reason)
+int inspectWindow(int width, int height, perf::Display& display, std::string& reason)
 {
+    display.mode = "INIT_ANIMATION;event_pump=delay_ms(0);sync=backend-default;display_fps=unmeasured";
+    display.refreshHz = "unmeasured";
     const HWND handle = ege::getHWnd();
     if (!handle) {
         reason = "initialization produced no native window";
@@ -107,7 +109,7 @@ int inspectWindow(int width, int height, std::string& scale,
         return 1;
     }
 #if defined(__APPLE__)
-    return window_benchmark::inspectMacWindow(handle, width, height, scale, pixels, reason);
+    return window_benchmark::inspectMacWindow(handle, width, height, display, reason);
 #elif defined(_WIN32)
     RECT client{};
     if (!IsWindow(handle) || !GetClientRect(handle, &client)) {
@@ -119,10 +121,11 @@ int inspectWindow(int width, int height, std::string& scale,
         return 77;
     }
     POINT origin{0, 0}, end{width, height};
-    MONITORINFO monitor{};
+    MONITORINFOEXW monitor{};
     monitor.cbSize = sizeof(monitor);
     if (!ClientToScreen(handle, &origin) || !ClientToScreen(handle, &end)
-        || !GetMonitorInfo(MonitorFromWindow(handle, MONITOR_DEFAULTTONEAREST), &monitor)) {
+        || !GetMonitorInfoW(MonitorFromWindow(handle, MONITOR_DEFAULTTONEAREST),
+            reinterpret_cast<MONITORINFO*>(&monitor))) {
         reason = "monitor geometry query failed";
         return 1;
     }
@@ -136,19 +139,30 @@ int inspectWindow(int width, int height, std::string& scale,
     const auto getDpi = reinterpret_cast<GetDpi>(
         reinterpret_cast<void(*)()>(GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetDpiForWindow")));
     const UINT dpi = getDpi ? getDpi(handle) : 0;
-    scale = dpi ? std::to_string(dpi / 96.0) : "unmeasured";
+    display.scale = dpi ? std::to_string(dpi / 96.0) : "unmeasured";
+    DEVMODEW mode{};
+    mode.dmSize = sizeof(mode);
+    if (EnumDisplaySettingsW(monitor.szDevice, ENUM_CURRENT_SETTINGS, &mode)
+        && mode.dmDisplayFrequency > 1) {
+        display.refreshHz = std::to_string(mode.dmDisplayFrequency);
+    }
+    display.mode += ";screen=";
+    for (const wchar_t* name = monitor.szDevice; *name; ++name) {
+        display.mode += static_cast<char>(*name);
+    }
+    display.mode += ";origin=" + std::to_string(origin.x) + ":" + std::to_string(origin.y);
     using ToPhysical = BOOL (WINAPI*)(HWND, LPPOINT);
     const auto toPhysical = reinterpret_cast<ToPhysical>(reinterpret_cast<void(*)()>(GetProcAddress(
         GetModuleHandleW(L"user32.dll"), "LogicalToPhysicalPointForPerMonitorDPI")));
     if (toPhysical && toPhysical(handle, &origin) && toPhysical(handle, &end)) {
-        pixels = std::to_string(end.x - origin.x) + "x" + std::to_string(end.y - origin.y);
+        display.pixels = std::to_string(end.x - origin.x) + "x" + std::to_string(end.y - origin.y);
     } else {
-        pixels = "unmeasured";
+        display.pixels = "unmeasured";
     }
     return 0;
 #elif defined(__linux__)
-    Display* display = XOpenDisplay(nullptr);
-    if (!display) {
+    Display* connection = XOpenDisplay(nullptr);
+    if (!connection) {
         reason = "display connection lost";
         return 1;
     }
@@ -156,10 +170,10 @@ int inspectWindow(int width, int height, std::string& scale,
     XWindowAttributes attributes{};
     ::Window child = None;
     int x = 0, y = 0;
-    const bool queried = XGetWindowAttributes(display, window, &attributes)
-        && XTranslateCoordinates(display, window, attributes.root, 0, 0, &x, &y, &child);
+    const bool queried = XGetWindowAttributes(connection, window, &attributes)
+        && XTranslateCoordinates(connection, window, attributes.root, 0, 0, &x, &y, &child);
     if (!queried) {
-        XCloseDisplay(display);
+        XCloseDisplay(connection);
         reason = "native window geometry query failed";
         return 1;
     }
@@ -167,20 +181,36 @@ int inspectWindow(int width, int height, std::string& scale,
         && attributes.width == width && attributes.height == height && x >= 0 && y >= 0
         && x + width <= WidthOfScreen(attributes.screen)
         && y + height <= HeightOfScreen(attributes.screen)
-        && insideDesktopWorkArea(display, attributes.root, x, y, width, height);
-    XCloseDisplay(display);
+        && insideDesktopWorkArea(connection, attributes.root, x, y, width, height);
+    const std::string screen = std::to_string(XScreenNumberOfScreen(attributes.screen));
+    XCloseDisplay(connection);
     if (!visible) {
         reason = "client dimensions or visible X11 screen range do not match";
         return 77;
     }
     // shortcut: X11 coordinates do not prove physical output scaling, require desktop evidence.
-    scale = "unmeasured";
-    pixels = "unmeasured";
+    display.scale = "unmeasured";
+    display.pixels = "unmeasured";
+    display.mode += ";screen=" + screen + ";origin=" + std::to_string(x) + ":" + std::to_string(y);
     return 0;
 #else
     reason = "unsupported native window platform";
     return 77;
 #endif
+}
+
+bool drawFrameNumber(int number)
+{
+    for (int bit = 0; bit < 8; ++bit) {
+        const ege::color_t color = (number & (1 << bit)) ? ege::WHITE : ege::BLACK;
+        ege::setfillcolor(color);
+        ege::bar(16 + bit * 36, 16, 48 + bit * 36, 48);
+        if ((ege::getpixel(32 + bit * 36, 32) & 0x00ffffffU) != (color & 0x00ffffffU)) {
+            std::cerr << "failed: frame marker " << number << " bit " << bit << '\n';
+            return false;
+        }
+    }
+    return true;
 }
 
 } // namespace
@@ -198,57 +228,123 @@ int main(int argc, char** argv)
     const bool fullHD = std::string(argv[1]) == "1080p";
     const int width = fullHD ? 1920 : 3840;
     const int height = fullHD ? 1080 : 2160;
-    std::string scale, pixels, reason;
+    std::string reason;
+    perf::Samples samples{};
+    perf::Display display;
 #if defined(__APPLE__)
     if (!window_benchmark::macWindowFits(width, height, reason)) {
         std::cerr << "unmeasured: " << reason << '\n';
         return 77;
     }
 #endif
-    ege::initgraph(width, height, ege::INIT_ANIMATION);
-    const WindowGuard window;
-    if (!ege::is_run() || !ege::getHWnd()) {
-        std::cerr << "failed: native window initialization\n";
-        return 1;
-    }
-
-    int status = 77;
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
-    do {
-        // Event processing may also present; it is outside explicit refresh timing.
-        ege::delay_ms(0);
-        if (!ege::is_run()) {
-            std::cerr << "failed: window closed while preparing the scene\n";
+    {
+        ege::initgraph(width, height, ege::INIT_ANIMATION);
+        const WindowGuard window;
+        if (!ege::is_run() || !ege::getHWnd()) {
+            std::cerr << "failed: native window initialization\n";
             return 1;
         }
-        status = inspectWindow(width, height, scale, pixels, reason);
-        if (status != 77) {
-            break;
-        }
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    } while (std::chrono::steady_clock::now() < deadline);
-    if (status != 0) {
-        std::cerr << (status == 77 ? "unmeasured: " : "failed: ") << reason << '\n';
-        return status;
-    }
 
-    ege::setbkcolor(ege::BLACK);
-    ege::cleardevice();
-    const ege::color_t marker = EGERGB(51, 102, 153);
-    ege::putpixel(width - 1, height - 1, marker);
-    ege::flushwindow();
-    ege::delay_ms(0);
-    if (!ege::is_run()) {
-        std::cerr << "failed: window closed during the last frame\n";
-        return 1;
+        int status = 77;
+        const auto deadline = perf::Clock::now() + std::chrono::seconds(2);
+        do {
+            ege::delay_ms(0);
+            if (!ege::is_run()) {
+                std::cerr << "failed: window closed while preparing the scene\n";
+                return 1;
+            }
+            status = inspectWindow(width, height, display, reason);
+            if (status != 77) {
+                break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        } while (perf::Clock::now() < deadline);
+        if (status != 0) {
+            std::cerr << (status == 77 ? "unmeasured: " : "failed: ") << reason << '\n';
+            return status;
+        }
+
+        ege::setbkcolor(ege::BLACK);
+        ege::cleardevice();
+        ege::setfillcolor(EGERGB(13, 31, 47));
+        for (int y = 64; y + 16 < height; y += 32) {
+            ege::bar(0, y, width, y + 16);
+        }
+        const ege::color_t marker = EGERGB(51, 102, 153);
+        ege::putpixel(width - 1, height - 1, marker);
+        const auto checkFrame = [&]() {
+            // The public event pump can present again; frame IDs allow observation to deduplicate it.
+            ege::delay_ms(0);
+            if (!ege::is_run()) {
+                std::cerr << "failed: window closed after refresh\n";
+                return false;
+            }
+            if (ege::getwidth() != width || ege::getheight() != height
+                || (ege::getpixel(width - 1, height - 1) & 0x00ffffffU) != (marker & 0x00ffffffU)) {
+                std::cerr << "failed: canvas or scene changed during sampling\n";
+                return false;
+            }
+            return true;
+        };
+        const auto checkEnvironment = [&]() {
+            perf::Display current;
+            std::string error;
+            if (inspectWindow(width, height, current, error) != 0) {
+                std::cerr << "failed: " << error << '\n';
+                return false;
+            }
+            if (current.mode != display.mode || current.scale != display.scale
+                || current.pixels != display.pixels || current.refreshHz != display.refreshHz) {
+                std::cerr << "failed: window environment changed during sampling\n";
+                return false;
+            }
+            return true;
+        };
+
+        static_assert(perf::warmup + perf::batches * perf::iterations <= 256, "Frame IDs use eight bits");
+        int number = 0;
+        for (int i = 0; i < perf::warmup; ++i) {
+            if (!drawFrameNumber(number++)) {
+                return 1;
+            }
+            ege::flushwindow();
+            if (!checkFrame()) {
+                return 1;
+            }
+        }
+        for (auto& batch : samples) {
+            if (!checkEnvironment()) {
+                return 1;
+            }
+            perf::Clock::time_point first, last;
+            for (int i = 0; i < perf::iterations; ++i) {
+                if (!drawFrameNumber(number++)) {
+                    return 1;
+                }
+                const auto begin = perf::Clock::now();
+                ege::flushwindow();
+                const auto end = perf::Clock::now();
+                if (i == 0) {
+                    first = begin;
+                }
+                last = end;
+                const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(end - begin).count();
+                if (ns <= 0) {
+                    std::cerr << "failed: non-positive refresh duration\n";
+                    return 1;
+                }
+                batch.frameNs[i] = ns;
+                batch.elapsedNs += ns;
+                if (!checkFrame()) {
+                    return 1;
+                }
+            }
+            batch.wallNs = std::chrono::duration_cast<std::chrono::nanoseconds>(last - first).count();
+            if (!checkEnvironment()) {
+                return 1;
+            }
+        }
     }
-    status = inspectWindow(width, height, scale, pixels, reason);
-    if (status != 0 || (ege::getpixel(width - 1, height - 1) & 0x00ffffffU) != (marker & 0x00ffffffU)) {
-        std::cerr << "failed: scene changed after refresh: " << reason << '\n';
-        return 1;
-    }
-    std::cout << "window ready: canvas=" << width << 'x' << height
-              << " display_pixels=" << pixels << " scale=" << scale
-              << "; physical desktop and display frame rate require observation; no timing record produced\n";
-    return 0;
+    std::cout << "submission timing complete; physical desktop and display frame rate require observation\n";
+    return perf::writeRecord("window", argv[1], samples, display) ? 0 : 1;
 }
