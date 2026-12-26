@@ -27,7 +27,7 @@
 
 ## 运行公共测试
 
-按下文的平台命令打开 `EGE_BUILD_TEST` 并构建，在对应构建目录执行。多配置生成器的 `-C` 须与构建配置一致。第一条命令只跑公开接口用例，最后一条并行运行全部 6 个模块程序。中间的命令可列出无窗口测试、按模块筛选或按名称单独重跑。
+按下文的平台命令打开 `EGE_BUILD_TEST` 并构建，在对应构建目录执行。多配置生成器的 `-C` 须与构建配置一致。第一条命令只跑公开接口用例，最后一条并行运行全部模块程序。中间的命令可列出无窗口测试、按模块筛选或按名称单独重跑。
 
 ```sh
 ctest -C Release -L '^(unit|api)$' --output-on-failure
@@ -44,6 +44,7 @@ ctest -C Release -j 4 -L '^(unit|api|internal)$' --output-on-failure
 | [`api.pixel`](unit/pixel/README.md) | 离屏像素读写和视口 |
 | [`api.image`](unit/image/README.md) | 创建、调整尺寸、子图复制与释放 |
 | [`api.primitives`](unit/primitives/README.md) | 线段、矩形、圆、椭圆、多边形、画笔、填充、裁剪与异或 |
+| [`api.putimage`](unit/putimage/README.md) | 整图和局部复制、交集裁剪与整数缩放 |
 | [`unit.utility`](unit/utility/README.md) | 随机数、向量、压缩与代码页 |
 | [`internal.utility`](unit/utility/README.md) | 内部编码转换，单独使用 `-L '^internal$'` 运行 |
 

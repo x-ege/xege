@@ -2,6 +2,12 @@
 
 [对应任务](../../CHECKLIST.md#贴图与混合) · [总规划](../../PLAN.md)
 
+## 开发记录
+
+[`api.putimage`](putimage_test.cpp) 使用 `graphics.h` 公开入口和[公共断言](../../common/test_support.h)，保持 C++11、Release 下有效，不创建窗口或设备。原有 `native.ege_raster_image_contract` 保留。
+
+已补齐 `4×3` 整图、右下 `2×2` 子区、`(-1,1)` 的 `3×3` 交集与 `(8,0)` 无交集场景。每次重置目标，逐像素精确核对源图、复制内容及区外背景。另用 `16×16` 四象限、中心白块和右侧洋红标记检查普通贴图的 `1`、`2` 倍整数缩放，独立按每个源像素扩展为 `zoom×zoom` 目标块构造期望。
+
 ## 实现方案
 
 从[复制与光栅操作](../../native/ege_raster_image_contract_test.cpp)提取公共用例，覆盖 [putimage 系列接口](../../../src/image.cpp)。源图用不同颜色标记四角和中心，目标图填入源图中没有的颜色。绘制前分别保存两张图的像素副本。

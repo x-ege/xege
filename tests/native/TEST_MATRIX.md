@@ -16,6 +16,8 @@ resizing and independent subimage ownership. Oversized resize failures are
 exercised only on backends that reject the dimensions before allocation.
 [`api.primitives`](../unit/primitives/README.md) checks lines, rectangles,
 circles, ellipses, polygons, pen and fill changes, clipping and XOR redraws.
+[`api.putimage`](../unit/putimage/README.md) checks full and partial copies,
+clipping, integer scaling and source preservation.
 [`unit.utility`](../unit/utility/README.md) covers
 random sequences, vector math, compression and code page selection. The
 separate `internal.utility` executable tests private encoding helpers.
@@ -23,7 +25,7 @@ Each must run exactly once per XEGE test job.
 The [report check](../common/check_ctest.py) rejects missing,
 duplicate, disabled, skipped and failed cases.
 
-| Backend | Required test jobs | [Second-stage evidence](../README.md#第二批验收记录) for the six required cases |
+| Backend | Required test jobs | [Second-stage evidence](../README.md#第二批验收记录) for the first six cases |
 | --- | --- | --- |
 | Windows GDI | [MSVC](../../.github/workflows/msvc-build.yml) v142 and v143, v145 when available, [MSYS2](../../.github/workflows/mingw-windows-build.yml) Debug and Release | [Cross-compiled and linked](../cmake/README.md#windows-x64-交叉构建) x64 Release using MinGW-w64. Windows execution pending |
 | macOS Core Graphics | [AppleClang](../../.github/workflows/macos-native-coregraphics-build.yml) Debug and Release | arm64 Debug and Release and Rosetta x86_64 Release all failed `unit.color`, `api.pixel`, `api.image` and `unit.utility`. The other two passed |
