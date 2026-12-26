@@ -28,6 +28,8 @@ int graphupdate(_graph_setting* pg);
 
 void guiupdate(_graph_setting* pg, egeControlBase* root);
 
+bool isDelayUpdateActive();
+
 int waitdealmessage(_graph_setting* pg);
 
 float EGE_PRIVATE_GetFPS(int add); // 获取帧数

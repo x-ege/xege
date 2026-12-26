@@ -99,3 +99,29 @@ set_tests_properties(
     putimage_alphablend_comprehensive
     PROPERTIES LABELS "win32;performance"
 )
+
+
+# The public closegraph/re-init contract needs a real desktop; no GUI is
+# opened by default CI. Run alongside the manual Windows GUI acceptance.
+if(EGE_ENABLE_WINDOW_TESTS)
+    add_executable(ege_win32_public_reinitialize_window
+        native/public_reinitialize_window.cpp)
+    target_compile_features(ege_win32_public_reinitialize_window PRIVATE cxx_std_17)
+    target_link_libraries(ege_win32_public_reinitialize_window PRIVATE xege)
+    add_test(NAME win32.public_reinitialize_window
+        COMMAND ege_win32_public_reinitialize_window)
+    set_tests_properties(win32.public_reinitialize_window PROPERTIES
+        RUN_SERIAL TRUE SKIP_RETURN_CODE 77 TIMEOUT 15
+        PASS_REGULAR_EXPRESSION "Public closegraph/re-init contract passed")
+
+    add_executable(ege_win32_window_evidence native/win32_window_evidence.cpp)
+    target_compile_features(ege_win32_window_evidence PRIVATE cxx_std_17)
+    target_link_libraries(ege_win32_window_evidence PRIVATE xege gdi32 user32)
+    add_test(NAME win32.window_evidence
+        COMMAND "${CMAKE_COMMAND}"
+            "-DEGE_WIN_GUI_PROGRAM=$<TARGET_FILE:ege_win32_window_evidence>"
+            "-DEGE_WIN_GUI_CAPTURE=${CMAKE_BINARY_DIR}/test-artifacts/win32-window.bmp"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/native/assert_win32_window_evidence.cmake")
+    set_tests_properties(win32.window_evidence PROPERTIES
+        RUN_SERIAL TRUE LABELS "win32;gui" TIMEOUT 25)
+endif()

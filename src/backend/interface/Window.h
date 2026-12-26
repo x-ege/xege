@@ -35,6 +35,9 @@ public:
     virtual bool create(int width, int height, const char* title,
                         const WindowOptions& options,
                         WindowEventSink* eventSink) = 0;
+    // Reapply initialization style while a reusable window is hidden.
+    // Does not destroy the window or drawing resources.
+    virtual void setOptions(const WindowOptions& options) = 0;
     virtual void show() = 0;
     virtual void hide() = 0;
     virtual void setTitle(const char* title) = 0;

@@ -72,6 +72,10 @@ file(READ "${EGE_SOURCE_DIR}/.github/workflows/release.yml"
     _ege_release_workflow)
 foreach(_ege_required
         "build-linux-cross-library:"
+        "build-linux-native-library:"
+        "libs-Linux-Native-x86_64"
+        "source-commit.txt"
+        "sha256sum -c"
         "-DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/mingw-w64.cmake"
         "build-macos-native-library:"
         "-DCMAKE_OSX_ARCHITECTURES=\"\${arch}\""
@@ -81,7 +85,24 @@ foreach(_ege_required
         "xcrun lipo artifacts/macOS/libgraphics.a -verify_arch arm64 x86_64"
         "cmake --build build-release-smoke --target demos"
         "cp README.md \"$RELEASE_DIR/\""
-        "cp BUILD.md RELEASE.md LICENSE \"$RELEASE_DIR/\"")
+        "cp BUILD.md RELEASE.md LICENSE THIRD_PARTY_NOTICES.md \"$RELEASE_DIR/\""
+        "cp -R licenses \"$RELEASE_DIR/\""
+        "source_root=\"xege-"
+        "git -C 3rdparty/ccap archive HEAD"
+        "cmake/EgePrebuiltToolchain.cmake"
+        "record-mingw-toolchain.py"
+        "Compiler download failed; refusing PATH fallback."
+        "Compiler archive SHA256 mismatch"
+        "--expected-version"
+        "does not match selected compiler"
+        "source_tar=\"extracted/$RELEASE_DIR/source/$source_root.tar.gz\""
+        "$source_root/source-commit.txt"
+        "$source_root/3rdparty/ccap/LICENSE"
+        "tar -xOzf"
+        "source-commit.txt"
+        "3rdparty/ccap/LICENSE"
+        "cmp - "
+        "EGE_BUILD_PACKAGE_TESTS=ON")
     ege_assert_contains("${_ege_release_workflow}" "${_ege_required}"
         "release workflow")
 endforeach()
@@ -107,24 +128,45 @@ endforeach()
 file(READ "${EGE_SOURCE_DIR}/.github/release-assets/CMakeLists.txt"
     _ege_package_cmake)
 foreach(_ege_required
-        "if(CMAKE_HOST_UNIX AND NOT CMAKE_HOST_APPLE"
-        "set(CMAKE_SYSTEM_NAME Windows)"
+        "elseif(CMAKE_SYSTEM_NAME STREQUAL \"Linux\" AND CMAKE_CXX_COMPILER_ID MATCHES \"GNU|Clang\")"
+        "set(osLibDir \"linux/x86_64\")"
+        "PkgConfig::EGE_CAIRO PkgConfig::EGE_X11 Threads::Threads"
         "if(APPLE AND CMAKE_CXX_COMPILER_ID MATCHES \"AppleClang|Clang\")"
         "set(osLibDir \"macOS\")"
         "AppKit CoreGraphics CoreText ImageIO"
         "-Wl,-dead_strip"
         "elseif(MINGW AND CMAKE_CXX_COMPILER_ID MATCHES \"GNU\")"
-        "set(osLibDir \"mingw-w64-debian\")")
+        "ege_select_mingw_prebuilt("
+        "EgePrebuiltToolchain.cmake")
     ege_assert_contains("${_ege_package_cmake}" "${_ege_required}"
         "release package CMake")
 endforeach()
 ege_assert_not_contains("${_ege_package_cmake}"
-    "if(CMAKE_HOST_UNIX)\n    set(CMAKE_SYSTEM_NAME Windows)"
+    "set(CMAKE_SYSTEM_NAME Windows)"
     "release package CMake")
 ege_assert_not_contains("${_ege_package_cmake}"
     "set(osLibDir \"macos-native\")" "release package CMake")
 ege_assert_not_contains("${_ege_package_cmake}" "message(CHECK_"
     "release package CMake 3.13 compatibility")
+
+file(READ "${EGE_SOURCE_DIR}/cmake/EgePrebuiltToolchain.cmake" _ege_prebuilt_toolchain)
+foreach(_ege_required
+        "set(_dir mingw-w64-debian)"
+        "14.29.30133"
+        "14.44.35207"
+        "compiler-version"
+        "compiler-target"
+        "thread-model"
+        "exception-model"
+        "EGE_MINGW_VARIANT"
+        "Missing matching MinGW archive"
+        "provenance in"
+        "does not match selected compiler"
+        "Cannot identify MinGW exception model"
+        "Prebuilt MSVC SDK does not ship Windows ARM libraries")
+    ege_assert_contains("${_ege_prebuilt_toolchain}" "${_ege_required}"
+        "prebuilt toolchain compatibility contract")
+endforeach()
 
 file(READ "${EGE_SOURCE_DIR}/.github/workflows/msvc-build.yml"
     _ege_msvc_workflow)
@@ -167,6 +209,8 @@ ege_assert_not_contains("${_ege_local_package_cmake}"
 file(READ "${EGE_SOURCE_DIR}/utils/release.sh" _ege_release_script)
 foreach(_ege_required
         "\$RELEASE_DIR/lib/macOS"
+        "\$RELEASE_DIR/lib/linux/\$LINUX_ARCH"
+        "EGE_LINUX_RELEASE_TARGET:-native"
         "MACOS_DEPLOYMENT_TARGET=\"\${EGE_MACOS_DEPLOYMENT_TARGET:-11.0}\""
         "xcrun lipo -create"
         ".github/release-assets/CMakeLists.txt"

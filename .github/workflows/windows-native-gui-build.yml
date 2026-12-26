@@ -1,0 +1,49 @@
+name: Windows native GUI evidence
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  win32-gui:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: microsoft/setup-msbuild@v1.1
+      - name: Configure opt-in Win32 GUI tests
+        run: >-
+          cmake -S . -B build-win32-gui -T v143
+          -DEGE_BUILD_TEST=ON -DEGE_ENABLE_WINDOW_TESTS=ON
+          -DEGE_BUILD_DEMO=OFF -DEGE_ENABLE_CAMERA_CAPTURE=OFF -DEGE_BUILD_TEMP=OFF
+      - name: Build native Win32 GUI test executables
+        run: >-
+          cmake --build build-win32-gui --config Release --parallel
+          --target ege_win32_public_reinitialize_window ege_win32_window_evidence
+      - name: Verify actual HWND lifecycle and captured client pixels
+        run: >-
+          ctest --test-dir build-win32-gui -C Release
+          -R '^win32\.(public_reinitialize_window|window_evidence)$'
+          --output-on-failure --timeout 30 --no-tests=error
+      - name: Require visible GUI evidence and export hash
+        run: |
+          $bmp = "build-win32-gui/test-artifacts/win32-window.bmp"
+          if (!(Test-Path -LiteralPath $bmp -PathType Leaf)) {
+            throw "No native Win32 GUI evidence; not an accepted interactive run."
+          }
+          Get-FileHash -Algorithm SHA256 -LiteralPath $bmp | Format-List
+      - name: Store evidence only (no release)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: win32-gui-evidence
+          path: |
+            build-win32-gui/test-artifacts/win32-window.bmp
+            build-win32-gui/Testing/Temporary/LastTest.log
+          if-no-files-found: warn
+          retention-days: 14

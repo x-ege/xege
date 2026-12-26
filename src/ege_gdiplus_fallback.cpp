@@ -523,6 +523,14 @@ static bool stroke_dash_visible(int lineStyle, float distance, float lineWidth)
 static bool point_in_triangle(float x, float y, const ege_point& first,
                               const ege_point& second, const ege_point& third)
 {
+    // Rounded stroke join vertices can collapse to a zero-area triangle.
+    // Such a triangle has no interior; without this check, the sign-only
+    // predicate below accepts arbitrarily distant collinear samples.
+    const double ax = static_cast<double>(second.x) - first.x;
+    const double ay = static_cast<double>(second.y) - first.y;
+    const double bx = static_cast<double>(third.x) - first.x;
+    const double by = static_cast<double>(third.y) - first.y;
+    if (ax * by == ay * bx) return false;
     const float firstCross = cross_product(
         second.x - first.x, second.y - first.y, x - first.x, y - first.y);
     const float secondCross = cross_product(
@@ -677,8 +685,14 @@ static bool stroke_cpu_polyline(PIMAGE pimg, const ege_point* points, int count,
         ? std::min(target->m_width, target->m_vpt.right) : target->m_width;
     const int clipBottom = target->m_enableclip
         ? std::min(target->m_height, target->m_vpt.bottom) : target->m_height;
-    const auto coversStroke = [&](float sourceX, float sourceY) {
-        for (int edge = 0; edge < edgeCount; ++edge) {
+    const int firstVertex = closed ? 0 : 1;
+    const int vertexEnd = closed ? effectiveCount : effectiveCount - 1;
+    const auto coversStroke = [&](float sourceX, float sourceY,
+                                  const std::vector<int>* candidateEdges,
+                                  const std::vector<int>* candidateVertices) {
+        const int numberOfEdges = candidateEdges ? static_cast<int>(candidateEdges->size()) : edgeCount;
+        for (int index = 0; index < numberOfEdges; ++index) {
+            const int edge = candidateEdges ? (*candidateEdges)[index] : index;
             const ege_point& first = points[edge];
             const ege_point& second = points[(edge + 1) % effectiveCount];
             const float dx = second.x - first.x;
@@ -728,9 +742,9 @@ static bool stroke_cpu_polyline(PIMAGE pimg, const ege_point* points, int count,
             }
         }
 
-        const int firstVertex = closed ? 0 : 1;
-        const int vertexEnd = closed ? effectiveCount : effectiveCount - 1;
-        for (int vertexIndex = firstVertex; vertexIndex < vertexEnd; ++vertexIndex) {
+        const int numberOfVertices = candidateVertices ? static_cast<int>(candidateVertices->size()) : vertexEnd - firstVertex;
+        for (int index = 0; index < numberOfVertices; ++index) {
+            const int vertexIndex = candidateVertices ? (*candidateVertices)[index] : firstVertex + index;
             const int previousEdge = (vertexIndex + edgeCount - 1) % edgeCount;
             const int nextEdge = vertexIndex % edgeCount;
             const ege_point& previousPoint = points[previousEdge];
@@ -765,34 +779,186 @@ static bool stroke_cpu_polyline(PIMAGE pimg, const ege_point* points, int count,
     };
     const int sampleGrid = target->isAntiAliasingEnabled() ? 4 : 1;
     const int sampleCount = sampleGrid * sampleGrid;
-    for (int logicalY = static_cast<int>(std::floor(top));
-         logicalY < static_cast<int>(std::ceil(bottom)); ++logicalY) {
-        const int physicalY = logicalY + target->m_vpt.top;
-        if (physicalY < clipTop || physicalY >= clipBottom) continue;
-        for (int logicalX = static_cast<int>(std::floor(left));
-             logicalX < static_cast<int>(std::ceil(right)); ++logicalX) {
-            const int physicalX = logicalX + target->m_vpt.left;
-            if (physicalX < clipLeft || physicalX >= clipRight) continue;
-            int covered = 0;
-            for (int sampleY = 0; sampleY < sampleGrid; ++sampleY) {
-                for (int sampleX = 0; sampleX < sampleGrid; ++sampleX) {
-                    const float offsetX = (sampleX + 0.5f) / sampleGrid;
-                    const float offsetY = (sampleY + 0.5f) / sampleGrid;
-                    const float transformedX = logicalX + offsetX - transform.m31;
-                    const float transformedY = logicalY + offsetY - transform.m32;
-                    const float sourceX = (transformedX * transform.m22 -
-                        transformedY * transform.m21) / determinant;
-                    const float sourceY = (transformedY * transform.m11 -
-                        transformedX * transform.m12) / determinant;
-                    if (coversStroke(sourceX, sourceY)) ++covered;
+    const int logicalLeft = std::max(static_cast<int>(std::floor(left)), clipLeft - target->m_vpt.left);
+    const int logicalTop = std::max(static_cast<int>(std::floor(top)), clipTop - target->m_vpt.top);
+    const int logicalRight = std::min(static_cast<int>(std::ceil(right)), clipRight - target->m_vpt.left);
+    const int logicalBottom = std::min(static_cast<int>(std::ceil(bottom)), clipBottom - target->m_vpt.top);
+    if (logicalLeft >= logicalRight || logicalTop >= logicalBottom) return true;
+
+    const auto renderRegion = [&](int regionLeft, int regionTop, int regionRight, int regionBottom,
+                                  const std::vector<int>* candidateEdges,
+                                  const std::vector<int>* candidateVertices) {
+        for (int logicalY = regionTop; logicalY < regionBottom; ++logicalY) {
+            const int physicalY = logicalY + target->m_vpt.top;
+            for (int logicalX = regionLeft; logicalX < regionRight; ++logicalX) {
+                const int physicalX = logicalX + target->m_vpt.left;
+                int covered = 0;
+                for (int sampleY = 0; sampleY < sampleGrid; ++sampleY) {
+                    for (int sampleX = 0; sampleX < sampleGrid; ++sampleX) {
+                        const float offsetX = (sampleX + 0.5f) / sampleGrid;
+                        const float offsetY = (sampleY + 0.5f) / sampleGrid;
+                        const float transformedX = logicalX + offsetX - transform.m31;
+                        const float transformedY = logicalY + offsetY - transform.m32;
+                        const float sourceX = (transformedX * transform.m22 -
+                            transformedY * transform.m21) / determinant;
+                        const float sourceY = (transformedY * transform.m11 -
+                            transformedX * transform.m12) / determinant;
+                        if (coversStroke(sourceX, sourceY, candidateEdges, candidateVertices)) ++covered;
+                    }
+                }
+                if (covered == 0) continue;
+                const float coverage = static_cast<float>(covered) / sampleCount;
+                color_t& destination = pixels[physicalY * target->m_width + physicalX];
+                destination = source_over(
+                    destination, scale_straight_alpha(target->m_linecolor, coverage));
+            }
+        }
+    };
+
+    // Large closed outlines used to test every edge and join at every
+    // subpixel of the entire bounding box (including its empty interior).
+    // Cull only impossible candidates using conservative source-space AABBs
+    // for a small raster tile. The actual coverage predicates, sample grid,
+    // dash phases, join/cap geometry and compositing above are unchanged.
+    // Reuse two bounded O(edge count) index vectors rather than allocating
+    // a grid proportional to image dimensions.
+    const int64_t rasterWidth = static_cast<int64_t>(logicalRight) - logicalLeft;
+    const int64_t rasterHeight = static_cast<int64_t>(logicalBottom) - logicalTop;
+    const int tileSize = 16;
+    const int64_t tileColumns = (rasterWidth + tileSize - 1) / tileSize;
+    const int64_t tileRows = (rasterHeight + tileSize - 1) / tileSize;
+    bool useTiles = edgeCount >= 4 && rasterWidth * rasterHeight > 4096 &&
+        tileColumns * tileRows <= 1000000 &&
+        static_cast<double>(tileColumns) * tileRows * effectiveCount <= 8000000.0 &&
+        std::isfinite(determinant) && std::abs(determinant) > 1e-7f &&
+        std::isfinite(strokeExpansion) && strokeExpansion <= 64.0f &&
+        halfWidth >= 0.125f &&
+        std::max(std::max(std::abs(sourceLeft), std::abs(sourceRight)),
+                 std::max(std::abs(sourceTop), std::abs(sourceBottom))) < 100000.0f;
+
+    // The original edge predicate uses the difference of cumulative
+    // floating-point lengths. With extreme paths that difference can lose
+    // precision, so conservatively use all candidates in those cases.
+    for (int edge = 0; useTiles && edge < edgeCount; ++edge) {
+        const ege_point& first = points[edge];
+        const ege_point& second = points[(edge + 1) % effectiveCount];
+        const float dx = second.x - first.x;
+        const float dy = second.y - first.y;
+        const float geometricLength = std::sqrt(dx * dx + dy * dy);
+        const float length = cumulative[static_cast<size_t>(edge) + 1] - cumulative[edge];
+        const float error = std::abs(length - geometricLength);
+        if (!std::isfinite(length) || error > 0.25f ||
+            (geometricLength > 1e-6f && error > geometricLength * 0.001f)) {
+            useTiles = false;
+        }
+    }
+    // The original triangle predicate uses an absolute cross-product
+    // tolerance. Near-collinear bevel/miter joins may have an unusually
+    // large tolerance region, so keep their complete reference scan.
+    if (lineJoin != LINEJOIN_ROUND) {
+        for (int vertexIndex = firstVertex; useTiles && vertexIndex < vertexEnd; ++vertexIndex) {
+            const ege_point& prev = points[(vertexIndex + edgeCount - 1) % edgeCount];
+            const ege_point& vertex = points[vertexIndex % effectiveCount];
+            const ege_point& next = points[(vertexIndex + 1) % effectiveCount];
+            const float dx1 = vertex.x - prev.x, dy1 = vertex.y - prev.y;
+            const float dx2 = next.x - vertex.x, dy2 = next.y - vertex.y;
+            const float n1 = std::sqrt(dx1 * dx1 + dy1 * dy1);
+            const float n2 = std::sqrt(dx2 * dx2 + dy2 * dy2);
+            if (n1 <= 1e-6f || n2 <= 1e-6f) continue;
+            const float turn = std::abs(cross_product(dx1 / n1, dy1 / n1, dx2 / n2, dy2 / n2));
+            if (turn > 1e-6f && turn < 1e-3f) useTiles = false;
+        }
+    }
+    if (!useTiles) {
+        renderRegion(logicalLeft, logicalTop, logicalRight, logicalBottom, nullptr, nullptr);
+        return true;
+    }
+
+    std::vector<int> candidateEdges;
+    std::vector<int> candidateVertices;
+    candidateEdges.reserve(edgeCount);
+    candidateVertices.reserve(vertexEnd - firstVertex);
+
+    for (int tileY = logicalTop; tileY < logicalBottom;) {
+        const int tileBottom = tileY + std::min(tileSize, logicalBottom - tileY);
+        for (int tileX = logicalLeft; tileX < logicalRight;) {
+            const int tileRight = tileX + std::min(tileSize, logicalRight - tileX);
+            const ege_point corners[4] = {
+                {static_cast<float>(tileX), static_cast<float>(tileY)},
+                {static_cast<float>(tileRight), static_cast<float>(tileY)},
+                {static_cast<float>(tileRight), static_cast<float>(tileBottom)},
+                {static_cast<float>(tileX), static_cast<float>(tileBottom)}};
+            float tileLeftInSource = std::numeric_limits<float>::max();
+            float tileTopInSource = std::numeric_limits<float>::max();
+            float tileRightInSource = std::numeric_limits<float>::lowest();
+            float tileBottomInSource = std::numeric_limits<float>::lowest();
+            bool finite = true;
+            for (const ege_point& corner : corners) {
+                const float transformedX = corner.x - transform.m31;
+                const float transformedY = corner.y - transform.m32;
+                const float sourceX = (transformedX * transform.m22 -
+                    transformedY * transform.m21) / determinant;
+                const float sourceY = (transformedY * transform.m11 -
+                    transformedX * transform.m12) / determinant;
+                finite = finite && std::isfinite(sourceX) && std::isfinite(sourceY);
+                tileLeftInSource = std::min(tileLeftInSource, sourceX);
+                tileTopInSource = std::min(tileTopInSource, sourceY);
+                tileRightInSource = std::max(tileRightInSource, sourceX);
+                tileBottomInSource = std::max(tileBottomInSource, sourceY);
+            }
+            // A tile's inverse-affine corners bound all its samples. Leave
+            // margin for floating-point cancellation, projection tolerances
+            // and the conservative cap/join extent; uncertain tiles fall back.
+            const float maximumSource = std::max(
+                std::max(std::abs(tileLeftInSource), std::abs(tileRightInSource)),
+                std::max(std::abs(tileTopInSource), std::abs(tileBottomInSource)));
+            // Bound rounding in subtract/multiply/divide, including a
+            // large translation cancelling an input coordinate. Extremely
+            // ill-conditioned tiles use the original full candidate scan.
+            const double maxDestX = std::max(std::abs(static_cast<double>(tileX)),
+                std::abs(static_cast<double>(tileRight))) + std::abs(static_cast<double>(transform.m31));
+            const double maxDestY = std::max(std::abs(static_cast<double>(tileY)),
+                std::abs(static_cast<double>(tileBottom))) + std::abs(static_cast<double>(transform.m32));
+            const double roundingGuard = 32.0 * std::numeric_limits<float>::epsilon() *
+                (maxDestX * (std::abs(static_cast<double>(transform.m22)) + std::abs(static_cast<double>(transform.m12))) +
+                 maxDestY * (std::abs(static_cast<double>(transform.m21)) + std::abs(static_cast<double>(transform.m11)))) /
+                std::abs(static_cast<double>(determinant));
+            if (!finite || maximumSource >= 100000.0f || !std::isfinite(roundingGuard) || roundingGuard > 8.0) {
+                renderRegion(tileX, tileY, tileRight, tileBottom, nullptr, nullptr);
+                tileX = tileRight;
+                continue;
+            }
+            const float expansion = strokeExpansion + 2.0f + maximumSource * 1e-5f +
+                static_cast<float>(roundingGuard);
+            const auto intersects = [&](float minX, float minY, float maxX, float maxY) {
+                return maxX + expansion >= tileLeftInSource &&
+                    minX - expansion <= tileRightInSource &&
+                    maxY + expansion >= tileTopInSource &&
+                    minY - expansion <= tileBottomInSource;
+            };
+            candidateEdges.clear();
+            candidateVertices.clear();
+            for (int edge = 0; edge < edgeCount; ++edge) {
+                const ege_point& first = points[edge];
+                const ege_point& second = points[(edge + 1) % effectiveCount];
+                if (intersects(std::min(first.x, second.x), std::min(first.y, second.y),
+                               std::max(first.x, second.x), std::max(first.y, second.y))) {
+                    candidateEdges.push_back(edge);
                 }
             }
-            if (covered == 0) continue;
-            const float coverage = static_cast<float>(covered) / sampleCount;
-            color_t& destination = pixels[physicalY * target->m_width + physicalX];
-            destination = source_over(
-                destination, scale_straight_alpha(target->m_linecolor, coverage));
+            for (int vertex = firstVertex; vertex < vertexEnd; ++vertex) {
+                const ege_point& point = points[vertex % effectiveCount];
+                if (intersects(point.x, point.y, point.x, point.y)) {
+                    candidateVertices.push_back(vertex);
+                }
+            }
+            // Edge bounding boxes also contain their possible end caps.
+            if (!candidateEdges.empty() || !candidateVertices.empty()) {
+                renderRegion(tileX, tileY, tileRight, tileBottom, &candidateEdges, &candidateVertices);
+            }
+            tileX = tileRight;
         }
+        tileY = tileBottom;
     }
     return true;
 }
@@ -1918,13 +2084,121 @@ void ege_fillpoly(int numOfPoints, const ege_point* points, PIMAGE pimg)
         minX = std::min(minX, points[i].x); maxX = std::max(maxX, points[i].x);
         minY = std::min(minY, points[i].y); maxY = std::max(maxY, points[i].y);
     }
+    const auto crosses = [&](int i, int j, float x, float y) {
+        return ((points[i].y > y) != (points[j].y > y)) &&
+            (x < (points[j].x - points[i].x) * (y - points[i].y) /
+                 (points[j].y - points[i].y) + points[i].x);
+    };
+
+    // Each edge participates in the existing even-odd predicate exactly on
+    // the half-open interval [min(y_i,y_j), max(y_i,y_j)). Index those
+    // intervals once for bounded, non-degenerate polygons. The expensive
+    // per-sample search then examines only edges that can cross this row.
+    // Keep the exact original crossing expression, including equality at
+    // vertices, and retain the full scan for small/complex/nonfinite paths.
+    std::vector<float> levels;
+    std::vector<std::vector<int>> activeEdges;
+    bool indexed = numOfPoints >= 8 && numOfPoints <= 512 &&
+        static_cast<double>(maxX - minX) * (maxY - minY) > 4096.0;
+    if (indexed) {
+        levels.reserve(numOfPoints);
+        for (int i = 0; i < numOfPoints; ++i) {
+            if (!std::isfinite(points[i].x) || !std::isfinite(points[i].y)) {
+                indexed = false;
+                break;
+            }
+            levels.push_back(points[i].y);
+        }
+    }
+    if (indexed) {
+        std::sort(levels.begin(), levels.end());
+        levels.erase(std::unique(levels.begin(), levels.end()), levels.end());
+        indexed = levels.size() >= 2;
+    }
+    if (indexed) {
+        activeEdges.resize(levels.size() - 1);
+        size_t storedCrossings = 0;
+        for (size_t band = 0; band < activeEdges.size() && indexed; ++band) {
+            const float y = levels[band];
+            for (int i = 0, j = numOfPoints - 1; i < numOfPoints; j = i++) {
+                if ((points[i].y > y) != (points[j].y > y)) {
+                    activeEdges[band].push_back(i);
+                    if (++storedCrossings > 32768) {
+                        indexed = false;
+                        break;
+                    }
+                }
+            }
+        }
+        if (!indexed) {
+            activeEdges.clear();
+            levels.clear();
+        }
+    }
+
+    // With an axis-aligned source Y, every raster row revisits at most four
+    // source Y coordinates (the existing AA grid). Cache their crossing X
+    // values in four bounded slots. For rotated/sheared Y, retain interval
+    // filtering but evaluate the original expression per sample.
+    bool cacheRows = false;
+    if (indexed) {
+        PIMAGE target = resolve_target(pimg);
+        if (target) {
+            std::lock_guard<std::mutex> lock(g_matrix_mutex);
+            cacheRows = get_transform_locked(target).m12 == 0.0f;
+        }
+    }
+    struct RowCrossings {
+        float y = 0.0f;
+        bool valid = false;
+        std::vector<float> x;
+    };
+    RowCrossings rowCache[4];
+    unsigned int nextRow = 0;
+    if (cacheRows) {
+        for (auto& row : rowCache) row.x.reserve(numOfPoints);
+    }
+
     if (fill_pattern_shape(pimg, minX, minY, maxX, maxY, [&](float x, float y) {
         bool inside = false;
-        for (int i = 0, j = numOfPoints - 1; i < numOfPoints; j = i++) {
-            const bool crosses = ((points[i].y > y) != (points[j].y > y)) &&
-                (x < (points[j].x - points[i].x) * (y - points[i].y) /
-                     (points[j].y - points[i].y) + points[i].x);
-            if (crosses) inside = !inside;
+        if (!indexed) {
+            for (int i = 0, j = numOfPoints - 1; i < numOfPoints; j = i++) {
+                if (crosses(i, j, x, y)) inside = !inside;
+            }
+            return inside;
+        }
+        if (!std::isfinite(y) || y < levels.front() || y >= levels.back()) return false;
+        if (cacheRows) {
+            RowCrossings* row = nullptr;
+            for (auto& candidate : rowCache) {
+                if (candidate.valid && candidate.y == y) {
+                    row = &candidate;
+                    break;
+                }
+            }
+            if (!row) {
+                row = &rowCache[nextRow++ % 4];
+                row->valid = true;
+                row->y = y;
+                row->x.clear();
+                const size_t band = static_cast<size_t>(
+                    std::upper_bound(levels.begin(), levels.end(), y) - levels.begin() - 1);
+                for (int i : activeEdges[band]) {
+                    const int j = i == 0 ? numOfPoints - 1 : i - 1;
+                    row->x.push_back((points[j].x - points[i].x) * (y - points[i].y) /
+                                    (points[j].y - points[i].y) + points[i].x);
+                }
+            }
+            for (float crossingX : row->x) {
+                if (x < crossingX) inside = !inside;
+            }
+            return inside;
+        }
+        const size_t band = static_cast<size_t>(
+            std::upper_bound(levels.begin(), levels.end(), y) - levels.begin() - 1);
+        for (int i : activeEdges[band]) {
+            const int j = i == 0 ? numOfPoints - 1 : i - 1;
+            if (crosses(i, j, x, y)) inside = !inside;
         }
         return inside;
     })) return;

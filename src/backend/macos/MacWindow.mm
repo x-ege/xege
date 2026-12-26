@@ -750,6 +750,26 @@ bool MacWindow::create(int width, int height, const char* title,
     return created;
 }
 
+void MacWindow::setOptions(const WindowOptions& options)
+{
+    performOnMainThreadSync(^{
+        @autoreleasepool {
+            if (impl_->window == nil || impl_->state->closed.load()) {
+                return;
+            }
+            const NSWindowStyleMask style = options.borderless
+                ? NSWindowStyleMaskBorderless
+                : NSWindowStyleMaskTitled | NSWindowStyleMaskClosable
+                    | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable;
+            if (impl_->window.styleMask != style) {
+                [impl_->window setStyleMask:style];
+                [impl_->window makeFirstResponder:impl_->contentView];
+            }
+            impl_->window.level = options.topmost ? NSFloatingWindowLevel : NSNormalWindowLevel;
+        }
+    });
+}
+
 void MacWindow::show()
 {
     performOnMainThreadSync(^{

@@ -2,7 +2,7 @@
 
 遵循[如何维护更新日志](https://keepachangelog.com/zh-CN/1.0.0/)编写。
 
-## Unreleased
+## 26.12（发布候选；尚未正式发布）
 
 ### 原生 macOS 支持
 
@@ -11,14 +11,52 @@
 - 新增基于 AVFAudio/AudioToolbox 的 macOS `MUSIC` 实现，并覆盖
   无效/损坏文件的错误边界。
 - 官方 macOS 预编译库为 `arm64`/`x86_64` universal archive，
-  最低目标固定为 macOS 11.0。
+  最低部署目标固定为 macOS 11.0；构建使用现代 SDK，不代表在旧版 macOS 11 上全量实测。
 - 增加 headless 像素/API 契约、MUSIC 契约、退出码保留、
   AppKit 窗口以及 demo 启动测试。真实窗口测试仍为显式 opt-in，
   摄像头实机/权限测试仍需人工验收。
-- 已知平台差异：`sys_edit`、Win32 句柄/资源 API 和 `graph_star`
-  仍仅限 Windows；Linux 原生后端尚未实现。
+### 原生 Linux 支持
 
-> 本节描述 `master` 上尚未发布的内容，v25.11 不包含原生 macOS 后端。
+- 新增 Cairo CPU 绘图与 Xlib 窗口、输入后端；原生 ELF 产物，无需 MinGW/Wine。
+- 候选预编译库为 `lib/linux/x86_64/libgraphics.a`，Ubuntu 22.04 x86_64 构建基线；
+  其他架构可尝试源码构建。Wayland 需 XWayland，不提供直接 Wayland 后端。
+- 增加像素与公共 API 契约检查，以及真实 X11 窗口映射、resize、输入、关闭测试；
+  修订窗口测试对真实窗口管理器异步事件与 Xvfb 连接寿命的处理。
+- 系统 Cairo/X11/Threads 依赖不嵌入静态库。Cairo toy-font API 不保证复杂文字塑形或
+  系统字体 fallback；摄像头实机验收仍待完成。
+
+### 跨平台发布与兼容性
+
+- Windows 保留 GDI/GDI+、MSVC 和 Windows MinGW 支持；非 Windows 平台默认原生。
+- 原生后端共享 CPU PixelSurface 和预乘 BGRA 像素语义。Windows 的 `sys_edit`、
+  Win32 句柄和资源接口仍为平台特有，macOS/Linux 的兼容签名不代表等价执行；
+  Win32 屏保 demo `graph_star` 不在原生平台构建范围；历史 GMP 例程只在 Windows 上
+  使用兼容 GMP 工具链并显式启用 `-DEGE_BUILD_LEGACY_GMP_DEMOS=ON` 时构建。
+- 修复二次 initgraph 残影、resize 后未绘图时 delay_ms 不刷新、窗口扩大时白边、
+  VECTOR3D::GetAngle 钝角、程序自动退出后进程残留以及 Win32 系统键事件异常。
+- 原生窗口管理器调整大小时保留原画布重叠区域并刷新，显式 resizewindow 保留原清屏语义。
+- 修复原生平台默认 C locale 下宽字符格式化输出失败：宽字符 xyprintf、rectprintf、
+  ege_xyprintf 遇到编码错误时仅使用私有 UTF-8 字符类别重试，不修改应用的全局 locale。
+- 优化原生 CPU 描边与多边形填充的候选边筛选和行交点复用，保持原有抗锯齿采样、
+  混合、虚线、连接与填充规则。大型图形明显加速，但高分辨率复杂场景仍为 CPU 绘图，
+  不保证与 Windows GDI+ 相同的帧率。
+- 以标准库 MT19937 实现随机数，保持确定性种子并统一跨平台序列，修复 LP64 下 randomf
+  接近零、random(n) 几乎恒为零。显式 randomize(seed) 后，旧实现会在第 624 次取值时
+  跳过该批次最后一个值；标准 MT19937 不跳过，同种子长序列与旧实现不完全兼容。
+  历史第三方许可说明见 THIRD_PARTY_NOTICES.md。
+- Windows sys_edit 新增 select/setborder，单行回车不再响铃；新增 Cube Runner 与光污染示例。
+- 分离 stb_image、ege_path 等模块，降低未使用相应功能的静态链接负担；统一跨平台线程、
+  时间与消息队列，兼容较旧的 mingw-w64 运行时头文件。
+- 候选 Windows 库仅提供 v142/v143，预编译最低 linker 14.29.30133；
+  不再发布 VS2017 专用 v141 库。MinGW 制品记录实际 GCC/CRT/线程/异常模型，
+  Code::Blocks、CLion、RedPanda 分别独立使用匹配工具链，失败不回退其他编译器。
+- 修复 closegraph 后再次 initgraph 未应用窗口样式的回归（#306），保留可复用窗口资源语义。
+- 增加 native SDK CMake 消费路径、固定源提交与子模块记录、压缩包 SHA-256 校验、
+  原始组件许可文本与完整对应源码归档。
+  旧插件仍可能只支持 MinGW/Wine，不应视为原生 IDE 集成验收通过。
+
+> 本节是 26.12 候选说明；三平台真实 GUI、SDK 制品独立构建和安装已按候选验收流程验证，
+> 正式发布前须核对最终源码与制品的固定版本和验收记录。v25.11 不包含原生 macOS/Linux 后端。
 
 ## 25.11
 
