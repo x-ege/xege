@@ -87,6 +87,7 @@
 
 - [x] 在 macOS 保存并解码 PNG、BMP，检查尺寸和特征像素。
 - [x] 准备 PNG、BMP、JPEG 和 GIF 的[独立样本](unit/codec/fixtures/README.md)，用 ImageIO 逐点验证输入。
+- [x] 在 macOS 核对四种格式的解码结果，检查指定宽高、单边为零和缩放后色块方位。
 - [ ] 用独立样本在三平台核对 PNG、BMP、JPEG 和 GIF 解码结果。
 - [ ] 验证透明 PNG、奇数宽 BMP 的保存与回读。
 - [ ] 覆盖缺失文件、空文件、损坏文件及非法尺寸，验证失败后可再次加载。

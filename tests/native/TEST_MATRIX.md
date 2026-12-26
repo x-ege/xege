@@ -19,6 +19,8 @@ circles, ellipses, polygons, pen and fill changes, clipping and XOR redraws.
 [`api.putimage`](../unit/putimage/README.md) checks full and partial copies,
 clipping, integer scaling, rotation, color keys, three source alpha formats
 and source preservation.
+[`api.codec`](../unit/codec/README.md) decodes independent PNG, BMP, GIF and
+JPEG fixtures and checks requested dimensions and scaled pixels.
 [`unit.utility`](../unit/utility/README.md) covers
 random sequences, vector math, compression and code page selection. The
 separate `internal.utility` executable tests private encoding helpers.
