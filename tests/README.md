@@ -15,6 +15,7 @@
 ### CMake 与 C++ 标准
 
 - [顶层配置](../CMakeLists.txt)声明 CMake 3.13 起。使用同版本 CTest，旧版本用 `cmake -E chdir <构建目录> ctest`。根项目默认启用 `EGE_BUILD_TEST`，作为子项目时默认关闭。
+- [必测用例检查](common/README.md#必测用例检查)使用 CTest 3.21 起提供的 `--output-junit` 和 Python 3 标准库。常规编译和本地运行测试无需 Python。
 - 从源码构建建议使用 C++17。`EGE_ENABLE_CPP17` 只给库内部请求 C++17，关闭开关不等于强制使用更早的标准。[旧标准验证](cmake/README.md)记录了 C++14 源码构建问题。
 - [公共测试](unit/CMakeLists.txt)单独请求至少 C++11。两个用例已在 macOS arm64 用 `-std=c++11 -DNDEBUG` 链接默认构建的库并运行通过。
 - `native.*` 原生 C++ 测试使用 C++17，文件产物依赖 `std::filesystem`。实际摄像头采集需要支持 C++17 的编译器和 `3rdparty/ccap`。基础测试可关闭采集，无需初始化该子模块。

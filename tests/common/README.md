@@ -29,7 +29,19 @@
 | macOS | [Core Graphics](../../.github/workflows/macos-native-coregraphics-build.yml) | Debug、Release 保留原生契约，默认不出现窗口或权限提示 |
 | Linux | [Cairo](../../.github/workflows/linux-native-cairo-build.yml) | 公共用例可在无显示服务时独立运行，保留 Xvfb 和虚拟 V4L2 验收 |
 
-CI 对照[测试矩阵](../native/TEST_MATRIX.md)检查公共测试名，漏注册、必测项跳过或测试失败均须报告。上传失败用例的日志和对应目录，记录重跑命令。
+### 必测用例检查
+
+[报告检查脚本](check_ctest.py)独立列出 `unit.color` 和 `api.pixel`。每项须恰好有一条 `status="run"` 记录且没有跳过或失败标记。必测项缺失、重复、禁用、跳过、失败或报告不可读时返回非零。可选项仍按各自的 CTest 规则处理。增加必测项时同时更新脚本、[脚本测试](test_check_ctest.py)和[测试矩阵](../native/TEST_MATRIX.md)。
+
+在仓库根目录复查，以 macOS Release 为例。先检查 CTest 自身的退出码，再检查实际执行的用例。`--no-tests=error` 只能发现整组为空，不能发现单个用例缺失。
+
+```sh
+ctest --test-dir build/mac-tests -C Release --output-on-failure --no-tests=error --output-junit xege-tests.xml
+python3 tests/common/check_ctest.py build/mac-tests/xege-tests.xml
+python3 -B tests/common/test_check_ctest.py
+```
+
+本地用 CTest 3.31.8 和 4.1.2 分别生成七组报告。正常运行、仅可选项跳过均通过，缺失、重复、禁用、跳过或失败的必测项都被拒绝。
 
 ## 验收
 
