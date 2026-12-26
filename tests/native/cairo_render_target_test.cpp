@@ -82,6 +82,88 @@ void testPrimitivesTransfersAndAlpha()
     CHECK(target.getPixel(19, 20) != 0);
 }
 
+// The backend API takes a bounding box for every ellipse-family method,
+// but center/radius for circle. Exercise the backend-only arc and chord as
+// well as stroke width, wrapped angles, half-pixel centers and viewport.
+void testEllipseGeometry()
+{
+    CairoRenderTarget target(220, 200);
+    constexpr ege::color_t white = 0xFFFFFFFFU;
+    constexpr ege::color_t green = 0xFF00FF00U;
+    target.setAntialiasing(false);
+    target.setLineColor(white);
+    target.setLineWidth(4);
+    target.setFillStyle(ege::FILL_SOLID, green);
+    target.clear(0);
+
+    target.drawEllipse(30, 40, 0, 360, 120, 70);
+    CHECK(target.getPixel(29, 75) == white);
+    CHECK(target.getPixel(150, 75) == white);
+    CHECK(target.getPixel(90, 39) == white);
+    CHECK(target.getPixel(90, 110) == white);
+    CHECK(target.getPixel(27, 75) == 0);
+    CHECK(target.getPixel(90, 36) == 0);
+    CHECK(target.getPixel(90, 75) == 0);
+    CHECK(target.getPixel(180, 75) == 0);
+
+    target.clear(0);
+    target.drawArc(30, 40, 315, 45, 120, 70);
+    CHECK(target.getPixel(149, 75) == white);
+    CHECK(target.getPixel(132, 99) == white);
+    CHECK(target.getPixel(132, 50) == white);
+    CHECK(target.getPixel(30, 75) == 0);
+    CHECK(target.getPixel(90, 40) == 0);
+
+    target.clear(0);
+    target.drawChord(30, 40, 0, 90, 120, 70);
+    CHECK(target.getPixel(120, 57) == white);
+    CHECK(target.getPixel(132, 50) == white);
+    CHECK(target.getPixel(120, 75) == 0); // chord, not a radial edge
+
+    target.clear(0);
+    target.drawSector(30, 40, 0, 90, 120, 70);
+    CHECK(target.getPixel(120, 75) == white);
+    CHECK(target.getPixel(90, 60) == white);
+    CHECK(target.getPixel(120, 65) == 0);
+
+    target.clear(0);
+    target.fillEllipse(30, 40, 0, 90, 120, 70);
+    CHECK(target.getPixel(105, 65) == green);
+    CHECK(target.getPixel(60, 85) == 0);
+
+    target.clear(0);
+    target.fillPie(30, 40, 0, 90, 121, 71);
+    CHECK(target.getPixel(106, 65) == green);
+    CHECK(target.getPixel(60, 85) == 0);
+
+    target.clear(0);
+    target.drawEllipse(30, 40, 0, -360, 120, 70);
+    CHECK(target.getPixel(29, 75) == white);
+    CHECK(target.getPixel(90, 39) == white);
+    CHECK(target.getPixel(90, 110) == white);
+
+    target.clear(0);
+    target.drawCircle(100, 100, 20);
+    CHECK(target.getPixel(80, 100) == white);
+    CHECK(target.getPixel(100, 120) == white);
+    CHECK(target.getPixel(100, 100) == 0);
+    target.fillCircle(100, 100, 20);
+    CHECK(target.getPixel(100, 100) == green);
+    CHECK(target.getPixel(100, 126) == 0);
+
+    target.clear(0);
+    target.fillEllipse(30, 40, 0, 360, 0, 70);
+    target.drawEllipse(30, 40, 0, 360, 120, -1);
+    CHECK(std::all_of(target.getPixelBuffer(), target.getPixelBuffer() + 220 * 200,
+        [](ege::color_t pixel) { return pixel == 0; }));
+
+    target.setViewport(10, 10, 60, 60, true);
+    target.fillEllipse(0, 0, 0, 360, 100, 100);
+    CHECK(target.getPixelBuffer()[50 * 220 + 50] == green);
+    CHECK(target.getPixelBuffer()[60 * 220 + 50] == 0);
+    CHECK(target.getPixelBuffer()[50 * 220 + 60] == 0);
+}
+
 void testTextAndExternalUpdates()
 {
     CairoRenderTarget target(320, 100);
@@ -113,6 +195,7 @@ int main()
 {
     testSurfaceAndRasterOperations();
     testPrimitivesTransfersAndAlpha();
+    testEllipseGeometry();
     testTextAndExternalUpdates();
     if (failures) {
         std::cerr << failures << " CairoRenderTarget check(s) failed\n";

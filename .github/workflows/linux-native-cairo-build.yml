@@ -71,6 +71,14 @@ jobs:
           unset LD_PRELOAD
           xvfb-run -a ctest --test-dir build --output-on-failure
 
+      - name: Store actual X11 circle client pixels
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-native-ellipse-window
+          path: build/test-artifacts/ellipse-window.ppm
+          if-no-files-found: warn
+
       - name: Repeat bare and managed X11 window smoke
         run: |
           xvfb-run -a ctest --test-dir build --output-on-failure \

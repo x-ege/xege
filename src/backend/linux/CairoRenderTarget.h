@@ -87,14 +87,14 @@ public:
     void draw3DBar(int x, int y, int width, int height, int depth, int fillStyle) override;
     void drawCircle(int x, int y, int radius) override;
     void fillCircle(int x, int y, int radius) override;
-    void drawEllipse(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
-    void fillEllipse(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
-    void drawSector(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
-    void fillSector(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
-    void drawPie(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
-    void fillPie(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
-    void drawArc(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
-    void drawChord(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
+    void drawEllipse(int left, int top, int startAngle, int endAngle, int width, int height) override;
+    void fillEllipse(int left, int top, int startAngle, int endAngle, int width, int height) override;
+    void drawSector(int left, int top, int startAngle, int endAngle, int width, int height) override;
+    void fillSector(int left, int top, int startAngle, int endAngle, int width, int height) override;
+    void drawPie(int left, int top, int startAngle, int endAngle, int width, int height) override;
+    void fillPie(int left, int top, int startAngle, int endAngle, int width, int height) override;
+    void drawArc(int left, int top, int startAngle, int endAngle, int width, int height) override;
+    void drawChord(int left, int top, int startAngle, int endAngle, int width, int height) override;
     void drawPolygon(const int* points, int count) override;
     void fillPolygon(const int* points, int count) override;
     void drawPolyline(const int* points, int count) override;
@@ -181,8 +181,8 @@ private:
     void endStroke();
     void endFill();
     void appendRoundedRectangle(double x, double y, double width, double height, double rx, double ry);
-    void appendEllipseArc(double x, double y, double radiusX, double radiusY,
-        double startAngle, double endAngle, bool reverse = false);
+    void appendEllipseArc(double left, double top, double width, double height,
+        int startAngle, int endAngle);
     void appendPolygon(const int* points, int count, bool close);
     void fillCurrentPath();
     bool insideClip(int x, int y) const;
