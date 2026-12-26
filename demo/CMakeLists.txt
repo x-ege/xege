@@ -106,6 +106,9 @@ foreach(DEMO_SRC ${DEMO_SRCS})
     # Make that requirement explicit instead of relying on a compiler's
     # platform-specific default language mode.
     target_compile_features(${DEMO_NAME} PRIVATE cxx_std_17)
+    if(WIN32)
+      target_compile_definitions(${DEMO_NAME} PRIVATE NOMINMAX)
+    endif()
   elseif(DEMO_NAME MATCHES "^camera_")
     target_compile_features(${DEMO_NAME} PRIVATE cxx_std_17)
     target_compile_definitions(${DEMO_NAME} PRIVATE EGE_ENABLE_CAMERA_CAPTURE=1)

@@ -67,6 +67,7 @@ if(MSVC)
     # 这里只需设置库搜索路径
     add_library(xege INTERFACE)
     target_link_directories(xege INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/../Release/lib/${osLibDir})
+    target_link_libraries(xege INTERFACE mf mfplat mfreadwrite mfuuid shlwapi propsys)
 
     target_compile_options(xege INTERFACE
         /source-charset:utf-8
@@ -143,7 +144,8 @@ elseif(MINGW AND CMAKE_CXX_COMPILER_ID MATCHES "GNU")
         "$<$<CONFIG:RELEASE>:-Wl,--gc-sections>"
         "$<$<CONFIG:RELWITHDEBINFO>:-Wl,--gc-sections>"
         "$<$<CONFIG:MINSIZEREL>:-Wl,--gc-sections>")
-    target_link_libraries(xege INTERFACE gdiplus gdi32 imm32 msimg32 ole32 oleaut32 winmm uuid)
+    target_link_libraries(xege INTERFACE gdiplus gdi32 imm32 msimg32 ole32 oleaut32 winmm uuid
+        mf mfplat mfreadwrite mfuuid shlwapi propsys)
 elseif(NOT MSVC)
     message(FATAL_ERROR
         "No prebuilt EGE package is available for ${CMAKE_SYSTEM_NAME} / "

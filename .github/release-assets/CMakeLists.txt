@@ -115,6 +115,9 @@ elseif(MSVC)
         "$<$<CONFIG:RELWITHDEBINFO>:/DNDEBUG>"
         "$<$<CONFIG:MINSIZEREL>:/DNDEBUG>"
         "$<IF:$<CONFIG:Debug>,/MDd,/MD>")
+    # The prebuilt archive contains ccap; static archives do not carry the
+    # source CMake target's Windows Media Foundation link interface.
+    target_link_libraries(ege-common INTERFACE mf mfplat mfreadwrite mfuuid shlwapi propsys)
 elseif(MINGW AND CMAKE_CXX_COMPILER_ID MATCHES "GNU")
     if(CMAKE_HOST_APPLE)
         message(FATAL_ERROR
@@ -133,7 +136,9 @@ elseif(MINGW AND CMAKE_CXX_COMPILER_ID MATCHES "GNU")
 
     target_compile_options(ege-common INTERFACE -D_FORTIFY_SOURCE=0)
     target_link_options(ege-common INTERFACE -mwindows -static -static-libgcc -static-libstdc++)
-    target_link_libraries(ege-common INTERFACE graphics gdiplus gdi32 imm32 msimg32 ole32 oleaut32 winmm uuid)
+    target_link_libraries(ege-common INTERFACE
+        graphics gdiplus gdi32 imm32 msimg32 ole32 oleaut32 winmm uuid
+        mf mfplat mfreadwrite mfuuid shlwapi propsys)
 else()
     message(FATAL_ERROR
         "No prebuilt EGE package is available for ${CMAKE_SYSTEM_NAME} / "
