@@ -76,6 +76,11 @@ int main()
     EGE_CHECK(music.OpenFile(corruptMidi.string().c_str()) == MUSIC_ERROR);
     EGE_CHECK(!music.IsOpen());
 
+    const std::wstring widePath = ege::utf82w(wav.c_str());
+#if defined(__linux__)
+    EGE_CHECK(music.OpenFile(wav.c_str()) == MUSIC_ERROR);
+    EGE_CHECK(music.OpenFile(widePath.c_str()) == MUSIC_ERROR);
+#else
     EGE_CHECK(music.OpenFile(wav.c_str()) == 0);
     EGE_CHECK(music.IsOpen());
     const DWORD length = music.GetLength();
@@ -88,8 +93,16 @@ int main()
     EGE_CHECK(music.Close() == 0);
     EGE_CHECK(!music.IsOpen());
 
-    const std::wstring widePath = ege::utf82w(wav.c_str());
     EGE_CHECK(music.OpenFile(widePath.c_str()) == 0);
+    EGE_CHECK(music.Close() == 0);
+#endif
+
+    EGE_CHECK(!music.IsOpen());
+    EGE_CHECK(music.GetPlayStatus() == MUSIC_MODE_NOT_OPEN);
+    EGE_CHECK(music.Play() == MUSIC_ERROR);
+    EGE_CHECK(music.RepeatPlay() == MUSIC_ERROR);
+    EGE_CHECK(music.GetLength() == MUSIC_ERROR);
+    EGE_CHECK(music.Close() == 0);
     EGE_CHECK(music.Close() == 0);
 
     return ege_test::finish("MUSIC backend contract");

@@ -75,13 +75,11 @@ ege_add_native_test(ege_native_control_focus_contract
     native.ege_control_focus_contract
     ege_control_focus_contract_test.cpp)
 
-if(APPLE)
-    ege_add_native_test(ege_native_music_contract
-        native.ege_music_contract
-        ege_music_contract_test.cpp)
-    target_compile_definitions(ege_native_music_contract PRIVATE
-        EGE_TEST_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/test-artifacts")
-endif()
+ege_add_native_test(ege_native_music_contract
+    native.ege_music_contract
+    ege_music_contract_test.cpp)
+target_compile_definitions(ege_native_music_contract PRIVATE
+    EGE_TEST_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/test-artifacts")
 
 add_executable(ege_native_process_exit_contract
     ege_process_exit_contract.cpp)
