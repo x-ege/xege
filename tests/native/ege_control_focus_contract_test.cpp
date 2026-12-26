@@ -3,6 +3,8 @@
 #include "ege_graph.h"
 #include "ege/egecontrolbase.h"
 
+#include <cstdlib>
+
 namespace ege
 {
 namespace
@@ -61,6 +63,31 @@ void testDestroyingIntermediateControlPreservesReparentedFocus()
     graph_setting.egectrl_focus = nullptr;
 }
 
+void testDestroyingFocusedLeafClearsParentReferences()
+{
+    EGE_CHECK(graph_setting.egectrl_root == nullptr);
+    EGE_CHECK(graph_setting.egectrl_focus == nullptr);
+
+    egeControlBase root;
+    egeControlBase parent;
+    {
+        egeControlBase leaf;
+        parent.addchild(&leaf);
+        root.mouse(0, 0, mouse_msg_down | mouse_flag_left);
+        EGE_CHECK(graph_setting.egectrl_focus == &leaf);
+    }
+
+    EGE_CHECK(graph_setting.egectrl_root == &root);
+    EGE_CHECK(graph_setting.egectrl_focus == nullptr);
+    EGE_CHECK(parent.parent() == &root);
+    EGE_CHECK(!parent.m_childmap || static_cast<Set<egeControlBase*>*>(parent.m_childmap)->size() == 0);
+    EGE_CHECK(!parent.m_childzorder || static_cast<Array<egeControlBase*>*>(parent.m_childzorder)->size() == 0);
+    if (ege_test::failures()) {
+        // The parent destructor could traverse a stale leaf.
+        std::_Exit(EXIT_FAILURE);
+    }
+}
+
 } // namespace
 } // namespace ege
 
@@ -69,6 +96,7 @@ int main()
     ege::testDetachingSubtreeClearsDescendantFocus();
     ege::testReparentingPreservesReachableDescendantFocus();
     ege::testDestroyingIntermediateControlPreservesReparentedFocus();
+    ege::testDestroyingFocusedLeafClearsParentReferences();
     EGE_CHECK(ege::graph_setting.egectrl_root == nullptr);
     EGE_CHECK(ege::graph_setting.egectrl_focus == nullptr);
     return ege_test::finish("EGE control focus contract");
