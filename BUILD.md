@@ -168,6 +168,8 @@ Debug/Release、架构及 CRT 模式必须匹配。26.12 不提供 v141、v140 �
 Windows MinGW 可指定 `-DEGE_MINGW_VARIANT=mingw64|codeblocks|clion|redpanda`，
 默认 mingw64；精确编译器版本、目标、线程、CRT、异常模型不符时拒绝链接，
 应使用匹配库或源码构建。Linux 主机显式交叉编译则使用 `mingw-w64-debian`。
+RedPanda GCC 11.4.0-r0 的 mingw-w64 9 头文件默认目标较旧；camera 借助私有
+Media Foundation 声明兼容层编译，不意味着生成的 camera 程序支持 Windows XP。
 
 ## Windows 快速编译（历史脚本，非 26.12 验收矩阵）
 
