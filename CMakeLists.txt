@@ -388,6 +388,7 @@ if(EGE_BUILD_TEST)
         add_subdirectory(tests/native)
     endif()
     if(EGE_IS_ROOT_PROJECT)
+        add_subdirectory(tests/cmake)
         if(CMAKE_GENERATOR STREQUAL "Xcode")
             # Xcode's OBJECT_FILE_DIR_normal is derived from the target name
             # (`xege.build`), not the CMake project name (`XEGE.build`). These

@@ -28,7 +28,7 @@ random sequences, vector math, compression and code page selection. The
 separate `internal.utility` executable tests private encoding helpers.
 [Source compatibility](../cmake/README.md) adds `api.sdk` against the source
 build and `native.public_headers_en`, `native.public_headers_zh` on all three
-platforms. The separate SDK project runs `sdk.consumer` against a selected archive.
+platforms. The root project also requires `cmake.source_cxx14` to build the library alone with C++17 disabled. The separate SDK project runs `sdk.consumer` against a selected archive.
 Each required source test must run exactly once per XEGE test job.
 The [report check](../common/check_ctest.py) rejects missing,
 duplicate, disabled, skipped and failed cases.

@@ -73,6 +73,8 @@ ctest --test-dir C:/sdk-consumer/build-25.11 -C Release `
 
 另用源码库副本在外部目录反测。缺参数、缺头、缺库、绝对库路径、越界相对路径和越界符号链接均配置失败。在临时副本改错第一个像素期望后，程序返回 1、CTest 返回 8。
 
+Linux x86_64 在无网络的 QEMU 虚拟机中使用 Debian 12 用户空间、内核 6.1、GCC 12.2、CMake 3.25.1、Cairo 1.16 和 X11 1.8.4。候选库 `lib/linux/x86_64/libgraphics.a` 的独立 C++11 Release 调用程序通过。源码库使用 `-O0 -DNDEBUG`，中英文头与 `api.sdk` 均通过。该结果不覆盖 Ubuntu 24.04 的发布作业或真实桌面。
+
 ## 子项目隔离
 
 在仓库外创建 CMake 宿主工程，先调用 `enable_testing()`，再用 `add_subdirectory` 引入 XEGE。宿主程序只链接 `xege`，要求严格 C++11，创建 `2×2` 图像并读回写入的像素。用两个独立构建目录比较默认设置和 `-DEGE_BUILD_TEST=ON`。
@@ -85,6 +87,15 @@ macOS arm64、AppleClang 17、Release、关闭摄像头时，默认仅注册宿�
 
 宿主机只运行 `ctest -R '^cmake\.'` 的 3 项检查，全部通过。用 `ctest -N -LE performance` 核对公共测试名，在 Windows 上去掉 `-N` 复测。交叉构建结果不计入 Windows 运行通过数。
 
+## 源码标准回归
+
+根项目使用 [`cmake.source_cxx14`](CMakeLists.txt) 单独编译库。执行 `ctest -C Release -R '^cmake\.source_cxx14$' -V`，检查 `tests/cmake/source-cxx14/Release` 下的缓存和编译命令。沿用外层生成器、编译器、架构和工具链文件，关闭示例、相机、临时程序及测试，显式要求 C++14 且不启用语言扩展。只构建 `xege`，配置或编译失败直接使该项失败。作为子项目时不注册这项嵌套构建。
+
+| 环境 | 默认库 | 关闭 `EGE_ENABLE_CPP17` |
+| --- | --- | --- |
+| AppleClang 17，arm64，Release | 成功 | 强制 C++17 构建成功。强制 `-std=c++11` 或 `-std=c++14` 时，`thread_queue.h` 的 5 处 `std::lock_guard` 缺模板实参 |
+| MinGW-w64 GCC 16.2.0，Windows x64 交叉构建，Release | 成功 | `-std=c++14` 在相同的 5 处失败 |
+
 ## 复现旧标准问题
 
 在 macOS 仓库根目录使用独立构建目录。C++14 是复现条件，最低支持版本按各工具链分别确认。
@@ -93,8 +104,8 @@ macOS arm64、AppleClang 17、Release、关闭摄像头时，默认仅注册宿�
 cmake -S . -B build/compat-cxx14 -DCMAKE_BUILD_TYPE=Release \
   -DEGE_BUILD_DEMO=OFF -DEGE_BUILD_TEST=OFF -DEGE_BUILD_TEMP=OFF \
   -DEGE_ENABLE_CAMERA_CAPTURE=OFF -DEGE_ENABLE_CPP17=OFF \
-  -DCMAKE_CXX_STANDARD=14 -DCMAKE_CXX_STANDARD_REQUIRED=ON \
-  -DCMAKE_OBJCXX_STANDARD=14 -DCMAKE_OBJCXX_STANDARD_REQUIRED=ON
+  -DCMAKE_CXX_STANDARD=14 -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF \
+  -DCMAKE_OBJCXX_STANDARD=14 -DCMAKE_OBJCXX_STANDARD_REQUIRED=ON -DCMAKE_OBJCXX_EXTENSIONS=OFF
 cmake --build build/compat-cxx14 --target xege --config Release
 ```
 
