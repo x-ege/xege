@@ -135,6 +135,8 @@
 ## [音乐接口](integration/music/README.md)
 
 - [x] 在 macOS 用静音 WAV、缺失文件和损坏文件验证 `MUSIC` 状态。
+- [x] 独立注册 `integration.music`。在 macOS 核对缺失文件、受保护的播放与查询、关闭和析构后再次构造，在 Windows x64 交叉链接。
+- [x] 在 Debian 12 x86_64 虚拟机复现源码库与候选 SDK 均缺少 `CreateMiniaudioMusicBackend()`。
 - [ ] 在 Linux 链接独立 `MUSIC` 调用程序，确认无缺失符号。
 - [ ] 验证打开失败后的播放、查询和销毁行为，默认不访问音频设备。
 
