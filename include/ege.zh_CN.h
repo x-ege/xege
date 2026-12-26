@@ -3367,20 +3367,20 @@ void EGEAPI ege_transform_translate(float x, float y, PIMAGE pimg = NULL);
 void EGEAPI ege_transform_scale(float xScale, float yScale, PIMAGE pimg = NULL);
 
 /**
- * @brief 重置变换矩阵为单位矩阵
+ * @brief 重置变换矩阵为单位矩阵，保留当前视口
  * @param pimg 目标图像指针，NULL 表示当前ege窗口
  */
 void EGEAPI ege_transform_reset(PIMAGE pimg = NULL);
 
 /**
- * @brief 获取当前变换矩阵
+ * @brief 获取相对于视口原点的当前变换矩阵
  * @param matrix 输出变换矩阵的指针
  * @param pimg 目标图像指针，NULL 表示当前ege窗口
  */
 void EGEAPI ege_get_transform(ege_transform_matrix* matrix, PIMAGE pimg = NULL);
 
 /**
- * @brief 设置变换矩阵
+ * @brief 设置相对于视口原点的变换矩阵
  * @param matrix 要设置的变换矩阵
  * @param pimg 目标图像指针，NULL 表示当前ege窗口
  */
@@ -3390,7 +3390,7 @@ void EGEAPI ege_set_transform(const ege_transform_matrix* matrix, PIMAGE pimg = 
  * @brief 计算点经过变换后的坐标
  * @param p 原始点坐标
  * @param pimg 目标图像指针，NULL 表示当前ege窗口
- * @return 变换后的点坐标
+ * @return 变换后相对于视口原点的点坐标
  */
 ege_point EGEAPI ege_transform_calc(ege_point p, PIMAGE pimg = NULL);
 
@@ -3401,7 +3401,7 @@ ege_point EGEAPI ege_transform_calc(ege_point p, PIMAGE pimg = NULL);
  * @param x 原始点x坐标
  * @param y 原始点y坐标
  * @param pimg 目标图像指针，NULL 表示当前ege窗口
- * @return 变换后的点坐标
+ * @return 变换后相对于视口原点的点坐标
  */
 ege_point EGEAPI ege_transform_calc(float x, float y, PIMAGE pimg = NULL);
 

@@ -3371,20 +3371,20 @@ void EGEAPI ege_transform_translate(float x, float y, PIMAGE pimg = NULL);
 void EGEAPI ege_transform_scale(float xScale, float yScale, PIMAGE pimg = NULL);
 
 /**
- * @brief Reset transformation matrix to identity matrix
+ * @brief Reset the transformation matrix to identity while preserving the viewport
  * @param pimg Target image pointer, NULL means current ege window
  */
 void EGEAPI ege_transform_reset(PIMAGE pimg = NULL);
 
 /**
- * @brief Get current transformation matrix
+ * @brief Get the current transformation matrix relative to the viewport origin
  * @param matrix Pointer to output transformation matrix
  * @param pimg Target image pointer, NULL means current ege window
  */
 void EGEAPI ege_get_transform(ege_transform_matrix* matrix, PIMAGE pimg = NULL);
 
 /**
- * @brief Set transformation matrix
+ * @brief Set the transformation matrix relative to the viewport origin
  * @param matrix Transformation matrix to set
  * @param pimg Target image pointer, NULL means current ege window
  */
@@ -3394,7 +3394,7 @@ void EGEAPI ege_set_transform(const ege_transform_matrix* matrix, PIMAGE pimg = 
  * @brief Calculate point coordinates after transformation
  * @param p Original point coordinates
  * @param pimg Target image pointer, NULL means current ege window
- * @return Transformed point coordinates
+ * @return Transformed point coordinates relative to the viewport origin
  */
 ege_point EGEAPI ege_transform_calc(ege_point p, PIMAGE pimg = NULL);
 
@@ -3405,7 +3405,7 @@ ege_point EGEAPI ege_transform_calc(ege_point p, PIMAGE pimg = NULL);
  * @param x Original point x coordinate
  * @param y Original point y coordinate
  * @param pimg Target image pointer, NULL means current ege window
- * @return Transformed point coordinates
+ * @return Transformed point coordinates relative to the viewport origin
  */
 ege_point EGEAPI ege_transform_calc(float x, float y, PIMAGE pimg = NULL);
 
