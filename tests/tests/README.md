@@ -4,6 +4,8 @@
 
 ## 实现方案
 
+[第六阶段](../../spec/capability-map.md)分别测量离屏操作和真实窗口刷新。基线比较使用两组原始记录，与 CI 正确性验收分开。
+
 本目录保存 Windows 历史计时程序。[性能套件](putimage_performance_test.cpp)已有大图复制和 Alpha 混合场景，使用[现有命令](../README.md#windows-putimage性能套件)按 `performance` 标签单独运行。跨平台测量复用相同输入和操作，不要求原生后端链接 Windows 计时工具。
 
 | 场景 | 固定条件 | 记录指标 |

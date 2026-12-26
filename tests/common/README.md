@@ -25,6 +25,8 @@
 
 ## 持续集成
 
+按[第六阶段模块划分](../../spec/capability-map.md)，CI 核对同一提交的三平台运行记录、必测结果和失败产物。性能测量单独归档。
+
 | 平台 | 工作流 | 执行范围 |
 | --- | --- | --- |
 | Windows | [MSVC](../../.github/workflows/msvc-build.yml)、[MinGW](../../.github/workflows/mingw-windows-build.yml) | v142、v143、可用时的 v145 和 MSYS2 运行 Debug、Release，保留 `-LE performance` |
