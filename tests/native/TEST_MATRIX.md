@@ -16,7 +16,7 @@ condition, not a pass by omission.
 | Text/fonts, colour conversion, deterministic RNG and compression | `native.ege_text_utility_contract` | Runtime |
 | Control-tree focus lifetime | `native.ege_control_focus_contract` | Runtime detach, reparent, focused-leaf/intermediate/root destruction and independent-tree reconstruction assertions. Surviving children remain caller-owned |
 | MUSIC file/error lifecycle | `native.ege_music_contract` | Runtime with generated silent WAV plus missing/corrupt inputs; no audible playback or hardware-output assertion |
-| Process teardown | `native.ege_process_exit_contract` | Runtime subprocess verifies EGE preserves the application's non-zero return code |
+| Process teardown | `native.ege_process_exit_contract` | Headless subprocesses verify exit code 42 after explicit `closegraph` and direct `main` return within the existing 15-second CTest timeout, recording status, elapsed time and last completed step |
 | Global canvas and public API | `native.ege_api_smoke` produces `ege-api-headless.png` | Runtime without AppKit/X11; saved image is decoded and checked pixel-by-pixel |
 | Native window/options/event bridge | `native.mac_window_smoke`, `native.linux_window_smoke` cover sizing, presentation, keyboard/text, mouse/wheel/double-click and close veto | Opt-in with `EGE_ENABLE_WINDOW_TESTS=ON`; Linux CI runs the Xlib test under Xvfb |
 | Public Objective-C++ header interop | `native.public_objcxx_headers` compiles EGE/AppKit headers in both include orders | Headless; part of the default CTest suite |
