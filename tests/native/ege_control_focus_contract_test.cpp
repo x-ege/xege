@@ -88,6 +88,37 @@ void testDestroyingFocusedLeafClearsParentReferences()
     }
 }
 
+void testDestroyingRootAllowsIndependentTree()
+{
+    EGE_CHECK(graph_setting.egectrl_root == nullptr);
+    EGE_CHECK(graph_setting.egectrl_focus == nullptr);
+
+    egeControlBase* root = new egeControlBase;
+    egeControlBase parent;
+    egeControlBase child;
+    parent.addchild(&child);
+    root->mouse(0, 0, mouse_msg_down | mouse_flag_left);
+    EGE_CHECK(graph_setting.egectrl_focus == &child);
+    delete root;
+    EGE_CHECK(graph_setting.egectrl_root == nullptr);
+    EGE_CHECK(graph_setting.egectrl_focus == nullptr);
+    EGE_CHECK(parent.parent() == nullptr);
+    EGE_CHECK(child.parent() == &parent);
+    if (ege_test::failures()) {
+        // A new control would attach itself to a stale root.
+        std::_Exit(EXIT_FAILURE);
+    }
+
+    egeControlBase newRoot;
+    egeControlBase newChild;
+    EGE_CHECK(graph_setting.egectrl_root == &newRoot);
+    EGE_CHECK(newChild.parent() == &newRoot);
+    newRoot.mouse(0, 0, mouse_msg_down | mouse_flag_left);
+    EGE_CHECK(graph_setting.egectrl_focus == &newChild);
+    EGE_CHECK(parent.parent() == nullptr);
+    EGE_CHECK(child.parent() == &parent);
+}
+
 } // namespace
 } // namespace ege
 
@@ -97,6 +128,7 @@ int main()
     ege::testReparentingPreservesReachableDescendantFocus();
     ege::testDestroyingIntermediateControlPreservesReparentedFocus();
     ege::testDestroyingFocusedLeafClearsParentReferences();
+    ege::testDestroyingRootAllowsIndependentTree();
     EGE_CHECK(ege::graph_setting.egectrl_root == nullptr);
     EGE_CHECK(ege::graph_setting.egectrl_focus == nullptr);
     return ege_test::finish("EGE control focus contract");
