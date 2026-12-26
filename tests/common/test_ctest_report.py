@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import ctest_report as report
 
@@ -54,6 +55,16 @@ class ReportTests(unittest.TestCase):
         self.assertIn('全部通过', report.render(self.xml))
         self.assertNotIn('全部通过', report.render(self.xml, ctest_exit_code=8))
         self.assertIn('退出码 8', report.render(self.xml, ctest_exit_code=8))
+
+    def test_ci_failure_overrides_passing_subset(self):
+        self.write('<testcase name="api.codec" status="run"/>')
+        with patch.dict(os.environ, {"GITHUB_JOB": "mac-<job>", "GITHUB_SHA": "a" * 40}):
+            page = report.render(self.xml, ci_status="failure")
+            self.assertIn('CI 测试或必测检查未通过', page)
+            self.assertNotIn('全部通过', page)
+            self.assertIn('mac-&lt;job&gt;', page)
+            self.assertIn('a' * 40, page)
+            self.assertIn('全部通过', report.render(self.xml, ci_status="success"))
 
     def test_bad_input_removes_old_report(self):
         for data in ('', '<testsuite/>', '<other/>', '<testsuite><testcase name="a" time="nan"/></testsuite>'):

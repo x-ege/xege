@@ -58,7 +58,7 @@ macOS arm64 本轮 Release 实跑 30/37 通过，7 项失败输出与上一轮�
 ### Spec
 
 - 已修复[本地入口](common/README.md#本地测试入口)零项仍返回成功的问题。先用 `bash tasks.sh --list-tests` 确认目录和标签，再用 `--test-module pixel` 或 `--test-case api.codec` 运行。自选构建目录加 `--build-dir build/check`。`--target` 只选择构建目标。绕过脚本直接执行 CTest 时仍要检查非空。
-- 终端显示进度和失败详情，JUnit 含用例、耗时、状态及输出。保留 `Testing/Temporary/Last*.log` 和 `test-artifacts/<配置>/`。新一轮可能覆盖它们。[CI](../.github/actions/ctest-results/action.yml)失败时上传 XML、日志和已有产物。性能 CSV 与[汇总](tests/README.md#b1-汇总与复核)独立归档。
+- [CI](common/README.md#持续集成) 已接入 `xege-report-<作业名>-<配置>`，解压后打开 `xege-tests.html`。失败诊断包仍为 `xege-tests-<作业名>-<配置>`。C2、C3 仍需核对托管运行、报告与下载的失败诊断。保留 `Testing/Temporary/Last*.log` 和 `test-artifacts/<配置>/`，新一轮可能覆盖它们。性能 CSV 与[汇总](tests/README.md#b1-汇总与复核)独立归档。
 - [本地中文报告](common/README.md#中文离线报告)现由 Python 标准库自动生成，无需安装额外的包。macOS arm64 与 Debian 12 arm64 虚拟机分别实跑 37 项、33 项，仍为 7 项、9 项失败，均保留退出码 8。两份报告均已离线验证标签和日志筛选、展开详情、五组图片及窄屏显示。本机构建结果位于 `build/phase7/{mac,arm-linux}/xege-tests.html`。
 
 本机留档位于 `build/unittest-audit-4875f22/`。其中 `commits.txt` 为 60 条提交明细，`mac/xege-tests.xml` 为本轮原始报告，`index.html` 为中文离线审查页，使用自定义模板和两套带来源标记的数据。Linux 原始报告在 `build/phase6/arm-linux/recheck/xege-tests.xml`。这些构建产物不随 Git 分发。

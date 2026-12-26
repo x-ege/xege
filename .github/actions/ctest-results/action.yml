@@ -1,5 +1,5 @@
 name: Check XEGE test results
-description: Check required CTest cases and preserve diagnostic files on failure
+description: Check required CTest cases, publish an offline report and preserve failure diagnostics
 inputs:
   build-dir:
     description: CMake build directory
@@ -11,16 +11,50 @@ runs:
   using: composite
   steps:
     - name: Verify required public tests
+      id: verify
+      if: ${{ !cancelled() }}
       shell: bash
       env:
         BUILD_DIR: ${{ inputs.build-dir }}
         PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
       run: |
         "$PYTHON" -B tests/common/test_check_ctest.py
-        "$PYTHON" tests/common/check_ctest.py "$BUILD_DIR/xege-tests.xml"
+        "$PYTHON" -B tests/common/check_ctest.py "$BUILD_DIR/xege-tests.xml"
+
+    - name: Generate Chinese test report
+      id: report
+      if: ${{ !cancelled() }}
+      shell: bash
+      env:
+        BUILD_DIR: ${{ inputs.build-dir }}
+        CONFIG: ${{ inputs.config }}
+        PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
+        CI_STATUS: ${{ job.status == 'success' && steps.verify.outcome == 'success' && 'success' || 'failure' }}
+      run: |
+        "$PYTHON" -B tests/common/ctest_report.py "$BUILD_DIR/xege-tests.xml" \
+          --config "$CONFIG" --read-labels --ci-status "$CI_STATUS"
+
+    - name: Publish offline report
+      if: ${{ !cancelled() && steps.report.outcome == 'success' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: xege-report-${{ github.job }}-${{ inputs.config }}
+        if-no-files-found: error
+        path: ${{ inputs.build-dir }}/xege-tests.html
+
+    - name: Test report and local runner tools
+      if: ${{ !cancelled() }}
+      shell: bash
+      env:
+        PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
+      run: |
+        "$PYTHON" -B tests/common/test_ctest_report.py
+        if [[ "$RUNNER_OS" != "Windows" ]]; then
+          "$PYTHON" -B tests/common/test_tasks.py
+        fi
 
     - name: Save failed test results
-      if: failure() || job.status == 'failure'
+      if: ${{ !cancelled() && (failure() || job.status == 'failure') }}
       uses: actions/upload-artifact@v4
       with:
         name: xege-tests-${{ github.job }}-${{ inputs.config }}

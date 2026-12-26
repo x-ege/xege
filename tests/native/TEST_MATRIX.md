@@ -60,8 +60,12 @@ rotation failed in both the source and SDK runs. Windows registered all 20
 common cases and linked the test programs. Windows runtime is pending.
 
 For the release record, attach all three platforms' run links for the same
-revision. On failure, inspect `xege-tests-<job>-<config>` for `xege-tests.xml`,
-CTest logs and generated files. See [local reproduction](../common/README.md#必测用例检查).
+revision. Download `xege-report-<job>-<config>` and open `xege-tests.html`
+offline. Both passing and failing CTest runs with valid JUnit output produce
+this [Chinese report](../common/README.md#中文离线报告). A failed required-case
+check still fails the job. On failure, inspect `xege-tests-<job>-<config>`
+for the original XML, CTest logs and generated files.
+See [local reproduction](../common/README.md#必测用例检查).
 
 [Sixth-stage report checks](../common/README.md#第六阶段-c1-报告检查复核)
 exercised all three required lists with synthetic XML on macOS. The checker

@@ -7,6 +7,7 @@ from datetime import datetime
 from html import escape
 import json
 import math
+import os
 from pathlib import Path
 import re
 from string import Template
@@ -116,7 +117,7 @@ def registered_labels(directory, config):
             for prop in test.get("properties", []) if prop["name"] == "LABELS"}
 
 
-def render(xml, config="Release", ctest_exit_code=0, read_labels=False):
+def render(xml, config="Release", ctest_exit_code=0, read_labels=False, ci_status=None):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", config):
         raise ValueError("配置名称只能包含字母、数字、下划线和连字符")
     suite = ET.parse(xml).getroot()
@@ -171,14 +172,19 @@ def render(xml, config="Release", ctest_exit_code=0, read_labels=False):
         metrics.append(f'<div>{title}<b class="num {emphasis}">{counts[key]}</b></div>')
         if counts[key]:
             options.append(f'<option value="{key}">{title}</option>')
-    complete = counts["passed"] == len(cases) and not ctest_exit_code
+    complete = counts["passed"] == len(cases) and not ctest_exit_code and ci_status != "failure"
     meta = [BACKENDS.get(backend), config, suite.get("timestamp", "").replace("T", " "), xml.name]
+    if ci_status:
+        meta.extend([os.environ.get("GITHUB_JOB"), os.environ.get("GITHUB_SHA")])
+    message = f"CTest 退出码 {ctest_exit_code}" if ctest_exit_code else ""
+    if ci_status == "failure":
+        message = "CI 测试或必测检查未通过，详见作业日志"
     template = Template(Path(__file__).with_suffix(".html").read_text(encoding="utf-8"))
     return template.substitute(
         meta=escape(" · ".join(filter(None, meta))),
         result="本次所选用例全部通过" if complete else "存在失败或未完成项",
         duration=f"CTest 耗时 {total_time:.3f} s",
-        process=f'<span class="process">CTest 退出码 {ctest_exit_code}</span>' if ctest_exit_code else "",
+        process=f'<span class="process">{message}</span>' if message else "",
         metrics="".join(metrics),
         options="".join(options),
         labels="".join(f"<option>{escape(tag)}</option>" for tag in sorted(labels)),
@@ -193,13 +199,15 @@ def main():
     parser.add_argument("--ctest-exit-code", type=int, default=0)
     parser.add_argument("--read-labels", action="store_true",
                         help="Use the current CTest build for labels omitted from JUnit")
+    parser.add_argument("--ci-status", choices=("success", "failure"),
+                        help="Combined result of the CTest step and required-case check")
     args = parser.parse_args()
     if args.xml.suffix.lower() != ".xml":
         parser.error("输入必须为 .xml 文件")
     output = args.xml.with_suffix(".html")
     temporary = output.with_suffix(".html.tmp")
     try:
-        document = render(args.xml, args.config, args.ctest_exit_code, args.read_labels)
+        document = render(args.xml, args.config, args.ctest_exit_code, args.read_labels, args.ci_status)
         temporary.write_text(document, encoding="utf-8")
         temporary.replace(output)
     except (OSError, ET.ParseError, ValueError, subprocess.CalledProcessError) as error:

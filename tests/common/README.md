@@ -64,7 +64,16 @@ python3 -B tests/common/test_ctest_report.py
 | macOS | [Core Graphics](../../.github/workflows/macos-native-coregraphics-build.yml) | Debug、Release 运行公共用例和原生契约，默认不出现窗口或权限提示 |
 | Linux | [Cairo](../../.github/workflows/linux-native-cairo-build.yml) | Release 保留 Xvfb 和虚拟 V4L2 验收，ccap 与 XEGE 分开运行和记录 |
 
-六个 CTest 作业复用[报告检查与上传步骤](../../.github/actions/ctest-results/action.yml)。CTest 或报告检查失败时，`xege-tests-<作业名>-<配置>` 收录已有的 JUnit 报告、CTest 日志和该配置下的测试产物。通过 `-R` 精确重跑失败用例。未执行测试的构建作业和探测不到工具链的 VS2026 作业不计入通过数。
+六个 CTest 作业复用[报告检查与上传步骤](../../.github/actions/ctest-results/action.yml)。CTest 和必测名单检查各自保留失败状态。即使其中一项失败，后续步骤仍尝试生成[中文报告](#中文离线报告)。页面标明作业、配置、工作流 SHA 和测试检查结果。CI 另执行转换器自测，macOS 与 Linux 也执行 Bash 入口自测。
+
+| 下载名称 | 生成条件及内容 |
+| --- | --- |
+| `xege-report-<作业名>-<配置>` | 转换成功即上传单文件 `xege-tests.html`，可离线阅读。包括断言失败或漏掉必测项的有效报告 |
+| `xege-tests-<作业名>-<配置>` | 失败时另存现有 XML、CTest 与 ccap 日志和该配置的用例产物，沿用 C3 的下载规则 |
+
+若 XML 缺失、损坏或零项，转换步骤报错，不上传旧页面。作业取消或未运行 CTest 时不补造报告。未执行测试的构建和探测不到工具链的 VS2026 作业不计入通过数。托管验收继续核对实际检出的 SHA 和下载内容。
+
+本地用 actionlint 1.7.12 检查四条工作流与展开后的公共步骤，核对最多 11 个配置。执行检查和生成命令，验证正常、进程失败但 XML 通过、缺失必测项、重复、跳过、断言失败、无效或缺失 XML 及空套件。另用 macOS 和 Linux 真实失败 XML 检查转换。托管上传与下载仍待实跑。
 
 ### 必测用例检查
 

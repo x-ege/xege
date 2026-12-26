@@ -70,7 +70,7 @@ ctest -C Release -j 4 -L '^(unit|api|internal)$' --no-tests=error --output-on-fa
 | [`unit.utility`](unit/utility/README.md) | 随机数、向量、压缩与代码页 |
 | [`internal.utility`](unit/utility/README.md) | 内部编码转换，单独使用 `-L '^internal$'` 运行 |
 
-CI 在 [MSVC、MinGW、Core Graphics 和 Cairo 工作流](native/TEST_MATRIX.md#required-public-tests)中检查表中所有用例。失败时从对应作业下载 `xege-tests-<作业名>-<配置>`，在 `xege-tests.xml` 或 `Testing/Temporary/LastTest.log` 中按测试名查找输入与结果。标签和失败定位见[基础设施说明](common/README.md)。
+CI 在 [MSVC、MinGW、Core Graphics 和 Cairo 工作流](native/TEST_MATRIX.md#required-public-tests)中检查表中所有用例。从运行页面下载 `xege-report-<作业名>-<配置>`，解压后直接打开 `xege-tests.html`。测试失败仍会生成报告。需要原始诊断时另下载 `xege-tests-<作业名>-<配置>`，在 `xege-tests.xml` 或 `Testing/Temporary/LastTest.log` 中按测试名定位。缺少有效 XML 时只保留已有的诊断文件，详见[基础设施说明](common/README.md#持续集成)。
 
 ### 失败处理
 
