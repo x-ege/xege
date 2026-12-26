@@ -523,6 +523,14 @@ static bool stroke_dash_visible(int lineStyle, float distance, float lineWidth)
 static bool point_in_triangle(float x, float y, const ege_point& first,
                               const ege_point& second, const ege_point& third)
 {
+    // Rounded stroke join vertices can collapse to a zero-area triangle.
+    // Such a triangle has no interior; without this check, the sign-only
+    // predicate below accepts arbitrarily distant collinear samples.
+    const double ax = static_cast<double>(second.x) - first.x;
+    const double ay = static_cast<double>(second.y) - first.y;
+    const double bx = static_cast<double>(third.x) - first.x;
+    const double by = static_cast<double>(third.y) - first.y;
+    if (ax * by == ay * bx) return false;
     const float firstCross = cross_product(
         second.x - first.x, second.y - first.y, x - first.x, y - first.y);
     const float secondCross = cross_product(

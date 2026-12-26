@@ -115,10 +115,61 @@ bool render(const StrokeCase& c, std::FILE* output)
     ege::delimage(image);
     return ok;
 }
+
+// The two outer bevel vertices can round to exactly the same float position
+// at ordinary translated coordinates. A zero-area join must not add pixels
+// far away, whether the rasterizer uses tiled or complete candidate scans.
+bool verifyDegenerateBevelCrop()
+{
+    constexpr int Size = 256;
+    auto render = [](bool clip) {
+        ege::PIMAGE image = ege::newimage(Size, Size);
+        if (!image) return image;
+        ege::setbkcolor(BLACK, image);
+        ege::cleardevice(image);
+        ege::ege_enable_aa(false, image);
+        ege::setcolor(WHITE, image);
+        ege::setlinestyle(PS_SOLID, 0, 1, image);
+        ege::setlinewidth(0.25f, image);
+        ege::setlinejoin(ege::LINEJOIN_BEVEL, 4, image);
+        ege::setlinecap(ege::LINECAP_FLAT, image);
+        const ege::ege_transform_matrix transform = {1,0,0,1,-9999.5f,-9900.5f};
+        ege::ege_set_transform(&transform, image);
+        if (clip) ege::setviewport(0, 0, 16, Size, 1, image);
+        const ege_point points[] = {
+            {9900,10000},{10000,10000},{10100,10000.2f},
+            {10100,10100},{9900,10100}};
+        ege::ege_drawpoly(5, points, image);
+        return image;
+    };
+    ege::PIMAGE full = render(false);
+    ege::PIMAGE clipped = render(true);
+    if (!full || !clipped) {
+        if (full) ege::delimage(full);
+        if (clipped) ege::delimage(clipped);
+        return false;
+    }
+    const color_t* a = ege::getbuffer(full);
+    const color_t* b = ege::getbuffer(clipped);
+    int differences = 0;
+    for (int y = 0; y < Size; ++y)
+        for (int x = 0; x < 16; ++x)
+            if (a[y * Size + x] != b[y * Size + x]) ++differences;
+    const bool noPhantom = (a[115 * Size] & 0xffffffu) == 0 &&
+        (b[115 * Size] & 0xffffffu) == 0;
+    std::printf("Degenerate bevel crop differences=%d, no phantom=%d\n",
+        differences, noPhantom);
+    ege::delimage(full);
+    ege::delimage(clipped);
+    return differences == 0 && noPhantom;
+}
+
 }
 
 int main(int argc, char** argv)
 {
+    if (argc == 2 && std::strcmp(argv[1], "--degenerate-bevel-crop") == 0)
+        return verifyDegenerateBevelCrop() ? 0 : 1;
     if (argc == 2 && std::strcmp(argv[1], "--large-outline") == 0) {
         ege::PIMAGE image = ege::newimage(1480, 920);
         if (!image) return 1;

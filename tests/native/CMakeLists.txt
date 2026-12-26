@@ -56,6 +56,8 @@ ege_add_native_test(ege_native_enhanced_api_contract
 ege_add_native_test(ege_native_stroke_tile_contract
     native.stroke_tile_contract
     stroke_tile_contract_test.cpp)
+add_test(NAME native.stroke_degenerate_bevel_crop
+    COMMAND ege_native_stroke_tile_contract --degenerate-bevel-crop)
 add_test(NAME native.stroke_large_outline
     COMMAND ege_native_stroke_tile_contract --large-outline)
 # This bounded guard has ample headroom over the tiled implementation's
