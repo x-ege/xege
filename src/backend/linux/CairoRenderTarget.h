@@ -89,10 +89,10 @@ public:
     void fillCircle(int x, int y, int radius) override;
     void drawEllipse(int x, int y, int startAngle, int endAngle, int width, int height) override;
     void fillEllipse(int x, int y, int startAngle, int endAngle, int width, int height) override;
-    void drawSector(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
-    void fillSector(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
-    void drawPie(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
-    void fillPie(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
+    void drawSector(int x, int y, int startAngle, int endAngle, int width, int height) override;
+    void fillSector(int x, int y, int startAngle, int endAngle, int width, int height) override;
+    void drawPie(int x, int y, int startAngle, int endAngle, int width, int height) override;
+    void fillPie(int x, int y, int startAngle, int endAngle, int width, int height) override;
     void drawArc(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
     void drawChord(int x, int y, int startAngle, int endAngle, int radiusX, int radiusY) override;
     void drawPolygon(const int* points, int count) override;

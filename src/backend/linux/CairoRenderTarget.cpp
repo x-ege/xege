@@ -588,39 +588,41 @@ void CairoRenderTarget::fillEllipse(
 }
 
 void CairoRenderTarget::drawSector(
-    int x, int y, int startAngle, int endAngle, int radiusX, int radiusY)
+    int x, int y, int startAngle, int endAngle, int width, int height)
 {
-    if (radiusX <= 0 || radiusY <= 0) return;
+    if (width <= 0 || height <= 0) return;
+    const double centerX = x + width * 0.5, centerY = y + height * 0.5;
     beginDraw(lineColor_, false);
-    cairo_move_to(drawingContext(), x, y);
-    appendEllipseArc(x, y, radiusX, radiusY,
+    cairo_move_to(drawingContext(), centerX, centerY);
+    appendEllipseArc(centerX, centerY, width * 0.5, height * 0.5,
         -startAngle * kPi / 180.0, -endAngle * kPi / 180.0, true);
     cairo_close_path(drawingContext());
     endStroke();
 }
 
 void CairoRenderTarget::fillSector(
-    int x, int y, int startAngle, int endAngle, int radiusX, int radiusY)
+    int x, int y, int startAngle, int endAngle, int width, int height)
 {
-    if (radiusX <= 0 || radiusY <= 0) return;
+    if (width <= 0 || height <= 0) return;
+    const double centerX = x + width * 0.5, centerY = y + height * 0.5;
     beginDraw(fillPatternColor_, true);
-    cairo_move_to(drawingContext(), x, y);
-    appendEllipseArc(x, y, radiusX, radiusY,
+    cairo_move_to(drawingContext(), centerX, centerY);
+    appendEllipseArc(centerX, centerY, width * 0.5, height * 0.5,
         -startAngle * kPi / 180.0, -endAngle * kPi / 180.0, true);
     cairo_close_path(drawingContext());
     endFill();
 }
 
 void CairoRenderTarget::drawPie(
-    int x, int y, int startAngle, int endAngle, int radiusX, int radiusY)
+    int x, int y, int startAngle, int endAngle, int width, int height)
 {
-    drawSector(x, y, startAngle, endAngle, radiusX, radiusY);
+    drawSector(x, y, startAngle, endAngle, width, height);
 }
 
 void CairoRenderTarget::fillPie(
-    int x, int y, int startAngle, int endAngle, int radiusX, int radiusY)
+    int x, int y, int startAngle, int endAngle, int width, int height)
 {
-    fillSector(x, y, startAngle, endAngle, radiusX, radiusY);
+    fillSector(x, y, startAngle, endAngle, width, height);
 }
 
 void CairoRenderTarget::drawArc(

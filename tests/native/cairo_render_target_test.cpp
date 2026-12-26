@@ -149,6 +149,29 @@ void testEllipseRectangleBounds()
     }
 }
 
+void testPieRectangleBounds()
+{
+    for (int mode = 0; mode < 3; ++mode) {
+        CairoRenderTarget target(32, 32);
+        target.clear(0xFF070B13U);
+        target.setLineColor(0xFFE74C3CU);
+        target.setFillStyle(ege::FILL_SOLID, 0xFF2ECC71U);
+        if (mode != 0) target.fillPie(6, 10, 0, 90, 20, 12);
+        if (mode != 2) target.drawPie(6, 10, 0, 90, 20, 12);
+        CHECK(target.getPixel(20, 14) == (mode ? 0xFF2ECC71U : 0xFF070B13U));
+        CHECK(target.getPixel(12, 8) == 0xFF070B13U);
+        if (mode != 2) {
+            int hits = 0;
+            for (int y = 15; y <= 17; ++y) {
+                for (int x = 20; x <= 22; ++x) {
+                    hits += target.getPixel(x, y) == 0xFFE74C3CU;
+                }
+            }
+            CHECK(hits > 0);
+        }
+    }
+}
+
 }
 
 int main()
@@ -157,6 +180,7 @@ int main()
     testPrimitivesTransfersAndAlpha();
     testTextAndExternalUpdates();
     testEllipseRectangleBounds();
+    testPieRectangleBounds();
     if (failures) {
         std::cerr << failures << " CairoRenderTarget check(s) failed\n";
         return 1;
