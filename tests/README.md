@@ -21,13 +21,13 @@
 - [顶层配置](../CMakeLists.txt)声明 CMake 3.13 起。使用同版本 CTest，旧版本用 `cmake -E chdir <构建目录> ctest`。根项目默认启用 `EGE_BUILD_TEST`，作为子项目时默认关闭。
 - [必测用例检查](common/README.md#必测用例检查)使用 CTest 3.21 起提供的 `--output-junit` 和 Python 3 标准库。常规编译和本地运行测试无需 Python。
 - 从源码构建建议使用 C++17。`EGE_ENABLE_CPP17` 只给库内部请求 C++17，关闭开关不等于强制使用更早的标准。[旧标准验证](cmake/README.md)记录了 C++14 源码构建问题。
-- [模块测试](unit/CMakeLists.txt)单独请求至少 C++11。首批 `unit.color`、`api.pixel` 已在 macOS arm64 用 `-std=c++11 -DNDEBUG` 链接默认库并运行通过，Windows x64 已用 MinGW-w64 交叉编译并链接首批用例，运行待验收。
+- [模块测试](unit/CMakeLists.txt)单独请求至少 C++11。第二批的 5 个公开接口程序和 1 个内部编码程序均用 `-std=c++11 -DNDEBUG` 在 macOS arm64 编译、链接并执行，也已用 MinGW-w64 交叉编译并链接 Windows x64 程序。运行结果见[第二批验收记录](#第二批验收记录)。
 - `native.*` 原生 C++ 测试使用 C++17，文件产物依赖 `std::filesystem`。实际摄像头采集需要支持 C++17 的编译器和 `3rdparty/ccap`。基础测试可关闭采集，无需初始化该子模块。
 - 调用方须用 C++ 编译 `graphics.h`。macOS arm64、AppleClang 17 已验证简单的 C++11 子项目调用程序和 C++14 例程可链接默认库。各平台、各模块的最低调用标准需在候选 SDK 上分别核对。
 
 ## 运行公共测试
 
-按下文的平台命令打开 `EGE_BUILD_TEST` 并构建，在对应构建目录执行。多配置生成器的 `-C` 须与构建配置一致。第一条命令只跑公共用例，之后的命令分别列出无窗口测试、筛选纯计算或像素模块、精确重跑单个用例。
+按下文的平台命令打开 `EGE_BUILD_TEST` 并构建，在对应构建目录执行。多配置生成器的 `-C` 须与构建配置一致。第一条命令只跑公开接口用例，最后一条并行运行全部 6 个模块程序。中间的命令可列出无窗口测试、按模块筛选或按名称单独重跑。
 
 ```sh
 ctest -C Release -L '^(unit|api)$' --output-on-failure
@@ -35,6 +35,7 @@ ctest -C Release -N -L '^headless$'
 ctest -C Release -L '^unit$' --output-on-failure
 ctest -C Release -L '^pixel$' --output-on-failure
 ctest -C Release -R '^api\.pixel$' --output-on-failure
+ctest -C Release -j 4 -L '^(unit|api|internal)$' --output-on-failure
 ```
 
 | 名称 | 范围 |
@@ -51,6 +52,18 @@ CI 在 [MSVC、MinGW、Core Graphics 和 Cairo 工作流](native/TEST_MATRIX.md#
 ### 失败处理
 
 已知问题的样本随模块正常运行。断言不符合契约时测试返回非零，CI 也应失败。在构建目录运行 `ctest -C Release -j 4 --output-on-failure` 可继续执行其他独立用例，用 `ctest -C Release --rerun-failed --output-on-failure` 重跑上次失败项。开发完成和验收通过分别记录在[清单](CHECKLIST.md)中。
+
+### 第二批验收记录
+
+2026-12-26 在 `chore_unittest` 分支验证，关闭示例、窗口、摄像头和采集。具体输入和断言见上表中的模块文档。
+
+| 环境 | 结果 |
+| --- | --- |
+| macOS 15.7.9，AppleClang 17，Core Graphics，arm64 Debug 和 Release，Rosetta x86_64 Release | 每轮 24 项中 20 项通过，4 项失败。`unit.color` 报灰 128 的 HSL 偏差，`api.pixel` 报裁剪范围差异，`api.image` 报调整后视口未重置，`unit.utility` 报有界随机数恒为零 |
+| macOS arm64，Cairo 1.18.4 离屏探针 | 直接运行 6 个模块程序，除上述 4 项外，`api.primitives` 在圆和椭圆上失败。`internal.utility` 通过。Linux 系统实跑待验收 |
+| Windows x64，MinGW-w64 GCC 16.2.0 交叉构建 | [6 个模块测试程序链接成功](cmake/README.md#windows-x64-交叉构建)。Windows 系统实跑待验收 |
+
+arm64 上 6 项模块测试的串行、四路并行和随机顺序结果一致。Debug 加入 AddressSanitizer、UBSan 后仍有相同的 4 项失败，未收到这两种检查器的额外诊断。以上结果未覆盖真实 Intel 设备、窗口或摄像头。
 
 ## macOS 原生契约测试
 

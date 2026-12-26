@@ -17,11 +17,11 @@
 
 在仓库外创建 CMake 宿主工程，先调用 `enable_testing()`，再用 `add_subdirectory` 引入 XEGE。宿主程序只链接 `xege`，要求严格 C++11，创建 `2×2` 图像并读回写入的像素。用两个独立构建目录比较默认设置和 `-DEGE_BUILD_TEST=ON`。
 
-macOS arm64、AppleClang 17、Release、关闭摄像头时，默认仅注册宿主的一项测试。开启后新增 2 项公共测试和 14 项原生测试。两种配置下宿主均通过，`__cplusplus` 保持 `201103L`，未定义 `EGE_TEST_ARTIFACT_DIR`。显式开启时另跑两项公共测试，均通过。
+macOS arm64、AppleClang 17、Release、关闭摄像头时，默认仅注册宿主的一项测试。第二批显式开启后新增 5 项公开接口测试、1 项内部编码测试和 14 项原生测试。两种配置下宿主均通过，`__cplusplus` 保持 `201103L`，未定义 `EGE_TEST_ARTIFACT_DIR`。模块本身的运行结果见[第二批验收记录](../README.md#第二批验收记录)。
 
 ## Windows x64 交叉构建
 
-使用[仓库工具链](../../cmake/toolchains/mingw-w64.cmake)，在 macOS arm64 上以 MinGW-w64、GCC 16.2.0、Release、关闭摄像头交叉构建 GDI。公共用例和 7 个性能程序均已链接。将公共用例单独以 `-std=c++11 -DNDEBUG` 链接默认库，也生成了 x86-64 PE32+ 控制台程序。
+使用[仓库工具链](../../cmake/toolchains/mingw-w64.cmake)，在 macOS arm64 上以 MinGW-w64、GCC 16.2.0、Release、关闭摄像头交叉构建 GDI。6 个模块程序和 7 个性能程序均已链接。6 个模块程序又单独以 `-std=c++11 -DNDEBUG` 链接默认库，全部生成 x86-64 PE32+ 控制台程序。
 
 宿主机只运行 `ctest -R '^cmake\.'` 的 3 项检查，全部通过。用 `ctest -N -LE performance` 核对公共测试名，在 Windows 上去掉 `-N` 复测。交叉构建结果不计入 Windows 运行通过数。
 
