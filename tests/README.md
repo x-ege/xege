@@ -59,6 +59,18 @@ CI 在 [MSVC、MinGW、Core Graphics 和 Cairo 工作流](native/TEST_MATRIX.md#
 
 已知问题的样本随模块正常运行。断言不符合契约时测试返回非零，CI 也应失败。在构建目录运行 `ctest -C Release -j 4 --output-on-failure` 可继续执行其他独立用例，用 `ctest -C Release --rerun-failed --output-on-failure` 重跑上次失败项。开发完成和验收通过分别记录在[清单](CHECKLIST.md)中。
 
+### 第五批验收记录
+
+2026-12-26，`chore_unittest`。场景程序见 `1e7d25e`，本批按 `c4ea684` 的 C++17 配置复测。关闭示例、窗口和摄像头，未执行性能测试。按名称运行 `ctest -C Release -R '^(api\.(path|text)|visual\..*)$' -j 4 --output-on-failure` 可复现新增 7 项。
+
+| 源码库与运行方式 | 结果 |
+| --- | --- |
+| macOS 15.7.9、AppleClang 17、Ninja，arm64 Debug、Release 与 Rosetta x86_64 Release | 每轮 30/37 通过。原有 `unit.color`、`api.pixel`、`api.image`、`api.putimage`、`unit.utility` 失败。新增 `visual.clip`、`visual.rotate` 分别复现越界写入和漏绘 |
+| Debian 12 x86_64 虚拟机、GCC 12.2、Cairo 1.16、Ninja Release | 24/33 通过。除上述 7 项失败外，`api.primitives` 有 22 处圆与椭圆偏差，`integration.music` 仍缺少后端符号 |
+| Windows x64、MinGW-w64 GCC 16.2、Release 交叉构建 | 全部链接，注册 30 项，含 7 个性能程序。宿主 4 项 CMake 检查通过。未在 Windows 运行 |
+
+macOS、Linux 均无跳过。两平台的源码库和 [#403 候选 SDK](cmake/README.md#第五批-c17-复核) 在新增用例中均为 5/7 通过。`api.path`、`api.text` 和混合、路径、排版三幅图通过。另两幅图见[各后端参考图与差异记录](visual/reference/README.md)。单独构建库的 `cmake.source_cxx17` 均通过。报告脚本仍因真实失败返回 1。
+
 ### 第四批验收记录
 
 2026-12-26，`chore_unittest`，第四批代码截至 `6631909`。关闭摄像头采集和示例，未执行性能测试。各轮未跳过用例。CI 检查 [13 项跨平台必测和 3 项平台必测](common/README.md#必测用例检查)。离屏用例可用 `ctest -C Release -L '^(headers|sdk|music|lifecycle)$' -L '^headless$' --output-on-failure` 复测。旧标准编译结果仅为第四批历史记录，当前按[源码标准回归](cmake/README.md#源码标准回归)验收。

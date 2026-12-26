@@ -75,6 +75,12 @@ ctest --test-dir C:/sdk-consumer/build-25.11 -C Release `
 
 Linux x86_64 在无网络的 QEMU 虚拟机中使用 Debian 12 用户空间、内核 6.1、GCC 12.2、CMake 3.25.1、Cairo 1.16 和 X11 1.8.4。候选库 `lib/linux/x86_64/libgraphics.a` 的独立 C++11 Release 调用程序通过。源码库先以 `-O0 -DNDEBUG` 验证，随后按默认 Release 复验。中英文头与 `api.sdk` 均通过。该结果不覆盖 Ubuntu 24.04 的发布作业或真实桌面。
 
+## 第五批 C++17 复核
+
+同一份 [SDK 调用程序](sdk/sdk_consumer.cpp) 在 macOS arm64、Rosetta x86_64 和 Debian 12 x86_64 的源码库与 `3a03bff` 候选 SDK 上均报告 `__cplusplus=201703`，6 个像素全部通过。候选 SDK 使用仓库外的独立工程。Windows x64 交叉编译命令含 `-std=c++17`，源码与候选库均链接成功。
+
+独立库构建 `cmake.source_cxx17` 在 macOS、Debian 和 MinGW-w64 Windows x64 交叉构建中均通过。Ninja Multi-Config 和 Xcode 另在 macOS arm64 Release 复核通过。Windows 的 4 项宿主 CMake 检查均通过，仍需在目标系统运行程序。
+
 ## 子项目隔离
 
 在仓库外创建 C++17 宿主工程，先调用 `enable_testing()`，再用 `add_subdirectory` 引入 XEGE。宿主目标只链接 `xege`，用 `static_assert` 检查 `__cplusplus == 201703L`，并创建和释放离屏图像。用两个独立构建目录比较默认设置和 `-DEGE_BUILD_TEST=ON`。

@@ -53,6 +53,12 @@ from the packaged SDK. That stage had 13 common cases. Linux and macOS also
 require the direct exit, explicit close and music cases. Window testing remains
 opt-in. The Linux job enables it under Xvfb.
 
+[Fifth-stage evidence](../README.md#第五批验收记录) covers the C++17 build,
+path and text APIs and [five scenes](../visual/reference/README.md).
+All 23 required cases ran once per local macOS and Debian job. Clipping and
+rotation failed in both the source and SDK runs. Windows registered all 20
+common cases and linked the test programs. Windows runtime is pending.
+
 For the release record, attach all three platforms' run links for the same
 revision. On failure, inspect `xege-tests-<job>-<config>` for `xege-tests.xml`,
 CTest logs and generated files. See [local reproduction](../common/README.md#必测用例检查).

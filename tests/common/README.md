@@ -70,6 +70,12 @@ ctest -C Release -L '^native$' -L '^headless$' --output-on-failure
 
 三平台都应列出并运行全部必测项。单跑、串行、并行结果一致，产物互不覆盖。关闭 `EGE_BUILD_TEST` 时不生成测试目标。
 
+### 第五阶段验收记录
+
+按[第五批验收记录](../README.md#第五批验收记录)核对每份完整 JUnit，macOS 与 Linux 各有 23 项必测，逐项恰好运行一次。Windows 的 20 项均在交叉构建注册清单中。分别加载三个平台的必测名单，报告脚本测试均能识别漏项、重复、禁用、跳过和失败。
+
+macOS arm64 上，新增 7 项在 ASan 与 UBSan 同时启用的 Debug 构建、Xcode Release 和带空格目录的 Ninja Multi-Config Debug、Release 中均只有 `visual.clip`、`visual.rotate` 失败。动态检查无额外诊断。五个渲染进程逐个执行、随机顺序串行、四路并行和两种配置同时运行时，PNG 与同机 Release 逐字节一致。
+
 ### 第四阶段验收记录
 
 三平台共同检查 13 项。macOS 和 Linux 再检查两条退出及音乐用例，合计 16 项。按[第四批验收记录](../README.md#第四批验收记录)复核，本机 macOS、Linux 的 JUnit 各项均恰好执行一次，报告脚本因真实失败返回 1。MinGW-w64 使用 CTest 注册清单核对 13 个名字，未以交叉构建代替 JUnit 执行。
