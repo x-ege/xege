@@ -1,0 +1,50 @@
+name: EGE manual
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "man/**"
+      - "include/**"
+      - "manual/**"
+      - "CNAME"
+      - ".github/workflows/manual.yml"
+      - ".github/workflows/release.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: manual/requirements.txt
+      - name: Build and check the offline manual
+        run: |
+          python -m pip install -r manual/requirements.txt
+          python manual/build.py
+          python manual/check.py
+          cp manual/web-index.html build/index.html
+          cp CNAME build/
+          cp -R man build/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manual-site
+          path: |
+            build/index.html
+            build/CNAME
+            build/man/
+            build/manual/
+          if-no-files-found: error
