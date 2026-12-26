@@ -3,10 +3,12 @@
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <initializer_list>
 
 namespace {
 
 const ege::color_t background = EGERGB(7, 11, 19);
+const float halfPi = 1.5707963267948966f;
 
 template <std::size_t Height, std::size_t Width>
 bool writePixels(ege::PIMAGE image, const ege::color_t (&pixels)[Height][Width])
@@ -260,6 +262,115 @@ void testAlphaFormats()
     }
 }
 
+void testRotation()
+{
+    ege::color_t pixels[16][16];
+    makeMarkers(pixels);
+    ege_test::Image source(16, 16);
+    ege_test::Image target(48, 48);
+    ege::color_t before[48][48];
+    for (auto& row : before) {
+        std::fill(row, row + 48, background);
+    }
+    if (!writePixels(source.value, pixels) || !writePixels(target.value, before)) {
+        return;
+    }
+    EGE_CHECK_EQ(ege::putimage_rotate(target.value, nullptr, 24, 24, 0.5f, 0.5f, 0.0f), ege::grNullPointer);
+    ege_test::checkPixels("null rotate source", target.value, before);
+    EGE_CHECK_EQ(ege::putimage_rotatezoom(target.value, nullptr, 24, 24, 0.5f, 0.5f, 0.0f, 1.0f), ege::grNullPointer);
+    ege_test::checkPixels("null rotatezoom source", target.value, before);
+
+    const float angles[] = {0.0f, halfPi, 2.0f * halfPi};
+    const int markers[][2] = {{-5, -5}, {5, -5}, {-5, 5}, {5, 5}, {0, 0}, {5, 0}};
+    for (int rotateZoom = 0; rotateZoom <= 1; ++rotateZoom) {
+        const char* name = rotateZoom ? "rotatezoom" : "rotate";
+        for (int quarterTurns = 0; quarterTurns < 3; ++quarterTurns) {
+            for (int zoom = 1; zoom <= (rotateZoom ? 2 : 1); ++zoom) {
+                if (!writePixels(target.value, before)) {
+                    return;
+                }
+                const int result = rotateZoom
+                    ? ege::putimage_rotatezoom(target.value, source.value, 24, 24, 0.5f, 0.5f,
+                                               angles[quarterTurns], static_cast<float>(zoom))
+                    : ege::putimage_rotate(target.value, source.value, 24, 24, 0.5f, 0.5f, angles[quarterTurns]);
+                ege_test::checkPixels("rotation source", source.value, pixels);
+                if (!EGE_CHECK_EQ(result, ege::grOk)) {
+                    continue;
+                }
+                const int extent = 8 * zoom;
+                const ege::color_t* buffer = checkOutside(name, target.value, before,
+                    24 - extent, 24 - extent, 24 + extent, 24 + extent);
+                if (!buffer) {
+                    return;
+                }
+                for (const auto& marker : markers) {
+                    int x = marker[0] * zoom, y = marker[1] * zoom;
+                    if (quarterTurns == 1) {
+                        const int oldX = x;
+                        x = -y;
+                        y = oldX;
+                    } else if (quarterTurns == 2) {
+                        x = -x;
+                        y = -y;
+                    }
+                    x += 24;
+                    y += 24;
+                    const ege::color_t expected = pixels[8 + marker[1]][8 + marker[0]] & 0x00ffffffU;
+                    const ege::color_t actual = buffer[y * 48 + x] & 0x00ffffffU;
+                    if (!EGE_CHECK_EQ(actual, expected)) {
+                        std::cerr << name << " quarterTurns=" << quarterTurns << " zoom=" << zoom
+                                  << " source offset=(" << marker[0] << ',' << marker[1]
+                                  << ") target=(" << x << ',' << y << ") expected=0x" << std::hex
+                                  << expected << " actual=0x" << actual << std::dec << '\n';
+                    }
+                }
+            }
+        }
+    }
+}
+
+void testRectangularQuarterTurn()
+{
+    ege::color_t pixels[8][16];
+    for (auto& row : pixels) {
+        std::fill_n(row, 8, EGERGB(255, 0, 0));
+        std::fill_n(row + 8, 8, EGERGB(0, 255, 0));
+    }
+    ege::color_t before[32][32];
+    for (auto& row : before) {
+        std::fill_n(row, 32, background);
+    }
+    ege_test::Image source(16, 8);
+    ege_test::Image target(32, 32);
+    if (!writePixels(source.value, pixels)) {
+        return;
+    }
+    for (int withZoom = 0; withZoom <= 1; ++withZoom) {
+        if (!writePixels(target.value, before)) {
+            return;
+        }
+        const char* name = withZoom ? "rotatezoom 16x8" : "rotate 16x8";
+        const int result = withZoom
+            ? ege::putimage_rotatezoom(target.value, source.value, 16, 16, 0.5f, 0.5f, halfPi, 1.0f)
+            : ege::putimage_rotate(target.value, source.value, 16, 16, 0.5f, 0.5f, halfPi);
+        ege_test::checkPixels("quarter-turn source", source.value, pixels);
+        if (!EGE_CHECK_EQ(result, ege::grOk)) {
+            continue;
+        }
+        const ege::color_t* buffer = checkOutside(name, target.value, before, 12, 8, 20, 24);
+        if (!buffer) {
+            return;
+        }
+        // Both samples are inside the rotated 8x16 rectangle but outside the original 16x8.
+        for (int y : {11, 21}) {
+            const ege::color_t expected = y < 16 ? 0xff0000U : 0x00ff00U;
+            if (!EGE_CHECK_EQ(buffer[y * 32 + 16] & 0xffffffU, expected)) {
+                std::cerr << name << " quarter turn at (16," << y << ")\n";
+            }
+        }
+    }
+}
+
 } // namespace
 
 int main()
@@ -268,5 +379,7 @@ int main()
     testStretch();
     testTransparentColor();
     testAlphaFormats();
+    testRotation();
+    testRectangularQuarterTurn();
     return ege_test::finish("api.putimage");
 }
