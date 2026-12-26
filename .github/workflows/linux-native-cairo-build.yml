@@ -27,7 +27,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends \
             build-essential cmake ninja-build pkg-config \
-            libcairo2-dev libx11-dev xvfb xfwm4 x11-utils xauth dbus-daemon
+            libcairo2-dev libx11-dev xvfb xfwm4 x11-utils xauth dbus-daemon \
+            fontconfig fonts-noto-cjk
+          fc-match -f '%{family}\n' 'Noto Sans CJK SC' | grep -Fx 'Noto Sans CJK SC'
 
       - name: Configure
         run: >-

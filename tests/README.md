@@ -141,7 +141,7 @@ cmake -E chdir build/mac-window-tests ctest --output-on-failure \
 
 ## Linux 原生契约测试
 
-安装 [Cairo 和 X11 开发包](../BUILD.md#linux-原生-cairoxlib-构建)后，在仓库根目录执行无窗口测试。
+安装 [Cairo 和 X11 开发包](../BUILD.md#linux-原生-cairoxlib-构建)后，在仓库根目录执行无窗口测试。复核中文排版时，在 Debian 或 Ubuntu 安装 `fontconfig` 和 `fonts-noto-cjk`，按[文字样本说明](unit/text/README.md#公开用例)核对字体。
 
 ```sh
 cmake -S . -B build/linux-tests -DCMAKE_BUILD_TYPE=Release \

@@ -18,6 +18,13 @@
 
 请求名和 `getfont` 的回读不能证明后端实际使用了该字体。非空白像素也无法证明中文正确；候选图仍须按原尺寸检查缺字方框、重叠、基线和截断。字体缺失或回退必须记录为环境差异，不能把方框计作中文字形验收通过。
 
+[Linux CI](../../../.github/workflows/linux-native-cairo-build.yml) 安装 `fontconfig` 和 `fonts-noto-cjk`，用 `fc-match` 核对匹配到的字体族。复核参考图前，另用以下命令检查样本中六个汉字的覆盖。在 Debian 12 上两项均通过。将字体替换为不存在的名称，匹配检查返回 1。以 DejaVu Sans 检查同一组汉字，覆盖检查也返回 1。
+
+```sh
+fc-match -f '%{family}\n' 'Noto Sans CJK SC' | grep -Fx 'Noto Sans CJK SC'
+fc-list ':charset=539f 751f 6587 5b57 7ed8 56fe' family | grep -Fx 'Noto Sans CJK SC'
+```
+
 ## 判定规则
 
 1. 每个样本独立记录 `textwidth`、`textheight` 和所有 RGB 非背景像素的数量、包围盒。三个非空样本分别要求宽高为正且有可见像素；每种对齐的正常画面均不得碰到画布边缘。
