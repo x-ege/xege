@@ -35,6 +35,11 @@
 - 修复二次 initgraph 残影、resize 后未绘图时 delay_ms 不刷新、窗口扩大时白边、
   VECTOR3D::GetAngle 钝角、程序自动退出后进程残留以及 Win32 系统键事件异常。
 - 原生窗口管理器调整大小时保留原画布重叠区域并刷新，显式 resizewindow 保留原清屏语义。
+- 修复原生平台默认 C locale 下宽字符格式化输出失败：宽字符 xyprintf、rectprintf、
+  ege_xyprintf 遇到编码错误时仅使用私有 UTF-8 字符类别重试，不修改应用的全局 locale。
+- 优化原生 CPU 描边与多边形填充的候选边筛选和行交点复用，保持原有抗锯齿采样、
+  混合、虚线、连接与填充规则。大型图形明显加速，但高分辨率复杂场景仍为 CPU 绘图，
+  不保证与 Windows GDI+ 相同的帧率。
 - 以标准库 MT19937 实现随机数，保持确定性种子与 Windows 序列并修复 LP64 下 randomf
   接近零、random(n) 几乎恒为零；历史第三方许可说明见 THIRD_PARTY_NOTICES.md。
 - Windows sys_edit 新增 select/setborder，单行回车不再响铃；新增 Cube Runner 与光污染示例。
