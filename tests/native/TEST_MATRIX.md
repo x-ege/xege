@@ -69,6 +69,10 @@ also rejected three historical reports that contained all required names
 but included failures. Hosted jobs and artifact downloads remain separate
 acceptance items.
 
+[The hosted-record check](../common/README.md#第六阶段-c2c3-待验证据) found no runs
+for the initial revision `82cb1d6` and no matching failure artifacts. C2 and C3
+remain open pending candidate results and verified downloads.
+
 ## Native contracts
 
 | Area | Evidence | Native macOS/Linux coverage |

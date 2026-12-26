@@ -65,6 +65,11 @@ python3 -B tests/common/test_check_ctest.py
 
 复查[第五批原始报告](../README.md#第五批验收记录)，macOS Debug、Release 各 37 项中 7 项失败，Linux 33 项中 9 项失败。三份均含全部 23 个必测名，检查脚本都在 `unit.color` 返回 1。历史 XML 未记录检出 SHA，不能替代 C2 或 C3 的托管证据。
 
+### 第六阶段 C2/C3 待验证据
+
+2026-12-26，对开发起点 `82cb1d633f5165546be051a59e56f33ac1862885` 执行 `gh run list --commit`，x-ege/xege 和 yixy-only/xege 均无匹配。C2 仍须按最终候选 SHA 复核。
+完整分页查询两仓库返回的 161、18 个产物，均无 `xege-tests-*`。历史提交 `f0dd493b1dfab1ef5c2a2d22111b05dccd3971bc` 的 [Windows](https://github.com/x-ege/xege/actions/runs/51891273654)、[macOS](https://github.com/x-ege/xege/actions/runs/51891273681)、[Linux](https://github.com/x-ege/xege/actions/runs/51891273751) 失败运行均为 attempt 1、产物数 0，且该 SHA 的公共上传 action 路径返回 404。尚无相同上传规则的可下载样本，C3 待验。
+
 ## 验收
 
 按[当前说明](../README.md)构建。在构建目录中执行以下命令。
