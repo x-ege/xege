@@ -16,7 +16,7 @@ duplicate, disabled, skipped and failed cases.
 
 | Backend | Required test jobs | Local evidence for this change |
 | --- | --- | --- |
-| Windows GDI | [MSVC](../../.github/workflows/msvc-build.yml) v142 and v143, v145 when available, [MSYS2](../../.github/workflows/mingw-windows-build.yml) Debug and Release | Windows execution pending |
+| Windows GDI | [MSVC](../../.github/workflows/msvc-build.yml) v142 and v143, v145 when available, [MSYS2](../../.github/workflows/mingw-windows-build.yml) Debug and Release | [Cross-compiled and linked](../cmake/README.md#windows-x64-交叉构建) x64 Release using MinGW-w64. Windows execution pending |
 | macOS Core Graphics | [AppleClang](../../.github/workflows/macos-native-coregraphics-build.yml) Debug and Release | Passed both configurations on arm64 and Release under Rosetta x86_64 |
 | Linux Cairo | [Ubuntu 24.04](../../.github/workflows/linux-native-cairo-build.yml) Release with Xvfb | Linux execution pending |
 

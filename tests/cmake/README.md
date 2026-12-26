@@ -13,6 +13,18 @@
 
 复用[英文头文件](../native/public_headers_en.cpp)和[中文头文件](../native/public_headers_zh.cpp)的布局检查，各自单独编译。另用 `graphics.h` 调用 `newimage`、`putpixel`、`getpixel` 和 `delimage`，比较真实像素并返回进程状态。macOS 保留 AppKit 两种包含顺序。`HWND` 等类型可声明与资源功能可用分别记录。
 
+## 子项目隔离
+
+在仓库外创建 CMake 宿主工程，先调用 `enable_testing()`，再用 `add_subdirectory` 引入 XEGE。宿主程序只链接 `xege`，要求严格 C++11，创建 `2×2` 图像并读回写入的像素。用两个独立构建目录比较默认设置和 `-DEGE_BUILD_TEST=ON`。
+
+macOS arm64、AppleClang 17、Release、关闭摄像头时，默认仅注册宿主的一项测试。开启后新增 2 项公共测试和 14 项原生测试。两种配置下宿主均通过，`__cplusplus` 保持 `201103L`，未定义 `EGE_TEST_ARTIFACT_DIR`。显式开启时另跑两项公共测试，均通过。
+
+## Windows x64 交叉构建
+
+使用[仓库工具链](../../cmake/toolchains/mingw-w64.cmake)，在 macOS arm64 上以 MinGW-w64、GCC 16.2.0、Release、关闭摄像头交叉构建 GDI。公共用例和 7 个性能程序均已链接。将公共用例单独以 `-std=c++11 -DNDEBUG` 链接默认库，也生成了 x86-64 PE32+ 控制台程序。
+
+宿主机只运行 `ctest -R '^cmake\.'` 的 3 项检查，全部通过。用 `ctest -N -LE performance` 核对公共测试名，在 Windows 上去掉 `-N` 复测。交叉构建结果不计入 Windows 运行通过数。
+
 ## 复现旧标准问题
 
 在 macOS 仓库根目录使用独立构建目录。C++14 是复现条件，最低支持版本按各工具链分别确认。

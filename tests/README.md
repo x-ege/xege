@@ -21,15 +21,16 @@
 - [顶层配置](../CMakeLists.txt)声明 CMake 3.13 起。使用同版本 CTest，旧版本用 `cmake -E chdir <构建目录> ctest`。根项目默认启用 `EGE_BUILD_TEST`，作为子项目时默认关闭。
 - [必测用例检查](common/README.md#必测用例检查)使用 CTest 3.21 起提供的 `--output-junit` 和 Python 3 标准库。常规编译和本地运行测试无需 Python。
 - 从源码构建建议使用 C++17。`EGE_ENABLE_CPP17` 只给库内部请求 C++17，关闭开关不等于强制使用更早的标准。[旧标准验证](cmake/README.md)记录了 C++14 源码构建问题。
-- [公共测试](unit/CMakeLists.txt)单独请求至少 C++11。两个用例已在 macOS arm64 用 `-std=c++11 -DNDEBUG` 链接默认构建的库并运行通过。
+- [公共测试](unit/CMakeLists.txt)单独请求至少 C++11。两个用例已在 macOS arm64 用 `-std=c++11 -DNDEBUG` 链接默认构建的库并运行通过。Windows x64 已用 MinGW-w64 交叉编译并链接相同用例，运行待验收。
 - `native.*` 原生 C++ 测试使用 C++17，文件产物依赖 `std::filesystem`。实际摄像头采集需要支持 C++17 的编译器和 `3rdparty/ccap`。基础测试可关闭采集，无需初始化该子模块。
-- 预编译 SDK 的调用方须用 C++ 编译 `graphics.h`。本机 macOS arm64、AppleClang 17 已验证简单的 C++14 例程可链接默认库。各平台、各模块的最低调用标准需在候选 SDK 上分别核对。
+- 调用方须用 C++ 编译 `graphics.h`。macOS arm64、AppleClang 17 已验证简单的 C++11 子项目调用程序和 C++14 例程可链接默认库。各平台、各模块的最低调用标准需在候选 SDK 上分别核对。
 
 ## 运行公共测试
 
-按下文的平台命令打开 `EGE_BUILD_TEST` 并构建，在对应构建目录执行。多配置生成器的 `-C` 须与构建配置一致。
+按下文的平台命令打开 `EGE_BUILD_TEST` 并构建，在对应构建目录执行。多配置生成器的 `-C` 须与构建配置一致。第一条命令只跑公共用例，之后的命令分别列出无窗口测试、筛选纯计算或像素模块、精确重跑单个用例。
 
 ```sh
+ctest -C Release -L '^(unit|api)$' --output-on-failure
 ctest -C Release -N -L '^headless$'
 ctest -C Release -L '^unit$' --output-on-failure
 ctest -C Release -L '^pixel$' --output-on-failure

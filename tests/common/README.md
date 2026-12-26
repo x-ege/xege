@@ -64,4 +64,8 @@ ctest -C Release -L '^native$' -L '^headless$' --output-on-failure
 
 macOS arm64 Release 的 16 项 `headless` 测试逐个执行、随机顺序串行、四路并行均通过，两轮并行生成的 5 个文件与单跑结果逐字节一致。Ninja Multi-Config 下 Debug 和 Release 分目录写入。开启窗口测试后，`-L '^window$' -N` 单列两项，`headless` 仍只执行这 16 项。
 
+Xcode 生成器的 Release 构建也通过 20 项测试和报告检查。另用[宿主工程](../cmake/README.md#子项目隔离)验证默认不注册 XEGE 测试，显式开启后可单独运行两个公共用例。
+
+[Windows x64 交叉构建](../cmake/README.md#windows-x64-交叉构建)已核对 `-LE performance` 选中 2 项公共用例和 3 项 CMake 检查，`-L performance` 单独选中原有 7 项性能测试。
+
 P1 用分支覆盖报告选择遗漏用例，在支持的工具链上用 ASan、UBSan 复查。P2 从图像分配和文件读写失败开始，记录失败操作序号、错误码和恢复结果。
