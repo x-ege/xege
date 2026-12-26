@@ -24,7 +24,8 @@ prepare_package_smoke() {
     cmake -E make_directory "$smoke_source/lib"
     cp -R "$EGE_DIR/include" "$EGE_DIR/demo" "$smoke_source/"
     cp "$EGE_DIR/.github/release-assets/CMakeLists.txt" "$smoke_source/"
-    mkdir -p "$smoke_source/cmake"
+    mkdir -p "$smoke_source/cmake" "$smoke_source/tests"
+    cp "$EGE_DIR/tests/random_contract_test.cpp" "$smoke_source/tests/"
     cp "$EGE_DIR/cmake/EgePrebuiltToolchain.cmake" "$smoke_source/cmake/"
 
     if [[ $(uname -s) == "Darwin" ]]; then
@@ -32,14 +33,14 @@ prepare_package_smoke() {
         cp "$RELEASE_DIR/lib/macOS/libgraphics.a" \
             "$smoke_source/lib/macOS/"
         cmake -S "$smoke_source" -B "$smoke_build" \
-            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_BUILD_TYPE=Release -DEGE_BUILD_PACKAGE_TESTS=ON \
             -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOS_DEPLOYMENT_TARGET"
     elif [[ "$LINUX_TARGET" == "native" ]]; then
         cmake -E make_directory "$smoke_source/lib/linux/$LINUX_ARCH"
         cp "$RELEASE_DIR/lib/linux/$LINUX_ARCH/libgraphics.a" \
             "$smoke_source/lib/linux/$LINUX_ARCH/"
         cmake -S "$smoke_source" -B "$smoke_build" \
-            -DCMAKE_BUILD_TYPE=Release
+            -DCMAKE_BUILD_TYPE=Release -DEGE_BUILD_PACKAGE_TESTS=ON
     else
         cmake -E make_directory "$smoke_source/lib/mingw-w64-debian"
         cp "$RELEASE_DIR/lib/mingw-w64-debian/"* \
@@ -49,6 +50,10 @@ prepare_package_smoke() {
             -DCMAKE_TOOLCHAIN_FILE="$EGE_DIR/cmake/toolchains/mingw-w64.cmake"
     fi
     cmake --build "$smoke_build" --target demos --parallel 3
+    if [[ $(uname -s) == "Darwin" || "$LINUX_TARGET" == "native" ]]; then
+        cmake --build "$smoke_build" --target ege_sdk_random_contract --parallel 3
+        ctest --test-dir "$smoke_build" -R '^public.random_contract$' --output-on-failure
+    fi
 
     if [[ $(uname -s) == "Linux" && "$LINUX_TARGET" == "native" ]]; then
         # Prove that the external consumer is ELF (not PE), with the native
@@ -70,13 +75,18 @@ prepare_package_smoke() {
             cmake -S "$smoke_source" -B "$arch_smoke_build" \
                 -DCMAKE_BUILD_TYPE=Release \
                 -DCMAKE_OSX_ARCHITECTURES="$arch" \
+                -DEGE_BUILD_PACKAGE_TESTS=ON \
                 -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOS_DEPLOYMENT_TARGET"
             cmake --build "$arch_smoke_build" \
-                --target graph_5star camera_base --parallel 3
+                --target graph_5star camera_base ege_sdk_random_contract --parallel 3
             xcrun lipo "$arch_smoke_build/graph_5star" \
                 -verify_arch "$arch"
             xcrun lipo "$arch_smoke_build/camera_base" \
                 -verify_arch "$arch"
+            xcrun lipo "$arch_smoke_build/ege_sdk_random_contract" -verify_arch "$arch"
+            if [[ $(uname -m) == "$arch" ]]; then
+                ctest --test-dir "$arch_smoke_build" -R '^public.random_contract$' --output-on-failure
+            fi
         done
     fi
 }

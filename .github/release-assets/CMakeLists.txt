@@ -188,3 +188,15 @@ if(WIN32 AND EGE_BUILD_LEGACY_GMP_DEMOS)
         message(FATAL_ERROR "EGE_BUILD_LEGACY_GMP_DEMOS requires GMP/GMPXX compatible with the selected linker mode.")
     endif()
 endif()
+
+# Independent consumer acceptance: link the public contract only against
+# the package's headers and static archive, never the source build target.
+option(EGE_BUILD_PACKAGE_TESTS "Build the packaged SDK contract test" OFF)
+if(EGE_BUILD_PACKAGE_TESTS)
+    enable_testing()
+    add_executable(ege_sdk_random_contract tests/random_contract_test.cpp)
+    target_compile_features(ege_sdk_random_contract PRIVATE cxx_std_11)
+    target_compile_definitions(ege_sdk_random_contract PRIVATE SHOW_CONSOLE=1 NOMINMAX)
+    target_link_libraries(ege_sdk_random_contract PRIVATE ege-common)
+    add_test(NAME public.random_contract COMMAND ege_sdk_random_contract)
+endif()
