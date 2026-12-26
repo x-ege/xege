@@ -3,6 +3,8 @@
 *.cpp          text
 *.c            text
 *.h            text
+# Preserve the upstream CRLF file for byte-for-byte comparisons.
+src/external/stb_image_resize2.h -text whitespace=cr-at-eol
 
 *.md           text
 *.txt          text
