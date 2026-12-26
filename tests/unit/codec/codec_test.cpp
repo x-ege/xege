@@ -21,21 +21,6 @@ const ege::color_t gifPixels[2][3] = {
     {0xff00ff00U, 0xffff0000U, 0xff0000ffU}
 };
 
-const ege::color_t* checkedBuffer(const char* input, ege::PCIMAGE image, int width, int height)
-{
-    if (!EGE_CHECK(image != nullptr) || !EGE_CHECK_EQ(ege::getwidth(image), width) ||
-        !EGE_CHECK_EQ(ege::getheight(image), height)) {
-        std::cerr << input << " expected size=" << width << 'x' << height << '\n';
-        return nullptr;
-    }
-    const ege::color_t* pixels = ege::getbuffer(image);
-    if (!EGE_CHECK(pixels != nullptr)) {
-        std::cerr << input << " has no pixel buffer\n";
-        return nullptr;
-    }
-    return pixels;
-}
-
 bool load(ege::PIMAGE image, const char* path, int width = 0, int height = 0)
 {
     if (!EGE_CHECK(image != nullptr)) {
@@ -51,7 +36,7 @@ bool load(ege::PIMAGE image, const char* path, int width = 0, int height = 0)
 
 void checkGray(const char* input, ege::PCIMAGE image, int width, int height)
 {
-    const ege::color_t* pixels = checkedBuffer(input, image, width, height);
+    const ege::color_t* pixels = ege_test::checkedBuffer(input, image, width, height);
     if (!pixels) {
         return;
     }
@@ -95,7 +80,7 @@ void testScaledLoad()
     if (!load(image.value, "fixtures/odd.bmp", 48, 32)) {
         return;
     }
-    const ege::color_t* pixels = checkedBuffer("scaled fixtures/odd.bmp", image.value, 48, 32);
+    const ege::color_t* pixels = ege_test::checkedBuffer("scaled fixtures/odd.bmp", image.value, 48, 32);
     if (!pixels) {
         return;
     }
@@ -263,7 +248,7 @@ void testErrorsAndRecovery()
         if (!load(image.value, "fixtures/alpha.png")) {
             continue;
         }
-        ege_test::checkPixels("valid target before decode failure", image.value, alphaPixels);
+        ege_test::checkPixels("fixtures/alpha.png before decode failure", image.value, alphaPixels);
         const int before = ege_test::failures();
         const int result = ege::getimage(image.value, sample.path, sample.width, sample.height);
         if (sample.exact) {

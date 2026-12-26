@@ -145,13 +145,9 @@ const ege::color_t* checkOutside(const char* sample, ege::PCIMAGE image,
                                  const ege::color_t (&before)[Height][Width],
                                  int left, int top, int lastX, int lastY)
 {
-    if (!EGE_CHECK(image != nullptr) ||
-        !EGE_CHECK_EQ(ege::getwidth(image), static_cast<int>(Width)) ||
-        !EGE_CHECK_EQ(ege::getheight(image), static_cast<int>(Height))) {
-        return nullptr;
-    }
-    const ege::color_t* buffer = ege::getbuffer(image);
-    if (!EGE_CHECK(buffer != nullptr)) {
+    const ege::color_t* buffer = ege_test::checkedBuffer(
+        sample, image, static_cast<int>(Width), static_cast<int>(Height));
+    if (!buffer) {
         return nullptr;
     }
     int differences = 0;

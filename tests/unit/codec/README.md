@@ -40,7 +40,7 @@ ctest -C Release -R '^api\.codec$' --output-on-failure
 ctest -C Release -L '^codec$' --output-on-failure
 ```
 
-每次加载成功后先检查尺寸和缓冲区，再读像素。失败时根据样本名、请求尺寸、坐标、通道及实际值定位。保存操作不得覆盖输入样本，也不以压缩文件的字节相等作为通过条件。
+每次加载成功后用 `checkedBuffer` 核对尺寸和缓冲区，再读像素。临时将 `palette.gif` 换成 `3×1` 的图片时，日志报告 `fixtures/palette.gif palette RGB size expected=3x2 actual=3x1`，并停止读取该样本的像素。保存操作不得覆盖输入样本，也不以压缩文件的字节相等作为通过条件。
 
 2026-12-26，macOS arm64 下 Core Graphics 和本机 Cairo 离屏探针均通过四种格式及缩放检查。临时将半透明红的期望改为 `0x80810000` 后，测试定位到 `(1,0)` 并返回非零。Windows、Linux 系统实跑待验收。
 

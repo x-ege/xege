@@ -14,7 +14,7 @@
 
 ### 旋转本地验证
 
-macOS arm64 的 Core Graphics 和本机 Cairo 探针均有 19 处断言失败。两个接口都返回 `grOk`，中心、方形图的 1 倍方向、所有区外像素和源图检查都通过。
+macOS 15.7.9 arm64、AppleClang 17 下以 C++11、`NDEBUG` 独立编译，无窗口运行 Core Graphics 和本机 Cairo 探针，两者日志完全一致，均有 19 处断言失败并返回 1。两个接口都返回 `grOk`，中心、方形图的 1 倍方向、所有区外像素和源图检查都通过。
 
 | 输入 | 预期与结果 |
 | --- | --- |
@@ -24,6 +24,10 @@ macOS arm64 的 Core Graphics 和本机 Cairo 探针均有 19 处断言失败。
 [旋转入口](../../../src/image.cpp#L3242)和[带缩放入口](../../../src/image.cpp#L3301)传入原始宽高。[Core Graphics](../../../src/backend/macos/CoreGraphicsRenderTarget.cpp#L1471) 与 [Cairo](../../../src/backend/linux/CairoRenderTarget.cpp#L1005) 都只遍历原矩形。默认测试保留全部内点，修复后应全部通过。
 
 [旧手册](../../../man/api/img/putimage_rotatezoom.htm#L47)与[中文头文件](../../../include/ege.zh_CN.h#L4741)对正角方向的说明有分歧。按[英文声明](../../../include/ege.h#L4747)及模块规划，正角为顺时针，右侧标记应转到下方。
+
+### 检查失败诊断
+
+整图比对和区外检查都用 `checkedBuffer` 在取色前核对尺寸。临时副本只改动区外 `(0,0)` 的 Alpha，41 次区外检查均定位到该点。另将因子 1 的半透明红期望从 1 改为 0，ARGB32、PRGB32 的两条混合路径共报告 80 处通道差异。正式测试保留原有期望和上述 19 处旋转失败。
 
 ## 实现方案
 

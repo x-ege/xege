@@ -84,17 +84,32 @@ bool writePixels(ege::PIMAGE image, const ege::color_t (&pixels)[Height][Width])
     return true;
 }
 
+inline const color_t* checkedBuffer(const char* input, PCIMAGE image, int width, int height)
+{
+    if (!EGE_CHECK(image != nullptr)) {
+        std::cerr << input << " has no image\n";
+        return nullptr;
+    }
+    const int actualWidth = getwidth(image), actualHeight = getheight(image);
+    if (actualWidth != width || actualHeight != height) {
+        std::cerr << input << " size expected=" << width << 'x' << height
+                  << " actual=" << actualWidth << 'x' << actualHeight << '\n';
+        ++failures();
+        return nullptr;
+    }
+    const color_t* pixels = getbuffer(image);
+    if (!EGE_CHECK(pixels != nullptr)) {
+        std::cerr << input << " has no pixel buffer\n";
+    }
+    return pixels;
+}
+
 template <std::size_t Height, std::size_t Width>
 void checkPixels(const char* input, PCIMAGE image, const color_t (&expected)[Height][Width],
                  color_t mask = 0xffffffffU)
 {
-    if (!EGE_CHECK(image != nullptr) ||
-        !EGE_CHECK_EQ(getwidth(image), static_cast<int>(Width)) ||
-        !EGE_CHECK_EQ(getheight(image), static_cast<int>(Height))) {
-        return;
-    }
-    const color_t* pixels = getbuffer(image);
-    if (!EGE_CHECK(pixels != nullptr)) {
+    const color_t* pixels = checkedBuffer(input, image, static_cast<int>(Width), static_cast<int>(Height));
+    if (!pixels) {
         return;
     }
 

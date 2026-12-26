@@ -9,7 +9,7 @@
 [顶层构建](../../CMakeLists.txt) 在 `EGE_BUILD_TEST` 下统一注册[公共用例](../unit/CMakeLists.txt)。[Windows 性能程序](../CMakeLists.txt)和[原生后端测试](../native/CMakeLists.txt)仍按平台加入。
 
 1. 在 `tests/unit/<模块>/` 下创建测试源文件并包含 `"test_support.h"`。用 `ege_add_module_test(unit color color_test.cpp)` 注册纯计算，用 `ege_add_module_test(api pixel pixel_test.cpp)` 注册离屏调用。内部接口单独使用 `internal` 类型，私有头文件路径仅加到对应目标。测试名为 `<类型>.<模块>`，标签为类型、模块和 `headless`，超时 15 秒。
-2. [公共辅助代码](test_support.h)提供 `Image`、`EGE_CHECK`、`EGE_CHECK_EQ(实际值, 期望值)`、`checkViewport`、`writePixels` 和 `checkPixels`。贴图和保存用例用 `writePixels` 核对目标尺寸后直接写入已知像素。用 `return ege_test::finish("测试名")` 返回结果。创建图像或获取缓冲区失败时停止访问，Release 下断言仍生效。
+2. [公共辅助代码](test_support.h)提供 `Image`、`EGE_CHECK`、`EGE_CHECK_EQ(实际值, 期望值)`、`checkViewport`、`writePixels`、`checkedBuffer` 和 `checkPixels`。用 `writePixels` 核对尺寸并写入已知像素。用 `checkedBuffer` 读取指定尺寸的图像，句柄无效、尺寸不符或缓冲区为空时报告样本名并返回空指针。用 `return ege_test::finish("测试名")` 返回结果。Release 下断言仍生效。
 3. 公共用例只链接 `xege`，Windows 显式定义 `EGE_GRAPH_NO_LIB`。直接创建 `PIMAGE` 并传给绘图接口，避免 GDI 的 `initgraph` 创建窗口。`EGE_HEADLESS=1` 只用于支持它的原生全局画布测试。
 4. `std::filesystem` 产物处理留在[原生辅助代码](../native/test_support.h)，公共测试按 C++11 编写。
 
