@@ -57,7 +57,7 @@ macOS arm64 本轮 Release 实跑 30/37 通过，7 项失败输出与上一轮�
 
 ### Spec
 
-- [本地入口](../tasks.sh#L305)只检查构建缓存。关闭测试后执行 `--test` 实测零项也退出 0。传 `--target ege_api_codec --test` 仍执行 37 项，`--target` 只选择构建目标。旧的 [run_tests.sh](run_tests.sh) 只列 Windows 七项。直接用 CTest 筛选并检查非空。脚本行为在比较起点已有。
+- 已修复[本地入口](common/README.md#本地测试入口)零项仍返回成功的问题。先用 `bash tasks.sh --list-tests` 确认目录和标签，再用 `--test-module pixel` 或 `--test-case api.codec` 运行。自选构建目录加 `--build-dir build/check`。`--target` 只选择构建目标。绕过脚本直接执行 CTest 时仍要检查非空。
 - 终端显示进度和失败详情，JUnit 含用例、耗时、状态及输出。保留 `Testing/Temporary/Last*.log` 和 `test-artifacts/<配置>/`。新一轮可能覆盖它们。[CI](../.github/actions/ctest-results/action.yml)失败时上传 XML、日志和已有产物。性能 CSV 与[汇总](tests/README.md#b1-汇总与复核)独立归档。
 - 分支没有自动转 HTML 的步骤。本次在隔离环境验证了 [junit2html 31.1.4](https://pypi.org/project/junit2html/)。已安装时可用 `junit2html build/check/xege-tests.xml build/check/report.html`。未来接入时即使测试失败也应转换已有 XML，单独保留 CTest 和必测检查的失败状态。转换器成功只表明生成了报告。
 

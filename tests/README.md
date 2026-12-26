@@ -2,6 +2,21 @@
 
 [任务清单](CHECKLIST.md) · [开发总规划与模块索引](PLAN.md) · [公共与原生测试矩阵](native/TEST_MATRIX.md)
 
+## 在仓库根目录运行
+
+首次用 `bash tasks.sh --build --test-case api.codec` 配置、构建并运行编解码用例。已有测试构建时可省略 `--build`。默认 Release，Debug 加 `--debug`，自选目录加 `--build-dir build/check`。已有缓存须开启 `EGE_BUILD_TEST`。
+
+```sh
+bash tasks.sh --list-tests
+bash tasks.sh --test
+bash tasks.sh --test-module pixel
+bash tasks.sh --test-case api.codec
+bash tasks.sh --list-tests --test-module api --test-module unit
+bash tasks.sh --test-module visual --test-case visual.text
+```
+
+`--list-tests` 只列匹配的名称与标签。`--test` 跑当前配置下所有已注册用例，包括显式启用的窗口或性能测试。模块按 CTest 标签完整匹配，`pixel` 也可能选中原生用例。用例按完整名称匹配，点号按字面处理。同一选项重复取并集，模块和用例同时指定取交集。`--target` 只选择构建目标。未选中用例、全部跳过或禁用都会返回非零。详见[入口检查](common/README.md#本地测试入口)。
+
 ## 平台与工具链
 
 [项目说明](../README.md#平台状态与差异)将 Windows 列为稳定后端，macOS 和 Linux 原生后端为预览。26.12 以三平台 SDK 为发布目标。公共测试只调用三者共有的接口，Win32 句柄、资源和 `sys_edit` 另行验收。
@@ -26,15 +41,15 @@
 
 ## 运行公共测试
 
-按下文的平台命令打开 `EGE_BUILD_TEST` 并构建，在对应构建目录执行。多配置生成器的 `-C` 须与构建配置一致。第一条命令只跑公开接口用例，最后一条并行运行全部模块程序。中间的命令可列出无窗口测试、按模块筛选或按名称单独重跑。
+需要 CTest 正则或并行选项时，在对应构建目录执行。以下执行命令要求 CTest 支持 `--no-tests=error`，旧版请使用上面的脚本。多配置生成器的 `-C` 须与构建配置一致。第一条命令同时运行纯计算和公开接口用例。
 
 ```sh
-ctest -C Release -L '^(unit|api)$' --output-on-failure
+ctest -C Release -L '^(unit|api)$' --no-tests=error --output-on-failure
 ctest -C Release -N -L '^headless$'
-ctest -C Release -L '^unit$' --output-on-failure
-ctest -C Release -L '^pixel$' --output-on-failure
-ctest -C Release -R '^api\.pixel$' --output-on-failure
-ctest -C Release -j 4 -L '^(unit|api|internal)$' --output-on-failure
+ctest -C Release -L '^unit$' --no-tests=error --output-on-failure
+ctest -C Release -L '^pixel$' --no-tests=error --output-on-failure
+ctest -C Release -R '^api\.pixel$' --no-tests=error --output-on-failure
+ctest -C Release -j 4 -L '^(unit|api|internal)$' --no-tests=error --output-on-failure
 ```
 
 | 名称 | 范围 |

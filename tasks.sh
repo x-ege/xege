@@ -87,7 +87,7 @@ if isWsl && isWindows; then
     echo "== GIT_BASH_PATH_WSL=$GIT_BASH_PATH_WSL"
     if [[ -f "$GIT_BASH_PATH_WSL" ]]; then
         THIS_BASE_NAME=$(basename "$0")
-        "$GIT_BASH_PATH_WSL" "$THIS_BASE_NAME" $@
+        "$GIT_BASH_PATH_WSL" "$THIS_BASE_NAME" "$@"
         exit $?
     else
         echo "Git Bash not found, please install Git Bash!" >&2
@@ -302,26 +302,83 @@ function cmakeBuildAll() {
     popd
 }
 
+# CTest accepts regular expressions; selectors are literal complete names/labels.
+function ctestLiteralPattern() {
+    printf '%s' "$1" | sed 's/[][\\.^$*+?(){}|]/\\&/g; s/^/^/; s/$/$/'
+}
+
 function runCTest() {
     if [[ ! -f "$CMAKE_BUILD_DIR/CMakeCache.txt" ]]; then
         echo "Error: CMake project is not configured: $CMAKE_BUILD_DIR" >&2
         return 1
     fi
-    # --test-dir was added after the project's CMake/CTest 3.13 minimum.
-    # Running from a subshell preserves compatibility without changing the
-    # caller's working directory.
+    if [[ "$DO_LIST_TESTS" == false ]]; then
+        rm -f "$CMAKE_BUILD_DIR/xege-tests.xml"
+    fi
+    # Reconfiguring with tests off can leave a previous CTestTestfile.cmake.
+    if grep -Eiq '^EGE_BUILD_TEST:[^=]+=(OFF|NO|FALSE|N|IGNORE|NOTFOUND|0|.*-NOTFOUND)?[[:space:]]*$' "$CMAKE_BUILD_DIR/CMakeCache.txt"; then
+        echo "Error: EGE_BUILD_TEST is disabled" >&2
+        return 1
+    fi
+    # A subshell keeps compatibility with CTest 3.13 (no --test-dir).
     (
         cd "$CMAKE_BUILD_DIR"
-        ctest --build-config "$CMAKE_BUILD_TYPE" --output-on-failure
+        local args=(--build-config "$CMAKE_BUILD_TYPE")
+        [[ -z "$TEST_MODULE" ]] || args+=(-L "$TEST_MODULE")
+        [[ -z "$TEST_CASE" ]] || args+=(-R "$TEST_CASE")
+        local help
+        help=$(ctest --help)
+        local status=0
+        if [[ "$DO_LIST_TESTS" == true || "$help" != *--no-tests=* ]]; then
+            local listing
+            listing=$(ctest "${args[@]}" -N) || status=$?
+            if [[ $status -ne 0 || "$DO_LIST_TESTS" == true ]]; then
+                printf '%s\n' "$listing"
+            fi
+            [[ $status -eq 0 ]] || return "$status"
+            if ! grep -Eq '^Total Tests: [1-9][0-9]*[[:space:]]*$' <<< "$listing"; then
+                echo "Error: no tests selected; check registration and selectors" >&2
+                return 1
+            fi
+        else
+            args+=(--no-tests=error)
+        fi
+        if [[ "$DO_LIST_TESTS" == true ]]; then
+            ctest "${args[@]}" --print-labels
+            return
+        fi
+
+        if [[ "$help" == *--output-junit* ]]; then
+            args+=(--output-junit xege-tests.xml)
+        fi
+        # CTest's own output log preserves live output without a tee pipeline.
+        local output
+        output=$(mktemp "./xege-ctest.XXXXXX")
+        ctest "${args[@]}" --output-on-failure --output-log "$output" || status=$?
+        if [[ $status -eq 0 ]] && ! grep -Eq '[0-9]+/[0-9]+ Test.* Passed[[:space:]]' "$output"; then
+            echo "Error: no selected test completed successfully" >&2
+            status=1
+        fi
+        if [[ $status -eq 0 && "$help" == *--output-junit* && ! -s xege-tests.xml ]]; then
+            echo "Error: CTest did not generate xege-tests.xml" >&2
+            status=1
+        fi
+        rm -f "$output"
+        return "$status"
     )
 }
 
 function printUsage() {
     echo "usage: tasks.sh [--debug|--release] [--load|--reload|--clean] [--build] [--test]"
+    echo "                [--list-tests] [--test-module label] [--test-case name]"
     echo "                [--target name] [--run name] [--build-dir path]"
     echo "                [--toolset name] [--arch name] [-G|--generator name]"
     echo "                [--show-config] [--test-release-libs] [-- cmake-options...]"
     echo "                [-h|--help]"
+    echo "  --test runs all registered tests. --target only selects what to build."
+    echo "  --test-module pixel or --test-case api.pixel runs exact matches."
+    echo "  Repeat a selector for alternatives. Combine module and case to narrow the selection."
+    echo "  --list-tests shows matching tests and CTest labels without running them."
     echo "  --clean/--reload remove only the selected CMake build directory."
 }
 
@@ -336,6 +393,9 @@ DO_RELOAD=false
 DO_CLEAN=false
 DO_BUILD=false
 DO_TEST=false
+DO_LIST_TESTS=false
+TEST_MODULE=""
+TEST_CASE=""
 DO_SHOW_CONFIG=false
 RUN_EXECUTABLE=""
 
@@ -369,6 +429,24 @@ while [[ $# -gt 0 ]]; do
         export DO_TEST=true
         shift
         ;;
+    --list-tests)
+        DO_TEST=true
+        DO_LIST_TESTS=true
+        shift
+        ;;
+    --test-module | --test-case)
+        if [[ $# -lt 2 || -z "$2" || "$2" == -* || "$2" == *$'\n'* || "$2" == *$'\r'* ]]; then
+            echo "Error: $PARSE_KEY requires a non-empty selector" >&2
+            exit 1
+        fi
+        DO_TEST=true
+        if [[ "$PARSE_KEY" == --test-module ]]; then
+            TEST_MODULE="${TEST_MODULE:+$TEST_MODULE|}$(ctestLiteralPattern "$2")"
+        else
+            TEST_CASE="${TEST_CASE:+$TEST_CASE|}$(ctestLiteralPattern "$2")"
+        fi
+        shift 2
+        ;;
     --show-config)
         export DO_SHOW_CONFIG=true
         shift
@@ -384,7 +462,7 @@ while [[ $# -gt 0 ]]; do
             exit 1
         fi
         echo "set build dir to $2"
-        if [[ "$2" == /* ]]; then
+        if [[ "$2" == /* || "$2" == [A-Za-z]:[\\/]* ]]; then
             export USER_SPECIFIED_BUILD_DIR="$2"
         else
             export USER_SPECIFIED_BUILD_DIR="$PROJECT_DIR/$2"

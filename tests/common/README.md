@@ -12,6 +12,14 @@
 git ls-files -z -- 'tests/*.cpp' 'tests/*.mm' 'tests/*.h' | xargs -0 clang-format --dry-run --Werror
 ```
 
+## 本地测试入口
+
+[tasks.sh](../../tasks.sh) 直接查询 CTest，选项和组合示例见[运行说明](../README.md#在仓库根目录运行)。历史 [run_tests.sh](../run_tests.sh) 仅服务七个 Windows 性能程序。新增测试沿用 CTest 注册和标签，无需维护第二份名单。
+
+脚本拒绝已关闭测试的缓存，避免重新配置后运行残留用例。支持时使用 `--no-tests=error`，旧版先用相同条件执行 `-N`。CTest 退出非零时保留原值，退出零时还需至少一项实际通过。列表不覆盖报告，实际运行前清除旧 XML。支持 JUnit 的 CTest 将本轮结果写到构建目录的 `xege-tests.xml`。单项和模块结果不送入全套必测检查。
+
+从仓库根目录运行 `python3 -B tests/common/test_tasks.py`。使用独立的临时 CMake 工程，覆盖带空格的目录、字面匹配、交集和并集、空选择、关闭测试、未构建、禁用、跳过与真实失败。macOS 上已验证 CTest 3.13.2、3.31.8 和 4.1.2。
+
 ## 注册与复用
 
 [顶层构建](../../CMakeLists.txt) 在 `EGE_BUILD_TEST` 下统一注册[公共用例](../unit/CMakeLists.txt)。[Windows 性能程序](../CMakeLists.txt)和[原生后端测试](../native/CMakeLists.txt)仍按平台加入。
