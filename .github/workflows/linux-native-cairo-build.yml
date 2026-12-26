@@ -62,6 +62,7 @@ jobs:
           cmake --build build/ccap-tests --parallel 2
 
       - name: Test ccap, headless rendering and X11 integration
+        id: ctest
         run: |
           sudo install -m 666 /dev/null /dev/video99
           trap 'sudo unlink /dev/video99' EXIT
@@ -69,7 +70,13 @@ jobs:
           export LD_PRELOAD="$PWD/build/tests/native/libege_native_fake_v4l2.so"
           ctest --test-dir build/ccap-tests --output-on-failure
           unset LD_PRELOAD
-          xvfb-run -a ctest --test-dir build --output-on-failure
+          xvfb-run -a ctest --test-dir build --output-on-failure \
+            --no-tests=error --output-junit xege-tests.xml
+
+      - uses: ./.github/actions/ctest-results
+        if: ${{ !cancelled() && steps.ctest.outcome != 'skipped' }}
+        with:
+          build-dir: build
 
       - name: Repeat bare and managed X11 window smoke
         run: |

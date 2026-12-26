@@ -1,0 +1,31 @@
+name: Check XEGE test results
+description: Check required CTest cases and preserve diagnostic files on failure
+inputs:
+  build-dir:
+    description: CMake build directory
+    required: true
+  config:
+    description: CMake build configuration
+    default: Release
+runs:
+  using: composite
+  steps:
+    - name: Verify required public tests
+      shell: bash
+      env:
+        BUILD_DIR: ${{ inputs.build-dir }}
+        PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
+      run: |
+        "$PYTHON" -B tests/common/test_check_ctest.py
+        "$PYTHON" tests/common/check_ctest.py "$BUILD_DIR/xege-tests.xml"
+
+    - name: Save failed test results
+      if: failure() || job.status == 'failure'
+      uses: actions/upload-artifact@v4
+      with:
+        name: xege-tests-${{ github.job }}-${{ inputs.config }}
+        path: |
+          ${{ inputs.build-dir }}/xege-tests.xml
+          ${{ inputs.build-dir }}/Testing/Temporary/Last*.log
+          ${{ inputs.build-dir }}/ccap-tests/Testing/Temporary/Last*.log
+          ${{ inputs.build-dir }}/test-artifacts/${{ inputs.config }}/

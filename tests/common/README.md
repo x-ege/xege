@@ -23,11 +23,13 @@
 
 ## 持续集成
 
-| 平台 | 现有入口 | 接入时检查 |
+| 平台 | 工作流 | 执行范围 |
 | --- | --- | --- |
-| Windows | [MSVC](../../.github/workflows/msvc-build.yml)、[MinGW](../../.github/workflows/mingw-windows-build.yml) | 保留 `-LE performance`，两条运行测试的工作流均须实际执行公共用例 |
-| macOS | [Core Graphics](../../.github/workflows/macos-native-coregraphics-build.yml) | Debug、Release 保留原生契约，默认不出现窗口或权限提示 |
-| Linux | [Cairo](../../.github/workflows/linux-native-cairo-build.yml) | 公共用例可在无显示服务时独立运行，保留 Xvfb 和虚拟 V4L2 验收 |
+| Windows | [MSVC](../../.github/workflows/msvc-build.yml)、[MinGW](../../.github/workflows/mingw-windows-build.yml) | v142、v143、可用时的 v145 和 MSYS2 运行 Debug、Release，保留 `-LE performance` |
+| macOS | [Core Graphics](../../.github/workflows/macos-native-coregraphics-build.yml) | Debug、Release 运行公共用例和原生契约，默认不出现窗口或权限提示 |
+| Linux | [Cairo](../../.github/workflows/linux-native-cairo-build.yml) | Release 保留 Xvfb 和虚拟 V4L2 验收，ccap 与 XEGE 分开运行和记录 |
+
+六个 CTest 作业复用[报告检查与上传步骤](../../.github/actions/ctest-results/action.yml)。CTest 或报告检查失败时，`xege-tests-<作业名>-<配置>` 收录已有的 JUnit 报告、CTest 日志和该配置下的测试产物。通过 `-R` 精确重跑失败用例。未执行测试的构建作业和探测不到工具链的 VS2026 作业不计入通过数。
 
 ### 必测用例检查
 
@@ -41,7 +43,7 @@ python3 tests/common/check_ctest.py build/mac-tests/xege-tests.xml
 python3 -B tests/common/test_check_ctest.py
 ```
 
-本地用 CTest 3.31.8 和 4.1.2 分别生成七组报告。正常运行、仅可选项跳过均通过，缺失、重复、禁用、跳过或失败的必测项都被拒绝。
+本地用 CTest 3.31.8 和 4.1.2 分别生成七组报告。正常运行、仅可选项跳过均通过，缺失、重复、禁用、跳过或失败的必测项都被拒绝。临时改错一个像素后，JUnit 和 `LastTest.log` 均保留坐标和色值，上传路径也匹配这两个文件。托管环境的上传、下载和三平台实跑仍待核对。
 
 ## 验收
 

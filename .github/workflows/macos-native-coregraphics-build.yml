@@ -52,8 +52,17 @@ jobs:
       - name: Build all portable native demos
         run: cmake --build build/native-coregraphics --target demos --parallel 3
 
-      - name: Run native test suite
-        run: ctest --test-dir build/native-coregraphics --output-on-failure
+      - name: Run public, native and CMake tests
+        id: ctest
+        run: >-
+          ctest --test-dir build/native-coregraphics --output-on-failure
+          --no-tests=error --output-junit xege-tests.xml
+
+      - uses: ./.github/actions/ctest-results
+        if: ${{ !cancelled() && steps.ctest.outcome != 'skipped' }}
+        with:
+          build-dir: build/native-coregraphics
+          config: ${{ matrix.build_type }}
 
       - name: Verify native Mach-O output
         shell: bash

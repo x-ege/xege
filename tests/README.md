@@ -1,8 +1,10 @@
 # EGE 测试说明
 
-[任务清单](CHECKLIST.md) · [开发总规划与模块索引](PLAN.md) · [现有原生测试矩阵](native/TEST_MATRIX.md)
+[任务清单](CHECKLIST.md) · [开发总规划与模块索引](PLAN.md) · [公共与原生测试矩阵](native/TEST_MATRIX.md)
 
 ## 平台与工具链
+
+[项目说明](../README.md#平台状态与差异)将 Windows 列为稳定后端，macOS 和 Linux 原生后端为预览。26.12 以三平台 SDK 为发布目标。公共测试只调用三者共有的接口，Win32 句柄、资源和 `sys_edit` 另行验收。
 
 | 26.12 目标 | 系统版本与架构 | 构建及测试环境 |
 | --- | --- | --- |
@@ -11,6 +13,8 @@
 | Linux · Cairo/Xlib | 原生 SDK 目标 x86_64，[CI](../.github/workflows/linux-native-cairo-build.yml) 使用 Ubuntu 24.04，其他发行版和最低 glibc 版本待验证 | GCC 或 Clang、pkg-config、Cairo 和 X11 开发包。桌面使用 X11 或 XWayland，窗口测试可用 Xvfb |
 
 运行器版本只说明 CI 在哪里执行。Windows 旧系统需验证运行库依赖，Linux 还需核对预编译库所需的 glibc 和 libstdc++ 符号版本。Linux 上的 MinGW 交叉构建只验证 Windows 目标的编译与链接。
+
+[开发环境说明](../README.md#支持的开发环境)推荐 Visual Studio 2017 至 2026，并列出 2010 至 2015 的旧版支持。旧版工具链未纳入当前测试作业，26.12 的源码构建和预编译 SDK 兼容结果分别记录在[构建与 SDK 兼容性](cmake/README.md)。
 
 ### CMake 与 C++ 标准
 
@@ -33,6 +37,8 @@ ctest -C Release -R '^api\.pixel$' --output-on-failure
 ```
 
 公共用例为 [`unit.color`](unit/color/README.md) 和 [`api.pixel`](unit/pixel/README.md)。前者验证颜色计算，后者直接创建离屏图，不调用 `initgraph`。按名称精确重跑时应只选中一项。标签和失败定位见[基础设施说明](common/README.md)。
+
+CI 在 [MSVC、MinGW、Core Graphics 和 Cairo 工作流](native/TEST_MATRIX.md#required-public-tests)中检查两项执行结果。失败时从对应作业下载 `xege-tests-<作业名>-<配置>`，在 `xege-tests.xml` 或 `Testing/Temporary/LastTest.log` 中按测试名查找输入与结果。
 
 ## macOS 原生契约测试
 

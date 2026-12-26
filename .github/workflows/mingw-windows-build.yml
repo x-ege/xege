@@ -91,6 +91,7 @@ jobs:
             -DCMAKE_CXX_COMPILER=g++ \
             -DCMAKE_RC_COMPILER=windres \
             -DCMAKE_MAKE_PROGRAM=mingw32-make \
+            -DEGE_BUILD_TEST=ON \
             -DEGE_BUILD_DEMO=ON
 
           # Build the project
@@ -112,13 +113,21 @@ jobs:
           echo "Generated MinGW libraries for $BUILD_TYPE:"
           ls -la ${BUILD_TYPE}/lib/mingw64-msys2/
 
-      - name: Run deterministic CMake contract tests
+      - name: Run public and CMake tests
+        id: ctest
         shell: msys2 {0}
         env:
           BUILD_TYPE: ${{ matrix.build_type }}
         run: >-
           ctest --test-dir build-mingw -C "$BUILD_TYPE"
           --output-on-failure --timeout 60 -LE performance
+          --no-tests=error --output-junit xege-tests.xml
+
+      - uses: ./.github/actions/ctest-results
+        if: ${{ !cancelled() && steps.ctest.outcome != 'skipped' }}
+        with:
+          build-dir: build-mingw
+          config: ${{ matrix.build_type }}
 
       - name: Upload MinGW artifacts
         uses: actions/upload-artifact@v4

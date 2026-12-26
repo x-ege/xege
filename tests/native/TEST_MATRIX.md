@@ -6,6 +6,26 @@ deterministic executable assertion; `Compile/link` means every public header is
 compiled and linked against `xege`; `Platform exclusion` is a checked build
 condition, not a pass by omission.
 
+## Required public tests
+
+[`unit.color`](../unit/color/README.md) checks premultiplication and alpha blending.
+[`api.pixel`](../unit/pixel/README.md) checks an offscreen viewport, pixel writes
+and direct buffer access. Both use `graphics.h` and must run exactly once per
+XEGE test job. The [report check](../common/check_ctest.py) rejects missing,
+duplicate, disabled, skipped and failed cases.
+
+| Backend | Required test jobs | Local evidence for this change |
+| --- | --- | --- |
+| Windows GDI | [MSVC](../../.github/workflows/msvc-build.yml) v142 and v143, v145 when available, [MSYS2](../../.github/workflows/mingw-windows-build.yml) Debug and Release | Windows execution pending |
+| macOS Core Graphics | [AppleClang](../../.github/workflows/macos-native-coregraphics-build.yml) Debug and Release | Passed both configurations on arm64 and Release under Rosetta x86_64 |
+| Linux Cairo | [Ubuntu 24.04](../../.github/workflows/linux-native-cairo-build.yml) Release with Xvfb | Linux execution pending |
+
+For the release record, attach all three platforms' run links for the same
+revision. On failure, inspect `xege-tests-<job>-<config>` for `xege-tests.xml`,
+CTest logs and generated files. See [local reproduction](../common/README.md#必测用例检查).
+
+## Native contracts
+
 | Area | Evidence | Native macOS/Linux coverage |
 | --- | --- | --- |
 | Public C/C++ headers (English and Chinese) | `native.public_headers_en`, `native.public_headers_zh` | Compile/link |
@@ -28,7 +48,7 @@ condition, not a pass by omission.
 | Camera samples | `camera_base`, `camera_wave`; enabling camera capture requires the `3rdparty/ccap` sources to already be present (normally via a recursive submodule checkout; CMake never initializes the submodule) | Compile/link in the `demos` target; live camera startup is an explicit hardware test so ordinary CTest does not access devices or show permission UI |
 | Linux camera capture bridge | `native.ege_camera_capture_virtual` | Opt-in `/dev/video99` placeholder plus userspace V4L2 emulation covers device enumeration, format negotiation, mmap streaming, YUYV-to-BGRA conversion, `CameraFrame`/`IMAGE` and saved-PNG assertions; enabled in Linux CI without camera hardware |
 | `graph_star` | Windows screensaver with Win32 preview-parent APIs | Windows-only exclusion on macOS/Linux |
-| Linux native backend | `Linux native Cairo build` workflow | Recursive ccap checkout, all 570 ccap tests with a virtual V4L2 camera, Cairo/Xlib build, 16 XEGE contracts, camera demos, Xvfb window integration and dependency-boundary check |
+| Linux native backend | `Linux native Cairo build` workflow | Recursive ccap checkout, ccap tests with a virtual V4L2 camera, Cairo/Xlib build, public and native XEGE tests, camera demos, Xvfb window integration and dependency-boundary check |
 
 ## Acceptance commands
 
