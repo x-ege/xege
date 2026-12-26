@@ -2814,9 +2814,8 @@ static void stbir_overlapping_memcpy( void * dest, void const * src, size_t byte
 #endif
 #endif
 
-#ifndef STBIR_MEMCPY
-// For memcpy
 #include <string.h>
+#ifndef STBIR_MEMCPY
 #define STBIR_MEMCPY( dest, src, len ) memcpy( dest, src, len )
 #endif
 
@@ -2838,7 +2837,7 @@ static void stbir_overlapping_memcpy( void * dest, void const * src, size_t byte
     do
     {
       STBIR_NO_UNROLL(sd);
-      *(stbir_uint64*)( sd + ofs_to_dest ) = *(stbir_uint64*) sd;
+      STBIR_MEMCPY( sd + ofs_to_dest, sd, 8 );
       sd += 8;
     } while ( sd < s_end8 );
 
@@ -3659,12 +3658,13 @@ static void stbir__cleanup_gathered_coefficients( stbir_edge edge, stbir__filter
 
 static int stbir__pack_coefficients( int num_contributors, stbir__contributors* contributors, float * coefficents, int coefficient_width, int widest, int row0, int row1 ) 
 {
-  #define STBIR_MOVE_1( dest, src ) { STBIR_NO_UNROLL(dest); ((stbir_uint32*)(dest))[0] = ((stbir_uint32*)(src))[0]; }
-  #define STBIR_MOVE_2( dest, src ) { STBIR_NO_UNROLL(dest); ((stbir_uint64*)(dest))[0] = ((stbir_uint64*)(src))[0]; }
+  // Packing in place can overlap, and each coefficient is only float-aligned.
+  #define STBIR_MOVE_1( dest, src ) { STBIR_NO_UNROLL(dest); (dest)[0] = (src)[0]; }
+  #define STBIR_MOVE_2( dest, src ) { STBIR_NO_UNROLL(dest); memmove( dest, src, 2 * sizeof(float) ); }
   #ifdef STBIR_SIMD
   #define STBIR_MOVE_4( dest, src ) { stbir__simdf t; STBIR_NO_UNROLL(dest); stbir__simdf_load( t, src ); stbir__simdf_store( dest, t ); }
   #else
-  #define STBIR_MOVE_4( dest, src ) { STBIR_NO_UNROLL(dest); ((stbir_uint64*)(dest))[0] = ((stbir_uint64*)(src))[0]; ((stbir_uint64*)(dest))[1] = ((stbir_uint64*)(src))[1]; }
+  #define STBIR_MOVE_4( dest, src ) { STBIR_NO_UNROLL(dest); memmove( dest, src, 4 * sizeof(float) ); }
   #endif
 
   int row_end = row1 + 1;
