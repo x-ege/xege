@@ -52,7 +52,7 @@ CI 在 [MSVC、MinGW、Core Graphics 和 Cairo 工作流](native/TEST_MATRIX.md#
 在构建目录中运行下列命令，将模块文档列出的缺陷样本加入本次检查。未修复的样本按正确期望报告失败，返回非零。默认 CI 只验收常规样本，复现与修复状态分列在[清单](CHECKLIST.md)中。
 
 ```sh
-cmake -E env EGE_TEST_KNOWN_ISSUES=1 ctest -C Release -R '^unit\.color$' --output-on-failure
+cmake -E env EGE_TEST_KNOWN_ISSUES=1 ctest -C Release -R '^(unit\.color|api\.pixel)$' --output-on-failure
 ```
 
 ## macOS 原生契约测试
