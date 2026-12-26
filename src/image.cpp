@@ -681,7 +681,6 @@ int IMAGE::resize_f(int width, int height)
         return grOk;
     }
 
-    Size oldWindowSize(m_width, m_height);
     const bool regenerateTexture = (m_texture != NULL);
 
 #ifdef _WIN32
@@ -726,7 +725,7 @@ int IMAGE::resize_f(int width, int height)
     // Rebuild the native CPU surface before publishing the new dimensions.
     // On failure, IMAGE must continue to describe the old, still-valid buffer.
 #ifdef EGE_BACKEND_COREGRAPHICS
-    if (m_renderTarget && (width != oldWindowSize.width || height != oldWindowSize.height)) {
+    if (m_renderTarget) {
         backend::CoreGraphicsRenderTarget* target =
             dynamic_cast<backend::CoreGraphicsRenderTarget*>(m_renderTarget);
         // A generated texture wraps the current target buffer. Release it
@@ -743,7 +742,7 @@ int IMAGE::resize_f(int width, int height)
         m_pBuffer = reinterpret_cast<PDWORD>(target->getPixelBuffer());
     }
 #elif defined(EGE_BACKEND_CAIRO)
-    if (m_renderTarget && (width != oldWindowSize.width || height != oldWindowSize.height)) {
+    if (m_renderTarget) {
         backend::CairoRenderTarget* target =
             dynamic_cast<backend::CairoRenderTarget*>(m_renderTarget);
         if (regenerateTexture) {
@@ -771,14 +770,7 @@ int IMAGE::resize_f(int width, int height)
     }
 #endif
 
-    Bound viewport = m_vpt;
-
-    /* 当原视口区域设置为和窗口一致且不裁剪时，自动调整 */
-    if (!m_enableclip && viewport == Bound(0, 0, oldWindowSize.width, oldWindowSize.height)) {
-        viewport.set(0, 0, width, height);
-    }
-
-    setviewport(viewport.left, viewport.top, viewport.right, viewport.bottom, m_enableclip, this);
+    setviewport(0, 0, width, height, false, this);
 
     if (regenerateTexture && width > 0 && height > 0) {
         gentexture(true);

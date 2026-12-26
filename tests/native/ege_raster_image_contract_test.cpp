@@ -290,15 +290,46 @@ void testPatternFillContract()
 
 void testFailedResizePreservesImage()
 {
-    ege_test::Image image(2, 2);
-    ege::putpixel(1, 1, kLine, image.value);
-    ege::color_t* const originalBuffer = ege::getbuffer(image.value);
-    const int result = ege::resize(image.value,
-        std::numeric_limits<int>::max(), std::numeric_limits<int>::max());
-    EGE_CHECK(result != ege::grOk);
-    EGE_CHECK(ege::getwidth(image.value) == 2 && ege::getheight(image.value) == 2);
-    EGE_CHECK(ege::getbuffer(image.value) == originalBuffer);
-    EGE_CHECK(ege::getpixel(1, 1, image.value) == kLine);
+    for (auto resizeImage : {ege::resize, ege::resize_f}) {
+        ege_test::Image image(2, 2);
+        ege::setbkcolor_f(kBlue, image.value);
+        ege::putpixel(1, 1, kLine, image.value);
+        ege::setviewport(1, 0, 2, 2, 1, image.value);
+        ege::color_t* const originalBuffer = ege::getbuffer(image.value);
+        EGE_CHECK(resizeImage(image.value, 2, 2) == ege::grOk);
+        EGE_CHECK(ege::getbuffer(image.value) == originalBuffer);
+        EGE_CHECK(ege::getpixel_f(1, 1, image.value) == (resizeImage == ege::resize ? kBlue : kLine));
+        int left, top, right, bottom, clip;
+        ege::getviewport(&left, &top, &right, &bottom, &clip, image.value);
+        EGE_CHECK(left == 1 && top == 0 && right == 2 && bottom == 2 && clip == 1);
+        ege::putpixel_f(1, 1, kLine, image.value);
+        const int result = resizeImage(image.value,
+            std::numeric_limits<int>::max(), std::numeric_limits<int>::max());
+        EGE_CHECK(result != ege::grOk);
+        if (result == ege::grOk) {
+            continue;
+        }
+        EGE_CHECK(ege::getwidth(image.value) == 2 && ege::getheight(image.value) == 2);
+        EGE_CHECK(ege::getbuffer(image.value) == originalBuffer);
+        EGE_CHECK(ege::getpixel_f(1, 1, image.value) == kLine);
+        ege::getviewport(&left, &top, &right, &bottom, &clip, image.value);
+        EGE_CHECK(left == 1 && top == 0 && right == 2 && bottom == 2 && clip == 1);
+        const int resized = resizeImage(image.value, 3, 2);
+        EGE_CHECK(resized == ege::grOk);
+        if (resized != ege::grOk) {
+            continue;
+        }
+        EGE_CHECK(ege::getwidth(image.value) == 3 && ege::getheight(image.value) == 2);
+        EGE_CHECK(ege::getbkcolor(image.value) == kBlue);
+        ege::getviewport(&left, &top, &right, &bottom, &clip, image.value);
+        EGE_CHECK(left == 0 && top == 0 && right == 3 && bottom == 2 && clip == 0);
+        if (resizeImage == ege::resize) {
+            EGE_CHECK(ege_test::countPixels(image.value, kBlue) == 6);
+        }
+        ege::putpixel(0, 0, kLine, image.value);
+        ege::putpixel(2, 1, kLine, image.value);
+        EGE_CHECK(ege::getpixel_f(0, 0, image.value) == kLine && ege::getpixel_f(2, 1, image.value) == kLine);
+    }
 }
 
 void testSaveDecodeAndVisualRecognition()
