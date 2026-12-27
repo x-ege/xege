@@ -11,7 +11,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if not home %}{{ title|striptags|e }} · {% endif %}{{ project }} {{ version }}</title>
-  <link rel="icon" href="{{ pathto('_static/ege.svg', 1) }}">
   <link rel="stylesheet" href="{{ pathto('_static/themes.css', 1) }}">
   <link rel="stylesheet" href="{{ pathto('_static/manual.css', 1) }}">
   <link rel="stylesheet" href="{{ pathto('_static/' + view + '.css', 1) }}">
@@ -44,9 +43,7 @@
 <a href="#main" class="skip">跳到正文</a>
 <header>
   <div class="bar wrap">
-    <a class="brand" href="{{ pathto('index') or 'index.htm' }}" aria-label="EGE 首页">
-      <img src="{{ pathto('_static/ege.svg', 1) }}" width="36" height="36" alt="">EGE 开发文档
-    </a>
+    <a class="brand" href="{{ pathto('index') or 'index.htm' }}" aria-label="EGE 首页">EGE 开发文档</a>
     <nav class="primary" aria-label="主导航">
       {% for path, label in links %}
         <a href="{{ pathto(path) or '#' }}"{% if path.split('/')[0] == area %} aria-current="page"{% endif %}>{{ label }}</a>

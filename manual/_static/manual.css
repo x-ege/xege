@@ -25,10 +25,10 @@ button:active,.actions a:active { transform: scale(.98) }
 .skip:focus { top: 8px }
 
 header { position: sticky; top: 0; z-index: 4; background: var(--paper); border-bottom: 1px solid var(--edge) }
-.bar,.brand,.primary,.bar a,.bar button,form { display: flex; align-items: center }
+.bar,.primary,.bar a,.bar button,form { display: flex; align-items: center }
 .bar { width: 100%; height: var(--bar); gap: 8px; padding: 0 24px; font-size: 14px }
 .bar a,.bar button { color: var(--muted); height: 40px }
-.bar .brand { color: var(--ink); gap: 8px; font-size: 20px; font-weight: 600; letter-spacing: -.5px; white-space: nowrap }
+.bar .brand { color: var(--ink); font-size: 20px; font-weight: 600; letter-spacing: -.5px; white-space: nowrap }
 .primary,.subnav { gap: 40px; font-size: 14px; font-weight: 500 }
 .primary { height: 100%; margin-left: 40px }
 .subnav { display: flex; height: 56px; padding: 0 24px; background: var(--surface) }
@@ -120,11 +120,10 @@ form input { flex: 1; min-width: 0; outline: none !important }
   .version { display: none }
   .wrap:not(.bar) { width: calc(100% - 32px) }
   .subnav { padding: 0 16px; gap: 24px; height: 48px }
-  .bar .brand { font-size: 17px; gap: 4px }
+  .bar .brand { font-size: 17px }
   #theme summary { padding: 0 6px }
   #theme summary .icon:last-child,.github::before { display: none }
   .github { margin-left: 0 }
-  .brand img { width: 28px }
   :root:not([data-theme]) .github { margin-left: auto }
   #search { width: 40px; margin-right: 0; padding: 0; justify-content: center; background: transparent; border: 0 }
   #search span,kbd { display: none }
