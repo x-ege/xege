@@ -1,13 +1,16 @@
 #include "test_support.h"
+#include "copy_sample.h"
 
 #include <algorithm>
 #include <climits>
 #include <cstdlib>
+#include <string>
 
 namespace
 {
 using namespace ege;
 using ege_test::checkPixels;
+using ege_test::copyPixels;
 using ege_test::Image;
 using ege_test::writePixels;
 const color_t red   = EGERGB(255, 0, 0);
@@ -66,6 +69,144 @@ void testClippedCopy()
     EGE_CHECK_EQ(putimage_alphablend(target.value, source.value, 0, 0, 255, 0, 0, 6, 5, COLORTYPE_RGB32), grOk);
     checkPixels("empty source or destination intersection", target.value, expected);
     checkPixels("clipping preserves source", source.value, src);
+}
+
+void testTransferClipFlag()
+{
+    Image   source(4, 3), mask(4, 3), target(6, 5);
+    color_t opaque[3][4], expected[5][6];
+    paint(opaque, 255);
+    if (!writePixels(source.value, copyPixels) || !writePixels(mask.value, opaque) ||
+        !EGE_CHECK(target.value != nullptr))
+    {
+        return;
+    }
+    const color_t bg       = EGERGB(18, 35, 44);
+    PIMAGE        previous = gettarget();
+    EGE_CHECK_EQ(settarget(target.value), grOk);
+    for (int clip : {1, 0}) {
+        setviewport(2, 2, 4, 3, clip);
+        // Exercise all four viewport edges, then the physical edges of the bitmap.
+        for (const auto origin : {POINT{-1, -1}, POINT{-3, -3}, POINT{2, 1}}) {
+            const int dx = origin.x, dy = origin.y;
+            auto      draw = [&](const char* name, auto operation) {
+                paint(expected, bg);
+                if (!writePixels(target.value, expected)) {
+                    return;
+                }
+                EGE_CHECK_EQ(operation(), grOk);
+                GdiFlush();
+                for (int y = 0; y < 5; ++y) {
+                    for (int x = 0; x < 6; ++x) {
+                        const int sx = x - 2 - dx, sy = y - 2 - dy;
+                        if (clip && !(y == 2 && (x == 2 || x == 3))) {
+                            continue;
+                        }
+                        if (sx >= 0 && sx < 4 && sy >= 0 && sy < 3) {
+                            expected[y][x] = copyPixels[sy][sx];
+                        }
+                    }
+                }
+                checkPixels(name, target.value, expected);
+                EGE_CHECK(gettarget() == target.value);
+            };
+            draw("keyed", [&] { return putimage_transparent(nullptr, source.value, dx, dy, bg); });
+            draw("alpha keyed", [&] { return putimage_alphatransparent(nullptr, source.value, dx, dy, bg, 255); });
+            draw("mask", [&] { return putimage_alphafilter(nullptr, source.value, dx, dy, mask.value, 0, 0, 4, 3); });
+            draw("RGB blend", [&] { return putimage_alphablend(nullptr, source.value, dx, dy, 255, COLORTYPE_RGB32); });
+            draw("ARGB blend",
+                [&] { return putimage_alphablend(nullptr, source.value, dx, dy, 255, 0, 0, COLORTYPE_ARGB32); });
+            draw("PRGB blend",
+                [&] { return putimage_alphablend(nullptr, source.value, dx, dy, 255, COLORTYPE_PRGB32); });
+            draw("premultiplied", [&] { return putimage_withalpha(nullptr, source.value, dx, dy); });
+            draw("scaled blend", [&] {
+                return putimage_alphablend(
+                    nullptr, source.value, dx, dy, 4, 3, 255, 0, 0, 4, 3, false, COLORTYPE_ARGB32);
+            });
+            draw("scaled premultiplied",
+                [&] { return putimage_withalpha(nullptr, source.value, dx, dy, 4, 3, 0, 0, 4, 3, false); });
+        }
+        ege_test::checkViewport("after transfers", target.value, 2, 2, 4, 3, clip);
+    }
+    EGE_CHECK_EQ(settarget(previous), grOk);
+    checkPixels("source after current-target transfers", source.value, copyPixels);
+    checkPixels("mask after current-target transfers", mask.value, opaque);
+}
+
+void testScaledSourceTail()
+{
+    Image source(4, 3), target(6, 6);
+    if (!writePixels(source.value, copyPixels)) {
+        return;
+    }
+
+    // Both origins select physical (2,1). A nonpositive extent takes the remainder
+    // on its axis, while an explicit width or height still selects the requested strip.
+    const struct
+    {
+        int origin, width, height, destWidth, destHeight;
+    } cases[] = {{0, 2, 2, 4, 4}, {0, 0, 0, 4, 4}, {0, -1, -1, 4, 4}, {1, 2, 2, 4, 4}, {1, 0, 0, 4, 4}, {1, 1, 0, 2, 4},
+        {1, 0, 1, 4, 2}};
+
+    color_t expected[6][6], background[6][6];
+    paint(background, blue);
+    for (const auto& c : cases) {
+        setviewport(c.origin, c.origin, 4, 3, 1, source.value);
+        const int sx = 2 - c.origin, sy = 1 - c.origin;
+        paint(expected, blue);
+        for (int y = 0; y < c.destHeight; ++y) {
+            for (int x = 0; x < c.destWidth; ++x) {
+                expected[y + 1][x + 1] = copyPixels[1 + y / 2][2 + x / 2];
+            }
+        }
+        const auto details = " origin=" + std::to_string(c.origin) + " src extent=" + std::to_string(c.width) + "x" +
+            std::to_string(c.height);
+        for (auto fmt : {COLORTYPE_RGB32, COLORTYPE_ARGB32, COLORTYPE_PRGB32}) {
+            if (!writePixels(target.value, background)) {
+                return;
+            }
+            EGE_CHECK_EQ(putimage_alphablend(target.value, source.value, 1, 1, c.destWidth, c.destHeight, 255, sx, sy,
+                             c.width, c.height, false, fmt),
+                grOk);
+            GdiFlush();
+            const auto label = "scaled blend" + details + " format=" + std::to_string(fmt);
+            checkPixels(label.c_str(), target.value, expected);
+        }
+        if (!writePixels(target.value, background)) {
+            return;
+        }
+        EGE_CHECK_EQ(putimage_withalpha(
+                         target.value, source.value, 1, 1, c.destWidth, c.destHeight, sx, sy, c.width, c.height, false),
+            grOk);
+        GdiFlush();
+        const auto label = "scaled withalpha" + details;
+        checkPixels(label.c_str(), target.value, expected);
+    }
+    // A default destination size follows the resolved source size. An empty tail paints nothing.
+    setviewport(1, 1, 4, 3, 1, source.value);
+    for (const auto origin : {POINT{1, 0}, POINT{3, 0}, POINT{1, 2}}) {
+        paint(expected, blue);
+        if (origin.x == 1 && origin.y == 0) {
+            for (int y = 0; y < 2; ++y) {
+                std::copy_n(copyPixels[1 + y] + 2, 2, expected[1 + y] + 1);
+            }
+        }
+        if (!writePixels(target.value, background)) {
+            return;
+        }
+        EGE_CHECK_EQ(putimage_alphablend(target.value, source.value, 1, 1, 0, 0, 255, origin.x, origin.y, 0, 0, false,
+                         COLORTYPE_ARGB32),
+            grOk);
+        GdiFlush();
+        checkPixels("default blend destination", target.value, expected);
+        if (!writePixels(target.value, background)) {
+            return;
+        }
+        EGE_CHECK_EQ(putimage_withalpha(target.value, source.value, 1, 1, 0, 0, origin.x, origin.y, 0, 0, false), grOk);
+        GdiFlush();
+        checkPixels("default withalpha destination", target.value, expected);
+    }
+    checkPixels("scaled source tail", source.value, copyPixels);
 }
 
 void testScaledAlpha()
@@ -242,6 +383,8 @@ void testThinBlur()
 int main()
 {
     testClippedCopy();
+    testTransferClipFlag();
+    testScaledSourceTail();
     testScaledAlpha();
     testBlurIntersection();
     testThinBlur();

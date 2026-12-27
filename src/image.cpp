@@ -1270,10 +1270,12 @@ static void fix_rect_1size(PCIMAGE imgDest, PCIMAGE imgSrc, int* xDest, int* yDe
     const long long requestedHeight = *height <= 0
         ? static_cast<long long>(imgSrc->m_height) - sourceY : *height;
 
-    const long long clipLeft = std::max(0, viewport.left);
-    const long long clipTop = std::max(0, viewport.top);
-    const long long clipRight = std::min(imgDest->m_width, viewport.right);
-    const long long clipBottom = std::min(imgDest->m_height, viewport.bottom);
+    // The viewport always translates the origin. Its bounds apply only when clipping is enabled.
+    const bool clip = imgDest->m_enableclip;
+    const long long clipLeft = clip ? std::max(0, viewport.left) : 0;
+    const long long clipTop = clip ? std::max(0, viewport.top) : 0;
+    const long long clipRight = clip ? std::min(imgDest->m_width, viewport.right) : imgDest->m_width;
+    const long long clipBottom = clip ? std::min(imgDest->m_height, viewport.bottom) : imgDest->m_height;
     if (requestedWidth <= 0 || requestedHeight <= 0 ||
         clipLeft >= clipRight || clipTop >= clipBottom) {
         *width = *height = 0;
@@ -1491,6 +1493,27 @@ int IMAGE::putimage_alphablend(PIMAGE imgDest,  // handle to dest
     return grOk;
 }
 
+// Source coordinates in a scaled transfer are relative to the source viewport.
+// Resolve each omitted extent once, before selecting a rendering backend.
+static bool resolveTransferAxis(int origin, int offset, int limit, int& sourceSize, int& destinationSize)
+{
+    const long long start = static_cast<long long>(origin) + offset;
+    if (start < INT_MIN || start >= limit) {
+        return false;
+    }
+    if (sourceSize <= 0) {
+        const long long remaining = limit - start;
+        if (remaining > INT_MAX) {
+            return false;
+        }
+        sourceSize = static_cast<int>(remaining);
+    }
+    if (destinationSize <= 0) {
+        destinationSize = sourceSize;
+    }
+    return true;
+}
+
 int IMAGE::putimage_alphablend(PIMAGE imgDest,    // handle to dest
     int                               xDest,      // x-coord of destination upper-left corner
     int                               yDest,      // y-coord of destination upper-left corner
@@ -1511,6 +1534,11 @@ int IMAGE::putimage_alphablend(PIMAGE imgDest,    // handle to dest
         if (alpha == 0)
             return grOk;
 
+        if (!resolveTransferAxis(xSrc, m_vpt.left, m_width, widthSrc, widthDest) ||
+            !resolveTransferAxis(ySrc, m_vpt.top, m_height, heightSrc, heightDest)) {
+            return grOk;
+        }
+
 #if defined(_WIN32) && defined(EGE_GDIPLUS)
         // On Windows the legacy backend uses Win32 AlphaBlend only for
         // unsmoothed PRGB. RGB/ARGB and every smoothed transfer use GDI+
@@ -1524,11 +1552,6 @@ int IMAGE::putimage_alphablend(PIMAGE imgDest,    // handle to dest
         RenderTarget* sourceTarget = img->getNativeRenderTarget() && canUseNativeTransfer
             ? getRenderTargetForSampling() : NULL;
         if (img->getNativeRenderTarget() && canUseNativeTransfer && sourceTarget) {
-            PCIMAGE imgSrc = this;
-            if (widthSrc   <= 0) widthSrc   = imgSrc->m_width;
-            if (heightSrc  <= 0) heightSrc  = imgSrc->m_height;
-            if (widthDest  <= 0) widthDest  = widthSrc;
-            if (heightDest <= 0) heightDest = heightSrc;
             img->getNativeRenderTarget()->alphaBlend(xDest, yDest, widthDest, heightDest,
                                             sourceTarget,
                                             xSrc + m_vpt.left,
@@ -1540,11 +1563,6 @@ int IMAGE::putimage_alphablend(PIMAGE imgDest,    // handle to dest
         }
 
         PCIMAGE imgSrc = this;
-
-        if (widthSrc   <= 0) widthSrc   = imgSrc->m_width;
-        if (heightSrc  <= 0) heightSrc  = imgSrc->m_height;
-        if (widthDest  <= 0) widthDest  = widthSrc;
-        if (heightDest <= 0) heightDest = heightSrc;
 
         // Win32 AlphaBlend requires HDC-backed images on both sides. A
         // persistent CPU destination can still receive pixels from a GPU
@@ -1770,6 +1788,11 @@ int IMAGE::putimage_withalpha(PIMAGE imgDest,    // handle to dest
     inittest(L"IMAGE::putimage_withalpha");
     imgDest = CONVERT_IMAGE(imgDest);
     if (imgDest) {
+        if (!resolveTransferAxis(xSrc, m_vpt.left, m_width, widthSrc, widthDest) ||
+            !resolveTransferAxis(ySrc, m_vpt.top, m_height, heightSrc, heightDest)) {
+            return grOk;
+        }
+
 #if !defined(_WIN32) || !defined(EGE_GDIPLUS)
         const bool canUseGpuTransfer = true;
 #else
@@ -1779,11 +1802,6 @@ int IMAGE::putimage_withalpha(PIMAGE imgDest,    // handle to dest
             imgDest->getNativeRenderTarget() && canUseGpuTransfer
                 ? getRenderTargetForSampling() : NULL;
         if (imgDest->getNativeRenderTarget() && canUseGpuTransfer && sourceTarget) {
-            PCIMAGE imgSrc = this;
-            if (widthSrc   <= 0) widthSrc   = imgSrc->m_width;
-            if (heightSrc  <= 0) heightSrc  = imgSrc->m_height;
-            if (widthDest  <= 0) widthDest  = widthSrc;
-            if (heightDest <= 0) heightDest = heightSrc;
             imgDest->getNativeRenderTarget()->withAlpha(xDest, yDest, widthDest, heightDest,
                                                sourceTarget,
                                                xSrc + m_vpt.left,
@@ -1794,31 +1812,6 @@ int IMAGE::putimage_withalpha(PIMAGE imgDest,    // handle to dest
             return grOk;
         }
         PCIMAGE imgSrc = this;
-        #if 0
-        int     x, y;
-        DWORD   ddx, dsx;
-        DWORD * pdp, *psp;
-
-        BLENDFUNCTION bf;
-        // fix rect
-        fix_rect_1size(img, imgSrc, &xDest, &yDest, &xSrc, &ySrc, &widthSrc, &heightSrc);
-
-        if ((widthSrc == 0) || (heightSrc == 0))
-            return grOk;
-
-        bf.BlendOp             = AC_SRC_OVER;
-        bf.BlendFlags          = 0;
-        bf.SourceConstantAlpha = 0xff;
-        bf.AlphaFormat         = AC_SRC_ALPHA;
-        // draw
-        dll::AlphaBlend(img->m_hDC, xDest, yDest, widthDest, heightDest, imgSrc->m_hDC, 0, 0, widthSrc,
-            heightSrc, bf);
-        #endif
-
-        if (widthSrc   <= 0) widthSrc   = imgSrc->m_width;
-        if (heightSrc  <= 0) heightSrc  = imgSrc->m_height;
-        if (widthDest  <= 0) widthDest  = widthSrc;
-        if (heightDest <= 0) heightDest = heightSrc;
 
         const Bound& vptDest = imgDest->m_vpt;
         const Bound& vptSrc  = imgSrc->m_vpt;
