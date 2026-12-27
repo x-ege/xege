@@ -1,24 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-weight="500" fill="#172b26">
-  <rect width="1280" height="720" fill="#dcf6e7"/>
-  <g transform="translate(99 82) scale(1 1)">
-    <path d="M-31 0H28M4 -24L28 0 4 24" fill="none" stroke="#137333" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 480 270"
+     font-family="Menlo,Consolas,monospace" font-size="14" fill="#294562">
+  <title>圆心每帧移动 4 像素，在 40 和 600 之间往返。下图为圆心横坐标随时间的变化。</title>
+  <defs>
+    <pattern id="grid" width="25" height="25" x="40" y="13" patternUnits="userSpaceOnUse">
+      <path d="M0 25V0H25" fill="none" stroke="#dbe4ef"/>
+    </pattern>
+  </defs>
+  <rect width="480" height="270" fill="#f3f6fa"/>
+  <text x="40" y="29">x = 40</text>
+  <text x="440" y="29" text-anchor="end">step = +4</text>
+  <rect x="40" y="43" width="400" height="90" fill="white"/>
+  <rect x="40" y="43" width="400" height="90" fill="url(#grid)" stroke="#506780"/>
+  <g fill="none" stroke="#68829d">
+    <path d="M30 88H450M65 37V138M240 37V138M415 37V138" stroke-dasharray="10 4 2 4" stroke-width=".8"/>
+    <circle cx="65" cy="88" r="25" stroke-dasharray="3 3"/>
+    <circle cx="415" cy="88" r="25" stroke-dasharray="3 3"/>
   </g>
-  <text x="166" y="101" font-size="55" font-weight="600">每帧向右移动 4 像素</text>
-  <text x="1212" y="98" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="52" fill="#137333">step = 4</text>
-  <rect x="64" y="146" width="1152" height="326" rx="44" fill="#fff"/>
-  <path d="M128 302H1152" stroke="#a5bdb6" stroke-width="5" stroke-dasharray="12 12"/>
-  <path d="M128 236V368" stroke="#172b26" stroke-width="8" stroke-linecap="round"/>
-  <path d="M1152 236V368" stroke="#172b26" stroke-width="8" stroke-linecap="round"/>
-  <g text-anchor="middle" font-size="44" fill="#52635e">
-    <path d="M192 382v14M640 382v14M1088 382v14" stroke="#52635e" stroke-width="5" stroke-linecap="round"/>
-    <text x="192" y="448" fill="#172b26">40</text>
-    <text x="640" y="448">320</text>
-    <text x="1088" y="448" fill="#172b26">600</text>
+  <g transform="translate(65 88)">
+    <circle r="25" fill="#2563eb"/>
+    <path d="M-5 0H40m-7-4 7 4-7 4M0-5V5" fill="none" stroke="#174ea6" stroke-width="1.5"/>
+    <path d="M-5 0H25M0-5V5" stroke="white" stroke-width="1.5"/>
   </g>
-  <g transform="translate(192.0 302)">
-    <text y="-86" text-anchor="middle" font-size="48" font-family="Menlo, Consolas, monospace" fill="#174ab9">x = 40</text>
-    <circle r="64" fill="#2563eb"/>
-    <circle r="8" fill="white"/>
+  <g text-anchor="middle">
+    <text x="65" y="154">40</text>
+    <text x="240" y="154">320</text>
+    <text x="415" y="154">600</text>
   </g>
-  <text x="640" y="548" font-weight="400" text-anchor="middle" font-size="46">圆心纵坐标 y = 240，半径 40 像素</text>
+  <g fill="none" stroke="#68829d">
+    <path d="M40 179V223H452m-6-3 6 3-6 3M37 185l3-6 3 6"/>
+    <path d="M40 182H440M140 182V223M240 182V223M340 182V223M440 182V223" stroke-dasharray="3 4" opacity=".56"/>
+    <path d="M40 219L140 182 240 219 340 182 440 219" stroke="#2563eb" stroke-width="1.6"/>
+  </g>
+  <text x="23" y="187">x</text><text x="457" y="228">t</text>
+  <circle cx="40" cy="219" r="4.5" fill="#c34b20" stroke="white" stroke-width="1.4"/>
 </svg>

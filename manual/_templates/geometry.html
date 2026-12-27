@@ -1,29 +1,9 @@
-<svg class="art start" viewBox="0 0 340 320" aria-hidden="true">
-  <path fill="#d3e3fd" d="M0 36a140 140 0 0 1 0 280z"/>
-  <path fill="#fbbc04" d="M70 52h84a84 84 0 0 1-84 84z"/>
-  <g transform="rotate(-12 134 177)">
-    <rect x="44" y="110" width="180" height="134" rx="22" fill="#4285f4"/>
-    <path d="m103 158-22 19 22 19m62-38 22 19-22 19m-20-51-22 64" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-  <g fill="none" stroke="var(--ink)" stroke-width="2.5">
-    <path d="M-10 280C100 280 221 244 285 85" stroke-width="4"/>
-    <path d="m221 244 64-159"/>
-    <circle cx="221" cy="244" r="7" fill="var(--paper)"/>
-    <path d="M276 76h18v18h-18z" fill="#5bb974"/>
-  </g>
-</svg>
-<svg class="art end" viewBox="0 0 340 320" aria-hidden="true">
-  <circle cx="300" cy="115" r="104" fill="#ceead6"/>
-  <path fill="#fbbc04" d="M262 165a100 100 0 0 1 100 100H262Z"/>
-  <g transform="rotate(11 174 155)">
-    {% for a in range(0,180,30) %}
-      <rect x="145" y="52" width="58" height="206" rx="29" fill="#34a853" transform="rotate({{a}} 174 155)"/>
-    {% endfor %}
-    <circle cx="174" cy="155" r="36" fill="#b7eac8"/>
-    <g fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5">
-      <rect x="71" y="52" width="206" height="206" fill="none" stroke-dasharray="6 5"/>
-      <path d="M63 44h16v16H63zm206 0h16v16h-16zM63 250h16v16H63zm206 0h16v16h-16z"/>
-    </g>
-  </g>
-  <path d="M193 170l28 99 21-30 46-4z" fill="#202124" stroke="white" stroke-width="5" stroke-linejoin="round"/>
-</svg>
+<figure class="model">
+  <div class="comparison" role="img" aria-label="同一组茶壶和球体的三维渲染与带尺寸标注的线框图">
+    <img src="{{ pathto('_static/teapot.webp', 1) }}" width="800" height="508" decoding="sync" alt="">
+    <img src="{{ pathto('_static/teapot-wire.svg', 1) }}" width="800" height="508" decoding="sync" alt="">
+  </div>
+  <figcaption>
+    线框 <input type="range" value="54" aria-label="材质渲染占比" aria-valuetext="54%"> 渲染
+  </figcaption>
+</figure>

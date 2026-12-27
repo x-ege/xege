@@ -9,28 +9,46 @@
   ('music/MUSIC', '音频播放', '使用 MUSIC 类控制音频播放')
 ] %}
 <main id="main">
-  <section class="hero">
-    {% include "geometry.html" %}
-    <h1>EGE 图形库文档</h1>
-    <p>用 C++ 绘制图形、处理输入和制作动画。<br>从创建窗口开始，或直接查找 API。</p>
-    <div class="actions">
-      <a href="{{ pathto('intro/index') }}">快速开始</a>
-      <a href="{{ pathto('api/index') }}">API 参考</a>
+  <section class="hero wrap">
+    <div>
+      <h1>EGE 图形库文档</h1>
+      <p>用 C++ 绘制图形、处理图像，<br>为游戏添加键鼠控制和音频播放。</p>
+      <div class="actions">
+        <a href="{{ pathto('intro/index') }}">快速开始</a>
+        <a href="{{ pathto('api/index') }}">API 参考</a>
+      </div>
     </div>
+    {% include "geometry.html" %}
   </section>
   <div class="wrap">
     <section class="lesson" id="circle-example">
       <svg class="output" viewBox="0 0 480 270" role="img" aria-label="320 × 200 的绘图窗口，圆心位于 (160, 100)">
+        <defs>
+          <pattern id="circle-grid" width="20" height="20" y="15" patternUnits="userSpaceOnUse">
+            <path d="M0 20V0H20" stroke="#dbe4ef" fill="none"/>
+          </pattern>
+          <marker id="tip" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto-start-reverse">
+            <path d="M0 1 8 3 0 5Z" fill="#506780"/>
+          </marker>
+        </defs>
         <rect x="80" y="35" width="320" height="200" fill="white"/>
-        <path d="M80 35h320v200H80z" stroke="#202124" stroke-width="1.5" fill="none"/>
-        <path d="M80 135h320M240 35v200" stroke="#92a1b9" stroke-dasharray="4 4"/>
+        <rect x="80" y="35" width="320" height="200" fill="url(#circle-grid)" stroke="#506780"/>
+        <path d="M72 135h336M240 28v214" stroke="#68829d" stroke-width=".8" stroke-dasharray="12 4 2 4"/>
         <circle cx="240" cy="135" r="64" fill="#2563eb"/>
-        <path id="radius" d="M240 135h64" stroke="white" stroke-width="2"/>
-        <circle cx="240" cy="135" r="4" fill="white"/>
-        <path d="M80 25V15m0 5h320m0-5v10M70 35H60m5 0v200m5 0H60" fill="none" stroke="#344869" stroke-width="1.5"/>
-        <g fill="#253b5c" text-anchor="middle" font-size="14">
-          <rect x="220" y="8" width="40" height="22" fill="#d3e3fd"/>
-          <text x="240" y="24">320</text><text x="40" y="140">200</text>
+        <path id="radius" d="M240 135h64" stroke="white"/>
+        <path d="M234 135h12m-6-6v12" stroke="white"/>
+        <g fill="none" stroke="#506780" stroke-width=".9">
+          <path d="M80 30V12M400 30V12M75 35H48M75 235H48"/>
+          <g marker-start="url(#tip)" marker-end="url(#tip)">
+            <path d="M80 19H400"/>
+            <path d="M55 35V235"/>
+          </g>
+          <path id="leader" d="M304 135 350 80H390" marker-start="url(#tip)"/>
+        </g>
+        <g fill="#294562" text-anchor="middle">
+          <rect x="221" y="8" width="38" height="21" fill="#f3f6fa"/>
+          <text x="240" y="23">320</text><text x="33" y="140">200</text>
+          <text id="radius-label" x="370" y="74">R64</text>
           <text x="240" y="258">(160, 100)</text>
         </g>
       </svg>
@@ -52,7 +70,7 @@
     <section class="lesson motion">
       <div>
         <h2>让圆动起来</h2>
-        <p>每帧把圆心向右移动 4 像素。圆碰到窗口边缘时，让步长变号，圆就会往回走。</p>
+        <p>圆每帧移动 4 像素。碰到窗口边缘时，让步长变号，圆就会反向移动。图中折线的转折点对应每次换向。</p>
         <div class="actions">
           <a href="{{ pathto('tutorial/index') }}">入门教程</a>
           <a href="{{ pathto('api/env/initgraph') }}#animation-example">查看示例代码</a>

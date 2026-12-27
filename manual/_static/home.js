@@ -1,13 +1,24 @@
+const comparison = document.querySelector(".comparison");
+const split = document.querySelector(".model input");
+split.oninput = () => {
+  comparison.style.setProperty("--split", split.value + "%");
+  split.setAttribute("aria-valuetext", split.value + "%");
+};
+
 const demo = document.querySelector("#circle-example");
 if (demo) {
   const slider = demo.querySelector('input[type="range"]');
   const circle = demo.querySelector("circle");
   const line = demo.querySelector("#radius");
+  const leader = demo.querySelector("#leader");
+  const label = demo.querySelector("#radius-label");
   const output = demo.querySelector("output");
   const radius = [...demo.querySelectorAll("pre .mi")].find(el => el.textContent === slider.defaultValue);
   slider.oninput = () => {
     circle.setAttribute("r", slider.value);
     line.setAttribute("d", "M240 135h" + slider.value);
+    leader.setAttribute("d", "M" + (240 + slider.valueAsNumber) + " 135 350 80H390");
+    label.textContent = "R" + slider.value;
     output.value = slider.value;
     radius.textContent = slider.value;
   };
