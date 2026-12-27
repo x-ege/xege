@@ -145,6 +145,7 @@ void egeControlBase::init(egeControlBase* parent)
     struct _graph_setting* pg   = &graph_setting;
     egeControlBase*&       root = pg->egectrl_root;
     m_parent                    = NULL;
+    m_zOrderLayer               = 0;
     m_mainbuf                   = newimage();
     m_mainFilter                = newimage();
 
@@ -174,11 +175,9 @@ void egeControlBase::init(egeControlBase* parent)
         m_bAutoDraw   = 1;
         m_bDirectDraw = 0;
 
-        m_zOrder = m_parent->allocZorder(); // 待处理
         m_w = m_h = 1;
     }
 
-    m_zOrderLayer = 0;
     m_allocId     = 0x10000;
     m_allocZorder = 1;
     m_bCapture    = 0;
@@ -233,10 +232,10 @@ int egeControlBase::addchild(egeControlBase* pChild)
     }
     ++s_maxchildid;
     cmap->insert(pChild);
-    cvec->push_back(pChild);
-    sortzorder();
     pChild->m_parent = this;
     pChild->m_zOrder = allocZorder();
+    cvec->push_back(pChild);
+    sortzorder();
     onAddChild(pChild);
     if (restoreFocus && graph_setting.egectrl_focus == NULL &&
         controlIsInSubtree(pChild, graph_setting.egectrl_root)) {
@@ -324,45 +323,42 @@ void egeControlBase::mouse(int x, int y, int flag)
             egectlvec::reverse_iterator it  = vec.rbegin();
             for (; it != vec.rend(); ++it) {
                 if ((*it)->iscapmouse()) {
-                    (*it)->mouse(x, y, flag);
                     break;
                 }
             }
-            if (it == vec.rend()) {
+            // A captured control also receives misses, but only a hit can give it focus.
+            const bool captured = it != vec.rend();
+            if (!captured) {
                 it = vec.rbegin();
             }
             for (; it != vec.rend(); ++it) {
                 egeControlBase* pc = *it;
-                if (!pc->isvisible() || !pc->isenable()) {
+                const bool hit = pc->isvisible() && pc->isenable() &&
+                    x >= pc->getx() && y >= pc->gety() && x < pc->getx() + pc->getw() && y < pc->gety() + pc->geth() &&
+                    (pc->m_AlphablendMode == 0 || pc->isdirectdraw() ||
+                        getpixel(x - pc->getx(), y - pc->gety(), pc->filter()));
+                if (!captured && !hit) {
                     continue;
                 }
-                if (x >= pc->getx() && y >= pc->gety() && x < pc->getx() + pc->getw() && y < pc->gety() + pc->geth()) {
-                    if (pc->m_AlphablendMode == 0 || pc->isdirectdraw() ||
-                        getpixel(x - pc->getx(), y - pc->gety(), pc->filter()))
-                    {
-                        if ((flag & mouse_msg_down)) {
-                            int ret = pc->onGetFocus();
-                            if (ret == 0) {
-                                pc->capture(true);
-                                pc->m_zOrder = allocZorder();
-                                sortzorder();
-                                if (pg->egectrl_focus && pg->egectrl_focus != pc && pg->egectrl_focus != pc->parent()) {
-                                    for (egeControlBase* pcb = pg->egectrl_focus; pcb != pc && pcb->parent();
-                                         pcb                 = pcb->parent())
-                                    {
-                                        pcb->onLostFocus();
-                                        pcb->capture(false);
-                                    }
-                                }
-                                pg->egectrl_focus = pc;
+                if (hit && (flag & mouse_msg_down)) {
+                    int ret = pc->onGetFocus();
+                    if (ret == 0) {
+                        pc->capture(true);
+                        pc->m_zOrder = allocZorder();
+                        sortzorder();
+                        if (pg->egectrl_focus && pg->egectrl_focus != pc && pg->egectrl_focus != pc->parent()) {
+                            for (egeControlBase* pcb = pg->egectrl_focus; pcb != pc && pcb->parent();
+                                 pcb                 = pcb->parent())
+                            {
+                                pcb->onLostFocus();
+                                pcb->capture(false);
                             }
                         }
-                        pc->mouse(x, y, flag);
-                        break;
-                    } else {
-                        continue;
+                        pg->egectrl_focus = pc;
                     }
                 }
+                pc->mouse(x, y, flag);
+                break;
             }
         }
     }
