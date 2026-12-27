@@ -8,6 +8,56 @@
 
 ## Windows 覆盖率
 
+### 合成、排版与控件复测
+
+从 `2802e45` 到 `5d2d8fb`，新增 8 项测试，扩展隐藏窗口的输入用例。Windows 必测清单共 39 项，另有 9 项窗口测试。MSVC x64、MSVC Win32 和 MinGW x64 分别将 15 项离屏绘图、5 项输入与原生接口测试、2 项窗口测试各跑三轮，共 198 次通过。MSVC x64 按 GUI 工作流构建并验收 9/9，报告工具通过 34/34。
+
+| Windows x64 LLVM 独立运行范围 | 通过 / 运行 | 行 | 函数 | 分支 |
+| --- | ---: | ---: | ---: | ---: |
+| `drawing` 离屏绘图 | 15/15 | 55.60% | 60.14% | 35.44% |
+| `tests/unit` 目录 | 23/27 | 63.61% | 70.07% | 41.68% |
+| 全部非性能用例，含窗口 | 47/53 | 78.10% | 87.19% | 53.27% |
+| 排除六项失败后独立重跑，含窗口 | 47/47 | 74.46% | 83.60% | 50.54% |
+| [隔离组合](#隔离复测)叠加本轮源码和测试，含窗口 | 55/55 | 77.90% | 87.25% | 53.29% |
+
+全套在 28 个有可执行代码的实现文件中覆盖 8,056/10,315 行、606/695 个函数、2,629/4,935 个分支方向。与[上轮](#绘图边界与窗口复测)使用同一[统计口径](#复跑覆盖率)，计入失败用例实际执行的代码。逐文件核对空配置和实际配置的分母，复算结果一致。LLVM 的 790 条哈希提示均为零哈希占位项。
+
+MSVC x64 和 clang-cl 仍有六项相同的失败，分别为 `unit.color`、`api.pixel`、`api.image`、`api.path`、`visual.clip` 和 `visual.path`。没有放宽断言或更改参考图。隔离副本保留其它分支的修复，单独通过 Windows 必测和 GUI 清单，未合入本分支。
+
+| 实现文件 | 行覆盖率变化 | 命中函数 / 总数 | 分支覆盖率 |
+| --- | ---: | ---: | ---: |
+| `egegapi.cpp` | 82.60% → 82.60% | 168/179 | 49.18% |
+| `ege_path.cpp` | 98.19% → 98.19% | 57/57 | 52.55% |
+| `image.cpp` | 80.72% → 82.91% | 120/130 | 54.05% |
+| `font.cpp` | 72.85% → 75.55% | 51/54 | 49.32% |
+| `image_ex.cpp` | 78.60% → 87.55% | 18/20 | 70.39% |
+| `egecontrolbase.cpp` | 63.37% → 88.35% | 19/25 | 82.07% |
+| `keyboard.cpp` | 61.95% → 86.73% | 16/17 | 70.83% |
+| `mouse.cpp` | 41.89% → 91.89% | 7/7 | 75.00% |
+| `camera_capture.cpp` | 0% → 28.71% | 12/32 | 12.90% |
+| `music.cpp` | 0% → 73.05% | 14/14 | 61.11% |
+| `console.cpp` | 0% → 72.97% | 5/7 | 61.36% |
+| `logo.cpp` | 0% → 100% | 2/2 | 无分支 |
+
+前四个绘图文件合计覆盖 5,439/6,550 行（83.04%）、396/420 个函数（94.29%）和 1,620/3,152 个分支方向（51.40%）。剩余 1,532 个未命中分支方向中，`egegapi.cpp` 和 `image.cpp` 合计占 1,252 个。`debug.cpp` 是唯一仍为零覆盖的文件，其 Windows 实现弹出阻塞式错误对话框并结束进程，本轮未触发。
+
+#### 复现与验证范围
+
+- [api.composite_edges](unit/putimage/composite_edges_test.cpp) 比较缩放、透明叠加、裁剪与模糊。原库对 1×1 区域模糊时多写 3 个像素，对 (-2,-3,6,6) 多写 24 个像素。现按交集裁剪，单行或单列只采用有效邻点。将旧行缓冲换成同容量的受检数组后，8194×3 图像的整幅和末两列在两种模糊核中都访问了下标 8192。修复后改用相对下标，超宽区域按需分配一行，并与小图逐项对照。保留原有 `alpha=0` 不更改像素的行为，手册和实现的差异待确认。
+- [api.control_drawing](unit/primitives/control_drawing_test.cpp) 同时检查绘图结果与鼠标命中。重挂子控件后旧顺序与层级比较不符。原有捕获在内部重复投递，移到兄弟控件上又会传给兄弟。现只投递一次，并检查预先捕获后点内部仍能获得焦点、遮罩透传及键盘路由。
+- [api.text_encoding](unit/text/text_encoding_test.cpp) 对照 UTF-8、GBK 和宽字符排版，覆盖 2,047 至 2,049 个 UTF-16 单元、旋转、矩形对齐与字体回退。[internal.image_memory](unit/codec/image_memory_test.cpp) 用内置 JPEG 比对 GDI+ 与 stb 解码，验证输入缓冲与图像副本相互独立。
+- [win32.input_messages](native/win32_input_messages.cpp) 向独立隐藏窗口发送消息。原库将虚拟键 `0xBA` 拆成两个字节，且把高低代理顺序颠倒。现检查虚拟键原值、四字节 UTF-8 和切换编码后清除待配对字符。[internal.input_conversion](unit/utility/input_conversion_test.cpp) 覆盖鼠标各键、双击、滚轮和带符号坐标。跨线程切换编码时的时序以及跨窗口重开的未完成代理对仍待验证。
+- [native.ege_music_contract](native/ege_music_contract_test.cpp) 用 100 毫秒静音 WAV 复现定位返回 273 且位置仍为 0。原生 MCI 对照增加 `MCI_TO` 后能定位到 50 毫秒。现验证 25、60、0、50 毫秒及重开，全程不播放。音量命令只在设备关闭时验证错误返回。
+- [native.camera_unopened](native/camera_unopened_test.cpp) 在 LLVM 启用摄像头模块、MSVC 和 MinGW 关闭模块时验证未打开状态，不枚举或开启摄像头。[win32.console](native/win32_console.cpp) 在独立进程的私有控制台核对隐藏、显示、清屏、属性和光标位置。
+
+以下命令在开启窗口测试且已构建的目录执行，另见[复跑覆盖率](#复跑覆盖率)。
+
+```powershell
+ctest --test-dir $build -C Release -L '^drawing$' --repeat until-fail:3 --no-tests=error --output-on-failure
+ctest --test-dir $build -C Release -R '^(internal[.]input_conversion|native[.](camera_unopened|ege_music_contract|ege_control_focus_contract|camera_frame_copy))$' --repeat until-fail:3 --no-tests=error --output-on-failure
+ctest --test-dir $build -C Release -R '^win32[.](console|input_messages)$' --repeat until-fail:3 --no-tests=error --output-on-failure
+```
+
 ### 绘图边界与窗口复测
 
 从 `34652f8` 到 `440bf20`，新增三组离屏测试和两组窗口测试，并扩展已有的路径和像素用例。Windows 必测清单为 32 项，另有 8 项需显式开启窗口测试。MSVC x64、MSVC Win32、MinGW x64 的 11 组离屏绘图和新增 2 组窗口用例各连续通过三轮，共 117 次。MSVC x64 还按 GUI 工作流指定的目标构建并验收了 8/8。以下为与[上一轮](#绘图覆盖率)口径一致的 Windows x64 LLVM 覆盖率。
