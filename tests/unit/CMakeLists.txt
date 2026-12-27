@@ -29,15 +29,19 @@ target_include_directories(ege_internal_utility PRIVATE "${PROJECT_SOURCE_DIR}/s
 
 # These offscreen tests exercise GDI/GDI+ drawing and rasterization rules.
 if(WIN32)
-    ege_add_module_test(api classic primitives/classic_test.cpp)
-    ege_add_module_test(api enhanced primitives/enhanced_test.cpp)
-    ege_add_module_test(api brush primitives/brush_test.cpp)
-    ege_add_module_test(api alpha_pixel pixel/alpha_pixel_test.cpp)
-    ege_add_module_test(api blit putimage/blit_test.cpp)
-    ege_add_module_test(api path_drawing path/path_drawing_test.cpp)
-    ege_add_module_test(api rotate_blend putimage/rotate_blend_test.cpp)
-    set_property(TEST api.classic api.enhanced api.brush api.alpha_pixel api.blit api.path_drawing api.rotate_blend
-        APPEND PROPERTY LABELS "drawing")
+    function(ege_add_drawing_test module source)
+        ege_add_module_test(api ${module} ${source})
+        set_property(TEST api.${module} APPEND PROPERTY LABELS "drawing")
+    endfunction()
+
+    ege_add_drawing_test(classic primitives/classic_test.cpp)
+    ege_add_drawing_test(enhanced primitives/enhanced_test.cpp)
+    ege_add_drawing_test(brush primitives/brush_test.cpp)
+    ege_add_drawing_test(alpha_pixel pixel/alpha_pixel_test.cpp)
+    ege_add_drawing_test(blit putimage/blit_test.cpp)
+    ege_add_drawing_test(path_drawing path/path_drawing_test.cpp)
+    ege_add_drawing_test(rotate_blend putimage/rotate_blend_test.cpp)
+    ege_add_drawing_test(text_drawing text/text_drawing_test.cpp)
 endif()
 
 set(codec_configs "${CMAKE_CONFIGURATION_TYPES}")
