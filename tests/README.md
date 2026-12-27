@@ -1,6 +1,6 @@
 # EGE 测试说明
 
-[任务清单](CHECKLIST.md) · [开发总规划与模块索引](PLAN.md) · [公共与原生测试矩阵](native/TEST_MATRIX.md) · [Windows 原生结果与复测命令](WINDOWS.md)
+[任务清单](CHECKLIST.md) · [开发总规划与模块索引](PLAN.md) · [公共与原生测试矩阵](native/TEST_MATRIX.md) · [Windows 原生结果与复测命令](WINDOWS.md) · [Windows 覆盖率](WINDOWS.md#windows-覆盖率)
 
 ## 在仓库根目录运行
 

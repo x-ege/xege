@@ -81,6 +81,8 @@ python3 -B tests/common/test_ctest_report.py
 
 ### 必测用例检查
 
+Windows 现在检查 21 项，新增的 `native.camera_frame_copy` 只用内存中的 BGRA 数据，在关闭摄像头编译时也要通过。[GUI 作业](../../.github/workflows/windows-native-gui-build.yml)单独使用 `-L '^window$' -LE '^performance$'` 选择窗口用例，随后用 `python -B tests/common/check_ctest.py --windows-gui build-win32-gui/gui.xml` 要求六项各通过一次。对应的本地执行和[覆盖率复测](../WINDOWS.md#windows-覆盖率)分开记录。
+
 第五批加入 `api.path`、`api.text` 及 `visual.alpha`、`visual.clip`、`visual.rotate`、`visual.path`、`visual.text`。三平台共同检查 20 项，macOS 和 Linux 共检查 23 项。按 `api` 筛选不会执行渲染用例，单独用 `-L '^visual$'` 运行。
 
 第四批加入与独立 SDK 共用源文件的 `api.sdk` 和 `native.public_headers_en`、`native.public_headers_zh`。中文与英文头在两个独立目标编译，各自调用 `setinitmode`。三平台还检查 `native.ege_control_focus_contract` 的控件销毁和焦点清理。根项目现用 [`cmake.source_cxx17`](../cmake/README.md#源码标准回归) 单独构建 C++17 库，保留编译错误。独立工程的 `sdk.consumer` 在仓库外运行，不计入源码树的 JUnit 报告。
