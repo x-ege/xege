@@ -22,6 +22,7 @@
 #include <cstdio>
 #include <algorithm>
 #include <new>
+#include <memory>
 #include <vector>
 
 #ifndef _WIN32
@@ -1923,45 +1924,62 @@ int IMAGE::putimage_alphafilter(PIMAGE imgDest,     // handle to dest
     return grOk;
 }
 
-/* private function */
-static void fix_rect_0size(PIMAGE imgDest,      //
-    int*                          xDest,      // x-coord of destination upper-left corner
-    int*                          yDest,      // y-coord of destination upper-left corner
-    int*                          widthDest,  // width of destination rectangle
-    int*                          heightDest  // height of destination rectangle
-)
+static bool clipBlurSpan(int& origin, int& length, int limit)
 {
-    struct viewporttype _vpt = {0, 0, imgDest->m_width, imgDest->m_height};
-    if (*widthDest == 0) {
-        *widthDest = imgDest->m_width;
+    // A zero length extends to the image edge. Clip the original end, not the
+    // translated rectangle, even when the two input coordinates would overflow int.
+    const long long end = length == 0 ? limit : static_cast<long long>(origin) + length;
+    origin = std::max(0, origin);
+    if (origin >= limit || end <= origin) {
+        return false;
     }
-    if (*heightDest == 0) {
-        *heightDest = imgDest->m_height;
+    length = static_cast<int>(std::min<long long>(end, limit)) - origin;
+    return true;
+}
+
+// The two-dimensional kernels read a second row and column unconditionally.
+// On a single row/column the only neighbours are the preceding and following pixels.
+static void blurLine(color_t* pixel, int count, int step, int strength, int alpha)
+{
+    color_t previous = *pixel;
+    for (int i = 0; i < count; ++i) {
+        const color_t current = *pixel;
+        const color_t next = i + 1 < count ? pixel[step] : previous;
+        const color_t left = i == 0 ? next : previous;
+        color_t result = current & 0xFF000000U;
+        for (int shift = 0; shift < 24; shift += 8) {
+            const unsigned center = (current >> shift) & 255U;
+            const unsigned neighbours = ((left >> shift) & 255U) + ((next >> shift) & 255U);
+            const unsigned weighted = center * (256 - strength) + neighbours * (strength / 2);
+            result |= ((weighted * alpha) >> 16) << shift;
+        }
+        *pixel = result;
+        previous = current;
+        if (i + 1 < count) {
+            pixel += step;
+        }
     }
-    if (*xDest < _vpt.left) {
-        int dx         = _vpt.left - *xDest;
-        *xDest += dx;
+}
+
+// Scratch indices are relative to the clipped rectangle. Keep the usual
+// allocation-free path and provide a complete row for wider images.
+static DWORD* blurRow(int width, std::unique_ptr<DWORD[]>& storage)
+{
+    auto& row = graph_setting.g_t_buff;
+    if (static_cast<size_t>(width) <= sizeof(row) / sizeof(row[0])) {
+        return row;
     }
-    if (*yDest < _vpt.top) {
-        int dy         = _vpt.top - *yDest;
-        *yDest += dy;
-    }
-    if (*xDest + *widthDest > _vpt.right) {
-        int dx       = *xDest + *widthDest - _vpt.right;
-        *widthDest -= dx;
-    }
-    if (*yDest + *heightDest > _vpt.bottom) {
-        int dy        = *yDest + *heightDest - _vpt.bottom;
-        *heightDest -= dy;
-    }
+    storage.reset(new (std::nothrow) DWORD[width]());
+    return storage.get();
 }
 
 int IMAGE::imagefilter_blurring_4(
     int intensity, int alpha, int xDest, int yDest, int widthDest, int heightDest)
 {
     inittest(L"IMAGE::imagefilter_blurring_4");
-    struct _graph_setting* pg   = &graph_setting;
-    DWORD*                 buff = pg->g_t_buff;
+    std::unique_ptr<DWORD[]> storage;
+    DWORD* buff = blurRow(widthDest, storage);
+    if (!buff) return grAllocError;
     int                    x2, y2, ix, iy;
     DWORD *                pdp, lsum, sumRB, sumG;
     int                    ddx, dldx;
@@ -1970,9 +1988,9 @@ int IMAGE::imagefilter_blurring_4(
     int                    intensity2f, intensity3f, intensity4f;
     PIMAGE                 imgDest = this;
 
-    x2              = xDest + widthDest - 1;
+    x2              = widthDest - 1;
     y2              = yDest + heightDest - 1;
-    pdp             = imgDest->m_pBuffer + yDest * imgDest->m_width + xDest;
+    pdp             = imgDest->m_pBuffer + static_cast<size_t>(yDest) * imgDest->m_width + xDest;
     ddx             = imgDest->m_width - widthDest;
     dldx            = imgDest->m_width;
     centerintensity = (0xFF - intensity) * alpha >> 8;
@@ -1983,7 +2001,7 @@ int IMAGE::imagefilter_blurring_4(
     intensity3f     = (intensity * alpha % (3 * alpha)) / 3;
     intensity4f     = (intensity * alpha % (4 * alpha)) / 4;
     {
-        ix = xDest;
+        ix = 0;
         {
             sumRB    = (pdp[dldx] & 0xFF00FF) + (pdp[1] & 0xFF00FF);
             sumG     = (pdp[dldx] & 0xFF00) + (pdp[1] & 0xFF00);
@@ -1993,7 +2011,7 @@ int IMAGE::imagefilter_blurring_4(
             *pdp  = ((sumRB & 0xFF00FF00) | (sumG & 0xFF0000)) >> 8;
             ++pdp;
         }
-        for (ix = xDest + 1; ix < x2; ++ix) {
+        for (ix = 1; ix < x2; ++ix) {
             sumRB    = (lsum & 0xFF00FF) + (pdp[dldx] & 0xFF00FF) + (pdp[1] & 0xFF00FF);
             sumG     = (lsum & 0xFF00) + (pdp[dldx] & 0xFF00) + (pdp[1] & 0xFF00);
             buff[ix] = lsum = *pdp;
@@ -2014,7 +2032,7 @@ int IMAGE::imagefilter_blurring_4(
         pdp += ddx;
     }
     for (iy = yDest + 1; iy < y2; ++iy) {
-        ix = xDest;
+        ix = 0;
         {
             sumRB    = (buff[ix] & 0xFF00FF) + (pdp[dldx] & 0xFF00FF) + (pdp[1] & 0xFF00FF);
             sumG     = (buff[ix] & 0xFF00) + (pdp[dldx] & 0xFF00) + (pdp[1] & 0xFF00);
@@ -2024,7 +2042,7 @@ int IMAGE::imagefilter_blurring_4(
             *pdp  = ((sumRB & 0xFF00FF00) | (sumG & 0xFF0000)) >> 8;
             ++pdp;
         }
-        for (ix = xDest + 1; ix < x2; ++ix) {
+        for (ix = 1; ix < x2; ++ix) {
             sumRB    = (lsum & 0xFF00FF) + (buff[ix] & 0xFF00FF) + (pdp[dldx] & 0xFF00FF) + (pdp[1] & 0xFF00FF);
             sumG     = (lsum & 0xFF00) + (buff[ix] & 0xFF00) + (pdp[dldx] & 0xFF00) + (pdp[1] & 0xFF00);
             buff[ix] = lsum = *pdp;
@@ -2045,7 +2063,7 @@ int IMAGE::imagefilter_blurring_4(
         pdp += ddx;
     }
     {
-        ix = xDest;
+        ix = 0;
         {
             sumRB    = (buff[ix] & 0xFF00FF) + (pdp[1] & 0xFF00FF);
             sumG     = (buff[ix] & 0xFF00) + (pdp[1] & 0xFF00);
@@ -2055,7 +2073,7 @@ int IMAGE::imagefilter_blurring_4(
             *pdp  = ((sumRB & 0xFF00FF00) | (sumG & 0xFF0000)) >> 8;
             ++pdp;
         }
-        for (ix = xDest + 1; ix < x2; ++ix) {
+        for (ix = 1; ix < x2; ++ix) {
             sumRB    = (lsum & 0xFF00FF) + (buff[ix] & 0xFF00FF) + (pdp[1] & 0xFF00FF);
             sumG     = (lsum & 0xFF00) + (buff[ix] & 0xFF00) + (pdp[1] & 0xFF00);
             buff[ix] = lsum = *pdp;
@@ -2082,8 +2100,10 @@ int IMAGE::imagefilter_blurring_8(
     int intensity, int alpha, int xDest, int yDest, int widthDest, int heightDest)
 {
     inittest(L"IMAGE::imagefilter_blurring_4");
-    struct _graph_setting* pg   = &graph_setting;
-    DWORD *                buff = pg->g_t_buff, lbuf;
+    std::unique_ptr<DWORD[]> storage;
+    DWORD* buff = blurRow(widthDest, storage);
+    if (!buff) return grAllocError;
+    DWORD lbuf;
     int                    x2, y2, ix, iy;
     DWORD *                pdp, lsum, sumRB, sumG;
     int                    ddx, dldx;
@@ -2092,9 +2112,9 @@ int IMAGE::imagefilter_blurring_8(
     int                    intensity2f, intensity3f, intensity4f;
 
     PIMAGE imgDest = this;
-    x2             = xDest + widthDest - 1;
+    x2             = widthDest - 1;
     y2             = yDest + heightDest - 1;
-    pdp            = imgDest->m_pBuffer + yDest * imgDest->m_width + xDest;
+    pdp            = imgDest->m_pBuffer + static_cast<size_t>(yDest) * imgDest->m_width + xDest;
     ddx            = imgDest->m_width - widthDest;
     dldx           = imgDest->m_width;
 
@@ -2106,7 +2126,7 @@ int IMAGE::imagefilter_blurring_8(
     intensity3f     = (intensity * alpha % (5 * alpha)) / 5;
     intensity4f     = (intensity * alpha % (8 * alpha)) / 8;
     {
-        ix = xDest;
+        ix = 0;
         {
             sumRB    = (pdp[1] & 0xFF00FF) + (pdp[dldx] & 0xFF00FF) + (pdp[dldx + 1] & 0xFF00FF);
             sumG     = +(pdp[1] & 0xFF00) + (pdp[dldx] & 0xFF00) + (pdp[dldx + 1] & 0xFF00);
@@ -2117,7 +2137,7 @@ int IMAGE::imagefilter_blurring_8(
             *pdp  = ((sumRB & 0xFF00FF00) | (sumG & 0xFF0000)) >> 8;
             ++pdp;
         }
-        for (ix = xDest + 1; ix < x2; ++ix) {
+        for (ix = 1; ix < x2; ++ix) {
             sumRB = (lsum & 0xFF00FF) + (pdp[1] & 0xFF00FF) + (pdp[dldx - 1] & 0xFF00FF) + (pdp[dldx] & 0xFF00FF) +
                 (pdp[dldx + 1] & 0xFF00FF);
             sumG = (lsum & 0xFF00) + (pdp[1] & 0xFF00) + (pdp[dldx - 1] & 0xFF00) + (pdp[dldx] & 0xFF00) +
@@ -2142,7 +2162,7 @@ int IMAGE::imagefilter_blurring_8(
         pdp += ddx;
     }
     for (iy = yDest + 1; iy < y2; ++iy) {
-        ix = xDest;
+        ix = 0;
         {
             sumRB = (buff[ix] & 0xFF00FF) + (buff[ix + 1] & 0xFF00FF) + (pdp[1] & 0xFF00FF) + (pdp[dldx] & 0xFF00FF) +
                 (pdp[dldx + 1] & 0xFF00FF);
@@ -2155,7 +2175,7 @@ int IMAGE::imagefilter_blurring_8(
             *pdp  = ((sumRB & 0xFF00FF00) | (sumG & 0xFF0000)) >> 8;
             ++pdp;
         }
-        for (ix = xDest + 1; ix < x2; ++ix) {
+        for (ix = 1; ix < x2; ++ix) {
             sumRB = (lbuf & 0xFF00FF) + (buff[ix] & 0xFF00FF) + (buff[ix + 1] & 0xFF00FF) + (lsum & 0xFF00FF) +
                 (pdp[1] & 0xFF00FF) + (pdp[dldx - 1] & 0xFF00FF) + (pdp[dldx] & 0xFF00FF) + (pdp[dldx + 1] & 0xFF00FF);
             sumG = (lbuf & 0xFF00) + (buff[ix] & 0xFF00) + (buff[ix + 1] & 0xFF00) + (lsum & 0xFF00) +
@@ -2182,7 +2202,7 @@ int IMAGE::imagefilter_blurring_8(
         pdp += ddx;
     }
     {
-        ix = xDest;
+        ix = 0;
         {
             sumRB    = (buff[ix] & 0xFF00FF) + (buff[ix + 1] & 0xFF00FF) + (pdp[1] & 0xFF00FF);
             sumG     = (buff[ix] & 0xFF00) + (buff[ix + 1] & 0xFF00) + (pdp[1] & 0xFF00);
@@ -2193,7 +2213,7 @@ int IMAGE::imagefilter_blurring_8(
             *pdp  = ((sumRB & 0xFF00FF00) | (sumG & 0xFF0000)) >> 8;
             ++pdp;
         }
-        for (ix = xDest + 1; ix < x2; ++ix) {
+        for (ix = 1; ix < x2; ++ix) {
             sumRB = (lbuf & 0xFF00FF) + (buff[ix] & 0xFF00FF) + (buff[ix + 1] & 0xFF00FF) + (lsum & 0xFF00FF) +
                 (pdp[1] & 0xFF00FF);
             sumG =
@@ -2224,17 +2244,21 @@ int IMAGE::imagefilter_blurring(
     int intensity, int alpha, int xDest, int yDest, int widthDest, int heightDest)
 {
     inittest(L"IMAGE::imagefilter_blurring");
-    PIMAGE imgDest = this;
-
-    fix_rect_0size(imgDest, &xDest, &yDest, &widthDest, &heightDest);
-    if (widthDest <= 0 || heightDest <= 0) {
+    if (!clipBlurSpan(xDest, widthDest, m_width) || !clipBlurSpan(yDest, heightDest, m_height)) {
         return grInvalidRegion;
     }
 
     intensity = std::max(0, std::min(0xFF, intensity));
     if (alpha < 0 || alpha > 0x100) alpha = 0x100;
     if (intensity == 0 || alpha == 0) return grOk;
-    if (getbuffer() == NULL) return static_cast<int>(grInvalidMemory);
+    color_t* buffer = getbuffer();
+    if (buffer == NULL) return static_cast<int>(grInvalidMemory);
+    if (widthDest == 1 || heightDest == 1) {
+        const int strength = (intensity <= 0x80 ? intensity : intensity - 0x80) * 2;
+        blurLine(buffer + static_cast<size_t>(yDest) * m_width + xDest,
+            std::max(widthDest, heightDest), widthDest == 1 ? m_width : 1, strength, alpha);
+        return grOk;
+    }
 
     // Keep the established EGE blur kernels and intensity mapping so valid
     // inputs remain pixel-compatible with the Windows/GDI implementation.
