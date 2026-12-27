@@ -37,3 +37,20 @@ int putimage_transparent(
 ## 返回值
 
 成功返回0，否则返回非0，若imgdest或imgsrc传入错误，会引发运行时异常。
+
+## 示例代码
+
+:::{container} example-output
+
+<img loading="lazy" width="720" height="450" src="../../_static/examples/stamps.webp" alt="左边保留深蓝底，中间去掉深蓝底，右侧的黄色圆还透出绿色横条">
+
+**透明色与半透明**
+左边直接复制，中间把深蓝设为透明色。右边再用 [putimage_alphatransparent](putimage_alphatransparent.md) 让圆内透出横条。把不透明度从 `128` 改成 `255`，比较中间和右边的圆。
+
+:::
+
+[下载 stamps.cpp](../../demo/stamps.cpp)
+
+```{literalinclude} ../../demo/stamps.cpp
+:language: cpp
+```

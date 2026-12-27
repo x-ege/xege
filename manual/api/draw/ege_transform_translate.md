@@ -46,3 +46,5 @@ ege_drawimage(img, 0, 0);
 //恢复原有坐标变换
 ege_set_transform(&m);
 ```
+
+[旋转的花瓣](ege_transform_rotate.md#示例代码)先把原点移到花心，再以这个新原点为中心逐片旋转。

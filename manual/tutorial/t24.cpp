@@ -14,8 +14,8 @@ void mainloop()
     // img 创建为 w=r*2, h=r*2大小
     img = newimage(r * 2, r * 2);
 
-    setcolor(0x00FF00, img);
-    setfillcolor(0xFF0000, img);
+    setcolor(EGERGB(52, 168, 83), img);
+    setfillcolor(EGERGB(234, 67, 53), img);
 
     // 画在img上
     fillellipse(r, r, r, r, img);

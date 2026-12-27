@@ -1,19 +1,22 @@
 <main id="main">
+  {% if not gallery %}
   <nav class="crumbs" aria-label="当前位置">
     <a href="{{ pathto('index') }}">首页</a>
     {% for item in parents %}{{ icon("chevron") }}<a href="{{ item.link }}">{{ item.title }}</a>{% endfor %}
     {{ icon("chevron") }}<span>{{ title }}</span>
     {% if meta and meta.api_header %}<code class="header-file">#include &lt;{{ meta.api_header|e }}&gt;</code>{% endif %}
   </nav>
+  {% endif %}
   {% if display_toc %}<details class="mobile-toc"><summary>{{ icon("toc-icon") }}本页目录 {{ icon("chevron") }}</summary>{{ toc }}</details>{% endif %}
   {% if catalog %}
     {% include "catalog.html" %}
-  {% elif module %}
+  {% elif module or pagename == 'demo/index' %}
+    {% set hint = '筛选示例、函数名或文件名' if gallery else '筛选本分类的接口或说明' %}
     <label class="filter-input" hidden>
       {{ icon("filter") }}
-      <input type="search" placeholder="筛选本分类的接口或说明" aria-label="筛选本分类的接口或说明" autocomplete="off">
+      <input type="search" placeholder="{{ hint }}" aria-label="{{ hint }}" autocomplete="off">
     </label>
-    <p class="empty" role="status" hidden>没有匹配的接口。<button>清除筛选</button></p>
+    <p class="empty" role="status" hidden>没有匹配的{{ '示例' if gallery else '接口' }}。<button>清除筛选</button></p>
   {% endif %}
   <article{% if meta and meta.api_header %} class="function"{% endif %}>{{ body }}</article>
   <nav class="pager" aria-label="相邻文档">

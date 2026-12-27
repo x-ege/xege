@@ -33,3 +33,20 @@ void ege_fillpath(const ege_path* path, float x, float y, PIMAGE pimg = NULL);
 ## 返回值
 
 无。
+
+## 示例代码
+
+:::{container} example-output
+
+<img loading="lazy" width="720" height="450" src="../../_static/examples/leaves.webp" alt="从浅绿到深绿的三对叶片，沿竖直中线左右对称">
+
+**镜像叶片**
+两段三次贝塞尔曲线围成一片叶子。每层先画右叶，再用 [ege_transform_scale](ege_transform_scale.md) 翻转路径。把两处横向比例都从 `-1` 改为 `1`，左右两片叶子就会重合。
+
+:::
+
+[下载 leaves.cpp](../../demo/leaves.cpp)
+
+```{literalinclude} ../../demo/leaves.cpp
+:language: cpp
+```

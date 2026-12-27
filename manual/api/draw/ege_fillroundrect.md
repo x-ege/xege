@@ -51,3 +51,7 @@ void ege_fillroundrect(
 ## 返回值
 
 无。
+
+## 示例代码
+
+[旋转的花瓣](ege_transform_rotate.md#示例代码)把矩形宽度设为 46、半径设为 23，让每片花瓣的两端呈半圆形。

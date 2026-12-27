@@ -24,3 +24,7 @@ void ege_setalpha(int alpha, PIMAGE pimg = NULL);
 ## 返回值
 
 无。
+
+## 示例代码
+
+[交错的光轨](../img/imagefilter_blurring.md#示例代码)每次模糊上一帧后，把整幅图像的 Alpha 恢复为 255。

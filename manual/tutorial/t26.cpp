@@ -25,8 +25,8 @@ void initobj(AniObj* obj)
 
     obj->img = newimage(obj->r * 2, obj->r * 2);
 
-    setcolor(0x00FF00, obj->img);
-    setfillcolor(0xFF0000, obj->img);
+    setcolor(EGERGB(52, 168, 83), obj->img);
+    setfillcolor(EGERGB(234, 67, 53), obj->img);
 
     fillellipse(obj->r, obj->r, obj->r, obj->r, obj->img);
 }

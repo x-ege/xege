@@ -33,3 +33,20 @@ void ege_fillpoly(
 ## 返回值
 
 无。
+
+## 示例代码
+
+:::{container} example-output
+
+<img loading="lazy" width="720" height="450" src="../../_static/examples/peaks.webp" alt="两座蓝色山峰挡住橙色落日的下半部">
+
+**山间落日**
+先画太阳，再用 7 个顶点画远山，最后用 6 个顶点画近山。交换两次 `ege_fillpoly` 调用和对应的填充色，看看山谷的形状怎么变。
+
+:::
+
+[下载 peaks.cpp](../../demo/peaks.cpp)
+
+```{literalinclude} ../../demo/peaks.cpp
+:language: cpp
+```

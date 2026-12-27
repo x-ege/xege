@@ -11,6 +11,8 @@ on:
       - "man/**"
       - "include/**"
       - "manual/**"
+      - "demo/*.cpp"
+      - "demo/getimage.*"
       - "CNAME"
       - ".github/workflows/manual.yml"
       - ".github/workflows/release.yml"

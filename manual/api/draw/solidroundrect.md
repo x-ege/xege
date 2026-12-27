@@ -37,6 +37,17 @@ void solidroundrect(
 
 ## 示例代码
 
-```cpp
-solidroundrect(40, 40, 240, 160, 20, 12);
+:::{container} example-output
+
+<img loading="lazy" width="720" height="450" src="../../_static/examples/pulse.webp" alt="九根高低不同的圆角竖条沿同一水平中线排列，中间最高的一根为橙色">
+
+**圆角音柱**
+每根音柱宽 40 像素，圆角半径取 20，两端就成了半圆。把最后一个参数换成 `6`，比较顶部和底部的轮廓。
+
+:::
+
+[下载 pulse.cpp](../../demo/pulse.cpp)
+
+```{literalinclude} ../../demo/pulse.cpp
+:language: cpp
 ```

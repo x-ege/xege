@@ -39,3 +39,7 @@ int putimage_alphatransparent(
 ## 返回值
 
 成功返回0，否则返回非0，若imgdest或imgsrc传入错误，会引发运行时异常。
+
+## 示例代码
+
+[透明色与半透明](putimage_transparent.md#示例代码)在同一条绿色横线上对比直接复制、只去背景色和再叠加半透明的结果。

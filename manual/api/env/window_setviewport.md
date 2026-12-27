@@ -34,9 +34,14 @@ void window_setviewport(
 
 ```cpp
 #include <graphics.h>
+
 int main()
 {
-    initgraph(640, 480);
+    initgraph(640, 480, INIT_DEFAULT);
+    setbkcolor(EGERGB(235, 243, 255));
+    cleardevice();
+    setcolor(EGERGB(37, 99, 185));
+    setlinewidth(6);
     window_setviewport(100, 100, 400, 400);
     rectangle(0, 0, 200, 200);
     getch();

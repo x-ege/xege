@@ -51,3 +51,7 @@ void setlinecap(
 ## 返回值
 
 无。
+
+## 示例代码
+
+[环形进度条](ege_arc.md#示例代码)用圆形线帽收尾。将 `LINECAP_ROUND` 改成 `LINECAP_FLAT`，观察三段圆弧的端点。

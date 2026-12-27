@@ -25,3 +25,7 @@ void ege_setpattern_none(
 ## 返回值
 
 无。
+
+## 示例代码
+
+[暮色山丘](ege_setpattern_lineargradient.md#示例代码)画好渐变天空后取消渐变，再给月亮和山丘分别填色。

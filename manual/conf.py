@@ -26,17 +26,17 @@ html_permalinks_icon = "#"
 
 
 def add_offline_sources(app, pagename, templatename, context, doctree):
-    # Chrome 在 file: 下忽略跨文件的 download 属性，按实际附件路径嵌入本页源码。
+    # Chrome 在 file: 下忽略跨文件的 download 属性，嵌入本页源码及配套的小附件。
     if doctree is None:
         return
     sources = {}
     for node in doctree.findall(addnodes.download_reference):
         filename = node.get("filename", "")
-        if filename.endswith(".cpp"):
+        if filename.endswith((".cpp", ".png", ".jpg", ".gif", ".7z")):
             _, path = app.env.relfn2path(node["reftarget"], pagename)
             href = context["pathto"]("_downloads/" + quote(filename), resource=True)
             sources[href] = b64encode(Path(path).read_bytes()).decode("ascii")
-    context["cpp_sources"] = sources
+    context["attachments"] = sources
 
 
 def setup(app):

@@ -18,16 +18,10 @@ void closegraph();
 
 ## 示例代码
 
-```cpp
-#include <graphics.h>
-int main()
-{
-    initgraph(640, 480);
-    circle(200, 200, 100);
-    getch();
-    cleardevice();
-    getch();
-    closegraph();
-    return 0;
-}
+第一次按键调用 [cleardevice](cleardevice.md)，清空画面并保留窗口。第二次按键调用 `closegraph`，窗口随即隐藏。
+
+[下载 clear.cpp](clear.cpp)
+
+```{literalinclude} clear.cpp
+:language: cpp
 ```

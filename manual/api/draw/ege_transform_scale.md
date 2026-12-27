@@ -46,3 +46,5 @@ ege_drawimage(img, 0, 0);
 //恢复原有坐标变换
 ege_set_transform(&m);
 ```
+
+缩放倍数也可以为负。[镜像叶片](ege_fillpath.md#示例代码)用 `(-1, 1)` 把右叶翻到局部坐标系的 y 轴左侧。

@@ -7,6 +7,7 @@
   {% set view = 'home' if home else 'reader' %}
   {% set area = pagename.split('/')[0] %}
   {% set area = 'intro' if area in ['setup','preview'] else 'demo' if area == 'netfriendsdemo' else area %}
+  {% set gallery = area == 'demo' %}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if not home %}{{ title|striptags|e }} · {% endif %}{{ project }} {{ version }}</title>
@@ -15,6 +16,7 @@
   <link rel="stylesheet" href="{{ pathto('_static/manual.css', 1) }}">
   <link rel="stylesheet" href="{{ pathto('_static/' + view + '.css', 1) }}">
   {% if catalog %}<link rel="stylesheet" href="{{ pathto('_static/catalog.css', 1) }}">{% endif %}
+  {% if gallery %}<link rel="stylesheet" href="{{ pathto('_static/gallery.css', 1) }}">{% endif %}
   <script>
     // 在首次绘制前恢复上次选择。部分浏览器禁止 file: 页面读取本地存储。
     const scheme = matchMedia("(prefers-color-scheme: dark)");
@@ -31,6 +33,7 @@
   <script defer src="{{ pathto('_static/manual.js', 1) }}"></script>
   <script defer src="{{ pathto('_static/' + view + '.js', 1) }}"></script>
   {% if catalog %}<script defer src="{{ pathto('_static/catalog.js', 1) }}"></script>{% endif %}
+  {% if gallery %}<script defer src="{{ pathto('_static/gallery.js', 1) }}"></script>{% endif %}
 </head>
 {% set links = [('index','首页'), ('intro/index','快速开始'), ('api/index','API 参考'), ('tutorial/index','入门教程'), ('demo/index','示例程序')] %}
 {% macro icon(name) -%}
@@ -79,7 +82,7 @@
   {% endfor %}
 </nav>
 {% endif %}
-<div class="{{ view }}{% if catalog %} catalog{% elif module %} module{% elif area == 'tutorial' %} tutorial{% elif pagename.startswith('api/') %} detail{% endif %}">
+<div class="{{ view }}{% if gallery %} gallery{% elif catalog %} catalog{% elif module %} module{% elif area == 'tutorial' %} tutorial{% elif area == 'api' %} detail{% endif %}">
   <nav id="sidebar" aria-label="手册目录">
     <a class="home-link" href="{{ pathto('index') or '#' }}">{{ icon("book") }} 文档首页</a>
     {% if pagename.startswith('api/') %}
@@ -96,6 +99,11 @@
   <p id="status" role="status"></p>
   <div id="results"></div>
 </dialog>
-{% if cpp_sources %}<script type="application/json" id="cpp-sources">{{ cpp_sources|tojson }}</script>{% endif %}
+{% if gallery %}
+<dialog id="preview" aria-labelledby="preview-title">
+  <form method="dialog"><strong id="preview-title"></strong><button autofocus>关闭</button></form>
+</dialog>
+{% endif %}
+{% if attachments %}<script type="application/json" id="attachments">{{ attachments|tojson }}</script>{% endif %}
 </body>
 </html>

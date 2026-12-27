@@ -16,41 +16,36 @@
 
 ## 基础绘图
 
-```cpp
-#include <graphics.h>
+:::{container} example-output
 
-int main()
-{
-    initgraph(640, 480, INIT_DEFAULT);
-    setcolor(RED);
-    circle(320, 240, 100);
-    rectangle(100, 100, 540, 380);
-    getch();
-    closegraph();
-    return 0;
-}
+<img loading="lazy" width="720" height="450" src="_static/examples/frame.webp" alt="浅青色画布上，深蓝色矩形、橙色圆环和一个小圆点组成相机图标">
+
+**用三个图形画相机**
+先用 [rectangle](api/draw/rectangle.md) 画机身，再用 [circle](api/draw/circle.md) 画镜头。两个轮廓的线宽都由 [setlinewidth](api/draw/setlinewidth.md) 控制，右上角的实心圆只用填充色。
+
+:::
+
+[下载 frame.cpp](api/frame.cpp)
+
+```{literalinclude} api/frame.cpp
+:language: cpp
 ```
 
 ## 水平移动的圆
 
-使用 `INIT_ANIMATION` 手动刷新。关闭窗口或按任意键退出。
+:::{container} example-output
 
-```cpp
-#include <graphics.h>
+<video controls muted playsinline preload="none" aria-label="蓝色圆环向右移动，圆心越过右边界后从左侧继续移动" poster="_static/examples/moving.webp" src="_static/examples/moving.mp4"></video>
 
-int main()
-{
-    initgraph(640, 480, INIT_ANIMATION);
-    int x = 0;
-    while (is_run() && !kbhit()) {
-        cleardevice();
-        circle(x, 240, 50);
-        x = (x + 5) % 640;
-        delay_fps(60);
-    }
-    closegraph();
-    return 0;
-}
+**每帧向右移动 5 像素**
+用 `INIT_ANIMATION` 手动刷新。每帧先[清空画布](api/env/cleardevice.md)，再画圆并更新圆心。横坐标达到 720 时回到 0。关闭窗口或按任意键退出。
+
+:::
+
+[下载 moving.cpp](api/moving.cpp)
+
+```{literalinclude} api/moving.cpp
+:language: cpp
 ```
 
-更多完整程序见[入门教程](tutorial/index.md)。
+更多完整程序见[示例程序](demo/index.md)和[入门教程](tutorial/index.md)。

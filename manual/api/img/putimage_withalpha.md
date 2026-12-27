@@ -50,8 +50,23 @@ int putimage_withalpha(
 
 ## 返回值
 
-成功返回0，否则返回非0，若imgdest或imgsrc传入错误，会引发运行时异常。
+成功返回 0，否则返回非零值。请确保图像指针有效。
 
 ## 示例代码
 
-参见 SDK 中的 `demo/graph_getimage.cpp`。
+:::{container} example-output
+
+<img loading="lazy" width="720" height="450" src="../../_static/examples/reflection.webp" alt="橙红色的太阳落在水面，水下的半圆逐渐融入深蓝色">
+
+**落日倒影**
+水层的 Alpha 从 0 增至 255，每行的 RGB 分量都要按对应的 Alpha 预乘。把 `255u` 改为 `128u`，水中的半圆会更清晰。
+
+:::
+
+[下载 reflection.cpp](../../demo/reflection.cpp)
+
+```{literalinclude} ../../demo/reflection.cpp
+:language: cpp
+```
+
+[读取 PNG 与 JPG](../../demo/index.md#图像与特效) 中的 `graph_getimage.cpp` 演示了如何载入带 Alpha 通道的 PNG 并缩放绘制。

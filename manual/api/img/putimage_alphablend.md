@@ -60,27 +60,23 @@ int putimage_alphablend(PIMAGE imgDest, PCIMAGE imgSrc,
 
 ## 示例代码
 
-在白色背景上绘制一个半透明蓝色方块。这里用 `COLORTYPE_RGB32` 忽略源图像的 Alpha 通道，仅用 `128` 控制混合强度。
+:::{container} example-output
 
-![白底上的蓝色方块，alpha 为 0 时不可见，为 128 时呈浅蓝色，为 255 时保留原色](opacity.svg)
+<img loading="lazy" width="720" height="450" src="../../_static/examples/opacity.webp" alt="三个相同的橙色圆被蓝色矩形部分遮住，蓝色由左到右逐渐加深">
 
-```cpp
-#include <graphics.h>
+**三档透明度**
+三个矩形共用一张源图。`COLORTYPE_RGB32` 忽略源像素的 Alpha，只用 `64`、`144` 和 `224` 控制混合强度。将最后一个值改成 `255`，重叠处就只剩蓝色。
 
-int main()
-{
-    initgraph(320, 200, INIT_DEFAULT);
-    setbkcolor(WHITE);
-    cleardevice();
-    PIMAGE tile = newimage(100, 100);
-    setbkcolor(BLUE, tile);
-    cleardevice(tile);
-    int result = putimage_alphablend(NULL, tile, 110, 50, 128, COLORTYPE_RGB32);
-    delimage(tile);
-    if (result == grOk) {
-        getch();
-    }
-    closegraph();
-    return result;
-}
+:::
+
+[下载 opacity.cpp](../../demo/opacity.cpp)
+
+```{literalinclude} ../../demo/opacity.cpp
+:language: cpp
 ```
+
+### 白底上的混合效果
+
+把底色换成白色，再比较 `alpha` 为 0、128 和 255 时的结果。
+
+![白底上的蓝色方块从不可见到浅蓝色，再到原蓝色](opacity.svg)

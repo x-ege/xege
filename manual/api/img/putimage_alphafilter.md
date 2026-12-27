@@ -36,4 +36,21 @@ int putimage_alphafilter(
 
 ## 返回值
 
-成功返回 0，否则返回非 0，若 imgDest 或 imgSrc 传入错误，会引发运行时异常。
+成功返回 0。掩码指针为空时返回 `grNullPointer`。请确保源图像指针有效。
+
+## 示例代码
+
+:::{container} example-output
+
+<img loading="lazy" width="720" height="450" src="../../_static/examples/mask.webp" alt="从左到右是方形帆船图、黑底白圆掩码和圆形舷窗里的帆船">
+
+**圆形舷窗**
+左边是原图，中间是掩码，右边是合成结果。把白色圆的填充色改为 `EGEGRAY(128)`，舷窗内的帆船和海面都会变淡。
+
+:::
+
+[下载 mask.cpp](../../demo/mask.cpp)
+
+```{literalinclude} ../../demo/mask.cpp
+:language: cpp
+```

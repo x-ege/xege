@@ -6,7 +6,7 @@
 
 ![虚线框标出绘图视口。清除视口时只擦掉框内的蓝圆，清除整幅图像时框外的绿色方块也消失](env-clear.svg)
 
-用 [setviewport](setviewport.md) 指定要清除的矩形区域。要清空整幅图像，用 [cleardevice](cleardevice.md)。
+用 [setviewport](setviewport.md) 指定要清除的矩形区域。试着在[清屏示例](cleardevice.md#示例代码)里把第二次 `cleardevice()` 替换成 `clearviewport()`，观察绿色方块是否保留。
 
 :::
 

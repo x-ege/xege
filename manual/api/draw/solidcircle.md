@@ -33,3 +33,7 @@ void solidcirclef(float x, float y, float radius, PIMAGE pimg = NULL);
 在 320 × 200 的窗口中，`solidcircle(160, 100, 64)` 会在窗口中央画一个半径为 64 像素的圆。完整程序见[快速开始](../../intro/index.md)。
 
 ![圆心距窗口左边 160 像素、上边 100 像素，半径为 64 像素](../../intro/coordinates.svg)
+
+## 示例代码
+
+[行星轨道](circle.md#示例代码)用细线画出三道圆形轨道，再用不同大小的实心圆画出行星。

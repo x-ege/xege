@@ -43,3 +43,20 @@ int putimage_rotatezoom(
 ## 返回值
 
 成功返回 0 ，否则返回非 0 值，若 imgDest 或 imgTexture 传入错误，会引发运行时异常。
+
+## 示例代码
+
+:::{container} example-output
+
+<video controls muted playsinline preload="none" aria-label="蓝色支杆顶端的红黄风叶绕同一个轴心旋转" poster="../../_static/examples/windmill.webp" src="../../_static/examples/windmill.mp4"></video>
+
+**迎风转动的纸风车**
+风叶只画一次。每帧把源图中心 `(0.5, 0.5)` 固定到支杆顶端 `(360, 190)`。把 `angle` 后的缩放倍数从 `1` 改成 `0.7f`，观察轴心的位置。
+
+:::
+
+[下载 windmill.cpp](../../demo/windmill.cpp)
+
+```{literalinclude} ../../demo/windmill.cpp
+:language: cpp
+```

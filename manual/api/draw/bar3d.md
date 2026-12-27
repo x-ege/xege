@@ -34,19 +34,19 @@ void bar3d(
 
 ## 示例代码
 
-```cpp
-#include <graphics.h>
+:::{container} example-output
 
-int main()
-{
-    initgraph(600, 400);
-    setfillcolor(RED);
-    bar3d(100, 100, 150, 150, 20, 1);
-    getch();
-    return 0;
-}
+<img loading="lazy" width="720" height="450" src="../../_static/examples/columns.webp" alt="沿同一底边排列的五根立体柱，最高的第四根为橙色">
+
+**立体柱形图**
+每根柱子的下边界都是 `360`，上边界等于 `360` 减去柱高。把深度从 `20` 改成 `0`，比较正面和侧边的变化。
+
+:::
+
+[下载 columns.cpp](../../demo/columns.cpp)
+
+```{literalinclude} ../../demo/columns.cpp
+:language: cpp
 ```
 
-## 示例效果
-
-![bar3d 示意图](bar3d.gif)
+也可以对照[旧版手册中的单柱示意图](bar3d.gif)。

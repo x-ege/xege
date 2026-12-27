@@ -23,5 +23,21 @@ const color_t* getbuffer(PCIMAGE pimg);
 
 ## 返回值
 
-图像缓存区首地址，缓存区为一维数组，大小为 图像宽度*图像高度。
-在图像中坐标为(x, y) 的像素，为 `buff[y * width + x]`。
+指向第一个像素的指针。缓冲区共有 `width * height` 个像素，坐标 `(x, y)` 对应 `buffer[y * width + x]`。
+
+## 示例代码
+
+:::{container} example-output
+
+<img loading="lazy" width="720" height="450" src="../../_static/examples/grayscale.webp" alt="左侧色块由蓝、黄、绿、红四色组成，右侧用不同深浅的灰色呈现，中央的白圆保持不变">
+
+**彩色与灰度**
+先把彩色图案画在左边，再用 [rgb2gray](../col/RGBtoGRAY(rgb2gray).md) 逐个改写像素。把循环次数减为 `256 * 128`，右图就只有上半部分会变灰。
+
+:::
+
+[下载 grayscale.cpp](../../demo/grayscale.cpp)
+
+```{literalinclude} ../../demo/grayscale.cpp
+:language: cpp
+```

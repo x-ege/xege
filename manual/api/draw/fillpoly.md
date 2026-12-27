@@ -32,6 +32,24 @@ void fillpoly(
 
 ## 示例代码
 
+:::{container} example-output
+
+<img loading="lazy" width="720" height="450" src="../../_static/examples/fish.webp" alt="薄荷色背景上，一条珊瑚红的小鱼面向右方，鱼尾是黄色三角形">
+
+**纸片小鱼**
+三组顶点分别描述鱼尾、鱼身和鱼鳍。每次只换填充色，保持深蓝色轮廓。把画鱼鳍的 `fillpoly` 换成 [solidpoly](solidpoly.md)，鱼鳍的边框就会消失。
+
+:::
+
+[下载 fish.cpp](../../demo/fish.cpp)
+
+```{literalinclude} ../../demo/fish.cpp
+:language: cpp
+```
+
+## 自交多边形
+
+
 下列示例展示自交多边形的填充。插图来自旧版 Windows 手册，其他绘图后端的自交填充规则和边缘像素可能不同。
 
 ```cpp
@@ -54,11 +72,9 @@ int main()
 }
 ```
 
-运行结果：
+![第一组顶点按旧版 Windows 的自交规则填充](fillpoly1.gif)
 
-![fillpoly 示意图](fillpoly1.gif)
-
-第二个例子：
+下面的第二组顶点包含部分重合的边。
 
 ```cpp
 #include <graphics.h>
@@ -83,6 +99,4 @@ int main()
 }
 ```
 
-运行结果：
-
-![fillpoly 示意图](fillpoly2.gif)
+![第二组顶点在重叠区域留下空隙](fillpoly2.gif)

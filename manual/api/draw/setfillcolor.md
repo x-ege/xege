@@ -35,3 +35,5 @@ void setfillcolor(
 ```cpp
 setfillcolor(BLUE);
 ```
+
+[纸片小鱼](fillpoly.md#示例代码)在画鱼尾、鱼身和鱼鳍前分别更换填充色，沿用同一种轮廓色。

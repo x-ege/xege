@@ -8,7 +8,10 @@
 int main()
 {
     initgraph(640, 480, INIT_DEFAULT);
-    setlinecolor(WHITE);
+    setbkcolor(EGERGB(226, 245, 243));
+    cleardevice();
+    setlinecolor(EGERGB(13, 121, 105));
+    setlinewidth(8);
     circle(200, 200, 100);
     getch();
     closegraph();

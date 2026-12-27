@@ -31,6 +31,26 @@ for path in sorted(pages):
     for video in doc.select("video"):
         assert video.has_attr("controls") and video.get("aria-label"), path
         assert video.get("src") and video.get("poster"), path
+    gallery = path in ("demo/index.htm", "netfriendsdemo/index.htm")
+    if gallery:
+        samples = doc.select(".samples li")
+        assert samples, path
+        for sample in samples:
+            parts = sample.find_all("p", recursive=False)
+            assert len(parts) == 4 and parts[1].strong, (path, sample.text)
+            link, source = parts[0].a, parts[-1].select_one('a[download][href$=".cpp"]')
+            assert link and link.img and link.img.get("alt", "").strip() and source, (path, sample.text)
+            poster = Path(link.img["src"])
+            assert Path(link["href"]) in (poster, poster.with_suffix(".mp4")), (path, poster)
+            assert poster.stem == Path(source["href"]).stem, (path, poster)
+    for panel in doc.select("article .example-output"):
+        media = panel.find(["img", "video"])
+        source = panel.find_next_sibling().select_one('a[download][href$=".cpp"]')
+        assert media and panel.strong and source, (path, "示例需要运行画面、标题和源码")
+        assert media.get("alt") or media.get("aria-label"), path
+        assert Path(media["src"]).stem == Path(source["href"]).stem, path
+        if media.name == "video":
+            assert Path(media["poster"]) == Path(media["src"]).with_suffix(".webp"), path
     for panel in doc.select("article .illustrated"):
         parts = panel.find_all(recursive=False)
         assert [part.name for part in parts] == ["p", "p", "p"], (path, "按说明、配图、补充段落排列")
@@ -58,14 +78,14 @@ for path in sorted(pages):
             assert "literal-block-wrapper" in block.get("class", []) and block.get("id"), path
             assert block.select_one(".caption-text") and block.pre, (path, "代码组中每段代码都需要标题")
 
-    embedded = doc.select_one("#cpp-sources")
+    embedded = doc.select_one("#attachments")
     sources = json.loads(embedded.string) if embedded else {}
     snippets = [pre.text for pre in doc.select(".highlight-cpp pre")]
-    for link in doc.select('a[download][href$=".cpp"]'):
+    for link in doc.select("a[download]"):
         href = link["href"]
         source = page.parent / unquote(href)
         assert b64decode(sources[href], validate=True) == source.read_bytes(), (path, href)
-        if groups or path.startswith(("intro/", "tutorial/")):
+        if source.suffix == ".cpp" and not gallery:
             assert source.read_text(encoding="utf-8") in snippets, (path, href)
     for code in snippets:
         if re.search(r"\bint\s+main\s*\(", code):

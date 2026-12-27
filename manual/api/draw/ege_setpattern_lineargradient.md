@@ -33,3 +33,20 @@ void ege_setpattern_lineargradient(
 ## 返回值
 
 无。
+
+## 示例代码
+
+:::{container} example-output
+
+<img loading="lazy" width="720" height="450" src="../../_static/examples/dusk.webp" alt="蓝紫色的天空向下渐变为淡橙色，圆月和三颗星悬在山丘上方">
+
+**暮色山丘**
+把渐变终点从 `(0, 350)` 改为 `(720, 0)`，天空的颜色就会从左向右过渡。画完天空后用 [ege_setpattern_none](ege_setpattern_none.md) 关闭渐变，月亮和山丘仍用纯色。
+
+:::
+
+[下载 dusk.cpp](../../demo/dusk.cpp)
+
+```{literalinclude} ../../demo/dusk.cpp
+:language: cpp
+```

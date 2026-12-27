@@ -28,16 +28,10 @@ void cleardevice(
 
 ## 示例代码
 
-```cpp
-#include <graphics.h>
-int main()
-{
-    initgraph(640, 480);
-    circle(200, 200, 100);
-    getch();
-    cleardevice();
-    getch();
-    closegraph();
-    return 0;
-}
+第一次按键会清空整幅图。试着把第二次 `cleardevice()` 换成 [clearviewport()](clearviewport.md)，再按键时，只有视口内的蓝圆会消失。
+
+[下载 clear.cpp](clear.cpp)
+
+```{literalinclude} clear.cpp
+:language: cpp
 ```

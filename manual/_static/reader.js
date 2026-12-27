@@ -16,8 +16,7 @@ for (const note of document.querySelectorAll(".admonition")) {
 }
 
 // 无脚本时，下载链接留在源码上方。
-const lessonSource = select(".tutorial article p:has(+ .highlight-cpp) > a[download]:only-child");
-if (lessonSource) {
+for (const lessonSource of document.querySelectorAll("article p:has(+ .highlight-cpp) > a[download]:only-child")) {
   const row = lessonSource.parentElement;
   lessonSource.insertAdjacentHTML("afterbegin", iconMarkup("download"));
   row.nextElementSibling.querySelector(".toolbar button").before(lessonSource);
@@ -75,23 +74,31 @@ function updateGroups(groups, selector) {
   trackSection();
 }
 
-const rows = document.querySelectorAll(".module article tbody tr");
-if (rows.length) {
-  const filter = select(".module .filter-input");
+const filter = select(":is(.module, .gallery) .filter-input");
+if (filter) {
+  const gallery = filter.closest(".gallery");
+  const item = gallery ? "li" : "tbody tr";
+  const rows = document.querySelectorAll("article " + item);
   const field = filter.querySelector("input");
   const empty = select(".empty");
-  const groups = document.querySelectorAll("article section section:has(table)");
-  select("article > section > :is(section,table)").before(filter, empty);
+  const groups = document.querySelectorAll("article section section:has(" + item + ")");
+  if (gallery) {
+    select("article h1").after(filter);
+    select("article > section > p").after(empty);
+  } else {
+    select("article > section > :is(section,table)").before(filter, empty);
+  }
   filter.hidden = false;
   field.oninput = () => {
     const term = field.value.trim().toLowerCase().replace(/\(\)$/, "");
     let total = 0;
     for (const row of rows) {
-      row.hidden = !row.textContent.toLowerCase().includes(term);
+      const heading = gallery ? row.closest("section").querySelector("h2").textContent : "";
+      row.hidden = !(heading + " " + row.textContent).toLowerCase().includes(term);
       if (!row.hidden) total++;
     }
     empty.hidden = total !== 0;
-    updateGroups(groups, "tbody tr");
+    updateGroups(groups, item);
   };
   empty.querySelector("button").onclick = () => {
     field.value = "";

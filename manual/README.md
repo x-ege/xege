@@ -130,6 +130,14 @@ circle(160, 100, 64);
 
 视频用原生 `<video controls playsinline preload="none">`，填写本地 `src`、封面 `poster` 和 `aria-label`，正文中写明演示要点。首页与 `api/env/initgraph.md` 共用 `_static/circle-motion.mp4` 和同名 SVG 封面。更新 `api/env/animation.cpp` 时核对圆的半径、移动步长和转向位置。
 
+## 示例程序与运行画面
+
+新写的函数示例放在 `manual/demo/`。参考 [环形进度条](api/draw/ege_arc.md)，在 `example-output` 中先放运行画面，再写加粗的标题和一句可以动手验证的说明。容器下方的下载链接与 `literalinclude` 引用同一份源码。SDK 示例直接链接仓库根目录的 `demo/`，教程和社区作品也沿用各自的源文件。
+
+1. 实际编译运行程序，截取绘图区域，避开启动画面。新示例使用 720 × 450 画布。截图保存为 `_static/examples/源文件名.webp`。动画从录屏中选取同名封面，视频保存为无声的 H.264 MP4，使用 `yuv420p` 和 `faststart`。修改配色或参数后重新运行并更新画面。
+2. 在 [示例程序](demo/index.md) 或 [社区作品](netfriendsdemo/index.md) 的 `samples` 列表中，每项按四段排列。第一段是链接到截图或视频的缩略图，接着是加粗标题、操作说明、相关页面和源码下载。缩略图用 `loading="lazy"`，替代文字描述运行结果。原程序依赖外部资源时注明运行条件。
+3. 运行 `python manual/check.py` 核对画面和源码的对应关系。用浏览器直接打开成品，试一次筛选、放大、播放、Esc 关闭和源码下载。核对手机下的图文顺序，以及深色主题下透明图像的底色。
+
 ## 调整界面与排版
 
 | 修改内容 | 对应文件 |
@@ -139,6 +147,7 @@ circle(160, 100, 64);
 | 首页入口、交互曲面与画圆示例 | `_templates/home.html`、`_templates/drawing.html`、`_templates/geometry.html`、`_static/home.css`、`_static/home.js`、`intro/main.cpp` |
 | API 分类、筛选与图标 | `api/index.md`、`_templates/catalog.html`、`_templates/icons.html`、`_static/catalog.css`、`_static/catalog.js` |
 | 阅读页、分类表格、页内目录与代码组 | `_templates/reader.html`、`_static/reader.css`、`_static/reader.js` |
+| 示例列表、放大截图与播放录屏 | `demo/index.md`、`netfriendsdemo/index.md`、`_static/gallery.css`、`_static/gallery.js` |
 
 在 `api/index.md` 用二级标题分组。每个模块写成一个列表项，分三段写模块入口、用途和常用接口链接，段落间保留空行。把同一入口加入页末的 `toctree`。新增函数只需维护所属模块的表格和函数页，分类页的筛选会自动使用构建出的页面标题。模块图标按 `cat-目录名` 查找，未指定时使用通用图标。
 
@@ -148,7 +157,7 @@ circle(160, 100, 64);
 
 ## 构建与发布
 
-- `conf.py` 读取头文件版本、配置 MyST，并为每页嵌入该页链接的 C++ 附件，供断网打开时保存。
+- `conf.py` 读取头文件版本、配置 MyST，并在页面中嵌入该页提供下载的 C++ 源码和配套小附件，供断网打开时保存。
 - `build.py` 生成静态页面，检查链接并输出本地索引。按 `/`、`Ctrl+K` 或 `⌘K` 搜索，方向键选择，Enter 跳转，Esc 关闭。
 - `.github/workflows/manual.yml` 生成 `manual-site` 制品。制品的根入口由 `web-index.html` 提供，源码仓库根目录的旧首页保持原样。部署时保留 `_static`、`_images`、`_downloads` 等下划线开头的目录。SDK 工作流从同一制品提取 `manual/` 和 `man/` 两个目录。网站部署脚本也需要先安装本页所列 Python 依赖。
 - 发布前断网打开新版入口，搜索 `initgraph` 和“透明混合”，核对标题中的版本、示例复制和下载。确认旧版 `man/index.htm` 仍可单独打开。

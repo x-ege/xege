@@ -41,3 +41,20 @@ void ege_arc(
 ## 返回值
 
 无。
+
+## 示例代码
+
+:::{container} example-output
+
+<img loading="lazy" width="720" height="450" src="../../_static/examples/rings.webp" alt="三条同心圆弧分别显示 84%、62% 和 38% 的进度">
+
+**环形进度条**
+把起始角设为 `-90`，从正上方顺时针画弧。将第二个进度值改为 `0.5f`，绿色圆弧就会在正下方结束。
+
+:::
+
+[下载 rings.cpp](../../demo/rings.cpp)
+
+```{literalinclude} ../../demo/rings.cpp
+:language: cpp
+```

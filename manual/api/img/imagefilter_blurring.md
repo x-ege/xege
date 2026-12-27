@@ -34,3 +34,20 @@ int imagefilter_blurring (
 ## 返回值
 
 成功返回0，否则返回非0，若imgdest传入错误，会引发运行时异常。
+
+## 示例代码
+
+:::{container} example-output
+
+<video controls muted playsinline preload="none" aria-label="青色和橙色光点沿交叉曲线往复运动，身后留有逐渐变暗的轨迹" poster="../../_static/examples/trails.webp" src="../../_static/examples/trails.mp4"></video>
+
+**交错的光轨**
+先模糊上一帧，用 [ege_setalpha](../col/ege_setalpha.md) 恢复不透明度，再画两个光点。把亮度系数从 `248` 降到 `224`，轨迹消失得更快。
+
+:::
+
+[下载 trails.cpp](../../demo/trails.cpp)
+
+```{literalinclude} ../../demo/trails.cpp
+:language: cpp
+```

@@ -22,10 +22,27 @@ void ege_bezier(int numOfPoints, const ege_point* points, PIMAGE pimg = NULL);
 
 ## 参数
 
-- `numOfPoints` 控制多边形点的个数，数值需要是 3n+1 ，如果不是，则忽略最后面若干个点。
-- `points` 每个点的坐标，数组元素个数为 numOfPoints。 每一条 bezier 曲线由两个端点和两个控制点组成，相邻两条则共用端点。
+- `numOfPoints` 数组中的点数。绘制 `n` 段曲线需要 `3 * n + 1` 个点，至少 4 个。
+- `points` 按起点、两个控制点和终点排列的坐标数组。下一段沿用上一段的终点，再给出两个控制点和一个终点。
 - `pimg` 目标图像。`NULL` 使用[当前绘图目标](../env/settarget.md)，默认是窗口的活动绘图页。
 
 ## 返回值
 
 无。
+
+## 示例代码
+
+:::{container} example-output
+
+<img loading="lazy" width="720" height="450" src="../../_static/examples/waves.webp" alt="浅绿色底上三条平行的波浪线，从上至下依次为青绿、蓝色和深蓝色">
+
+**连续的波纹**
+每行用 7 个点画两段曲线。第 4 个点是接缝，前后两个控制点关于它对称。把所有 `172` 改成 `86`，比较波浪的高度。
+
+:::
+
+[下载 waves.cpp](../../demo/waves.cpp)
+
+```{literalinclude} ../../demo/waves.cpp
+:language: cpp
+```

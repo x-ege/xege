@@ -23,7 +23,11 @@ public:
 
         {
             int w = (int)(geth() * 0.5);
-            ege::color_t col = ege::hsv2rgb((float)ege::random(360), 1.0f, 1.0f);
+            const ege::color_t colors[] = {
+                EGERGB(47, 117, 232), EGERGB(6, 155, 137), EGERGB(253, 174, 61),
+                EGERGB(246, 111, 77), EGERGB(118, 99, 206)
+            };
+            ege::color_t col = colors[ege::random(5)];
             ege::setbkcolor_f(col);
             ege::cleardevice();
 
@@ -68,7 +72,7 @@ public:
     {
         CTL_INIT;
         blendmode(ALPHABLEND);
-        m_col = ege::hsv2rgb(float(ege::randomf() * 360), 1.0f, 0.2f);
+        m_col = EGERGB(74, 150, 178);
         m_capmouse = 0;
         // 绘画椭圆可见区域
         ege::setbkcolor_f(0x0, filter());
@@ -126,9 +130,9 @@ public:
     Window2(CTL_DEFPARAM) : CTL_INITBASE(Window)
     {
         CTL_INIT;
-        static int s_x = 0;
-        move(s_x, s_x);
-        s_x = (s_x + 32) % 300;
+        static int index = 0;
+        move(56 + 96 * index, 52 + 32 * index);
+        index = (index + 1) % 4;
     }
 private:
     //graph m_graph[4];
@@ -137,8 +141,9 @@ private:
 int main()
 {
     ege::setinitmode(ege::INIT_DEFAULT | ege::INIT_NOFORCEEXIT);
-    ege::initgraph(800, 600);
+    ege::initgraph(800, 500);
     ege::setrendermode(ege::RENDER_MANUAL);
+    ege::setbkcolor(EGERGB(23, 49, 86));
     ege::randomize();
 
     Window2 w[4];

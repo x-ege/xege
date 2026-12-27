@@ -35,42 +35,17 @@ void ege_setpattern_texture(
 
 ## 示例代码
 
-```cpp
-#include <graphics.h>
-int main()
-{
-    initgraph(640, 480, 0);
+:::{container} example-output
 
-    setbkcolor(WHITE);
-    setcolor(EGEACOLOR(0xFF, RED));
-    setfillcolor(EGEACOLOR(0xFF, BLUE));
+<img loading="lazy" width="720" height="450" src="../../_static/examples/tiles.webp" alt="蓝黄同心圆弧和青绿色扇形在浅色画布上重复五列三行">
 
-    //创建图像
-    PIMAGE pimg = newimage();
-    ege_fillellipse(300, 0, 100, 100);
-    getimage(pimg, 300, 0, 100, 100);
+**几何拼花**
+图块大小为 144 × 150，画布正好放下 5 列、3 行。把右下角绿色圆的半径从 `72` 改成 `36`，观察 15 个图块如何一起变化。
 
-    //可设置图像透明度
-    ege_setalpha(0xFF, pimg);
+:::
 
-    //生成纹理图像
-    ege_gentexture(true, pimg);
+[下载 tiles.cpp](../../demo/tiles.cpp)
 
-    //设置纹理填充模式
-    ege_setpattern_texture(pimg, 0, 0,100, 100);
-
-    //通过设置视口方法设置纹理对齐
-    setviewport(50, 50, 700, 700, false);
-
-    //下面有填充的高级函数会使用纹理填充图形
-    ege_fillrect(-100, -100, 320, 320);
-    ege_fillellipse(200, 200, 300, 300);
-
-    ege_setpattern_none();
-    delimage(pimg);
-    getch();
-    closegraph();
-
-    return 0;
-}
+```{literalinclude} ../../demo/tiles.cpp
+:language: cpp
 ```

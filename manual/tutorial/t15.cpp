@@ -1,42 +1,35 @@
-// 用户交互——鼠标2
 #include <graphics.h>
-
-#include <stdio.h>
 
 int main()
 {
-    initgraph(640, 480);
+    initgraph(640, 480, INIT_ANIMATION);
+    setbkcolor(EGERGB(235, 247, 243));
+    setbkmode(TRANSPARENT);
+    setfont(22, 0, "Consolas");
 
-    setfont(18, 0, "宋体");
-
-    mouse_msg msg = {0};
-    for ( ; is_run(); delay_fps(60))
-    {
-        // 先用 mousemsg() 检查队列，避免 getmouse() 在没有消息时阻塞。
-        while (mousemsg())
-        {
+    mouse_msg msg = {};
+    while (is_run() && !kbhit()) {
+        // 读完队列，只显示最近一条消息。
+        while (mousemsg()) {
             msg = getmouse();
         }
 
-        // 格式化输出为字符串，用于后面输出
-        // msg 和 flag 常数请参考文档或者 mouse_msg_e, mouse_flag_e 的声明
-
         cleardevice();
-        xyprintf(0, 0, "x = %10d  y = %10d",
-            msg.x, msg.y);
-        xyprintf(0, 20, "move  = %d down  = %d up    = %d",
-            (int)msg.is_move(),
-            (int)msg.is_down(),
-            (int)msg.is_up());
-        xyprintf(0, 40, "left  = %d mid   = %d right = %d",
-            (int)msg.is_left(),
-            (int)msg.is_mid(),
-            (int)msg.is_right());
-        xyprintf(0, 60, "wheel = %d  wheel rotate = %d",
-            (int)msg.is_wheel(),
-            msg.wheel);
-    }
+        setcolor(EGERGB(106, 172, 163));
+        line(0, msg.y, 639, msg.y);
+        line(msg.x, 0, msg.x, 479);
+        setfillcolor(msg.is_down() ? EGERGB(247, 112, 72) : EGERGB(13, 121, 105));
+        solidcircle(msg.x, msg.y, 14);
 
+        settextcolor(EGERGB(21, 61, 73));
+        xyprintf(32, 28, "x = %d    y = %d", msg.x, msg.y);
+        xyprintf(32, 356, "move %d    down %d    up %d",
+                 msg.is_move(), msg.is_down(), msg.is_up());
+        xyprintf(32, 390, "left %d    middle %d    right %d",
+                 msg.is_left(), msg.is_mid(), msg.is_right());
+        xyprintf(32, 424, "wheel %d    wheel rotate %d", msg.is_wheel(), msg.wheel);
+        delay_fps(60);
+    }
     closegraph();
     return 0;
 }

@@ -61,8 +61,12 @@ article :hover > .headerlink,article .headerlink:focus-visible { opacity: 1 }
 .tutorial article .toctree-wrapper li { margin: 0; border-bottom: 1px solid var(--edge) }
 .tutorial article .toctree-wrapper a { display: block; padding: 12px 0; text-decoration: none; font-weight: 500 }
 .tutorial article .toctree-wrapper a:hover { text-decoration: underline }
-.tutorial article .toolbar a { display: flex; gap: 8px; align-items: center; margin-left: auto; min-height: 40px; padding: 0 8px; font-size: 14px; text-decoration: none }
-.tutorial .toolbar a + button { margin-left: 0 }
+article .toolbar a { display: flex; gap: 8px; align-items: center; margin-left: auto; min-height: 40px; padding: 0 8px; font-size: 14px; text-decoration: none }
+.toolbar a + button { margin-left: 0 }
+.example-output { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; margin-block: 20px; align-items: center }
+.example-output p,.example-output video { margin: 0 }
+.example-output :is(img,video) { display: block; width: 100%; aspect-ratio: 8/5; border-radius: 12px }
+.example-output strong { display: block; font-size: 18px; margin-bottom: 8px }
 .detail pre,.tutorial pre { white-space: pre-wrap; overflow-wrap: anywhere }
 .signature { display: flex; flex-direction: row-reverse; align-items: start }
 .signature .toolbar { margin-top: 8px; border: 0; padding-left: 0; flex: none }
@@ -133,9 +137,10 @@ article .swatch { display: inline-block; width: 16px; height: 16px; border: 1px 
   .signature .toolbar { position: absolute; right: 0; bottom: calc(100% + 6px); padding: 0; margin: 0 }
   article h2 { margin-top: 28px; font-size: 21px }
   article :is(th,td) { padding: 9px 12px }
+  .example-output { grid-template-columns: 1fr; gap: 16px }
   .illustrated,.tutorial article .toctree-wrapper ul { display: block }
   .illustrated > p { margin: 16px 0 }
-  .tutorial .toolbar { padding-left: 16px }
+  :is(.tutorial,.detail) .toolbar:has(a) { padding-left: 16px }
   .code-group label { padding: 0 8px; font-size: 13px }
 }
 @media(max-width: 620px) {

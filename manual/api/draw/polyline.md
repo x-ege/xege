@@ -6,7 +6,7 @@
 
 ![相同的三个顶点，polyline 绘制折线，polygon 还会连接首尾](open-closed.svg)
 
-对比 [polygon](polygon.md) 的效果。图中两次调用都使用示例代码里的三个顶点，只有底边不同。
+同样的三个顶点，用 [polygon](polygon.md) 会多画一条底边。[双色风筝](polygon.md#示例代码) 用折线画尾线，用多边形画闭合的外框。
 
 :::
 
@@ -28,16 +28,17 @@ void polyline(int numOfPoints, const int* points, PIMAGE pimg = NULL);
 
 ## 示例代码
 
-```cpp
-#include <graphics.h>
+:::{container} example-output
 
-int main()
-{
-    initgraph(320, 200, INIT_DEFAULT);
-    const int points[] = {40, 160, 160, 40, 280, 160};
-    polyline(3, points);
-    getch();
-    closegraph();
-    return 0;
-}
+<img loading="lazy" width="720" height="450" src="../../_static/examples/trend.webp" alt="薄荷色底上，深绿色折线依次经过七个点，末端用橙色标出">
+
+**七点折线图**
+数组里每两个整数表示一个顶点。交换第 3 和第 4 对坐标，点的位置不变，经过它们的线段却改变了方向。
+
+:::
+
+[下载 trend.cpp](../../demo/trend.cpp)
+
+```{literalinclude} ../../demo/trend.cpp
+:language: cpp
 ```

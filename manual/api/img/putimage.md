@@ -134,3 +134,5 @@ getimage(part, 0, 0, 100, 100);
 putimage(200, 200, part);
 delimage(part);
 ```
+
+[切片拼图](getimage.md#示例代码)逐条复制图像，[像素草莓](../draw/putpixel.md#示例代码)则把 9 × 12 的图像放大到 270 × 360。

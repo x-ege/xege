@@ -24,3 +24,7 @@ void setlinewidth(float width, PIMAGE pimg = NULL);
 ## 返回值
 
 无。
+
+## 示例代码
+
+在[七点折线图](polyline.md#示例代码)中，水平参考线宽 3 像素，数据线宽 10 像素。

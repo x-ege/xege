@@ -47,14 +47,15 @@ if (current) {
   if (current.offsetTop > sidebar.clientHeight - 80) sidebar.scrollTop = current.offsetTop - sidebar.clientHeight / 2;
 }
 
-const sources = select("#cpp-sources");
+const sources = select("#attachments");
 if (location.protocol === "file:" && sources) {
   const files = JSON.parse(sources.textContent);
   for (const link of document.querySelectorAll("a[download]")) {
     const content = files[link.getAttribute("href")];
     if (content === undefined) continue;
     link.download = decodeURIComponent(link.pathname.split("/").pop());
-    link.href = "data:text/plain;charset=utf-8;base64," + content;
+    const type = link.download.endsWith(".cpp") ? "text/plain;charset=utf-8" : "application/octet-stream";
+    link.href = "data:" + type + ";base64," + content;
   }
 }
 

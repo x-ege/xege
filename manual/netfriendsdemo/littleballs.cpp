@@ -14,7 +14,7 @@ struct Ball
         dx      = /*(randomf() + 0.5)* pow(-1.0,random(10)) * */ sp * cosf(dir);
         dy      = /*(randomf() + 0.5)* pow(-1.0,random(10)) * */ sp * sinf(dir);
         radius  = randomf() * 5 + 2;
-        color   = random(0xff0000) + 0xffff;
+        color   = EGEACOLOR(255, random(0xff0000) + 0xffff);
         dir    += 0.1f;
     }
 
@@ -63,6 +63,7 @@ int main()
             }
         }
         imagefilter_blurring(NULL, 0x70, 0x100);
+        ege_setalpha(255); // 保留模糊后的颜色，让整幅图像可见。
     }
     closegraph();
     return 0;

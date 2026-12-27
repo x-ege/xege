@@ -46,14 +46,17 @@ void ege_drawimage(
 
 ## 示例代码
 
-以下局部代码读取 c:\test.png 绘制在屏幕左上角：
+:::{container} example-output
 
-```cpp
-PIMAGE img = newimage();
-if (getimage(img, "c:\\test.png") != grOk) {
-    //读取图片文件失败
-    exit(-1);
-}
-ege_drawimage(img, 0, 0);
-delimage(img);
+<img loading="lazy" width="720" height="450" src="../../_static/examples/crop.webp" alt="左侧橙子上的方框圈出叶片和高光，右侧将框内画面放大两倍">
+
+**放大橙子的一角**
+从源图的 `(96, 16)` 开始，截取 128 × 128 像素，画到右侧 256 × 256 的区域。把源图起点改为 `(0, 0)`，观察右侧画面向哪里移动。
+
+:::
+
+[下载 crop.cpp](../../demo/crop.cpp)
+
+```{literalinclude} ../../demo/crop.cpp
+:language: cpp
 ```

@@ -42,15 +42,17 @@ void setviewport(
 
 ## 示例代码
 
-```cpp
-#include <graphics.h>
-int main()
-{
-    initgraph(640, 480);
-    setviewport(100, 100, 200, 200);
-    rectangle(0, 0, 200, 200);
-    getch();
-    closegraph();
-    return 0;
-}
+:::{container} example-output
+
+<img loading="lazy" width="720" height="450" src="../../_static/examples/windows.webp" alt="三扇竖直的窗内，太阳从左移到右，蓝色山坡逐渐升高">
+
+**三扇小窗**
+每扇窗宽 180、高 290。设置视口后，`(0, 0)` 就是这扇窗的左上角。把最后一个参数改为 `false`，看看圆会怎样越过窗框。
+
+:::
+
+[下载 windows.cpp](../../demo/windows.cpp)
+
+```{literalinclude} ../../demo/windows.cpp
+:language: cpp
 ```

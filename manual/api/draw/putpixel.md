@@ -32,8 +32,23 @@ void putpixel(
 
 无。
 
-## 其它说明
+## 注意事项
 
-另有高速版的putpixel_f函数，参数一样，作用一样，但不进行相对坐标变换和边界检查
-（如果越界绘图，要么画错地方，要么程序结果莫名其妙，甚至直接崩溃）
-并且必须在窗口锁定绘图模式下才能使用，否则将发生不可预知的结果。
+`putpixel` 使用相对于[视口](../env/setviewport.md)左上角的坐标。`putpixel_f` 直接使用相对于图像左上角的坐标，调用前应确保坐标在图像范围内。
+
+## 示例代码
+
+:::{container} example-output
+
+<img loading="lazy" width="720" height="450" src="../../_static/examples/berry.webp" alt="粉橙色底上，一颗由红色、绿色和黄色像素组成的草莓">
+
+**像素草莓**
+每个数字对应一种颜色。`putpixel` 写入一个像素，[putimage](../img/putimage.md) 将整幅图放大 30 倍。修改调色板中的第 4 种颜色，就能一次改变所有种子的颜色。
+
+:::
+
+[下载 berry.cpp](../../demo/berry.cpp)
+
+```{literalinclude} ../../demo/berry.cpp
+:language: cpp
+```

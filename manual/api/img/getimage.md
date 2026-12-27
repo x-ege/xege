@@ -53,4 +53,19 @@ int getimage(
 
 ## 示例代码
 
-见 [putimage 的示例](putimage.md)。
+:::{container} example-output
+
+<img loading="lazy" width="720" height="450" src="../../_static/examples/slices.webp" alt="三个彩色圆被分为六条等宽的竖条，相邻两条上下错开">
+
+**切片拼图**
+每次截取宽 80 像素的竖条，再用 [putimage](putimage.md) 把它贴到窗口。把第二个参数 `i % 2 ? 95 : 55` 改为 `75`，六条图像就会排齐。
+
+:::
+
+[下载 slices.cpp](../../demo/slices.cpp)
+
+```{literalinclude} ../../demo/slices.cpp
+:language: cpp
+```
+
+从文件加载图片的例子见[图像与特效](../../demo/index.md#图像与特效)中的 `graph_getimage.cpp`。

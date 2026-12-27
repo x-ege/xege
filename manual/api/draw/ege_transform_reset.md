@@ -44,3 +44,5 @@ ege_drawimage(img, 0, 0);
 //恢复原有坐标变换
 ege_set_transform(&m);
 ```
+
+[旋转的花瓣](ege_transform_rotate.md#示例代码)每帧在画完花瓣后重置坐标系，再用窗口坐标画花心。

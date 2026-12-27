@@ -16,7 +16,11 @@ public:
 
         {
             int w = geth() / 2;
-            ege::color_t col = ege::hsv2rgb((float)ege::random(360), 1.0f, 1.0f);
+            const ege::color_t colors[] = {
+                EGERGB(47, 117, 232), EGERGB(6, 155, 137), EGERGB(253, 174, 61),
+                EGERGB(246, 111, 77), EGERGB(118, 99, 206)
+            };
+            ege::color_t col = colors[ege::random(5)];
             ege::setcolor(col);
             ege::setfillcolor(col);
             ege::fillellipse(w, w, w, w);
@@ -50,8 +54,9 @@ private:
 int main()
 {
     ege::setinitmode(ege::INIT_DEFAULT | ege::INIT_NOFORCEEXIT);
-    ege::initgraph(640, 480);
+    ege::initgraph(640, 400);
     ege::setrendermode(ege::RENDER_MANUAL);
+    ege::setbkcolor(EGERGB(23, 49, 86));
     ege::randomize();
 
     graph g[10];

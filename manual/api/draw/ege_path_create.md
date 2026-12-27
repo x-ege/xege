@@ -47,3 +47,5 @@ ege_path_destroy(path);             // 销毁路径
 ege_path path;                      // 创建路径
 ege_drawpath(&path);                // 绘制路径
 ```
+
+[镜像叶片](ege_fillpath.md#示例代码)只创建一条路径，填充六次后再销毁。
