@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from check_ctest import REQUIRED_CASES, check_required
+from check_ctest import REQUIRED_CASES, WINDOWS_GUI_CASES, check_required
 
 
 class RequiredTests(unittest.TestCase):
@@ -26,6 +26,30 @@ class RequiredTests(unittest.TestCase):
                     result = subprocess.run(command + [str(path)], capture_output=True, text=True)
                     self.assertEqual(result.returncode, 1)
                     self.assertIn("CTest report error:", result.stderr)
+
+    def test_windows_gui_report(self):
+        checker = Path(__file__).with_name("check_ctest.py")
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "gui.xml"
+            command = [sys.executable, "-B", str(checker), "--windows-gui", str(report)]
+            suite = ET.Element("testsuite")
+            for name in WINDOWS_GUI_CASES:
+                ET.SubElement(suite, "testcase", name=name, status="run")
+            ET.ElementTree(suite).write(report)
+            subprocess.run(command, check=True)
+            for case in list(suite):
+                name = case.get("name")
+                with self.subTest(name=name):
+                    suite.remove(case)
+                    with self.assertRaisesRegex(ValueError, name):
+                        check_required(suite, WINDOWS_GUI_CASES)
+                    suite.append(case)
+                    case.set("status", "notrun")
+                    ET.ElementTree(suite).write(report)
+                    result = subprocess.run(command, capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn(name, result.stderr)
+                    case.set("status", "run")
 
     def test_required_cases_must_run_once(self):
         self.assertTrue(REQUIRED_CASES)

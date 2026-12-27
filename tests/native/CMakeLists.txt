@@ -101,15 +101,16 @@ if(EGE_ENABLE_WINDOW_TESTS)
     endif()
 endif()
 
+# Uses synthetic BGRA buffers only, including when camera capture is disabled.
+ege_add_native_test(ege_native_camera_frame_copy native.camera_frame_copy "headless;camera"
+    camera_frame_copy_test.cpp)
+
 if(WIN32)
     return()
 endif()
 
 ege_add_native_test(ege_native_pixel_surface native.pixel_surface "headless;pixel"
     pixel_surface_test.cpp)
-
-ege_add_native_test(ege_native_camera_frame_copy native.camera_frame_copy "headless;camera"
-    camera_frame_copy_test.cpp)
 
 ege_add_native_test(ege_native_raster_image_contract
     native.ege_raster_image_contract "headless;pixel;primitives;image;putimage;codec"

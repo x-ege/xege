@@ -25,11 +25,15 @@ jobs:
         run: >-
           cmake --build build-win32-gui --config Release --parallel
           --target ege_win32_public_reinitialize_window ege_win32_window_evidence
+          ege_win32_benchmark_inputs ege_native_process_exit_contract
+          ege_native_window_reopen_contract
       - name: Verify actual HWND lifecycle and captured client pixels
         run: >-
           ctest --test-dir build-win32-gui -C Release
-          -R '^win32\.(public_reinitialize_window|window_evidence)$'
-          --output-on-failure --timeout 30 --no-tests=error
+          -L '^window$' -LE '^performance$'
+          --output-on-failure --timeout 30 --no-tests=error --output-junit gui.xml
+      - name: Require one passing run of each GUI test
+        run: python -B tests/common/check_ctest.py --windows-gui build-win32-gui/gui.xml
       - name: Require visible GUI evidence and export hash
         run: |
           $bmp = "build-win32-gui/test-artifacts/win32-window.bmp"
@@ -44,6 +48,7 @@ jobs:
           name: win32-gui-evidence
           path: |
             build-win32-gui/test-artifacts/win32-window.bmp
+            build-win32-gui/gui.xml
             build-win32-gui/Testing/Temporary/LastTest.log
           if-no-files-found: warn
           retention-days: 14

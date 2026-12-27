@@ -1,5 +1,6 @@
 """Check the required cross-platform cases in CTest's JUnit report."""
 
+import argparse
 import sys
 from xml.etree import ElementTree as ET
 
@@ -17,10 +18,19 @@ if sys.platform in ("darwin", "linux"):
         "native.ege_process_exit_contract", "native.ege_process_close_contract",
         "integration.music",
     )
+elif sys.platform == "win32":
+    REQUIRED_CASES += ("native.camera_frame_copy",)
 
 
-def check_required(suite):
-    for name in REQUIRED_CASES:
+WINDOWS_GUI_CASES = (
+    "win32.benchmark_inputs", "win32.public_reinitialize_window", "win32.window_evidence",
+    "native.ege_process_exit_contract", "native.ege_process_close_contract",
+    "native.ege_window_reopen_contract",
+)
+
+
+def check_required(suite, required=REQUIRED_CASES):
+    for name in required:
         cases = suite.findall(f"testcase[@name='{name}']")
         statuses = [case.get("status") for case in cases]
         if statuses != ["run"]:
@@ -31,7 +41,11 @@ def check_required(suite):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("report")
+    parser.add_argument("--windows-gui", action="store_true", help="check only the opt-in Windows GUI suite")
+    args = parser.parse_args()
     try:
-        check_required(ET.parse(sys.argv[1]).getroot())
+        check_required(ET.parse(args.report).getroot(), WINDOWS_GUI_CASES if args.windows_gui else REQUIRED_CASES)
     except (OSError, ET.ParseError, ValueError) as error:
         sys.exit(f"CTest report error: {error}")

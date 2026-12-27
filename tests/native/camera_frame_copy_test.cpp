@@ -63,6 +63,12 @@ int main()
     expect(bytesAre(paddedDestination.data() + imageBytes, 8, 0xA5),
         "padded-stride copy does not overwrite the destination guard");
 
+    BgraFrameView exact = padded;
+    exact.dataSize      = padded.stride + rowBytes;
+    expect(validateBgraFrameLayout(exact, nullptr, nullptr),
+        "a final row ending exactly at the source boundary needs no trailing padding");
+    expect(!copyBgraFramePixels(nullptr, imageBytes, exact), "a null destination is rejected even with enough space");
+
     std::vector<unsigned char> tightSource(24);
     for (std::size_t i = 0; i < tightSource.size(); ++i) {
         tightSource[i] = static_cast<unsigned char>(0x40 + i);
@@ -87,6 +93,9 @@ int main()
     expect(
         !copyBgraFramePixels(unchanged.data(), unchanged.size(), invalid), "a truncated final source row is rejected");
     expect(bytesAre(unchanged.data(), unchanged.size(), 0xCC), "truncated source leaves the destination untouched");
+
+    expect(!validateBgraFrameLayout(invalid, &rowBytes, &imageBytes), "truncated layout fails validation");
+    expect(rowBytes == 0 && imageBytes == 0, "failed validation clears both output counts");
 
     invalid      = padded;
     invalid.data = nullptr;
@@ -115,6 +124,10 @@ int main()
         &dummy, std::numeric_limits<std::uint32_t>::max(), 32768, 16384, 131072};
     expect(!validateBgraFrameLayout(imageByteCountOverflowsInt, nullptr, nullptr),
         "a byte count that overflows IMAGE internals is rejected");
+
+    const BgraFrameView overflowingStride = {&dummy, 4, 1, 2, std::numeric_limits<std::uint32_t>::max()};
+    expect(!validateBgraFrameLayout(overflowingStride, nullptr, nullptr),
+        "the last row cannot wrap around to the start of a short buffer");
 
     if (failures != 0) {
         std::cerr << failures << " camera frame copy assertion(s) failed\n";

@@ -57,7 +57,16 @@ opt-in. The Linux job enables it under Xvfb.
 path and text APIs and [five scenes](../visual/reference/README.md).
 All 23 required cases ran once per local macOS and Debian job. Clipping and
 rotation failed in both the source and SDK runs. Windows registered all 20
-common cases and linked the test programs. Windows runtime is pending.
+common cases and linked the test programs. See the [Windows runs](../WINDOWS.md)
+for subsequent execution results.
+
+The Windows correctness job now requires 21 cases. The additional
+`native.camera_frame_copy` case uses synthetic BGRA rows with and without padding,
+including invalid sizes and strides. It runs with camera support enabled or disabled.
+The [Windows GUI job](../../.github/workflows/windows-native-gui-build.yml)
+checks six opt-in cases separately using the `window` label and a JUnit allowlist in
+[check_ctest.py](../common/check_ctest.py). These cover benchmark inputs, public
+reinitialization, captured client pixels, both process exits and window reopening.
 
 For the release record, attach all three platforms' run links for the same
 revision. Download `xege-report-<job>-<config>` and open `xege-tests.html`

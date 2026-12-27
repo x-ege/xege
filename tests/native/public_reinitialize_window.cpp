@@ -223,5 +223,7 @@ int main()
     ege::closegraph();
     egeTestCloseObservation();
     std::puts("Public closegraph/re-init contract passed");
+    // CTest reads this marker through a pipe. Publish it before GUI teardown.
+    std::fflush(stdout);
     return 0;
 }

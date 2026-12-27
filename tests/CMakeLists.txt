@@ -118,7 +118,7 @@ if(EGE_ENABLE_WINDOW_TESTS)
     add_test(NAME win32.public_reinitialize_window
         COMMAND ege_win32_public_reinitialize_window)
     set_tests_properties(win32.public_reinitialize_window PROPERTIES
-        RUN_SERIAL TRUE SKIP_RETURN_CODE 77 TIMEOUT 15
+        RUN_SERIAL TRUE LABELS "win32;window" SKIP_RETURN_CODE 77 TIMEOUT 15
         PASS_REGULAR_EXPRESSION "Public closegraph/re-init contract passed")
 
     add_executable(ege_win32_window_evidence native/win32_window_evidence.cpp)
@@ -130,5 +130,5 @@ if(EGE_ENABLE_WINDOW_TESTS)
             "-DEGE_WIN_GUI_CAPTURE=${CMAKE_BINARY_DIR}/test-artifacts/win32-window.bmp"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/native/assert_win32_window_evidence.cmake")
     set_tests_properties(win32.window_evidence PROPERTIES
-        RUN_SERIAL TRUE LABELS "win32;gui" TIMEOUT 25)
+        RUN_SERIAL TRUE LABELS "win32;gui;window" TIMEOUT 25)
 endif()

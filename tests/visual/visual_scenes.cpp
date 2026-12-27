@@ -69,6 +69,17 @@ void compare(const char* input, ege::PCIMAGE image, int width, int height, const
     EGE_CHECK_EQ(differences, 0);
 }
 
+bool rgbMatches(color_t actual, color_t expected, int tolerance)
+{
+    for (int shift = 0; shift <= 16; shift += 8) {
+        const int difference = static_cast<int>((actual >> shift) & 255) - static_cast<int>((expected >> shift) & 255);
+        if (std::abs(difference) > tolerance) {
+            return false;
+        }
+    }
+    return true;
+}
+
 void point(const char* input, ege::PCIMAGE image, int x, int y, color_t expected, int tolerance = 0)
 {
     const int      width = ege::getwidth(image), height = ege::getheight(image);
@@ -77,13 +88,7 @@ void point(const char* input, ege::PCIMAGE image, int x, int y, color_t expected
         return;
     }
     const color_t actual = pixels[y * width + x];
-    bool          equal  = true;
-    for (int shift = 0; shift <= 16; shift += 8) {
-        equal = equal &&
-            std::abs(static_cast<int>((actual >> shift) & 255) - static_cast<int>((expected >> shift) & 255)) <=
-                tolerance;
-    }
-    if (!EGE_CHECK(equal)) {
+    if (!EGE_CHECK(rgbMatches(actual, expected, tolerance))) {
         std::cerr << input << " RGB at (" << x << ',' << y << ") expected=0x" << std::hex << (expected & 0xffffffU)
                   << " actual=0x" << (actual & 0xffffffU) << std::dec << " tolerance=" << tolerance << '\n';
     }
@@ -133,6 +138,27 @@ void saveAndReload(ege::PCIMAGE image, const std::string& output)
     std::cout << "artifact=" << output << " size=" << width << 'x' << height << '\n';
 }
 
+void checkAlphaPanel(const char* name, ege::PCIMAGE image, int left, int top, const int (&reds)[5], int tolerance)
+{
+    const color_t* pixels = ege_test::checkedBuffer(name, image, 320, 208);
+    if (!pixels) {
+        return;
+    }
+    int differences = 0;
+    for (int y = top; y < top + 64; ++y) {
+        for (int x = left; x < left + 120; ++x) {
+            const int     redValue = reds[(x - left) / 24];
+            const color_t expected = EGERGB(redValue, 0, 255 - redValue);
+            if (!rgbMatches(pixels[y * 320 + x], expected, tolerance) && ++differences == 1) {
+                point(name, image, x, y, expected, tolerance);
+            }
+        }
+    }
+    if (differences) {
+        std::cerr << name << " panel at (" << left << ',' << top << ") differences=" << differences << '\n';
+    }
+}
+
 void alphaScene(const std::string& output)
 {
     ege_test::Image image(320, 208), source(120, 64);
@@ -165,16 +191,13 @@ void alphaScene(const std::string& output)
                 ege::grOk);
             compare("alpha source unchanged", source.value, 120, 64, sourceBefore, 0, 0, 0, 0);
             compare("alpha outside panel", image.value, 320, 208, before, left, top, left + 120, top + 64);
-            for (int index = 0; index < 5; ++index) {
-                const int value = row == 0 ? alphas[index] : halfRed[index];
 #ifdef _WIN32
-                const int tolerance = column == 1 ? 1 : 0;
+            const int tolerance = column == 1 ? 1 : 0;
 #else
-                const int tolerance = 0;
+            const int tolerance = 0;
 #endif
-                point(column == 0 ? "ARGB32" : "PRGB32", image.value, left + index * 24 + 12, top + 32,
-                    EGERGB(value, 0, 255 - value), tolerance);
-            }
+            checkAlphaPanel(
+                column == 0 ? "ARGB32" : "PRGB32", image.value, left, top, row == 0 ? alphas : halfRed, tolerance);
         }
     }
     point("alpha outside", image.value, 0, 0, background);
