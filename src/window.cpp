@@ -295,6 +295,8 @@ void EGEAPI resizewindow(int width, int height)
         }
     }
 
+    pg->base_x = 0;
+    pg->base_y = 0;
     pg->base_w = width;
     pg->base_h = height;
 #else

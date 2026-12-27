@@ -30,7 +30,7 @@ elif sys.platform == "win32":
 WINDOWS_GUI_CASES = (
     "win32.benchmark_inputs", "win32.public_reinitialize_window", "win32.window_evidence",
     "native.ege_process_exit_contract", "native.ege_process_close_contract",
-    "native.ege_window_reopen_contract",
+    "native.ege_window_reopen_contract", "win32.page_flip",
 )
 
 

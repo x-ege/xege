@@ -324,7 +324,7 @@ int swapbuffers()
     HDC backFrameBufferDC = backFrameBuffer->getdc();
 
     HDC frontFrameBufferDC = GetDC(getHWnd());
-    Rect backRect(0, 0, pg->base_w, pg->base_h);
+    Rect backRect(pg->base_x, pg->base_y, pg->base_w, pg->base_h);
     frameBufferCopy(frontFrameBufferDC, Point(0, 0), backFrameBufferDC, backRect);
     ReleaseDC(getHWnd(), frontFrameBufferDC);
 #endif
@@ -352,7 +352,8 @@ int graphupdate(_graph_setting* pg)
 
     GetClientRect(pg->hwnd, &crect);
     GetWindowRect(pg->hwnd, &rect);
-    int w = pg->dc_w, h = pg->dc_h;
+    // The visible viewport can be smaller than the drawing pages.
+    int w = pg->base_w, h = pg->base_h;
     _dw = w - (crect.right - crect.left);
     _dh = h - (crect.bottom - crect.top);
 
@@ -553,7 +554,8 @@ static void on_repaint(struct _graph_setting* pg, HWND hwnd, HDC dc)
         release = true;
     }
 
-    frameBufferCopy(dc, Point(0, 0), pg->img_timer_update->m_hDC, Rect(0, 0, pg->base_w, pg->base_h));
+    frameBufferCopy(dc, Point(0, 0), pg->img_timer_update->m_hDC,
+        Rect(pg->base_x, pg->base_y, pg->base_w, pg->base_h));
 
     if (release) {
 #ifdef _WIN32

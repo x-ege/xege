@@ -2088,7 +2088,7 @@ void window_setviewport(int left, int top, int right, int bottom)
     if (pg->base_x == left && pg->base_y == top) {
         same_xy = 1;
     }
-    if (pg->base_w == bottom - top && pg->base_h == right - left) {
+    if (pg->base_w == right - left && pg->base_h == bottom - top) {
         same_wh = 1;
     }
     pg->base_x = left;
