@@ -1155,26 +1155,13 @@ static void* getResourceData(const wchar_t* resName, const wchar_t* resType, int
 }
 
 
-int IMAGE::getimage(const wchar_t* resType, const wchar_t* resName, int zoomWidth, int zoomHeight)
+static int loadImageMemory(PIMAGE image, const void* memory, long size, int zoomWidth, int zoomHeight)
 {
-    (void)zoomWidth, (void)zoomHeight; // ignore
-    inittest(L"IMAGE::getimage");
-
-    int size;
-    void* data = getResourceData(resName, resType, &size);
-
-    return this->getimage(data, size);
-}
-
-int IMAGE::getimage(void* memory, long size)
-{
-    inittest(L"IMAGE::getimage");
-
-    if ((memory == NULL) || (size <= 0))
+    if (memory == NULL || size <= 0 || zoomWidth < 0 || zoomHeight < 0)
         return grParamError;
 
 #ifndef _WIN32
-    return getimage_from_memory_stb(this, memory, size);
+    return getimage_from_memory_stb(image, memory, size);
 #elif defined(EGE_GDIPLUS)
     HGLOBAL hGlobal = GlobalAlloc(GMEM_MOVEABLE, size);
 
@@ -1200,23 +1187,34 @@ int IMAGE::getimage(void* memory, long size)
         return grOutOfMemory;
     }
 
-    Gdiplus::Bitmap bitmap(stream);
-
-    graphics_errors error;
-
-    if (bitmap.GetLastStatus() != Gdiplus::Ok) {
-        error = grError;
-    } else {
-        error = getimage_from_bitmap(this, bitmap);
+    graphics_errors error = grError;
+    {
+        // GDI+ requires the stream to remain alive for the lifetime of the bitmap.
+        Gdiplus::Bitmap bitmap(stream);
+        if (bitmap.GetLastStatus() == Gdiplus::Ok) {
+            error = getimage_from_bitmap(image, bitmap, zoomWidth, zoomHeight);
+        }
     }
-
-    /* 不能在 Bitmap 读取完成之前调用，否则 Bitmap::LockBits() 将返回 Win32Error 错误 */
     stream->Release();
 
     return error;
 #else
     return grUnsupportedFormat;
 #endif
+}
+
+int IMAGE::getimage(const wchar_t* resType, const wchar_t* resName, int zoomWidth, int zoomHeight)
+{
+    inittest(L"IMAGE::getimage");
+    int size;
+    void* data = getResourceData(resName, resType, &size);
+    return loadImageMemory(this, data, size, zoomWidth, zoomHeight);
+}
+
+int IMAGE::getimage(void* memory, long size)
+{
+    inittest(L"IMAGE::getimage");
+    return loadImageMemory(this, memory, size, 0, 0);
 }
 
 void IMAGE::putimage(PIMAGE imgDest, int xDest, int yDest, int widthDest, int heightDest, int xSrc, int ySrc, int srcWidth,

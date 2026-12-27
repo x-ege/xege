@@ -149,7 +149,7 @@ static graphics_errors writeDecodedImage(PIMAGE image, const color_t* pixels, in
 }
 
 #ifdef EGE_GDIPLUS
-static graphics_errors loadBitmap(PIMAGE image, Gdiplus::Bitmap& bitmap, int zoomWidth, int zoomHeight)
+graphics_errors getimage_from_bitmap(PIMAGE image, Gdiplus::Bitmap& bitmap, int zoomWidth, int zoomHeight)
 {
     const int width = bitmap.GetWidth(), height = bitmap.GetHeight();
     if ((zoomWidth == 0 || zoomWidth == width) && (zoomHeight == 0 || zoomHeight == height)) {
@@ -218,7 +218,7 @@ int IMAGE::getimage(const wchar_t* filename, int zoomWidth, int zoomHeight)
 			error = (decodeFormat == ImageDecodeFormat_NULL) ? grUnsupportedFormat : grInvalidFileFormat;
 		} else {
 			/* 从 GDI+ Bitmap 中读取图像数据，写入 ege IMAGE 中*/
-			error = loadBitmap(this, bitmap, zoomWidth, zoomHeight);
+			error = getimage_from_bitmap(this, bitmap, zoomWidth, zoomHeight);
 		}
 #endif
 	}

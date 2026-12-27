@@ -340,6 +340,7 @@ void clearNativeFallbackPattern(IMAGE* image);
 
 #ifdef EGE_GDIPLUS
 graphics_errors getimage_from_bitmap(PIMAGE pimg, Gdiplus::Bitmap& bitmap);
+graphics_errors getimage_from_bitmap(PIMAGE pimg, Gdiplus::Bitmap& bitmap, int zoomWidth, int zoomHeight);
 #endif
 
 int savebmp(PCIMAGE pimg, FILE* file, bool alpha = false);

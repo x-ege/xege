@@ -77,6 +77,53 @@ void testSaveAndLoad(const fs::path& dir)
     fs::remove(bare);
 }
 
+void testResources(const fs::path& dir)
+{
+    // The resource is fixtures/alpha.png. Its three straight RGBA pixels are
+    // transparent black, half-opaque red and opaque blue.
+    const color_t expected[1][3] = {{0x00000000U, 0x80800000U, 0xff0000ffU}};
+    Image         decoded(1, 1), reference(3, 1);
+    if (!EGE_CHECK(decoded.value != nullptr) || !ege_test::writePixels(reference.value, expected)) {
+        return;
+    }
+    const auto file = dir / "alpha.png";
+    if (!EGE_CHECK_EQ(ege::savepng(reference.value, file.c_str(), true), ege::grOk)) {
+        return;
+    }
+
+    for (bool wide : {false, true}) {
+        auto load = [&](int w, int h) {
+            return wide ? ege::getimage(decoded.value, L"EGE_TEST_TYPE", L"ALPHA", w, h) :
+                          ege::getimage(decoded.value, "EGE_TEST_TYPE", "ALPHA", w, h);
+        };
+        EGE_CHECK_EQ(load(-1, 3), ege::grParamError);
+        EGE_CHECK_EQ(load(2, -1), ege::grParamError);
+        EGE_CHECK_EQ(load(65536, 65536), ege::grParamError);
+        if (EGE_CHECK_EQ(load(0, 0), ege::grOk)) {
+            checkPixels("unscaled PNG resource", decoded.value, expected);
+        }
+        // A zero axis preserves the source extent. Compare every scaled pixel
+        // with the independently decoded PNG on disk, including premultiplied alpha.
+        const int sizes[][4] = {{0, 4, 3, 4}, {9, 0, 9, 1}, {6, 3, 6, 3}, {3, 1, 3, 1}};
+        for (const auto& s : sizes) {
+            if (!EGE_CHECK_EQ(load(s[0], s[1]), ege::grOk) ||
+                !EGE_CHECK_EQ(ege::getimage(reference.value, file.c_str(), s[0], s[1]), ege::grOk))
+            {
+                continue;
+            }
+            const auto* actual =
+                ege_test::checkedBuffer(wide ? "wide resource" : "narrow resource", decoded.value, s[2], s[3]);
+            const auto* pixels = ege_test::checkedBuffer("PNG on disk", reference.value, s[2], s[3]);
+            if (actual && pixels) {
+                for (int i = 0; i < s[2] * s[3]; ++i) {
+                    EGE_CHECK_EQ(actual[i], pixels[i]);
+                }
+            }
+        }
+    }
+    fs::remove(file);
+}
+
 void testFallback(const fs::path& file)
 {
     // 2x2 ICO, one 32-bit DIB, bottom-up BGRA rows followed by a zero AND mask.
@@ -139,6 +186,7 @@ int main()
     const fs::path dir = "image-io-" + std::to_string(GetCurrentProcessId()) + "-" + std::to_string(GetTickCount());
     if (EGE_CHECK(fs::create_directory(dir))) {
         testSaveAndLoad(dir);
+        testResources(dir);
         const auto file = dir / "sample.ico";
         testFallback(file);
         fs::remove(file);
