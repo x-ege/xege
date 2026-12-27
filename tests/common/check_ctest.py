@@ -19,7 +19,10 @@ if sys.platform in ("darwin", "linux"):
         "integration.music",
     )
 elif sys.platform == "win32":
-    REQUIRED_CASES += ("native.camera_frame_copy",)
+    REQUIRED_CASES += (
+        "native.camera_frame_copy",
+        "api.classic", "api.enhanced", "api.brush", "api.alpha_pixel", "api.blit", "api.path_drawing",
+    )
 
 
 WINDOWS_GUI_CASES = (
