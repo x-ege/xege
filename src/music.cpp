@@ -210,7 +210,7 @@ DWORD MUSIC::Seek(DWORD dwTo)
     mci_p.dwCallback = (DWORD_PTR)m_dwCallBack;
     mci_p.dwTo       = dwTo;
 
-    mciERR = dll::mciSendCommandW(m_DID, MCI_SEEK, MCI_NOTIFY, (DWORD_PTR)&mci_p);
+    mciERR = dll::mciSendCommandW(m_DID, MCI_SEEK, MCI_NOTIFY | MCI_TO, (DWORD_PTR)&mci_p);
 
     return mciERR;
 }

@@ -53,6 +53,56 @@ std::filesystem::path writeSilentWav()
     return path;
 }
 
+#ifdef _WIN32
+void checkClosed(ege::MUSIC& music)
+{
+    EGE_CHECK(!music.IsOpen());
+    EGE_CHECK_EQ(music.GetPlayStatus(), DWORD(ege::MUSIC_MODE_NOT_OPEN));
+    EGE_CHECK_EQ(music.GetLength(), MUSIC_ERROR);
+    EGE_CHECK_EQ(music.GetPosition(), MUSIC_ERROR);
+    EGE_CHECK_EQ(music.Seek(1), MUSIC_ERROR);
+    EGE_CHECK_EQ(music.Pause(), MUSIC_ERROR);
+    EGE_CHECK_EQ(music.Stop(), MUSIC_ERROR);
+    // Only exercise playback and volume commands when no device is open.
+    if (!music.IsOpen()) {
+        EGE_CHECK_EQ(music.Play(), MUSIC_ERROR);
+        EGE_CHECK_EQ(music.RepeatPlay(), MUSIC_ERROR);
+        EGE_CHECK_EQ(music.SetVolume(0.25f), MUSIC_ERROR);
+    }
+    EGE_CHECK_EQ(music.Close(), 0U);
+}
+
+void testWaveSeek()
+{
+    ege::MUSIC music;
+    checkClosed(music);
+    const auto wav     = writeSilentWav();
+    const auto missing = wav.parent_path() / L"missing-wave.wav";
+    const auto wide    = wav.parent_path() / L"\u9759\u97f3.wav";
+    std::filesystem::copy_file(wav, wide, std::filesystem::copy_options::overwrite_existing);
+    if (EGE_CHECK_EQ(music.OpenFile(wide.c_str()), 0U)) {
+        EGE_CHECK(music.IsOpen());
+        EGE_CHECK_EQ(music.GetPlayStatus(), DWORD(ege::MUSIC_MODE_STOP));
+        EGE_CHECK_EQ(music.GetLength(), 100U);
+        for (DWORD target : {25U, 60U, 0U, 50U}) {
+            EGE_CHECK_EQ(music.Seek(target), 0U);
+            EGE_CHECK_EQ(music.GetPosition(), target);
+        }
+        EGE_CHECK_EQ(music.Stop(), 0U);
+    }
+    // Opening another file first releases the previous MCI device.
+    EGE_CHECK(music.OpenFile(missing.c_str()) != 0);
+    checkClosed(music);
+    EGE_CHECK(std::filesystem::remove(wide));
+    ege::setcodepage(CP_UTF8);
+    const auto narrow = wav.u8string();
+    if (EGE_CHECK_EQ(music.OpenFile(reinterpret_cast<const char*>(narrow.c_str())), 0U)) {
+        EGE_CHECK_EQ(music.GetPosition(), 0U);
+        EGE_CHECK_EQ(music.Close(), 0U);
+        checkClosed(music);
+    }
+}
+#else
 void writeCorruptMidi(const std::filesystem::path& path)
 {
     std::ofstream output(path, std::ios::binary | std::ios::trunc);
@@ -60,10 +110,14 @@ void writeCorruptMidi(const std::filesystem::path& path)
     EGE_CHECK(output.good());
 }
 
+#endif
 } // namespace
 
 int main()
 {
+#ifdef _WIN32
+    testWaveSeek();
+#else
     ege::MUSIC music;
     EGE_CHECK(music.OpenFile("/definitely/missing/xege-audio.wav") == MUSIC_ERROR);
     EGE_CHECK(!music.IsOpen());
@@ -91,5 +145,6 @@ int main()
     EGE_CHECK(music.OpenFile(widePath.c_str()) == 0);
     EGE_CHECK(music.Close() == 0);
 
+#endif
     return ege_test::finish("MUSIC backend contract");
 }
