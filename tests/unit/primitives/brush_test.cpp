@@ -87,6 +87,25 @@ void testGradients(ege::PIMAGE image)
     }
     sample("outside hypotenuse", image, 40, 40, background);
     guard("triangle", image, 8, 8, 49, 49);
+
+    // Translate the same triangle to viewport coordinates and reverse its winding.
+    // The clip lies strictly inside the triangle, so there are no edge pixels in the comparison.
+    color_t expected[side][side];
+    for (int y = 0; y < side; ++y) {
+        for (int x = 0; x < side; ++x) {
+            expected[y][x] = x >= 12 && x < 26 && y >= 14 && y < 26 ? pixels[y * side + x] : background;
+        }
+    }
+    const ege::ege_colpoint reversed[] = {{-4, -6, red}, {-4, 34, blue}, {36, -6, green}};
+    ege::cleardevice(image);
+    auto previous = ege::gettarget();
+    EGE_CHECK_EQ(ege::settarget(image), ege::grOk);
+    ege::setviewport(12, 14, 26, 26, 1);
+    ege::fillpoly_gradient(3, reversed);
+    EGE_CHECK_EQ(ege::settarget(previous), ege::grOk);
+    guard("gradient viewport", image, 12, 14, 26, 26);
+    ege_test::checkPixels("gradient winding and viewport origin", image, expected, rgb);
+    ege::setviewport(0, 0, side, side, 0, image);
 }
 
 void testTexture(ege::PIMAGE image)

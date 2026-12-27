@@ -1,5 +1,7 @@
 #include "drawing_checks.h"
 
+#include <cstring>
+
 namespace
 {
 using namespace drawing;
@@ -55,6 +57,68 @@ void testContours(ege::PIMAGE image)
         sample("chord", image, 32, 48, background);
         guard("cubic", image, 6, 22, 59, 51);
     }
+}
+
+void testBezierSegments(ege::PIMAGE image)
+{
+    // Two cubics share (32,32). Extra control points alone cannot form a third segment.
+    const ege::ege_point chain[] = {{8, 32}, {8, 8}, {32, 8}, {32, 32}, {32, 56}, {56, 56}, {56, 32}, {60, 4}, {4, 60}};
+    color_t              expected[side][side];
+    ege::cleardevice(image);
+    ege::ege_drawbezier(4, nullptr, image);
+    ege::ege_bezier(3, chain, image);
+    guard("incomplete first cubic", image);
+    ege::ege_bezier(7, chain, image);
+    sample("first cubic midpoint", image, 20, 14, ink, 1);
+    sample("second cubic midpoint", image, 44, 50, ink, 1);
+    sample("shared endpoint", image, 32, 32, ink, 1);
+    guard("cubic chain", image, 6, 12, 59, 53);
+    std::memcpy(expected, ege::getbuffer(image), sizeof(expected));
+    for (int n : {8, 9}) {
+        ege::cleardevice(image);
+        ege::ege_drawbezier(n, chain, image);
+        ege_test::checkPixels("ege_drawbezier ignores incomplete tail", image, expected, rgb);
+    }
+}
+
+void testCornerLimits(ege::PIMAGE image)
+{
+    // Uniform corners stop growing at half the shorter side. Equal sides leave no straight edges.
+    const struct
+    {
+        int width, height, radius;
+    } cases[] = {{40, 40, 20}, {40, 24, 12}, {24, 40, 12}};
+
+    color_t expected[side][side];
+    for (const auto& shape : cases) {
+        for (bool filled : {false, true}) {
+            auto draw = [&](int radius) {
+                ege::cleardevice(image);
+                if (filled) {
+                    ege::ege_fillroundrect(12, 12, shape.width, shape.height, radius, image);
+                } else {
+                    ege::ege_roundrect(12, 12, shape.width, shape.height, radius, image);
+                }
+            };
+            draw(shape.radius);
+            sample("capped corner", image, 14, 14, background);
+            sample("capped top", image, 12 + shape.width / 2, filled ? 14 : 12, filled ? fill : ink, 1);
+            sample("capped center", image, 12 + shape.width / 2, 12 + shape.height / 2, filled ? fill : background);
+            std::memcpy(expected, ege::getbuffer(image), sizeof(expected));
+            draw(32);
+            ege_test::checkPixels(
+                filled ? "filled uniform radius limit" : "outline uniform radius limit", image, expected, rgb);
+        }
+    }
+
+    // Separate radii use clockwise priority instead. Here 32,32,32,32 becomes 32,8,32,8.
+    ege::cleardevice(image);
+    ege::ege_fillroundrect(12, 12, 40, 40, 32, 32, 32, 32, image);
+    sample("top left has priority", image, 16, 16, background);
+    sample("top right reduced", image, 48, 16, fill);
+    sample("bottom right has priority", image, 48, 48, background);
+    sample("bottom left reduced", image, 16, 48, fill);
+    guard("corner priority", image, 12, 12, 52, 52);
 }
 
 void testRoundShapes(ege::PIMAGE image)
@@ -161,7 +225,21 @@ void testPen(ege::PIMAGE image)
     EGE_CHECK_EQ(start, ege::LINECAP_FLAT);
     EGE_CHECK_EQ(end, ege::LINECAP_SQUARE);
     EGE_CHECK_EQ(ege::getlinecap(image), start);
-    ege::ege_line(16, 24, 48, 24, image);
+    // Query single attributes of the current target without requesting the other fields.
+    auto previous = ege::gettarget();
+    EGE_CHECK_EQ(ege::settarget(image), ege::grOk);
+    int style = -1, thickness = -1;
+    ege::getlinestyle(&style);
+    ege::getlinestyle(nullptr, nullptr, &thickness);
+    EGE_CHECK_EQ(style, ege::SOLID_LINE);
+    EGE_CHECK_EQ(thickness, 8);
+    start = end = ege::LINECAP_ROUND;
+    ege::getlinecap(&start, nullptr);
+    ege::getlinecap(nullptr, &end);
+    EGE_CHECK_EQ(start, ege::LINECAP_FLAT);
+    EGE_CHECK_EQ(end, ege::LINECAP_SQUARE);
+    ege::ege_line(16, 24, 48, 24);
+    EGE_CHECK_EQ(ege::settarget(previous), ege::grOk);
     sample("flat start", image, 14, 24, background);
     sample("square end", image, 50, 24, ink);
     ege::setlinecap(ege::LINECAP_ROUND, image);
@@ -181,6 +259,8 @@ void testPen(ege::PIMAGE image)
     ege::setlinejoin(ege::LINEJOIN_MITER, 0.5f, image);
     ege::getlinejoin(nullptr, &limit, image);
     EGE_CHECK_EQ(limit, 1.0f);
+    ege::getlinejoin(&join, nullptr, image);
+    EGE_CHECK_EQ(join, ege::LINEJOIN_MITER);
 
     ege::cleardevice(image);
     ege::setlinestyle(ege::NULL_LINE, 0, 1, image);
@@ -193,10 +273,16 @@ void testPen(ege::PIMAGE image)
     ege::ege_drawclosedcurve(4, box, 1.0f, image);
     ege::ege_drawbezier(4, arch, image);
     ege::ege_rectangle(8, 8, 40, 40, image);
+    ege::ege_roundrect(12, 12, 40, 40, 12, image);
     ege::ege_ellipse(8, 8, 40, 40, image);
     ege::ege_arc(8, 8, 40, 40, 0, 90, image);
     ege::ege_pie(8, 8, 40, 40, 0, 90, image);
     guard("NULL_LINE", image);
+
+    ege::cleardevice(image);
+    ege::ege_fillroundrect(12, 12, 40, 40, 12, image);
+    sample("NULL_LINE keeps roundrect fill", image, 32, 32, fill);
+    guard("NULL_LINE keeps fill in bounds", image, 12, 12, 52, 52);
 }
 
 } // namespace
@@ -206,6 +292,8 @@ int main()
     ege_test::Image canvas(side, side);
     if (prepare(canvas.value)) {
         testContours(canvas.value);
+        testBezierSegments(canvas.value);
+        testCornerLimits(canvas.value);
         testRoundShapes(canvas.value);
         testPen(canvas.value);
     }

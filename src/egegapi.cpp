@@ -2441,7 +2441,12 @@ void ege_drawbezier(int numOfPoints, const ege_point* points, PIMAGE pimg)
         if (img->m_linestyle.linestyle == PS_NULL) {
             return;
         }
-        if (img->getNativeRenderTarget() && points && numOfPoints >= 4) {
+        if (!points || numOfPoints < 4) {
+            return;
+        }
+        // Each cubic after the initial point consumes three more points.
+        numOfPoints -= (numOfPoints - 1) % 3;
+        if (img->getNativeRenderTarget()) {
             std::vector<int> integerPoints(static_cast<size_t>(numOfPoints) * 2);
             for (int i = 0; i < numOfPoints; ++i) {
                 integerPoints[i * 2] = (int)std::lround(points[i].x);
@@ -2449,9 +2454,9 @@ void ege_drawbezier(int numOfPoints, const ege_point* points, PIMAGE pimg)
             }
             drawbezier(numOfPoints, integerPoints.data(), img);
         } else {
-        Gdiplus::Graphics* graphics = img->getGraphics();
-        Gdiplus::Pen* pen = img->getPen();
-        graphics->DrawBeziers(pen, (const Gdiplus::PointF*)points, numOfPoints);
+            Gdiplus::Graphics* graphics = img->getGraphics();
+            Gdiplus::Pen* pen = img->getPen();
+            graphics->DrawBeziers(pen, (const Gdiplus::PointF*)points, numOfPoints);
         }
     }
     CONVERT_IMAGE_END;
@@ -2597,15 +2602,20 @@ static Gdiplus::GraphicsPath* createRoundRectPath(float x, float y, float w, flo
 
 void ege_roundrect(float x, float y, float w, float h,  float radius, PIMAGE pimg)
 {
-    ege_roundrect(x, y, w, h, radius,  radius,  radius,  radius, pimg);
+    radius = std::min(radius, 0.5f * std::min(w, h));
+    ege_roundrect(x, y, w, h, radius, radius, radius, radius, pimg);
 }
 void ege_fillroundrect(float x, float y, float w, float h,  float radius, PIMAGE pimg)
 {
-    ege_fillroundrect(x, y, w, h, radius,  radius,  radius,  radius, pimg);
+    radius = std::min(radius, 0.5f * std::min(w, h));
+    ege_fillroundrect(x, y, w, h, radius, radius, radius, radius, pimg);
 }
 void ege_roundrect(float x, float y, float w, float h,  float radius1, float radius2, float radius3, float radius4, PIMAGE pimg)
 {
     PIMAGE img = CONVERT_IMAGE(pimg);
+    if (!img || img->m_linestyle.linestyle == PS_NULL) {
+        return;
+    }
     Gdiplus::GraphicsPath* path = createRoundRectPath(x, y, w, h, radius1,  radius2,  radius3,  radius4);
 
     if (path != NULL) {

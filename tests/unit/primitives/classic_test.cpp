@@ -1,5 +1,7 @@
 #include "test_support.h"
 
+#include <cstring>
+
 namespace
 {
 
@@ -95,7 +97,13 @@ void testSegments(PIMAGE image)
 {
     ege::cleardevice(image);
     const int segments[] = {4, 4, 36, 4, 36, 32, 4, 32};
-    ege::drawlines(2, segments, image);
+    ege::drawlines(2, nullptr, image);
+    ege::drawlines(0, segments, image);
+    EGE_CHECK_EQ(count(image, 0, 0, kSize, kSize, background), kSize * kSize);
+    PIMAGE previous = ege::gettarget();
+    EGE_CHECK_EQ(ege::settarget(image), ege::grOk);
+    ege::drawlines(2, segments);
+    EGE_CHECK_EQ(ege::settarget(previous), ege::grOk);
     pixel("drawlines first", image, 16, 4, pen);
     pixel("drawlines second", image, 16, 32, pen);
     pixel("drawlines disconnected", image, 36, 20, background);
@@ -114,12 +122,19 @@ void testSegments(PIMAGE image)
     EGE_CHECK_EQ(count(image, 0, 0, kSize, kSize, pen), 0);
 
     ege::cleardevice(image);
-    const int cubic[] = {6, 36, 6, 4, 38, 4, 38, 36};
+    const int cubic[] = {6, 36, 6, 4, 38, 4, 38, 36, 46, 46, 2, 46};
     ege::drawbezier(4, cubic, image);
     // At t=1/2 the cubic passes through (22,12), away from both the hull and chord.
     EGE_CHECK(count(image, 21, 11, 24, 14, pen) > 0);
     pixel("drawbezier control polygon", image, 22, 4, background);
     pixel("drawbezier chord", image, 22, 36, background);
+    color_t expected[kSize][kSize];
+    std::memcpy(expected, ege::getbuffer(image), sizeof(expected));
+    for (int n : {5, 6}) {
+        ege::cleardevice(image);
+        ege::drawbezier(n, cubic, image);
+        ege_test::checkPixels("drawbezier ignores incomplete tail", image, expected, rgb);
+    }
 }
 
 enum class Paint
