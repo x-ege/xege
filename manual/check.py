@@ -23,11 +23,39 @@ examples = {}
 for path in sorted(pages):
     page = site / path
     doc = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser")
-    if demo := doc.select_one("#circle-example"):
+    if path == "index.htm":
+        ids = [el["id"] for el in doc.select("[id]")]
+        assert len(ids) == len(set(ids)), "首页存在重复的 HTML 或 SVG 标识"
+        lessons = [
+            ("drawing", "sunset"), ("game", None), ("image", "filters"),
+            ("rendering", "cornell"), ("function", "functions"),
+        ]
+        for lesson, (category, name) in zip(doc.select(".lesson"), lessons, strict=True):
+            links = lesson.select(".actions a")
+            assert links[0]["href"] == f"demo/index.htm#{category}-examples", lesson.h2.text
+            if name is None:
+                assert len(links) == 1 and lesson.select_one(".games + figcaption")
+                assert not lesson.select_one("figcaption a")
+                continue
+            assert len(links) == 2 and links[1].text == "示例代码", lesson.h2.text
+            code_page = links[1]["href"]
+            assert code_page == f"demo/{name}.htm", code_page
+            example = BeautifulSoup((site / code_page).read_text(encoding="utf-8"), "html.parser")
+            assert example.select_one(f'article a[download][href$="/{name}.cpp"]'), code_page
+            assert example.select_one(f'article .illustrated img[src$="/{name}.webp"]'), code_page
+            if name == "filters":
+                assert example.select_one('article a[download][href$="/lorikeet.jpg"]'), code_page
+            if name == "sunset":
+                assert lesson.select_one(".call").text in example.pre.text, code_page
+        demo = doc.select_one("#sunset-example")
+        assert demo, "首页缺少落日与山示例"
         radius = demo.select_one('input[type="range"]')["value"]
         assert radius == demo.circle["r"] == demo.output.text
-        assert demo.select_one(".call").text in demo.pre.text, path
-        assert [token.text for token in demo.select("pre .mi")].count(radius) == 1, path
+        assert not demo.select_one("details, pre"), "首页的完整代码应在示例页展示"
+        screenshots = doc.select(".games img")
+        assert len(screenshots) == 4 and all(img.get("width") and img.get("height") for img in screenshots), (
+            "游戏拼图的四张截图都需标注尺寸，避免裁切区域内的图片加载前高度为零"
+        )
     for video in doc.select("video"):
         assert video.has_attr("controls") and video.get("aria-label"), path
         assert video.get("src") and video.get("poster"), path

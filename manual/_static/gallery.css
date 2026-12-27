@@ -38,6 +38,10 @@ img.black-canvas { background: #000 }
 #preview button { color: var(--accent); background: none; font: 500 15px/40px system-ui; padding: 0 14px; border-radius: 20px }
 #preview button:hover { background: var(--tint) }
 #preview :is(img,video) { display: block; max-width: 100%; max-height: calc(94dvh - 58px); margin: auto; object-fit: contain }
+@media(min-width:721px) {
+  /* 网格内的标题上边距已经留出空白，跳转时只避开顶栏。 */
+  .gallery article section section { scroll-margin-top: var(--bar) }
+}
 @media(min-width:961px) and (max-width:1280px) {
   .samples li > p:last-child { font-size: 13px; column-gap: 10px }
   .samples li > p:last-child a { gap: 4px }

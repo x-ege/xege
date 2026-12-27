@@ -13,7 +13,3 @@ demo/index
 netfriendsdemo/index
 about/index
 ```
-
-```{literalinclude} intro/main.cpp
-:language: cpp
-```

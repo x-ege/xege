@@ -1,39 +1,40 @@
-const comparison = document.querySelector(".comparison");
-const split = document.querySelector(".model input");
-split.oninput = () => {
-  comparison.style.setProperty("--split", split.value + "%");
-  split.setAttribute("aria-valuetext", split.value + "%");
-};
-
-const demo = document.querySelector("#circle-example");
-if (demo) {
-  const slider = demo.querySelector('input[type="range"]');
-  const circle = demo.querySelector("circle");
-  const line = demo.querySelector("#radius");
-  const leader = demo.querySelector("#leader");
-  const label = demo.querySelector("#radius-label");
-  const output = demo.querySelector("output");
-  const radius = [...demo.querySelectorAll("pre .mi")].find(el => el.textContent === slider.defaultValue);
-  slider.oninput = () => {
-    circle.setAttribute("r", slider.value);
-    line.setAttribute("d", "M240 135h" + slider.value);
-    leader.setAttribute("d", "M" + (240 + slider.valueAsNumber) + " 135 350 80H390");
-    label.textContent = "R" + slider.value;
-    output.value = slider.value;
-    radius.textContent = slider.value;
+for (const model of document.querySelectorAll(".model")) {
+  const comparison = model.querySelector(".comparison");
+  const split = model.querySelector("input");
+  split.oninput = () => {
+    comparison.style.setProperty("--split", split.value + "%");
+    split.setAttribute("aria-valuetext", split.value + "%");
   };
 }
 
-// 沿深度方向逐行铺设网格，近处的曲面遮住远处的线。
-const amplitude = document.querySelector(".amplitude input");
+const radius = document.querySelector("#radius-input");
+radius.oninput = () => {
+  document.querySelector("#sunset-example circle").setAttribute("r", radius.value);
+  document.querySelector("#sunset-example output").value = radius.value;
+};
+
+const amplitude = document.querySelector("#amplitude");
+const waves = document.querySelector("#show-waves");
+const sine = document.querySelector(".curves polyline");
 const mesh = document.querySelector(".mesh");
 const peak = document.querySelector("#peak");
-function drawSurface() {
+function drawPlot() {
   const height = Number(amplitude.value);
+  document.querySelector(".amplitude output").value = height.toFixed(1);
+  if (!waves.checked) {
+    // 横纵坐标每单位 44 像素，屏幕的 y 轴向下。
+    const points = [];
+    for (let x = -300; x <= 300; x += 2) {
+      points.push(x + "," + (-44 * height * Math.sin(x / 44)).toFixed(2));
+    }
+    sine.setAttribute("points", points.join(" "));
+    return;
+  }
+  // 沿深度方向逐行铺设网格，近处的曲面遮住远处的线。
   const projectY = (x, y) => {
     const r = Math.hypot(x, y);
     const z = r === 0 ? height : height * Math.sin(r) / r;
-    return 197 + 5.3 * x + 6.2 * y - 1.5 * z;
+    return 197 + 5.3 * x + 6.2 * y - 60 * z;
   };
   const rows = [];
   let previous;
@@ -56,5 +57,5 @@ function drawSurface() {
   peak.querySelector("path").setAttribute("d", "M0 " + center + "L44 40h76");
   peak.querySelector("text").textContent = "A = " + height;
 }
-amplitude.oninput = drawSurface;
-drawSurface();
+document.querySelector(".plot").oninput = drawPlot;
+drawPlot();

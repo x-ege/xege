@@ -112,7 +112,7 @@ circle(160, 100, 64);
 相关接口见 [circle](../api/draw/circle.md)。
 ````
 
-新增教程时把页面放入 `tutorial/`，在 `tutorial/index.md` 所属主题的 `toctree` 中按教学顺序插入 `课号　标题 <文件名>`。同一份目录生成正文和侧栏。保留原课程编号，下载链接单独放在对应的 `literalinclude` 前，浏览器会把它移入源码工具栏。首页复用 `intro/main.cpp`，调整该示例时同步核对首页预览、`intro/coordinates.svg` 和 `intro/circle.svg` 中的圆心、半径和填充色。
+新增教程时把页面放入 `tutorial/`，在 `tutorial/index.md` 所属主题的 `toctree` 中按教学顺序插入 `课号　标题 <文件名>`。同一份目录生成正文和侧栏。保留原课程编号，下载链接单独放在对应的 `literalinclude` 前，浏览器会把它移入源码工具栏。调整快速开始的 `intro/main.cpp` 时，同步核对 `intro/coordinates.svg` 和 `intro/circle.svg` 中的圆心、半径和填充色。
 
 教程和 API 详情页共用 `illustrated` 图文布局。按说明、配图和补充段落排列，桌面右侧显示插图，手机按原文顺序阅读。插图优先使用带 `viewBox` 的 SVG，按 400 × 240 设计。图片的替代文字说明读者应注意的差异。以下路径以 `tutorial/2.md` 为例。
 
@@ -128,7 +128,7 @@ circle(160, 100, 64);
 :::
 ```
 
-视频用原生 `<video controls playsinline preload="none">`，填写本地 `src`、封面 `poster` 和 `aria-label`，正文中写明演示要点。首页与 `api/env/initgraph.md` 共用 `_static/circle-motion.mp4` 和同名 SVG 封面。更新 `api/env/animation.cpp` 时核对圆的半径、移动步长和转向位置。
+视频用原生 `<video controls playsinline preload="none">`，填写本地 `src`、封面 `poster` 和 `aria-label`，正文中写明演示要点。`api/env/initgraph.md` 使用 `_static/circle-motion.mp4` 和同名 SVG 封面。更新 `api/env/animation.cpp` 时核对圆的半径、移动步长和转向位置。
 
 ## 示例程序与运行画面
 
@@ -140,13 +140,23 @@ circle(160, 100, 64);
 
 ## 调整界面与排版
 
+首页的「示例程序」和「游戏示例」指向 `demo/index.md` 中的分类标题。标题上方用 MyST 标签固定跳转位置，例如 `(drawing-examples)=`。「示例代码」指向独立页面，分别为[落日与山](demo/sunset.md)、[照片模糊与马赛克](demo/filters.md)、[康奈尔盒的光线追踪](demo/cornell.md)和[正弦曲线与三维波纹](demo/functions.md)。各页通过 `literalinclude` 展示可下载的源码。
+
+首页用 SVG 预览[落日与山](demo/sunset.md)，滑块同步调整太阳和函数调用里的半径。修改 `demo/sunset.cpp` 后，重新运行并更新截图，核对默认半径、山峰坐标和填充色。函数图在浏览器中也用 SVG 绘制，曲线和曲面共用振幅。修改公式时同步核对 `demo/functions.cpp` 的两个视图。
+
 首页的茶壶对照图由同一模型的两张插图叠成。左图 `_static/teapot.webp` 是预先渲染的场景，右图 `_static/teapot-wire.svg` 标出了尺寸和坐标轴。替换时保持两图的视角、投影和画幅一致。拖动滑块到两端和中间，检查壶盖、把手与棋盘格是否对齐。关闭 JavaScript 后仍能看到默认的对照图。
+
+`_static/home/` 存放首页示意图，游戏画面和离线渲染图与 EGE 程序的运行截图分开存放。
+
+- 游戏拼图使用[《超级马里奥兄弟》](https://www.nintendo.com/jp/famicom/software/smb1/index.html)、[Godot Sokoban](https://arikel.itch.io/godot-sokoban) 和《进化之地》的[村庄](https://store.steampowered.com/app/233470/Evoland/)及[最终战](https://www.androidcentral.com/retro-rearview-nostalgic-evoland-hidden-gem-android)截图。首页只用文字注明来源。四张图片直接加载并标注原始宽高，避免绝对定位和裁切导致浏览器无法触发懒加载。发布网站或打包 SDK 前需确认任天堂和 Shiro Games 截图的再分发许可。
+- [彩虹吸蜜鹦鹉](https://commons.wikimedia.org/wiki/File:Rainbow_Lorikeet2022.jpg)由 Shea Walsh 拍摄。原图和缩放、裁切、滤镜处理后的图片均采用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。程序从工作目录读取 720 × 450 的 `demo/lorikeet.jpg`。首页直接使用运行截图 `_static/examples/filters.webp`。
+- 康奈尔盒子的 `cornell.webp` 和 `mesh.webp` 由 Blender 离线渲染，共用模型、相机和投影。替换时检查滑块两端及球体轮廓相接处。示例程序用 CPU 光线追踪近似呈现同一场景，对照截图和完整渲染图保存在 `_static/examples/`。
 
 | 修改内容 | 对应文件 |
 | --- | --- |
 | 主题色、主题选择器 | `_static/themes.css`、`_templates/layout.html` |
 | 字体、全站导航、搜索与代码复制 | `_templates/layout.html`、`_static/manual.css`、`_static/manual.js` |
-| 首页入口、交互曲面与画圆示例 | `_templates/home.html`、`_templates/drawing.html`、`_templates/geometry.html`、`_static/home.css`、`_static/home.js`、`intro/main.cpp` |
+| 首页入口、游戏拼图与绘图示例 | `_templates/home.html`、`_templates/drawing.html`、`_templates/geometry.html`、`_static/home.css`、`_static/home.js`、`_static/home/`、`demo/`、`_static/examples/` |
 | API 分类、筛选与图标 | `api/index.md`、`_templates/catalog.html`、`_templates/icons.html`、`_static/catalog.css`、`_static/catalog.js` |
 | 阅读页、分类表格、页内目录与代码组 | `_templates/reader.html`、`_static/reader.css`、`_static/reader.js` |
 | 示例列表、放大截图与播放录屏 | `demo/index.md`、`netfriendsdemo/index.md`、`_static/gallery.css`、`_static/gallery.js` |

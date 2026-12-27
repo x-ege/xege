@@ -108,10 +108,11 @@ article table:where(:has(th:nth-child(3))) td:last-child { min-width: 152px }
 }
 article .swatch { display: inline-block; width: 16px; height: 16px; border: 1px solid var(--edge); vertical-align: middle; border-radius: 4px }
 
-.pager { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--edge); margin-top: 48px; padding-top: 24px; gap: 16px; overflow-wrap: anywhere }
-.pager a { max-width: 48% }
-.pager small { display: block; color: var(--muted) }
+.pager { display: flex; align-items: flex-start; justify-content: space-between; border-top: 1px solid var(--edge); margin-top: 48px; padding-top: 24px; gap: 16px; overflow-wrap: anywhere }
+.pager a { max-width: 48%; text-wrap: balance }
+.pager small { color: var(--muted) }
 .pager a:last-child:not(:first-child) { text-align: right }
+.pager a:last-child:not(:first-child) small { justify-content: flex-end }
 
 @media(max-width: 1200px) {
   .reader { grid-template-columns: 240px minmax(0,1fr); padding-right: 24px }

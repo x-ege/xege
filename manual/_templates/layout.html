@@ -7,7 +7,7 @@
   {% set view = 'home' if home else 'reader' %}
   {% set area = pagename.split('/')[0] %}
   {% set area = 'intro' if area in ['setup','preview'] else 'demo' if area == 'netfriendsdemo' else area %}
-  {% set gallery = area == 'demo' %}
+  {% set gallery = pagename in ['demo/index', 'netfriendsdemo/index'] %}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if not home %}{{ title|striptags|e }} · {% endif %}{{ project }} {{ version }}</title>
@@ -75,11 +75,11 @@
 {% if area in tabs %}
 <nav class="subnav" aria-label="章节导航">
   {% for path, label in tabs[area] %}
-    <a href="{{ pathto(path) or '#' }}"{% if path == pagename or (path == 'api/index' and pagename.startswith('api/')) %} aria-current="page"{% endif %}>{{ label }}</a>
+    <a href="{{ pathto(path) or '#' }}"{% if path == pagename or (path == area + '/index' and pagename.startswith(area + '/')) %} aria-current="page"{% endif %}>{{ label }}</a>
   {% endfor %}
 </nav>
 {% endif %}
-<div class="{{ view }}{% if gallery %} gallery{% elif catalog %} catalog{% elif module %} module{% elif area == 'tutorial' %} tutorial{% elif area == 'api' %} detail{% endif %}">
+<div class="{{ view }}{% if gallery %} gallery{% elif catalog %} catalog{% elif module %} module{% elif area == 'tutorial' %} tutorial{% elif area in ['api', 'demo'] %} detail{% endif %}">
   <nav id="sidebar" aria-label="手册目录">
     <a class="home-link" href="{{ pathto('index') or '#' }}">{{ icon("book") }} 文档首页</a>
     {% if pagename.startswith('api/') %}

@@ -21,63 +21,106 @@
     {% include "geometry.html" %}
   </section>
   <div class="wrap">
-    <section class="lesson" id="circle-example">
-      <svg class="output" viewBox="0 0 480 270" role="img" aria-label="320 × 200 的绘图窗口，圆心位于 (160, 100)">
+    <section class="lesson" id="sunset-example">
+      <svg class="output" viewBox="0 0 720 450" role="img" aria-label="暖黄的落日半掩在远山后，右侧的紫白色山峰分为向阳面和背光面">
         <defs>
-          <pattern id="circle-grid" width="20" height="20" y="15" patternUnits="userSpaceOnUse">
-            <path d="M0 20V0H20" stroke="#dbe4ef" fill="none"/>
-          </pattern>
-          <marker id="tip" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto-start-reverse">
-            <path d="M0 1 8 3 0 5Z" fill="#506780"/>
-          </marker>
+          <linearGradient id="sunset-sky" x2="0" y2="1">
+            <stop stop-color="#c5b7f2"/>
+            <stop offset="1" stop-color="#fff6da"/>
+          </linearGradient>
+          <linearGradient id="far-peak" gradientUnits="userSpaceOnUse" x2="0" y1="166" y2="370">
+            <stop stop-color="#fcf1ff"/>
+            <stop offset="1" stop-color="#896fc2"/>
+          </linearGradient>
+          <linearGradient id="near-peak" x2="0" y2="1">
+            <stop stop-color="#fffdfe"/>
+            <stop offset="1" stop-color="#806bbd"/>
+          </linearGradient>
+          <linearGradient id="shade" x2="0" y2="1">
+            <stop stop-color="#e7dffc"/>
+            <stop offset="1" stop-color="#5e4c9f"/>
+          </linearGradient>
         </defs>
-        <rect x="80" y="35" width="320" height="200" fill="white"/>
-        <rect x="80" y="35" width="320" height="200" fill="url(#circle-grid)" stroke="#506780"/>
-        <path d="M72 135h336M240 28v214" stroke="#68829d" stroke-width=".8" stroke-dasharray="12 4 2 4"/>
-        <circle cx="240" cy="135" r="64" fill="#2563eb"/>
-        <path id="radius" d="M240 135h64" stroke="white"/>
-        <path d="M234 135h12m-6-6v12" stroke="white"/>
-        <g fill="none" stroke="#506780" stroke-width=".9">
-          <path d="M80 30V12M400 30V12M75 35H48M75 235H48"/>
-          <g marker-start="url(#tip)" marker-end="url(#tip)">
-            <path d="M80 19H400"/>
-            <path d="M55 35V235"/>
-          </g>
-          <path id="leader" d="M304 135 350 80H390" marker-start="url(#tip)"/>
-        </g>
-        <g fill="#294562" text-anchor="middle">
-          <rect x="221" y="8" width="38" height="21" fill="#f3f6fa"/>
-          <text x="240" y="23">320</text><text x="33" y="140">200</text>
-          <text id="radius-label" x="370" y="74">R64</text>
-          <text x="240" y="258">(160, 100)</text>
-        </g>
+        <rect width="720" height="360" fill="url(#sunset-sky)"/>
+        <circle cx="204" cy="152" r="78" fill="#ffb835"/>
+        <polygon points="0,282 146,170 158,166 170,170 490,428 490,450 0,450" fill="url(#far-peak)"/>
+        <polygon points="0,293 66,345 100,344 144,321 439,105 453,100 467,105 720,327 720,450 0,450" fill="url(#near-peak)"/>
+        <polygon points="453,100 467,105 720,327 720,450 284,450 329,364 455,236 476,186" fill="url(#shade)"/>
       </svg>
       <div>
-        <h2>画出第一个圆</h2>
-        <p>把圆心放在窗口中央的 (160, 100)。调整第三个参数，看看圆的大小如何变化。</p>
-        <code class="call">solidcircle(160, 100, <output for="radius-input">64</output>);</code>
-        <label>半径（像素）<input id="radius-input" type="range" min="8" max="96" value="64"></label>
+        <h2>开始第一个程序</h2>
+        <p>用渐变铺出天空，画一轮暖黄色的落日。再用多边形画出远山和近山，给山峰的背光面添一层深紫色。</p>
+        <code class="call">ege_fillcircle(204, 152, <output for="radius-input">78</output>);</code>
+        <label>太阳半径（像素）<input id="radius-input" type="range" min="16" max="120" value="78"></label>
         <div class="actions">
-          <a href="{{ pathto('setup/index') }}">安装与配置</a>
-          <a href="{{ pathto('intro/index') }}">示例详解</a>
+          <a href="{{ pathto('demo/index') }}#drawing-examples">示例程序</a>
+          <a href="{{ pathto('demo/sunset') }}">示例代码</a>
         </div>
       </div>
-      <details class="source">
-        <summary>{{ icon("cat-other") }} 查看完整代码 {{ icon("chevron") }}</summary>
-        {{ body }}
-      </details>
     </section>
-    <section class="lesson motion">
+    <section class="lesson">
       <div>
-        <h2>让圆动起来</h2>
-        <p>圆每帧移动 4 像素。碰到窗口边缘时，让步长变号，圆就会反向移动。图中折线的转折点对应每次换向。</p>
+        <h2>游戏开发</h2>
+        <p>推箱子时，按一次方向键走一格。在「方块消行」里，按一下上方向键可以旋转方块，按住下方向键可以加速下落。试试这两种按键方式。</p>
         <div class="actions">
-          <a href="{{ pathto('tutorial/index') }}">入门教程</a>
-          <a href="{{ pathto('api/env/initgraph') }}#animation-example">查看示例代码</a>
+          <a href="{{ pathto('demo/index') }}#game-examples">游戏示例</a>
         </div>
       </div>
-      <video controls muted playsinline preload="none" aria-label="圆心在横坐标 40 和 600 之间往返的示意动画"
-             poster="{{ pathto('_static/circle-motion.svg', 1) }}" src="{{ pathto('_static/circle-motion.mp4', 1) }}"></video>
+      <figure>
+        <div class="games output">
+          <div><img src="{{ pathto('_static/home/smb1.png', 1) }}" width="279" height="263" alt="红白机《超级马里奥兄弟》地上关卡"></div>
+          <div><img src="{{ pathto('_static/home/sokoban.webp', 1) }}" width="800" height="600" alt="推箱子的俯视棋盘"></div>
+          <div><img src="{{ pathto('_static/home/evoland-village.webp', 1) }}" width="1080" height="608" alt="《进化之地》2.5D 村庄里的水井"></div>
+          <div><img src="{{ pathto('_static/home/evoland-zephyros.jpg', 1) }}" width="800" height="450" alt="《进化之地》3D 最终战，主角在环形石桥上面对 Zephyros"></div>
+        </div>
+        <figcaption>截图来自超级马里奥兄弟、推箱子和进化之地（2.5D 村庄、3D 最终战）</figcaption>
+      </figure>
+    </section>
+    <section class="lesson">
+      <figure>
+        <img class="output" loading="lazy" src="{{ pathto('_static/examples/filters.webp', 1) }}" width="720" height="450" alt="彩虹吸蜜鹦鹉的照片，从上到下依次为原图、模糊和马赛克">
+        <figcaption>摄影 <a href="https://commons.wikimedia.org/wiki/File:Rainbow_Lorikeet2022.jpg">Shea Walsh</a>
+          · 原图及改图采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+        </figcaption>
+      </figure>
+      <div>
+        <h2>图像处理</h2>
+        <p>从上往下看，原图里能分辨出一根根羽毛，模糊后相邻的颜色逐渐融在一起。让每个方块只保留中心点的颜色，就得到了底部的马赛克效果。</p>
+        <div class="actions">
+          <a href="{{ pathto('demo/index') }}#image-examples">示例程序</a>
+          <a href="{{ pathto('demo/filters') }}">示例代码</a>
+        </div>
+      </div>
+    </section>
+    <section class="lesson">
+      <div>
+        <h2>从模型网格到 3D 渲染</h2>
+        <p>拖动滑块，对照康奈尔盒子的模型网格和 Blender 的路径追踪结果。运行 EGE 示例，看看光线在金属球表面怎样反射，穿过玻璃球时又怎样折射。</p>
+        <div class="actions">
+          <a href="{{ pathto('demo/index') }}#rendering-examples">示例程序</a>
+          <a href="{{ pathto('demo/cornell') }}">示例代码</a>
+        </div>
+      </div>
+      <figure class="model">
+        <div class="comparison output" role="img" aria-label="康奈尔盒子中，金属球、玻璃球和方块的路径追踪结果与同一视角的模型网格">
+          <img loading="lazy" src="{{ pathto('_static/home/cornell.webp', 1) }}" width="1704" height="990" alt="">
+          <img loading="lazy" src="{{ pathto('_static/home/mesh.webp', 1) }}" width="1704" height="990" alt="">
+        </div>
+        <figcaption>
+          模型网格 <input type="range" value="58" aria-label="路径追踪画面占比" aria-valuetext="58%"> 路径追踪
+        </figcaption>
+      </figure>
+    </section>
+    <section class="lesson surface">
+      {% include "drawing.html" %}
+      <div>
+        <h2>绘制数学函数图像</h2>
+        <p>沿 x 轴等距取点，算出函数值，再用折线连接这些点。调节振幅，观察正弦曲线与抛物线的交点怎样移动。切换到三维视图，看看同样的振幅如何改变波峰的高度。</p>
+        <div class="actions">
+          <a href="{{ pathto('demo/index') }}#function-examples">示例程序</a>
+          <a href="{{ pathto('demo/functions') }}">示例代码</a>
+        </div>
+      </div>
     </section>
     <section class="popular">
       <div class="section-head">
@@ -91,17 +134,6 @@
           <div><strong>{{ name }}</strong><p>{{ info }}</p></div>
         </a>
         {% endfor %}
-      </div>
-    </section>
-    <section class="lesson surface">
-      {% include "drawing.html" %}
-      <div>
-        <h2>用线条绘制曲面</h2>
-        <p>沿两个方向依次连接采样点，就能用折线表示曲面。调节振幅，观察波峰和波谷的变化。</p>
-        <div class="actions">
-          <a href="{{ pathto('demo/index') }}">示例程序</a>
-          <a href="{{ pathto('api/draw/polyline') }}">查看 polyline</a>
-        </div>
       </div>
     </section>
     <footer>Easy Graphics Engine　·　{{ version }}

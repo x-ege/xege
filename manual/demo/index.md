@@ -1,10 +1,28 @@
 # 示例程序
 
-点图片预览，点函数名看源码。[安装与配置](../setup/index.md) · [社区作品](../netfriendsdemo/index.md)
+点图片预览，点示例代码或函数名查看源码。[安装与配置](../setup/index.md) · [社区作品](../netfriendsdemo/index.md)
 
+```{toctree}
+:hidden:
+
+sunset
+filters
+cornell
+functions
+```
+
+(drawing-examples)=
 ## 基础绘图
 
 :::{container} samples
+
+- <a href="../_static/examples/sunset.webp"><img loading="lazy" src="../_static/examples/sunset.webp" alt="暖黄色的落日半掩在远山后，近处的山峰有浅紫和深紫两面"></a>
+
+  **落日与山**
+
+  用圆和多边形画日落，用渐变表现山峰的明暗。
+
+  [示例代码](sunset.md) [sunset.cpp](sunset.cpp)
 
 - <a href="../_static/examples/peaks.webp"><img loading="lazy" src="../_static/examples/peaks.webp" alt="两座蓝色山峰挡住橙色落日的下半部"></a>
 
@@ -116,9 +134,18 @@
 
 :::
 
+(image-examples)=
 ## 图像处理
 
 :::{container} samples
+
+- <a href="../_static/examples/filters.webp"><img loading="lazy" src="../_static/examples/filters.webp" alt="鹦鹉照片从上到下依次显示原图、模糊和马赛克"></a>
+
+  **照片模糊与马赛克**
+
+  下载配套照片，比较邻域模糊和分块取色的效果。
+
+  [示例代码](filters.md) [filters.cpp](filters.cpp) [照片](lorikeet.jpg)
 
 - <a href="../_static/examples/stamps.webp"><img loading="lazy" src="../_static/examples/stamps.webp" alt="左边保留深蓝底，中间去掉深蓝底，右侧的黄色圆还透出绿色横条"></a>
 
@@ -213,14 +240,6 @@
   在三个局部坐标系里画圆，把越界的部分裁掉。
 
   [setviewport](../api/env/setviewport.md#示例代码) [windows.cpp](windows.cpp)
-
-- <a href="../_static/examples/columns.webp"><img loading="lazy" src="../_static/examples/columns.webp" alt="沿同一底边排列的五根立体柱，最高的第四根为橙色"></a>
-
-  **立体柱形图**
-
-  让五根柱子共用一条基线，标出最高的一根。
-
-  [bar3d](../api/draw/bar3d.md#示例代码) [columns.cpp](columns.cpp)
 
 :::
 
@@ -324,19 +343,28 @@
 
   [graph_game_of_life.cpp](../../demo/graph_game_of_life.cpp)
 
+:::
+
+(function-examples)=
+## 数学函数、分形与几何
+
+:::{container} samples
+
+- <a href="../_static/examples/functions.webp"><img loading="lazy" src="../_static/examples/functions.webp" alt="蓝色正弦曲线与红色抛物线相交"></a>
+
+  **正弦曲线与三维波纹**
+
+  按上下方向键调节振幅，按空格键切换曲线和曲面。
+
+  [示例代码](functions.md) [functions.cpp](functions.cpp)
+
 - <a href="../_static/examples/graph_function_visualization.webp"><img class="black-canvas" loading="lazy" src="../_static/examples/graph_function_visualization.webp" alt="直角坐标系中的黄色六瓣玫瑰线"></a>
 
   **隐函数曲线**
 
-  按空格切换函数，用加减键调节采样数量，比较曲线的疏密。
+  按空格切换正弦波、抛物线和玫瑰线等图像，用加减键调节采样数量。
 
   [graph_function_visualization.cpp](../../demo/graph_function_visualization.cpp)
-
-:::
-
-## 分形与几何
-
-:::{container} samples
 
 - <a href="../_static/examples/graph_julia.webp"><img class="landscape" loading="lazy" src="../_static/examples/graph_julia.webp" alt="渐变色背景上，一条边界复杂的分形从下向上延伸"></a>
 
@@ -496,25 +524,41 @@
 
 :::
 
-## 游戏与文字
+(rendering-examples)=
+## 三维绘图
 
 :::{container} samples
+
+- <a href="../_static/examples/cornell.webp"><img loading="lazy" src="../_static/examples/cornell.webp" alt="康奈尔盒中金属球的反射与球面网格的对照"></a>
+
+  **康奈尔盒的光线追踪**
+
+  按左右方向键切换网格和渲染结果，按空格键对照。
+
+  [示例代码](cornell.md) [cornell.cpp](cornell.cpp)
 
 - <a href="../_static/examples/game_cube_runner.webp"><img class="black-canvas" loading="lazy" src="../_static/examples/game_cube_runner.webp" alt="透视隧道内分布着绿色和黄色的方块"></a>
 
   **隧道跑酷**
 
-  用左右方向键或 A、D 键转向，避开隧道里的障碍。按 P 暂停。
+  用软件光栅化绘制 3D 隧道。按左右方向键或 A、D 键转向，避开障碍。按 P 暂停。
 
   [game_cube_runner.cpp](../../demo/game_cube_runner.cpp)
 
-- <a href="../_static/examples/game_gomoku.webp"><img loading="lazy" src="../_static/examples/game_gomoku.webp" alt="木色棋盘中央交错排列着黑白棋子"></a>
+- <a href="../_static/examples/columns.webp"><img loading="lazy" src="../_static/examples/columns.webp" alt="沿同一底边排列的五根立体柱，最高的第四根为橙色"></a>
 
-  **五子棋**
+  **立体柱形图**
 
-  单击交叉点落子。按 M 切换对弈模式，查看黑白双方的落子顺序。
+  让五根柱子共用一条基线，标出最高的一根。
 
-  [game_gomoku.cpp](../../demo/game_gomoku.cpp)
+  [bar3d](../api/draw/bar3d.md#示例代码) [columns.cpp](columns.cpp)
+
+:::
+
+(game-examples)=
+## 游戏与文字
+
+:::{container} samples
 
 - <a href="../_static/examples/game_tetris.webp"><img class="gray-canvas" loading="lazy" src="../_static/examples/game_tetris.webp" alt="方块在右边的游戏区下落，左侧显示预览"></a>
 
@@ -523,6 +567,14 @@
   用方向键移动和旋转方块，观察一个方块落定后下一个方块怎样出现。
 
   [game_tetris.cpp](../../demo/game_tetris.cpp)
+
+- <a href="../_static/examples/game_gomoku.webp"><img loading="lazy" src="../_static/examples/game_gomoku.webp" alt="木色棋盘中央交错排列着黑白棋子"></a>
+
+  **五子棋**
+
+  单击交叉点落子。按 M 切换对弈模式，查看黑白双方的落子顺序。
+
+  [game_gomoku.cpp](../../demo/game_gomoku.cpp)
 
 - <a href="../_static/examples/game_snake.webp"><img loading="lazy" src="../_static/examples/game_snake.webp" alt="绿色蛇身和红色食物位于灰色网格的不同位置"></a>
 
