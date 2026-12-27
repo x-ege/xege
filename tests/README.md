@@ -21,6 +21,8 @@ bash tasks.sh --test-module visual --test-case visual.text
 
 `--list-tests` 只列匹配的名称与标签。`--test` 跑当前配置下所有已注册用例，包括显式启用的窗口或性能测试。模块按 CTest 标签完整匹配，`pixel` 也可能选中原生用例。用例按完整名称匹配，点号按字面处理。同一选项重复取并集，模块和用例同时指定取交集。`--target` 只选择构建目标。未选中用例、全部跳过或禁用都会返回非零。详见[入口检查](common/README.md#本地测试入口)。
 
+在 Windows 上，`bash tasks.sh --test-module drawing` 选择全部离屏绘图专项。按 `--test-module putimage` 可同时运行公共贴图用例和同目录的 Windows 绘图用例。按 `--test-case api.composite_edges` 仍只选择该项。各模块的用例设计见[总规划](PLAN.md)，当前实测见[绘图目标与分支复测](WINDOWS.md#绘图目标与分支复测)。
+
 ## 平台与工具链
 
 [项目说明](../README.md#平台状态与差异)将 Windows 列为稳定后端，macOS 和 Linux 原生后端为预览。26.12 以三平台 SDK 为发布目标。公共测试只调用三者共有的接口，Win32 句柄、资源和 `sys_edit` 另行验收。

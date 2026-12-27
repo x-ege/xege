@@ -2,6 +2,10 @@
 
 [对应任务](../../CHECKLIST.md#基础图元) · [总规划](../../PLAN.md)
 
+## Windows 离屏绘图
+
+[api.classic](classic_test.cpp)、[api.enhanced](enhanced_test.cpp) 和 [api.brush](brush_test.cpp) 复用小画布的颜色采样和保护区检查。贝塞尔只绘制完整的三次曲线段。统一圆角半径最多为短边的一半，分别指定四个半径时按左上起顺时针顺序处理。空画笔只禁止轮廓，填充单独核对。[查看实测记录](../../WINDOWS.md#绘图目标与分支复测)。
+
 ## 实现方案
 
 公共入口为 `api.primitives`，源码为 [primitives_test.cpp](primitives_test.cpp)。从[光栅测试](../../native/ege_raster_image_contract_test.cpp)沿用画笔设置与参考场景，只通过 `graphics.h` 调用[基础绘图接口](../../../src/egegapi.cpp)，使用[公共断言](../../common/test_support.h)，不调用 `initgraph`，不申请窗口或设备。

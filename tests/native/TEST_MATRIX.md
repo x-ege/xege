@@ -60,10 +60,11 @@ rotation failed in both the source and SDK runs. Windows registered all 20
 common cases and linked the test programs. See the [Windows runs](../WINDOWS.md)
 for subsequent execution results.
 
-The Windows correctness job now requires 39 cases. The fifteen Windows-only
-[offscreen drawing cases](../WINDOWS.md#合成排版与控件复测) carry the `drawing` label.
+The Windows correctness job now requires 40 cases. The sixteen Windows-only
+[offscreen drawing cases](../WINDOWS.md#绘图目标与分支复测) carry the `drawing` label.
 They check primitives, brushes, pixels, image transfers, paths, rotation, text,
-clipping, control hit testing, encoding and image decoding from files and memory.
+clipping, control hit testing, drawing state isolation, encoding and image
+decoding from files, memory and embedded resources.
 The headless input case checks mouse message conversion. The music case seeks
 within a silent WAV without playing it. The unopened camera case checks both
 build configurations without enumerating or opening capture devices.

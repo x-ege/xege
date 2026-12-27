@@ -2,6 +2,10 @@
 
 [对应任务](../../CHECKLIST.md#图像编解码) · [总规划](../../PLAN.md)
 
+## Windows 离屏绘图
+
+[api.image_io](image_io_test.cpp) 通过[测试资源文件](image_resources.rc)嵌入 [3×1 PNG](fixtures/README.md)。检查宽窄资源名、无缩放时的预乘 ARGB、单轴和双轴缩放、负值和不可表示的尺寸及错误恢复。只给 Windows 测试程序链接该资源。[查看实测记录](../../WINDOWS.md#绘图目标与分支复测)。
+
 ## 开发记录
 
 [`api.codec`](codec_test.cpp) 通过 `graphics.h` 和[公共断言](../../common/test_support.h)在离屏图上运行，不创建窗口。现已用[四个独立样本](fixtures/README.md)核对解码、指定尺寸和缩放后色块方位。保留[绘制后保存回读](../../native/ege_raster_image_contract_test.cpp)作为端到端对照。

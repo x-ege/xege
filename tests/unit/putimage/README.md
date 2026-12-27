@@ -2,6 +2,10 @@
 
 [对应任务](../../CHECKLIST.md#贴图与混合) · [总规划](../../PLAN.md)
 
+## Windows 离屏绘图
+
+[api.composite_edges](composite_edges_test.cpp) 将同一组坐标色块分别送入透明色、颜色键混合、掩码、RGB、ARGB、预乘和带 Alpha 贴图。整图核对视口开关及画布边界。缩放使用最近邻两倍放大，按源像素手算预期，覆盖非零源视口、单轴默认值、空交集与省略目标尺寸。[查看实测记录](../../WINDOWS.md#绘图目标与分支复测)。
+
 ## 开发记录
 
 [`api.putimage`](putimage_test.cpp) 使用 `graphics.h` 公开入口和[公共断言](../../common/test_support.h)，按 C++17 构建，Release 下仍执行断言，不创建窗口或设备。与[编解码](../codec/README.md)共用 `writePixels` 填入已知像素。原有 `native.ege_raster_image_contract` 保留。
