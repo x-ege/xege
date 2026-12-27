@@ -105,6 +105,12 @@ set_tests_properties(
 # The public closegraph/re-init contract needs a real desktop; no GUI is
 # opened by default CI. Run alongside the manual Windows GUI acceptance.
 if(EGE_ENABLE_WINDOW_TESTS)
+    add_test_executable(ege_win32_benchmark_inputs native/win32_benchmark_inputs.cpp)
+    target_compile_features(ege_win32_benchmark_inputs PRIVATE cxx_std_17)
+    add_test(NAME win32.benchmark_inputs COMMAND ege_win32_benchmark_inputs)
+    set_tests_properties(win32.benchmark_inputs PROPERTIES
+        RUN_SERIAL TRUE LABELS "win32;window" TIMEOUT 20)
+
     add_executable(ege_win32_public_reinitialize_window
         native/public_reinitialize_window.cpp)
     target_compile_features(ege_win32_public_reinitialize_window PRIVATE cxx_std_17)

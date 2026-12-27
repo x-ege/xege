@@ -21,23 +21,33 @@ unsigned int ImageGenerator::randomSeed = static_cast<unsigned int>(time(nullptr
 
 PIMAGE ImageGenerator::createImage(int width, int height, ImageType type, color_t color)
 {
-    PIMAGE img = newimage(width, height);
-
-    if (!img) {
-        return nullptr;
+    PIMAGE img = nullptr;
+    switch (type) {
+    case SOLID_COLOR:
+        img = createSolidImage(width, height, color);
+        break;
+    case GRADIENT: {
+        const color_t end = EGERGB(255 - EGEGET_R(color), 255 - EGEGET_G(color), 255 - EGEGET_B(color));
+        img               = createGradientImage(width, height, color, end);
+        break;
     }
-
-    auto w = getwidth(img);
-    auto h = getheight(img);
-    if (w != width || h != height) {
-        abort();
+    case RANDOM_NOISE:
+        img = createNoiseImage(width, height);
+        break;
+    case CHECKERBOARD:
+        img = createCheckerboardImage(width, height, 16, color, WHITE);
+        break;
+    case STRIPES:
+        img = createStripesImage(width, height, 8, true, color, WHITE);
+        break;
+    case CIRCLES:
+        img = createCirclesImage(width, height);
+        break;
+    case COMPLEX_PATTERN:
+        img = createComplexPatternImage(width, height);
+        break;
     }
-
-    fillImagePattern(img, type, color);
-
-    w = getwidth(img);
-    h = getheight(img);
-    if (w != width || h != height) {
+    if (img && (getwidth(img) != width || getheight(img) != height || !getbuffer(img))) {
         abort();
     }
     return img;
@@ -239,55 +249,24 @@ PIMAGE ImageGenerator::createAlphaImage(int width, int height, ImageType type, u
 
 void ImageGenerator::fillImagePattern(PIMAGE img, ImageType type, color_t baseColor)
 {
-    if (!img) {
+    if (!img || !getbuffer(img)) {
         return;
     }
 
-    int width  = getwidth(img);
-    int height = getheight(img);
-
-    settarget(img);
-
-    switch (type) {
-    case SOLID_COLOR:
-        setbkcolor(baseColor);
-        cleardevice();
-        break;
-
-    case GRADIENT: {
-        color_t endColor = EGERGB(255 - EGEGET_R(baseColor), 255 - EGEGET_G(baseColor), 255 - EGEGET_B(baseColor));
-        settarget(nullptr);
-        img = createGradientImage(width, height, baseColor, endColor);
+    if (type == SOLID_COLOR) {
+        setbkcolor(baseColor, img);
+        cleardevice(img);
         return;
     }
 
-    case RANDOM_NOISE:
-        settarget(nullptr);
-        img = createNoiseImage(width, height);
-        return;
-
-    case CHECKERBOARD:
-        settarget(nullptr);
-        img = createCheckerboardImage(width, height, 16, baseColor, WHITE);
-        return;
-
-    case STRIPES:
-        settarget(nullptr);
-        img = createStripesImage(width, height, 8, true, baseColor, WHITE);
-        return;
-
-    case CIRCLES:
-        settarget(nullptr);
-        img = createCirclesImage(width, height, 10);
-        return;
-
-    case COMPLEX_PATTERN:
-        settarget(nullptr);
-        img = createComplexPatternImage(width, height);
-        return;
+    // Keep the caller's image and copy the generated pixels, including alpha.
+    const int width   = getwidth(img);
+    const int height  = getheight(img);
+    PIMAGE    pattern = createImage(width, height, type, baseColor);
+    if (pattern) {
+        std::copy_n(getbuffer(pattern), static_cast<size_t>(width) * height, getbuffer(img));
+        delimage(pattern);
     }
-
-    settarget(nullptr);
 }
 
 color_t ImageGenerator::randomColor()

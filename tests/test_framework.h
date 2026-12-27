@@ -57,7 +57,7 @@ private:
     std::vector<TestCase>   testCases;
     std::vector<TestResult> results;
     HWND                    graphicsWindow;
-    bool                    windowHidden;
+    bool                    setWindowVisible(bool visible);
 
 public:
     TestFramework();

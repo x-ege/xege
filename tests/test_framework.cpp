@@ -9,7 +9,7 @@
 // 全局测试框架实例
 TestFramework* g_testFramework = nullptr;
 
-TestFramework::TestFramework() : graphicsWindow(nullptr), windowHidden(false)
+TestFramework::TestFramework() : graphicsWindow(nullptr)
 {
     g_testFramework = this;
 }
@@ -57,37 +57,32 @@ void TestFramework::cleanup()
         ege::closegraph();
     }
     graphicsWindow = nullptr;
-    windowHidden   = false;
+}
+
+bool TestFramework::setWindowVisible(bool visible)
+{
+    if (!IsWindow(graphicsWindow)) {
+        return false;
+    }
+    // ShowWindow returns the previous visibility. INIT_HIDE starts out hidden.
+    if ((IsWindowVisible(graphicsWindow) != FALSE) != visible) {
+        ShowWindow(graphicsWindow, visible ? SW_SHOW : SW_HIDE);
+    }
+    if (!IsWindow(graphicsWindow) || (IsWindowVisible(graphicsWindow) != FALSE) != visible) {
+        logError(visible ? "Failed to show graphics window" : "Failed to hide graphics window");
+        return false;
+    }
+    return true;
 }
 
 bool TestFramework::hideWindow()
 {
-    if (graphicsWindow && !windowHidden) {
-        if (ShowWindow(graphicsWindow, SW_HIDE)) {
-            windowHidden = true;
-            logInfo("Graphics window hidden");
-            return true;
-        } else {
-            logError("Failed to hide graphics window");
-            return false;
-        }
-    }
-    return windowHidden;
+    return setWindowVisible(false);
 }
 
 bool TestFramework::showWindow()
 {
-    if (graphicsWindow && windowHidden) {
-        if (ShowWindow(graphicsWindow, SW_SHOW)) {
-            windowHidden = false;
-            logInfo("Graphics window shown");
-            return true;
-        } else {
-            logError("Failed to show graphics window");
-            return false;
-        }
-    }
-    return !windowHidden;
+    return setWindowVisible(true);
 }
 
 bool TestFramework::setResolution(int width, int height)
@@ -110,11 +105,6 @@ bool TestFramework::setResolution(int width, int height)
 
         // 设置窗口标题
         ege::setcaption("EGE Performance Test Window");
-
-        // 如果之前是隐藏状态，保持隐藏
-        if (windowHidden) {
-            ShowWindow(graphicsWindow, SW_HIDE);
-        }
 
         logInfo("Resolution changed to: " + std::to_string(width) + "x" + std::to_string(height));
         return true;
