@@ -44,6 +44,7 @@ if(WIN32)
     ege_add_drawing_test(text_drawing text/text_drawing_test.cpp)
     ege_add_drawing_test(line_edges primitives/line_edges_test.cpp)
     ege_add_drawing_test(image_io codec/image_io_test.cpp)
+    ege_add_drawing_test(target_copy putimage/target_copy_test.cpp)
 endif()
 
 set(codec_configs "${CMAKE_CONFIGURATION_TYPES}")

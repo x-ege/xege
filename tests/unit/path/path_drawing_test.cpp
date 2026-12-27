@@ -218,6 +218,63 @@ void testCurves(PIMAGE image)
     }
 }
 
+void testTransformedClip(PIMAGE image)
+{
+    // The path is offset to [6,16) x [4,10) before applying the image matrix.
+    ege_path box;
+    ege_path_addrect(&box, 2, 3, 10, 6);
+    setviewport(0, 0, 24, 28, 1, image);
+
+    const struct
+    {
+        const char*          name;
+        ege_transform_matrix matrix;
+        int                  left, top, right, bottom;
+    } cases[] = {{"quarter turn and nonuniform scale", {0, 2, -3, 0, 26, 4}, 0, 16, 14, 28},
+        {"horizontal reflection", {-2, 0, 0, 3, 40, -15}, 8, 0, 24, 15},
+        {"edge contact", {1, 0, 0, 1, 18, 0}, 0, 0, 0, 0}, {"one visible column", {1, 0, 0, 1, 17, 0}, 23, 4, 24, 10}};
+
+    for (const auto& sample : cases) {
+        clear(image);
+        ege_set_transform(&sample.matrix, image);
+        ege_fillpath(&box, 4, 1, image);
+        color_t expected[height][width];
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                expected[y][x] =
+                    (x >= sample.left && y >= sample.top && x < sample.right && y < sample.bottom) ? fill : background;
+            }
+        }
+        ege_test::checkPixels(sample.name, image, expected);
+        const auto origin = ege_transform_calc(0, 0, image);
+        EGE_CHECK_EQ(origin.x, sample.matrix.m31);
+        EGE_CHECK_EQ(origin.y, sample.matrix.m32);
+        checkBounds("source path preserved", ege_path_getbounds(&box), 2, 3, 10, 6);
+    }
+    ege_transform_reset(image);
+    setviewport(0, 0, width, height, 1, image);
+}
+
+void testEmptyPath(PIMAGE image)
+{
+    clear(image);
+    ege_path empty;
+    ege_path_addtext(&empty, 1, 2, L"ignored", 16, 0, L"Arial", 0);
+    EGE_CHECK_EQ(ege_path_pointcount(&empty), 0);
+    EGE_CHECK(!ege_path_inpath(&empty, 0, 0));
+    EGE_CHECK(!ege_path_instroke(&empty, 0, 0, image));
+    ege_fillpath(&empty, image);
+    ege_drawpath(&empty, 4, 8, image);
+    ege_path_addrect(&empty, 10, 10, 0, 12);
+    ege_fillpath(&empty, image);
+    const auto* pixels = getbuffer(image);
+    EGE_CHECK(std::count(pixels, pixels + width * height, background) == width * height);
+    ege_path_reset(&empty);
+    ege_path_addrect(&empty, 1, 2, 4, 8);
+    ege_fillpath(&empty, image);
+    checkPixel(image, 2, 3, fill);
+}
+
 void testGlyphOutlines(PIMAGE image)
 {
     // Compare the same ASCII glyph through both interfaces without a font-specific golden image.
@@ -308,5 +365,7 @@ int main()
     testCurves(image);
     testShapesAndWarp(image);
     testGlyphOutlines(image);
+    testTransformedClip(image);
+    testEmptyPath(image);
     return ege_test::finish("api.path_drawing");
 }

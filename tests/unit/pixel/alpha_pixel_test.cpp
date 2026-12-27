@@ -1,6 +1,7 @@
 #include "test_support.h"
 
 #include <algorithm>
+#include <climits>
 
 namespace
 {
@@ -59,6 +60,43 @@ void testWrites(bool clip)
     ege_test::checkPixels("outside the image", image, expected);
 }
 
+void testPhysicalLimits()
+{
+    ege_test::Image canvas(4, 3);
+    auto            image = canvas.value;
+    color_t         expected[3][4];
+    for (auto& row : expected) {
+        std::fill_n(row, 4, blue);
+    }
+    if (!ege_test::writePixels(image, expected)) {
+        return;
+    }
+    const int outside[] = {
+        INT_MIN, 0, 1, INT_MAX, 2, 2, 0, INT_MIN, 3, 3, INT_MAX, 4, -1, 1, 5, 4, 1, 6, 2, -1, 7, 2, 3, 8};
+    ege::putpixels(8, outside, image);
+    ege::putpixels_f(8, outside, image);
+    ege::putpixels(1, nullptr, image);
+    ege::putpixels_f(1, nullptr, image);
+    const int points[] = {0, 0, 11, 2, 5, 22, 3, 2, 33, 0, 0, 44, -1, 1, 55};
+    ege::putpixels(0, points, image);
+    ege::putpixels_f(-1, points, image);
+    for (int i = 0; i < 8; ++i) {
+        const int x = outside[3 * i], y = outside[3 * i + 1];
+        EGE_CHECK_EQ(ege::getpixel_f(x, y, image), 0U);
+        ege::putpixel_f(x, y, 0, image);
+        ege::putpixel_withalpha_f(x, y, 0xffffffffU, image);
+        ege::putpixel_savealpha_f(x, y, 0, image);
+        ege::putpixel_alphablend_f(x, y, 0xffffffffU, image);
+        ege::putpixel_alphablend_f(x, y, 0xffffffffU, 128, image);
+    }
+    ege_test::checkPixels("invalid points preserve all channels", image, expected);
+    ege::setviewport(1, 1, 3, 2, 1, image);
+    ege::putpixels_f(5, points, image);
+    expected[0][0] = 44;
+    expected[2][3] = 33;
+    ege_test::checkPixels("mixed physical batch, last duplicate wins", image, expected);
+}
+
 void testImageAlpha()
 {
     ege_test::Image image(3, 2);
@@ -84,6 +122,7 @@ int main()
 {
     testWrites(false);
     testWrites(true);
+    testPhysicalLimits();
     testImageAlpha();
     return ege_test::finish("api.alpha_pixel");
 }
