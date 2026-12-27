@@ -30,14 +30,9 @@ void PerformanceTimer::reset()
 
 double PerformanceTimer::getElapsedMs() const
 {
-    if (isRunning) {
-        auto currentTime = std::chrono::high_resolution_clock::now();
-        auto duration    = std::chrono::duration_cast<std::chrono::microseconds>(currentTime - startTime);
-        return duration.count() / 1000.0;
-    } else {
-        auto duration = std::chrono::duration_cast<std::chrono::microseconds>(endTime - startTime);
-        return duration.count() / 1000.0;
-    }
+    // A small blit can finish in less than one microsecond.
+    const auto end = isRunning ? std::chrono::high_resolution_clock::now() : endTime;
+    return std::chrono::duration<double, std::milli>(end - startTime).count();
 }
 
 double PerformanceTimer::getElapsedSeconds() const

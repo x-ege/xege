@@ -49,7 +49,7 @@ int main()
         cleardevice();
         settarget(nullptr);
 
-        BatchPerformanceTest test("putimage " + res.name, 100);
+        BatchPerformanceTest test("putimage " + res.name);
 
         test.runBatch([&]() { putimage(dest, 0, 0, src); }, 100);
 

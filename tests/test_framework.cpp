@@ -179,17 +179,16 @@ bool TestFramework::runAllTests()
 {
     logInfo("Running all tests (" + std::to_string(testCases.size()) + " total)");
 
-    bool allPassed = true;
+    size_t passed = 0;
     for (const auto& testCase : testCases) {
-        if (!runTest(testCase.name)) {
-            allPassed = false;
+        if (runTest(testCase.name)) {
+            ++passed;
         }
     }
 
-    logInfo("All tests completed. " + std::to_string(allPassed ? testCases.size() : 0) + "/" +
-        std::to_string(testCases.size()) + " passed");
+    logInfo("All tests completed. " + std::to_string(passed) + "/" + std::to_string(testCases.size()) + " passed");
 
-    return allPassed;
+    return passed == testCases.size();
 }
 
 void TestFramework::printResults()

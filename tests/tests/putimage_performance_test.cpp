@@ -80,7 +80,7 @@ bool testPutimageBasic()
                 continue;
             }
 
-            BatchPerformanceTest batchTest("putimage " + res.name + " " + imageName, DEFAULT_ITERATIONS);
+            BatchPerformanceTest batchTest("putimage " + res.name + " " + imageName);
 
             // 预热
             for (int w = 0; w < WARMUP_ITERATIONS; ++w) {
@@ -128,7 +128,7 @@ bool testPutimageTransparent()
 
         color_t transparentColors[] = {BLACK, WHITE, RED, GREEN, BLUE};
         for (color_t transColor : transparentColors) {
-            BatchPerformanceTest batchTest("transparent " + res.name, DEFAULT_ITERATIONS);
+            BatchPerformanceTest batchTest("transparent " + res.name);
 
             batchTest.runBatch(
                 [&]() { putimage_transparent(destinationImage, srcImg, 0, 0, transColor); }, DEFAULT_ITERATIONS);
@@ -167,7 +167,7 @@ bool testPutimageAlphablend()
 
         unsigned char alphaValues[] = {64, 128, 192, 255};
         for (unsigned char alpha : alphaValues) {
-            BatchPerformanceTest batchTest("alphablend " + res.name, DEFAULT_ITERATIONS);
+            BatchPerformanceTest batchTest("alphablend " + res.name);
 
             batchTest.runBatch(
                 [&]() { putimage_alphablend(destinationImage, srcImg, 0, 0, alpha); }, DEFAULT_ITERATIONS);
@@ -203,7 +203,7 @@ bool testPutimageWithalpha()
             allPassed = false;
             continue;
         }
-        BatchPerformanceTest batchTest("withalpha " + res.name, DEFAULT_ITERATIONS);
+        BatchPerformanceTest batchTest("withalpha " + res.name);
         batchTest.runBatch([&]() { ege::putimage_withalpha(destinationImage, srcImg, 0, 0); }, DEFAULT_ITERATIONS);
 
         batchTest.printStatistics();
@@ -238,7 +238,7 @@ bool testPutimageRotate()
 
         float angles[] = {0.0f, 0.785f, 1.57f, 3.14f}; // 0°, 45°, 90°, 180°
         for (float angle : angles) {
-            BatchPerformanceTest batchTest("rotate " + res.name, DEFAULT_ITERATIONS / 2); // 旋转较慢，减少迭代
+            BatchPerformanceTest batchTest("rotate " + res.name);
 
             batchTest.runBatch(
                 [&]() { putimage_rotate(destinationImage, srcImg, 0, 0, res.width / 4.0f, res.height / 4.0f, angle); },
@@ -277,13 +277,13 @@ bool testHighResolutionStress()
         }
 
         // 测试基本绘制
-        BatchPerformanceTest basicTest("High-res basic " + res.name, 10);
+        BatchPerformanceTest basicTest("High-res basic " + res.name);
         basicTest.runBatch([&]() { putimage(destinationImage, 0, 0, srcImg); }, 10);
 
         basicTest.printStatistics();
 
         // 测试Alpha混合
-        BatchPerformanceTest alphaTest("High-res alpha " + res.name, 5);
+        BatchPerformanceTest alphaTest("High-res alpha " + res.name);
         alphaTest.runBatch([&]() { putimage_alphablend(destinationImage, srcImg, 0, 0, 128); }, 5);
 
         alphaTest.printStatistics();
@@ -313,7 +313,7 @@ bool testMemoryPerformance()
 
     setupDestinationImage(1024, 768);
 
-    BatchPerformanceTest memTest("Memory performance", imageCount * 10);
+    BatchPerformanceTest memTest("Memory performance", images.size());
 
     memTest.runBatch(
         [&]() {
