@@ -47,6 +47,9 @@ if(WIN32)
     ege_add_drawing_test(target_copy putimage/target_copy_test.cpp)
     ege_add_drawing_test(control_drawing primitives/control_drawing_test.cpp)
     ege_add_drawing_test(composite_edges putimage/composite_edges_test.cpp)
+
+    ege_add_module_test(internal input_conversion utility/input_conversion_test.cpp)
+    target_include_directories(ege_internal_input_conversion PRIVATE "${PROJECT_SOURCE_DIR}/src")
 endif()
 
 set(codec_configs "${CMAKE_CONFIGURATION_TYPES}")

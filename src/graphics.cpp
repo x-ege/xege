@@ -1008,39 +1008,27 @@ static LRESULT CALLBACK wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
     case WM_SYSKEYDOWN:
     case WM_KEYUP:
     case WM_SYSKEYUP:
+        // Virtual-key codes are not characters and must never be transcoded.
+        on_key(pg, message, (unsigned long)wParam, lParam);
+        break;
     case WM_CHAR:
-        // 这里的WM_SYSKEYDOWN和WM_SYSKEYUP是为了处理Alt键的按下和释放事件，但是如果以后需要让系统接收这两个消息，需要把他返回给默认处理
-        // if (hWnd == pg->hwnd)
-        {
-            if (pg->unicode_char_message) {
-                on_key(pg, message, (unsigned long)wParam, lParam);
-            } else {
-                // 将 UTF-16 编码的消息转换为相应多字节编码的消息
-                // UTF-16 可能是代理对, 这里处理下
-                wchar_t wc                = (wchar_t)wParam;
-                wchar_t wBuf[3]           = {0};
-                bool    skip_this_message = false;
-                int     wCount            = 0;
-                if (IS_LOW_SURROGATE(wc)) {
-                    pg->wchar_message_low_surrogate_cache = wc;
-                    skip_this_message                     = true;
-                } else if (IS_HIGH_SURROGATE(wc)) {
-                    wBuf[0]                               = pg->wchar_message_low_surrogate_cache;
-                    wBuf[1]                               = wc;
-                    pg->wchar_message_low_surrogate_cache = L'\0';
-                    wCount                                = 2;
-                } else {
-                    wBuf[0]                               = wc;
-                    pg->wchar_message_low_surrogate_cache = L'\0';
-                    wCount                                = 1;
-                }
-                if (!skip_this_message) {
-                    char mbBuf[8];
-                    int  mbCount = WideCharToMultiByte(getcodepage(), 0, wBuf, wCount, mbBuf, 8, NULL, NULL);
-                    for (int i = 0; i < mbCount; ++i) {
-                        on_key(pg, message, (unsigned long)(unsigned char)mbBuf[i], lParam);
-                    }
-                }
+        if (pg->unicode_char_message) {
+            on_key(pg, message, (unsigned long)wParam, lParam);
+        } else {
+            // WM_CHAR delivers a supplementary character as high, then low UTF-16 units.
+            const wchar_t unit = (wchar_t)wParam;
+            if (IS_HIGH_SURROGATE(unit)) {
+                pg->pending_high_surrogate = unit;
+                break;
+            }
+            const wchar_t high = pg->pending_high_surrogate.exchange(0);
+            const wchar_t pair[] = {high, unit};
+            const bool paired = high != 0 && IS_LOW_SURROGATE(unit);
+            char bytes[8];
+            const int count = WideCharToMultiByte(getcodepage(), 0, paired ? pair : &unit,
+                paired ? 2 : 1, bytes, sizeof(bytes), NULL, NULL);
+            for (int i = 0; i < count; ++i) {
+                on_key(pg, message, (unsigned char)bytes[i], lParam);
             }
         }
         break;
@@ -1222,7 +1210,9 @@ void initicon(void)
 
 void setcodepage(unsigned int codepage)
 {
-    graph_setting.codepage = codepage;
+    if (graph_setting.codepage.exchange(codepage) != codepage) {
+        graph_setting.pending_high_surrogate = 0;
+    }
 }
 
 unsigned int getcodepage()
@@ -1232,7 +1222,9 @@ unsigned int getcodepage()
 
 void setunicodecharmessage(bool enable)
 {
-    graph_setting.unicode_char_message = enable;
+    if (graph_setting.unicode_char_message.exchange(enable) != enable) {
+        graph_setting.pending_high_surrogate = 0;
+    }
 }
 
 bool getunicodecharmessage()

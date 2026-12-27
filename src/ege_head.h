@@ -182,7 +182,7 @@ struct _graph_setting
 {
     Semaphore init_sem;
 
-    bool unicode_char_message;
+    std::atomic<bool> unicode_char_message{false};
 
     struct _graph
     {
@@ -266,8 +266,8 @@ struct _graph_setting
     double delay_ms_dwLast;
     double delay_fps_dwLast;
     int    getch_last_key;
-    unsigned int codepage;
-    wchar_t wchar_message_low_surrogate_cache;
+    std::atomic<unsigned int> codepage{0};
+    std::atomic<wchar_t> pending_high_surrogate{0};
 
     HBRUSH savebrush_hbr;
 
