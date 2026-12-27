@@ -81,7 +81,7 @@ python3 -B tests/common/test_ctest_report.py
 
 ### 必测用例检查
 
-Windows 现在检查 29 项，包括[八组离屏绘图](../WINDOWS.md#绘图覆盖率)和无设备帧复制。`native.camera_frame_copy` 只用内存中的 BGRA 数据，在关闭摄像头编译时也要通过。[GUI 作业](../../.github/workflows/windows-native-gui-build.yml)单独使用 `-L '^window$' -LE '^performance$'` 选择窗口用例，随后用 `python -B tests/common/check_ctest.py --windows-gui build-win32-gui/gui.xml` 要求六项各通过一次。对应的本地执行和[覆盖率复测](../WINDOWS.md#windows-覆盖率)分开记录。
+Windows 现在检查 32 项，包括[十一组离屏绘图](../WINDOWS.md#绘图边界与窗口复测)和无设备帧复制。`native.camera_frame_copy` 只用内存中的 BGRA 数据，在关闭摄像头编译时也要通过。[GUI 作业](../../.github/workflows/windows-native-gui-build.yml)单独使用 `-L '^window$' -LE '^performance$'` 选择窗口用例，随后用 `python -B tests/common/check_ctest.py --windows-gui build-win32-gui/gui.xml` 要求八项各通过一次。对应的本地执行和[覆盖率复测](../WINDOWS.md#windows-覆盖率)分开记录。
 
 第五批加入 `api.path`、`api.text` 及 `visual.alpha`、`visual.clip`、`visual.rotate`、`visual.path`、`visual.text`。三平台共同检查 20 项，macOS 和 Linux 共检查 23 项。按 `api` 筛选不会执行渲染用例，单独用 `-L '^visual$'` 运行。
 

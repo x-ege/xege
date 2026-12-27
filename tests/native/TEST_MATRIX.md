@@ -60,16 +60,17 @@ rotation failed in both the source and SDK runs. Windows registered all 20
 common cases and linked the test programs. See the [Windows runs](../WINDOWS.md)
 for subsequent execution results.
 
-The Windows correctness job now requires 29 cases. The eight Windows-only
-[offscreen drawing cases](../WINDOWS.md#绘图覆盖率) carry the `drawing` label.
-They check primitives, brushes, pixels, image transfers, paths, rotation and text.
-The
-`native.camera_frame_copy` case uses synthetic BGRA rows with and without padding,
+The Windows correctness job now requires 32 cases. The eleven Windows-only
+[offscreen drawing cases](../WINDOWS.md#绘图边界与窗口复测) carry the `drawing` label.
+They check primitives, brushes, pixels, image transfers, paths, rotation, text,
+clipping and image file round trips.
+The `native.camera_frame_copy` case uses synthetic BGRA rows with and without padding,
 including invalid sizes and strides. It runs with camera support enabled or disabled.
 The [Windows GUI job](../../.github/workflows/windows-native-gui-build.yml)
-checks six opt-in cases separately using the `window` label and a JUnit allowlist in
+checks eight opt-in cases separately using the `window` label and a JUnit allowlist in
 [check_ctest.py](../common/check_ctest.py). These cover benchmark inputs, public
-reinitialization, captured client pixels, both process exits and window reopening.
+reinitialization, captured client pixels, both process exits, window reopening,
+page flips with a cropped client area and input messages sent to a hidden test window.
 
 For the release record, attach all three platforms' run links for the same
 revision. Download `xege-report-<job>-<config>` and open `xege-tests.html`

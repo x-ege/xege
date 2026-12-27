@@ -8,6 +8,49 @@
 
 ## Windows 覆盖率
 
+### 绘图边界与窗口复测
+
+从 `34652f8` 到 `440bf20`，新增三组离屏测试和两组窗口测试，并扩展已有的路径和像素用例。Windows 必测清单为 32 项，另有 8 项需显式开启窗口测试。MSVC x64、MSVC Win32、MinGW x64 的 11 组离屏绘图和新增 2 组窗口用例各连续通过三轮，共 117 次。MSVC x64 还按 GUI 工作流指定的目标构建并验收了 8/8。以下为与[上一轮](#绘图覆盖率)口径一致的 Windows x64 LLVM 覆盖率。
+
+| 独立运行范围 | 通过 / 运行 | 行 | 函数 | 分支 |
+| --- | ---: | ---: | ---: | ---: |
+| `drawing` 离屏绘图 | 11/11 | 49.13% | 54.26% | 29.74% |
+| `tests/unit` 目录 | 18/22 | 58.51% | 65.80% | 36.43% |
+| 全部非性能用例，含窗口 | 39/45 | 71.78% | 79.80% | 47.18% |
+| 仅重跑通过的用例，含窗口 | 39/39 | 68.07% | 76.19% | 44.22% |
+| [隔离组合](#隔离复测)加本轮改动，含窗口 | 47/47 | 71.59% | 79.89% | 47.19% |
+
+全套覆盖 7,398/10,306 行、553/693 个函数、2,313/4,903 个分支方向。LLVM 报告的 702 条哈希不匹配均为零哈希占位项。全套计入失败用例经过的代码。MSVC x64 与 clang-cl 都复现了 `unit.color`、`api.pixel`、`api.image`、`api.path`、`visual.clip` 和 `visual.path` 六项历史失败。隔离组合在上一轮副本上应用本轮改动，通过 Windows 必测和 GUI 清单，未合入当前分支。
+
+| 全套实现文件 | 行覆盖率变化 | 命中函数 / 总数 | 分支覆盖率 |
+| --- | ---: | ---: | ---: |
+| `egegapi.cpp` | 80.30% → 82.60% | 168/179 | 49.18% |
+| `ege_path.cpp` | 98.19% → 98.19% | 57/57 | 52.55% |
+| `image.cpp` | 77.24% → 80.72% | 114/128 | 50.66% |
+| `font.cpp` | 72.85% → 72.85% | 51/54 | 41.89% |
+| `image_ex.cpp` | 53.22% → 78.60% | 17/20 | 64.47% |
+| `graphics.cpp` | 49.54% → 60.84% | 34/46 | 45.49% |
+| `keyboard.cpp` | 0% → 61.95% | 12/17 | 41.07% |
+| `mouse.cpp` | 0% → 41.89% | 6/7 | 26.25% |
+
+前四个绘图文件合计覆盖 5,340/6,530 行（81.78%）、390/418 个函数（93.30%）及 1,547/3,134 个分支方向（49.36%）。`camera_capture.cpp`、`console.cpp`、`debug.cpp`、`logo.cpp` 和 `music.cpp` 仍未命中。其它后端的专用分支需在对应系统验证。
+
+#### 新增用例及复现方法
+
+- [api.line_edges](unit/primitives/line_edges_test.cpp) 在 64×64 画布用 32×24 视口检查守护区。原库在右边界绘制竖线多写 14 点，在下边界绘制横线多写 25 点。反向线段从视口外进入时会覆盖终点，`NULL_LINE` 也写入像素。按[接口说明](../man/api/draw/line.htm)保留物理坐标，检查取整、零长度、仅接触起点及终点、光标移动和正反向中点。视口关闭裁剪时快速接口仍按视口限制范围，手册未定义其越界行为，本轮保留此行为。
+- [api.image_io](unit/codec/image_io_test.cpp) 用带透明度的 2×2 ICO 触发 GDI+ 回退。原库请求 (8,0)、(0,4)、(8,4) 均返回成功但仍为 2×2。现分别得到 8×2、2×4、8×4，与同源 PNG 逐像素比较。还覆盖过大尺寸、缺失资源、宽窄路径和失败恢复。
+- [api.target_copy](unit/putimage/target_copy_test.cpp) 检查切换绘图目标、HDC 截图、双视口、重叠自复制和 15 种 ROP。另在 [api.alpha_pixel](unit/pixel/alpha_pixel_test.cpp) 验证极端整数和混合批次，在 [api.path_drawing](unit/path/path_drawing_test.cpp) 验证旋转、非等比缩放、镜像、单列交集及退化路径。
+- [win32.page_flip](native/win32_page_flip.cpp) 核对四个绘图页和客户区采样。原库在 `window_setviewport(8,6,88,56)` 后仍从 (0,0) 显示，交换宽高时不调整窗口，刷新还会恢复画布尺寸。现独立检查手动刷新、自动重绘、尺寸交换和 `resizewindow` 后的原点。
+- [win32.input_messages](native/win32_input_messages.cpp) 只向本进程创建的隐藏窗口发送消息，检查修饰键、字符编码、滚轮坐标和队列清空。原库累加 65,531 和 5、6 两种重复批次时分别回绕至 0、1。现饱和到 65,535，读取后清零。
+
+在已构建且开启 `EGE_ENABLE_WINDOW_TESTS` 的 Windows 测试目录中，可以分别复测以下两组。完整覆盖率另见[复跑覆盖率](#复跑覆盖率)。
+
+```powershell
+ctest --test-dir build/cov-all -C Release -L '^drawing$' --repeat until-fail:3 --no-tests=error --output-on-failure
+ctest --test-dir build/cov-all -C Release -L '^window$' -LE '^performance$' --no-tests=error --output-on-failure --output-junit gui.xml
+python -B tests/common/check_ctest.py --windows-gui build/cov-all/gui.xml
+```
+
 ### 绘图覆盖率
 
 在 `test/windows-unittest` 的 `c153f2f6` 上增加八组 Windows 离屏测试，沿用[首轮基线](#首轮基线)的构建和计数方式。可在已构建的 Windows 测试目录按 `drawing` 标签单独运行，也可按[复跑覆盖率](#复跑覆盖率)生成完整报告。
@@ -48,7 +91,7 @@ MSVC x64、MSVC Win32 和 MinGW x64 各连续运行三次，八组均通过。�
 
 **旋转贴图回归。** 将 16×16 纹理旋转 45°，目标为填充 `0x5D0000FF` 的 48×48 图像。[旋转](../man/api/img/putimage_rotate.htm)和[旋转缩放](../man/api/img/putimage_rotatezoom.htm)在整体透明度为 0 时应保留全部目标像素。修复前，MSVC 和 MinGW 各三轮均复现八种组合失败，其中一次首个差异为 `(23,14)` 变为 `0x000000FE`。在共用的软件绘制路径跳过零透明度写入，保留公开入口对空纹理的检查。
 
-**剩余缺口。** `image.cpp` 仍有 628 行未执行，可优先补默认绘图目标的 `getimage`、`putimage` 重载和资源加载失败恢复。`egegapi.cpp` 仍有 487 行未执行，包含窗口视口和翻页，适合纳入窗口用例。`ege_path.cpp` 已命中全部 57 个函数，仍有 131 个分支方向未执行。对平台专用实现应在相应后端复测。
+**当时的缺口。** `image.cpp` 仍有 628 行未执行，可优先补默认绘图目标的 `getimage`、`putimage` 重载和资源加载失败恢复。`egegapi.cpp` 仍有 487 行未执行，包含窗口视口和翻页，适合纳入窗口用例。`ege_path.cpp` 已命中全部 57 个函数，仍有 131 个分支方向未执行。对平台专用实现应在相应后端复测。
 
 ### 首轮基线
 
