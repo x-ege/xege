@@ -6,6 +6,30 @@
 
 [api.classic](classic_test.cpp)、[api.enhanced](enhanced_test.cpp) 和 [api.brush](brush_test.cpp) 复用小画布的颜色采样和保护区检查。贝塞尔只绘制完整的三次曲线段。统一圆角半径最多为短边的一半，分别指定四个半径时按左上起顺时针顺序处理。空画笔只禁止轮廓，填充单独核对。[查看实测记录](../../WINDOWS.md#绘图目标与分支复测)。
 
+### 四点渐变与兼容性
+
+`api.brush` 沿用[仓库教程](../../../demo/tutorial/tutorial.cpp)的三角带顺序。四个点依次为左上 `(8,8)`、左下 `(8,56)`、右上 `(56,8)`、右下 `(56,56)`。同色样本独立要求 `[8,56)×[8,56)` 的 2,304 个像素全部着色，比较整张 `64×64` 图的 RGB，并精确检查区外 ARGB32 哨兵。`brush.actual.png` 和 `brush.reference.png` 保存到该用例的产物目录。参考图按矩形区间生成，不从实现结果反推。
+
+另把四个顶点依次设为红、绿、蓝、白。两片三角形共享左下到右上的对角线。令 `u=(x-8)/48`、`v=(y-8)/48`，内点应满足 `RGB=255×(abs(1-u-v),v,u)`。检查两片三角形及接缝，避开外边缘两像素。仅此 48 像素样本允许一个像素的取样位置差加通道量化误差，即红通道 12、绿蓝通道 7。非零视口 `(12,14,44,46)` 同时切过两片三角形，验证平移后的逻辑坐标、默认绘图目标与裁剪，区外像素完全不变。
+
+[独立诊断 `api.gradient_square`](gradient_square_test.cpp) 按[手册](../../../man/api/draw/fillpoly_gradient.htm)的闭合多边形描述，以左上、右上、右下、左下的周界顺序要求同一个矩形完整着色。它保留真实断言和失败状态，输出 `gradient_square.actual.png`、`gradient_square.reference.png` 及着色、缺失、错色和区外写入数。当前 Windows GDI 在 MSVC、MinGW x64 各三轮均仅着色 1,728 点、缺失 576 点；这些数值是缺陷证据，断言仍要求着色 `48×48`、缺失为零。
+
+这项分歧具有兼容性影响。`8057b409`（2013）的初始实现已按连续三个点组成三角带，`c94c0a8d`（2020）的教程与当前教程一致，当前 GDI 和 CPU 实现仍使用同样的三角带。手册却写明首尾自动连接并描述自交填充。把公开接口直接改成按周界剖分会改变教程的覆盖和颜色插值。本轮不改变接口或算法，正式教程回归与周界诊断分别运行。
+
+`api.brush` 保持默认必测。Windows 诊断需要在测试构建目录显式配置 `-DEGE_ENABLE_DIAGNOSTIC_TESTS=ON`，默认关闭。它带有 `diagnostic` 标签，不加入 `drawing` 通过清单。在仓库根目录可按以下方式分别复跑并生成本地报告。已有测试构建目录时把 `$build` 换成对应路径。
+
+```powershell
+$build = 'build/win-gradient-check'
+cmake -S . -B $build -DEGE_BUILD_TEST=ON -DEGE_ENABLE_DIAGNOSTIC_TESTS=ON
+cmake --build $build --config Release --target ege_api_brush ege_api_gradient_square
+ctest --test-dir $build -C Release -R '^api[.]brush$' --no-tests=error --output-on-failure
+ctest --test-dir $build -C Release -L '^diagnostic$' --no-tests=error --output-on-failure --output-junit gradient.xml
+$diagnosticExit = $LASTEXITCODE
+python -B tests/common/ctest_report.py "$build/gradient.xml" --config Release --ctest-exit-code $diagnosticExit --read-labels
+```
+
+查看 `$build/gradient.html` 以及构建目录内 `test-artifacts/Release/api.gradient_square/` 下的实际图和参考图。诊断在缺陷仍存在时返回非零。生成报告不会改变这次 CTest 的失败结论。多配置构建的 Debug、Release 等目录互不覆盖，两项测试也各自使用独立产物目录。
+
 ## 实现方案
 
 公共入口为 `api.primitives`，源码为 [primitives_test.cpp](primitives_test.cpp)。从[光栅测试](../../native/ege_raster_image_contract_test.cpp)沿用画笔设置与参考场景，只通过 `graphics.h` 调用[基础绘图接口](../../../src/egegapi.cpp)，使用[公共断言](../../common/test_support.h)，不调用 `initgraph`，不申请窗口或设备。

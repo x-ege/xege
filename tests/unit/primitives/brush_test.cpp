@@ -108,6 +108,76 @@ void testGradients(ege::PIMAGE image)
     ege::setviewport(0, 0, side, side, 0, image);
 }
 
+void testGradientStrip(ege::PIMAGE image)
+{
+    // The repository tutorial uses TL, BL, TR, BR: two triangles sharing BL--TR.
+    // Test that existing order independently of the perimeter-order diagnostic.
+    const ege::ege_colpoint solid[] = {{8, 8, ink}, {8, 56, ink}, {56, 8, ink}, {56, 56, ink}};
+    const auto solidExpected = [](int x, int y) { return x >= 8 && x < 56 && y >= 8 && y < 56 ? ink : background; };
+    color_t    expected[side][side];
+    for (int y = 0; y < side; ++y) {
+        for (int x = 0; x < side; ++x) {
+            expected[y][x] = solidExpected(x, y);
+        }
+    }
+    ege::cleardevice(image);
+    ege::fillpoly_gradient(4, solid, image);
+    ege_test::saveComparison("brush", image, side, side, solidExpected);
+    ege_test::checkPixels("tutorial gradient strip coverage", image, expected, rgb);
+    guard("tutorial gradient strip", image, 8, 8, 56, 56);
+
+    const color_t           white    = EGERGB(255, 255, 255);
+    const ege::ege_colpoint colors[] = {{8, 8, red}, {8, 56, green}, {56, 8, blue}, {56, 56, white}};
+    ege::cleardevice(image);
+    ege::fillpoly_gradient(4, colors, image);
+    const auto* pixels = ege_test::checkedBuffer("four-color gradient strip", image, side, side);
+    if (!pixels) {
+        return;
+    }
+    // For u=(x-8)/48 and v=(y-8)/48, the two triangles have
+    // (R,G,B)=255*(abs(1-u-v),v,u). Sample both triangles and their seam,
+    // two pixels inside the outer edges. Allow one pixel of raster placement
+    // plus channel quantisation: 12 red levels and 7 green/blue levels.
+    bool colorMismatch = false;
+    for (int y = 10; y <= 53; ++y) {
+        for (int x = 10; x <= 53; ++x) {
+            const auto c = pixels[y * side + x];
+            const int  r = std::abs(64 - x - y) * 255 / 48;
+            const int  g = (y - 8) * 255 / 48, b = (x - 8) * 255 / 48;
+            if (std::abs(int(EGEGET_R(c)) - r) > 12 || std::abs(int(EGEGET_G(c)) - g) > 7 ||
+                std::abs(int(EGEGET_B(c)) - b) > 7)
+            {
+                if (!colorMismatch) {
+                    std::cerr << "four-color gradient strip (" << x << ',' << y << ") expected RGB=" << r << ',' << g
+                              << ',' << b << " actual=" << int(EGEGET_R(c)) << ',' << int(EGEGET_G(c)) << ','
+                              << int(EGEGET_B(c)) << '\n';
+                }
+                colorMismatch = true;
+            }
+        }
+    }
+    EGE_CHECK(!colorMismatch);
+    guard("four-color gradient strip", image, 8, 8, 56, 56);
+
+    // Keep the same physical square while translating its logical coordinates.
+    // The viewport cuts both triangles, including their shared diagonal.
+    for (int y = 0; y < side; ++y) {
+        for (int x = 0; x < side; ++x) {
+            expected[y][x] = x >= 12 && x < 44 && y >= 14 && y < 46 ? pixels[y * side + x] : background;
+        }
+    }
+    const ege::ege_colpoint translated[] = {{-4, -6, red}, {-4, 42, green}, {44, -6, blue}, {44, 42, white}};
+    ege::cleardevice(image);
+    auto previous = ege::gettarget();
+    EGE_CHECK_EQ(ege::settarget(image), ege::grOk);
+    ege::setviewport(12, 14, 44, 46, 1);
+    ege::fillpoly_gradient(4, translated);
+    EGE_CHECK_EQ(ege::settarget(previous), ege::grOk);
+    ege_test::checkPixels("four-point gradient viewport origin and clipping", image, expected, rgb);
+    guard("four-point gradient viewport", image, 12, 14, 44, 46);
+    ege::setviewport(0, 0, side, side, 0, image);
+}
+
 void testTexture(ege::PIMAGE image)
 {
     ege_test::Image tile(8, 8);
@@ -212,6 +282,7 @@ int main()
     ege_test::Image canvas(side, side);
     if (prepare(canvas.value)) {
         testGradients(canvas.value);
+        testGradientStrip(canvas.value);
         testTexture(canvas.value);
         testScaledFillAndClear(canvas.value);
     }

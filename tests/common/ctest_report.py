@@ -27,6 +27,7 @@ SCENES = {
     "api.pixel": "单点写入与裁剪", "api.image": "调整尺寸后的视口", "api.primitives": "实心圆与轮廓",
     "api.putimage": "顺时针旋转 90° 并放大两倍", "api.codec": "奇数宽 BMP 解码",
     "api.path": "视口平移与路径填充", "api.text": "文字半幅裁剪",
+    "api.brush": "教程顺序的四点渐变三角带", "api.gradient_square": "边界顺序的四点渐变方形诊断",
 }
 
 

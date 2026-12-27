@@ -148,6 +148,27 @@ class ReportTests(unittest.TestCase):
         self.write(case.replace('status="fail"><failure/>', 'status="notrun"><skipped/>'), f'timestamp="{stamp}"')
         self.assertNotIn('data:image/png;base64,', report.render(self.xml))
 
+    def test_brush_and_square_diagnostic_have_comparisons(self):
+        for name, state in (("api.brush", "run"), ("api.gradient_square", "fail")):
+            with self.subTest(name=name):
+                scene = name.split(".")[1]
+                folder = self.xml.parent / "test-artifacts/Release" / name
+                folder.mkdir(parents=True)
+                for suffix in ("actual", "reference"):
+                    (folder / f"{scene}.{suffix}.png").write_bytes(b"\x89PNG\r\n\x1a\nfixture")
+                stamp = datetime.fromtimestamp((folder / f"{scene}.actual.png").stat().st_mtime).isoformat()
+                failure = "<failure/>" if state == "fail" else ""
+                self.write(f'<testcase name="{name}" status="{state}">{failure}<system-out>'
+                           f'artifact_directory=test-artifacts/Release/{name}\n'
+                           f'artifact={scene}.actual.png size=64x64\n'
+                           f'artifact={scene}.reference.png size=64x64'
+                           '</system-out></testcase>', f'timestamp="{stamp}"')
+                html = report.render(self.xml)
+                self.assertEqual(html.count("data:image/png;base64,"), 2)
+                self.assertIn(report.SCENES[name], html)
+                self.assertIn('<article id="render-1"', html)
+                self.assertIn('<canvas', html)
+
     def test_declared_artifact_directory_must_match_case_and_config(self):
         for name in ("api.path", "visual.example"):
             with self.subTest(name=name):
