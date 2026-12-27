@@ -453,6 +453,7 @@ int main(int argc, char** argv)
             if (!ege_test::removeOutput(output.c_str())) {
                 return 1;
             }
+            ege_test::reportArtifactDirectory(std::string("visual.") + scene.name);
             scene.draw(output);
             return ege_test::finish((std::string("visual.") + scene.name).c_str());
         }

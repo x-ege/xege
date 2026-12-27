@@ -148,6 +148,39 @@ class ReportTests(unittest.TestCase):
         self.write(case.replace('status="fail"><failure/>', 'status="notrun"><skipped/>'), f'timestamp="{stamp}"')
         self.assertNotIn('data:image/png;base64,', report.render(self.xml))
 
+    def test_declared_artifact_directory_must_match_case_and_config(self):
+        for name in ("api.path", "visual.example"):
+            with self.subTest(name=name):
+                scene = name.split(".")[1]
+                folder = self.xml.parent / "test-artifacts/Release" / name
+                folder.mkdir(parents=True)
+                actual = folder / f"{scene}.actual.png"
+                actual.write_bytes(b"\x89PNG\r\n\x1a\nfixture")
+                stamp = datetime.fromtimestamp(actual.stat().st_mtime).isoformat()
+                for directory in ("", "unmatched", "test-artifacts/Debug/" + name,
+                                  "test-artifacts/Release/api.other", "../" + name,
+                                  str(folder)):
+                    with self.subTest(directory=directory):
+                        self.write(f'<testcase name="{name}" status="run"><system-out>'
+                                   f'artifact_directory={directory}\n'
+                                   f'artifact={scene}.actual.png size=1x1'
+                                   '</system-out></testcase>', f'timestamp="{stamp}"')
+                        html = report.render(self.xml)
+                        self.assertNotIn("data:image/png;base64,", html)
+                        self.assertIn("无本轮图", html)
+                self.write(f'<testcase name="{name}" status="run"><system-out>'
+                           f'artifact_directory=test-artifacts/Release/{name}\n'
+                           f'artifact={scene}.actual.png size=1x1'
+                           '</system-out></testcase>', f'timestamp="{stamp}"')
+                self.assertEqual(report.render(self.xml).count("data:image/png;base64,"), 1)
+                # Conflicting evidence must not fall back to legacy timestamp-only matching.
+                self.write(f'<testcase name="{name}" status="run"><system-out>'
+                           f'artifact_directory=test-artifacts/Release/{name}\n'
+                           'artifact_directory=unmatched\n'
+                           f'artifact={scene}.actual.png size=1x1'
+                           '</system-out></testcase>', f'timestamp="{stamp}"')
+                self.assertNotIn("data:image/png;base64,", report.render(self.xml))
+
     def test_visual_without_backend_reference_keeps_actual_only(self):
         folder = self.xml.parent / 'test-artifacts/Debug/visual.example'
         folder.mkdir(parents=True)

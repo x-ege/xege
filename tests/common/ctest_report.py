@@ -73,6 +73,10 @@ def pictures(case, xml, config, timestamp, backend):
     name = case.get("name")
     kind, scene = name.split(".")
     log = case.findtext("system-out", "")
+    directories = [line.split("=", 1)[1] for line in log.splitlines() if line.startswith("artifact_directory=")]
+    expected = f"test-artifacts/{config}/{name}"
+    if directories and any(directory != expected for directory in directories):
+        return ""
 
     def artifact(suffix):
         filename = f"{scene}.{suffix}.png"

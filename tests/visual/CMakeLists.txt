@@ -9,7 +9,7 @@ endif()
 
 foreach(scene IN ITEMS alpha clip rotate path text)
     set(output_dir "${CMAKE_BINARY_DIR}/test-artifacts/$<CONFIG>/visual.${scene}")
-    file(GENERATE OUTPUT "${output_dir}/.keep" CONTENT "")
+    file(GENERATE OUTPUT "${output_dir}/.keep" CONTENT "test-artifacts/$<CONFIG>/visual.${scene}\n")
     add_test(NAME visual.${scene} COMMAND ege_visual_scenes ${scene})
     set_tests_properties(visual.${scene} PROPERTIES
         WORKING_DIRECTORY "${output_dir}" LABELS "visual;${scene};headless" TIMEOUT 15)

@@ -173,12 +173,33 @@ inline bool saveReportPng(PCIMAGE image, const std::string& path)
     return true;
 }
 
+inline void reportArtifactDirectory(const std::string& testName)
+{
+    std::ifstream file(".keep");
+    std::string   directory;
+    std::getline(file, directory);
+    const std::string prefix = "test-artifacts/", suffix = "/" + testName;
+    std::string       marker = "unmatched";
+    if (directory.size() > prefix.size() + suffix.size() && directory.compare(0, prefix.size(), prefix) == 0 &&
+        directory.compare(directory.size() - suffix.size(), suffix.size(), suffix) == 0)
+    {
+        const std::string config = directory.substr(prefix.size(), directory.size() - prefix.size() - suffix.size());
+        if (config.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") ==
+            std::string::npos)
+        {
+            marker = prefix + config + suffix;
+        }
+    }
+    std::cout << "artifact_directory=" << marker << '\n';
+}
+
 template <typename ExpectedPixel>
 void saveComparison(const std::string& name, PCIMAGE actual, int width, int height, ExpectedPixel expected)
 {
     if (!checkedBuffer(name.c_str(), actual, width, height)) {
         return;
     }
+    reportArtifactDirectory("api." + name);
     const auto save = [&](PCIMAGE image, const std::string& path) {
         if (!removeOutput(path.c_str()) || !saveReportPng(image, path)) {
             return;
