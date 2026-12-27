@@ -39,4 +39,4 @@ macOS arm64、Core Graphics 的 Debug、Release 下，`primitives` 标签各 4 �
 
 本机独立链接的 Cairo 探针在圆、填充圆、椭圆和填充椭圆上共报 22 处失败。[绘图入口](../../../src/egegapi.cpp#L1018)传入包围盒左上角和宽高，[Cairo 后端](../../../src/backend/linux/CairoRenderTarget.cpp#L561)将其当成圆心和半轴，导致轮廓移位、尺寸增大，区外出现改写。其余场景在该探针上通过。
 
-MinGW-w64 已交叉编译并链接 Windows x64 测试程序。Windows GDI 与 Linux Cairo 的系统实跑仍待验收。
+2026-12-27，[Windows GDI](../../WINDOWS.md) 的源码版与两版 SDK 均通过 `api.primitives`，覆盖 MSVC x64、Win32 和 MinGW-w64 x64。Linux Cairo 的失败见[交接记录](../../HANDOFF.md#已知失败)。

@@ -50,4 +50,6 @@ ctest -C Release -L '^image$' --output-on-failure
 
 macOS arm64、AppleClang 17 上，Debug、Release 和严格 C++11 的 `api.image` 均在两条自定义视口断言处失败。调整为 `8×7` 后，`resize` 与 `resize_f` 的实际视口仍为 `(1,1,5,4)`、`clip=1`，期望为 `(0,0,8,7)`、`clip=0`。本机 Cairo 探针结果相同。其余断言和 `native.ege_raster_image_contract` 通过。
 
-此前临时把副本首像素期望从 `0xff202012` 改为 `0xff202013`，两种释放顺序都在 `(0,0)` 报告单点差异，恢复后原有样本通过。Windows、Linux 实跑、长期循环和泄漏检查仍待验收。
+此前临时把副本首像素期望从 `0xff202012` 改为 `0xff202013`，两种释放顺序都在 `(0,0)` 报告单点差异，恢复后原有样本通过。
+
+2026-12-27，[Windows 原源码和 #403 SDK](../../WINDOWS.md)复现两处视口残留。P0 复测通过，另在该版本核对无效尺寸请求后原缓冲仍可用、后续有效调整成功。Linux 结果见[交接记录](../../HANDOFF.md#已知失败)。可控分配失败与长期泄漏检查仍需单独验收。

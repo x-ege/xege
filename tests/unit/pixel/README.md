@@ -41,4 +41,6 @@
 - 在奇数宽画布上用 `getbuffer` 改写首末行，再由 `getpixel` 读取。反向操作也须相等。`_f` 接口只使用画布内物理坐标。
 - 复用[光栅契约](../../native/ege_raster_image_contract_test.cpp)和[全局画布测试](../../native/ege_api_smoke.cpp)的样本。公共用例按 `pixel` 筛选，三平台逐点精确相等。失败报告同时给出视口、逻辑坐标和物理坐标。
 
-macOS arm64 上 Debug、Release 的 `pixel` 标签各 5 项，4 项通过，`api.pixel` 在上表的三种差异处失败。缓冲区、物理坐标和恢复全图视口的断言均通过。临时改错物理点 `(5,5)` 后，日志定位到逻辑点 `(3,3)`。Windows 和 Linux 仍须实跑。
+macOS arm64 上 Debug、Release 的 `pixel` 标签各 5 项，4 项通过，`api.pixel` 在上表的三种差异处失败。缓冲区、物理坐标和恢复全图视口的断言均通过。临时改错物理点 `(5,5)` 后，日志定位到逻辑点 `(3,3)`。
+
+2026-12-27，[Windows 原源码及 #403 SDK](../../WINDOWS.md)复现上表的三种写入差异。P0 通过 `api.pixel` 和 `visual.clip`。视口外读取的预期仍待确认。Linux 结果见[交接记录](../../HANDOFF.md#已知失败)。

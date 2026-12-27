@@ -22,7 +22,9 @@
 
 在构建目录用 `ctest -C Release -L '^utility$' --output-on-failure` 运行本模块。用 `-R '^unit\.utility$'` 或 `-R '^internal\.utility$'` 单独复测。原有 `native.ege_text_utility_contract` 继续检查编码错误、文本及文件系统行为。Win32 的 `mb2w` 和 `w2mb` 保留末尾空字符，比较时核对以空字符终止的内容。
 
-macOS arm64 的 Debug、Release 下，`internal.utility` 和原生契约均通过。`unit.utility` 有 4 处有界随机数断言失败，其余场景继续运行并通过。临时改错旋转方向和解压长度后能定位到分量和长度。Windows 代码页和 Linux 实跑仍待验收。
+macOS arm64 的 Debug、Release 下，`internal.utility` 和原生契约均通过。`unit.utility` 有 4 处有界随机数断言失败，其余场景继续运行并通过。临时改错旋转方向和解压长度后能定位到分量和长度。
+
+2026-12-27，[Windows MSVC 和 MinGW-w64](../../WINDOWS.md) 均通过 `unit.utility` 和 `internal.utility`，含 UTF-8 和代码页 936，未复现下述 LP64 问题。Debian 结果见[交接记录](../../HANDOFF.md#已知失败)。
 
 ## 已复现的随机数问题
 

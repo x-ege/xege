@@ -1,6 +1,6 @@
 # EGE 测试说明
 
-[任务清单](CHECKLIST.md) · [开发总规划与模块索引](PLAN.md) · [公共与原生测试矩阵](native/TEST_MATRIX.md)
+[任务清单](CHECKLIST.md) · [开发总规划与模块索引](PLAN.md) · [公共与原生测试矩阵](native/TEST_MATRIX.md) · [Windows 原生结果与复测命令](WINDOWS.md)
 
 ## 在仓库根目录运行
 
@@ -204,11 +204,13 @@ cmake -E chdir build/perf-window ctest -C Release -N -L '^window$' -R '^performa
 旋转等场景，但主要输出计时结果，没有稳定的像素正确性断言，不作为 CI
 正确性门禁。
 
+开启 `EGE_ENABLE_WINDOW_TESTS` 后，`win32.benchmark_inputs` 单独核对重复显隐、调整尺寸和七种图案。它不计时，使用 `win32;window` 标签。七项历史性能程序建议串行执行，见 [Windows 复测记录](WINDOWS.md#性能测量)。
+
 ```powershell
 cmake -S . -B build/windows-tests -DEGE_BUILD_TEST=ON -DEGE_BUILD_DEMO=OFF
 cmake --build build/windows-tests --config Release --parallel
 cmake -E chdir build/windows-tests ctest -C Release --output-on-failure -LE performance
-cmake -E chdir build/windows-tests ctest -C Release --output-on-failure -L performance
+cmake -E chdir build/windows-tests ctest -C Release -j 1 --output-on-failure -L performance
 ```
 
 可执行文件通常位于 `build/windows-tests/bin/Release/`（具体取决于生成器）。

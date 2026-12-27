@@ -42,7 +42,9 @@ ctest -C Release -L '^codec$' --output-on-failure
 
 每次加载成功后用 `checkedBuffer` 核对尺寸和缓冲区，再读像素。临时将 `palette.gif` 换成 `3×1` 的图片时，日志报告 `fixtures/palette.gif palette RGB size expected=3x2 actual=3x1`，并停止读取该样本的像素。保存操作不得覆盖输入样本，也不以压缩文件的字节相等作为通过条件。
 
-2026-12-26，macOS arm64 下 Core Graphics 和本机 Cairo 离屏探针均通过四种格式及缩放检查。临时将半透明红的期望改为 `0x80810000` 后，测试定位到 `(1,0)` 并返回非零。Windows、Linux 系统实跑待验收。
+2026-12-26，macOS arm64 下 Core Graphics 和本机 Cairo 离屏探针均通过四种格式及缩放检查。临时将半透明红的期望改为 `0x80810000` 后，测试定位到 `(1,0)` 并返回非零。
+
+2026-12-27，[Windows 原源码和 #403 SDK](../../WINDOWS.md) 均通过 `api.codec`。P0 另核对 BMP 掩码和缩放样本。Debian 结果见[交接记录](../../HANDOFF.md#已知失败)。Windows 像素通过不能排除下文的 UBSan 诊断。
 
 ImageIO 独立解码两个后端保存的文件，PNG 三点和 BMP 六点均符合期望。临时让 PNG 保存只返回成功且不写文件，已有的正确旧图未造成误过。改动一处 BMP 字节期望后，测试定位到对应行和通道字节。
 

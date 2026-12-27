@@ -97,6 +97,8 @@ macOS arm64、AppleClang 17、Release 关闭摄像头后，默认只注册宿主
 
 ## Windows x64 交叉构建
 
+2026-12-27 已补充 [Windows 本机运行结果](../WINDOWS.md)，包括 MSVC Win32、x64、MinGW-w64、两版 SDK 和嵌套 CMake 工程的编译器及目标位数检查。下文保留交叉构建时的结果。
+
 使用[仓库工具链](../../cmake/toolchains/mingw-w64.cmake)，在 macOS arm64 上以 MinGW-w64、GCC 16.2.0、Release、关闭摄像头交叉构建 GDI。第三批的 8 个模块程序和 7 个性能程序均已链接。8 个模块程序又单独以 `-std=c++11 -DNDEBUG` 链接默认库，全部生成 x86-64 PE32+ 控制台程序。
 
 第三批宿主机只运行 `ctest -R '^cmake\.'` 的 3 项检查，全部通过。用 `ctest -N -LE performance` 核对公共测试名，在 Windows 上去掉 `-N` 复测。交叉构建结果不计入 Windows 运行通过数。

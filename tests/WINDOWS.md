@@ -1,0 +1,137 @@
+# Windows 原生验证记录
+
+2026-12-27 · [运行说明](README.md) · [任务清单](CHECKLIST.md) · [GDI 参考图](visual/reference/README.md#windows-gdi-复核)
+
+**原始 `chore_unittest` 开启窗口测试后，首轮非性能用例通过 23/30。** 六个用例稳定失败，另一个用例间歇性缺少成功输出。Windows 的 20 项必测中有 14 项通过。原版重复运行仍返回 CTest 退出码 8。只改测试框架后新增一项通过，原有六项失败仍在。
+
+**组合验证有七种配置各通过 33/33，均无跳过。** 在临时源码目录组合各分支的指定文件，保留原有断言和容差。三个本地分支分别提交，未将组合副本作为新的候选版。发布前仍需在实际合并提交上复跑，并单独处理下文的 ASan 和显示环境问题。
+
+## 环境和范围
+
+- Windows 11 Pro x64，内部版本 26100，Intel Core Ultra 7 265。GDI/GDI+，有交互式桌面。GameViewer 虚拟显示器报告 3840×2160、144 Hz，可用逻辑工作区 2560×1392。
+- C++17。MSVC v142、v143、v145 分别为 19.29、19.44、19.51。MinGW-w64 x64 分别为 GCC 15.2 / 运行库 13 和 GCC 11.2 / 运行库 9.0.0。CMake 3.31.9，VS 2026 用随附的 4.3.1。Python 3.14、PowerShell 7 和 Git Bash。
+- 功能统计使用 `-LE '^performance$'`。窗口开关控制需桌面的用例，摄像头编译开关和设备测试开关分开。未采集相机图像，未测试真实输入法交互、扬声器输出和旧版 Windows。
+- 按 2026-12-26 至 27 日可见的远端分支及作者检查。下列六个分支的末次提交均为 `yixy-only`。本地分支起点为当时的 `master`（`bed15189`），测试分支再快进到对应远端版本。
+
+## 原分支结果
+
+| `chore_unittest` · `e0673600` | 通过 / 执行 | 备注 |
+| --- | --- | --- |
+| VS 2022 x64 Release 并行及串行、Debug | 各 23/30 | 窗口开，摄像头编译关 |
+| MinGW-w64 13 x64 Release | 23/30 | 显式设置 CC 和 CXX。初次为 22/30，子工程误选 MSVC，找不到 `kernel32.lib` |
+| VS 2019、VS 2026 x64 和 VS 2022 Win32 Release | 各 19/25 | 窗口关，摄像头编译开，六项失败相同 |
+| VS 2022 x64 Release 独立目录重放 | 24/30 | 这次捕获到窗口成功标志，六项稳定失败仍在 |
+
+| 失败用例 | 最小可观察差异 | 复测 |
+| --- | --- | --- |
+| `unit.color` | 灰 128 的 HSL 饱和度为 0.00392163，期望 0。亮度为 0.5，期望 0.501961。容差均为 0.001 | P0 通过 |
+| `api.pixel` | 视口 `(2,2,6,6)` 开裁剪时单点多写 2 点，关裁剪时单点少写 2 点、批量少写 4 点 | P0 通过 |
+| `api.image` | `resize`、`resize_f` 到 8×7 后都保留旧视口 `(1,1,5,4)` 和裁剪开关，期望完整视口且关闭裁剪 | P0 通过 |
+| `visual.clip` | 保护点 `(80,39)`、`(47,72)` 从背景色变成红色 | P0 通过 |
+| `api.path` | 路径已正确绘制，但带图像的 `inpath(40,30)`、`instroke(30,30)` 均返回假 | Windows 修复通过 |
+| `visual.path` | 视口原点 `(32,24)`，旋转再平移后，`(25,27)` 得到 `(225,129)`，期望视口内的 `(193,105)`。画面相同 | Windows 修复通过 |
+| `win32.public_reinitialize_window` | 进程可返回 0，但 CTest 管道未收到完整成功行。带阶段标记的副本到达末尾，原程序也有正常轮次 | 在退出前刷新标准输出，保留成功正则和所有窗口检查 |
+
+`api.primitives`、`api.putimage`、`api.codec`、`api.text`、`unit.utility`、`internal.utility` 和两个头文件用例均通过。覆盖代码页 936 和 UTF-8。控件焦点及普通窗口重开通过，直接返回和先调用 `closegraph` 两条退出路径均保留 42。窗口重建的输出问题与下文旧 SDK 中的实际超时分开统计。
+
+## 分支对照
+
+| 分支和原始提交 | 本机验证 |
+| --- | --- |
+| `chore_unittest` · `e0673600` | 见上表。修正 Git Bash 调用、嵌套 CMake 的 Ninja 路径和测量窗口位置。核对五幅 GDI 图，补测基准输入。两种 Python UTF-8 模式各运行 45 项脚本测试，均通过 |
+| `work/26.12-p0` · `dc189a21` | 原有非性能用例在 MSVC、MinGW 各 7/8，缺窗口成功标志。另跑 256 个灰阶、视口读写、8 种 BMP 掩码样本、双通道 sRGB 的 4 种布局 × 3 个宽度、3×2 到 48×32 缩放、无效尺寸后恢复和控件焦点。临时移植的原生样本将局部名 `small` 改名以避开 Windows SDK 宏 |
+| `fix/26.12-verified-defects` · `fdfd78df` | 原有非性能用例在 MSVC、MinGW 各 6/7，缺窗口成功标志。独立包含 `ege_math.h`、音乐文件缺失状态通过。同一对象循环 5 次打开中文名静音 WAV、查询 100 ms 时长并重复关闭，两套工具链均通过。Linux 链接修复仍需在 Linux 验收 |
+| `submodule/ccap_update` · `5824fb52` | 子模块 `355fe3dd`。MSVC、两种 MinGW 各 3/3，摄像头示例可链接。在缺少相关声明的 MinGW-w64 9 头文件环境检查 Media Foundation 导入，验证移除旧兼容头后的构建 |
+| `docs/new_docs` · `d22f36e3` | Windows 构建并检查 327 页，核对 322 个旧页面路径，51 个完整示例通过 C++17 语法检查 |
+| `2612_verson_plan` · `ad58fee` | 仅规划文档，未发现新增的 Windows 可执行路径 |
+
+### 隔离复测
+
+在独立目录从 Git 导出源码。每行沿用同一套公共测试，新增的原生或 CMake 用例会增加分母。以下行均开启窗口测试。
+
+| 组合 | 通过 / 执行 | 仍失败 |
+| --- | --- | --- |
+| 测试改动 `1fc19450`，库保持原样，MSVC 和 MinGW x64 | 各 24/31 | 上表七项。另按本文示例重跑 MSVC 得 25/31，捕获到窗口成功行 |
+| 测试改动加 P0 `30e5150e`，MinGW x64 | 29/32 | 两项路径测试及窗口成功标志 |
+| 测试改动加 Windows 修复 `dae36547`，MinGW x64 | 28/32 | `unit.color`、`api.pixel`、`api.image`、`visual.clip` |
+| 上述改动加已验证缺陷分支相关文件和 ccap 更新 | 各 33/33 | 七组均无失败，20 项必测各执行一次并通过 |
+
+组合时将 P0 的 `src/`、`tests/cmake/source_standard/` 与顶层 CMake 配置应用到测试副本。再合入 Windows 路径、变换、公开头、重开测试、CMake 配置和新增的路径契约。采用 `fdfd78df` 的 `src/ege_math.h`、`src/music.cpp`、`src/music_backend/music_backend.h`。应用 ccap 的 CMake 差异，移除旧 MF 兼容头，启用摄像头编译。没有改变设备测试开关。
+
+七组为 VS 2019 x64 Release、VS 2022 x64 Release 和 Debug、VS 2022 Win32 Release、VS 2026 x64 Release、MinGW-w64 13 和 9 x64 Release。七份窗口 BMP 的 SHA-256 均为 `fb488f0cd8aa7036ca633767b27fe34225cf5916d545068439c7e09a11768bbe`。
+
+### 已确认并提交
+
+- `fix/windows-gdi-contracts`（`dae36547`）。带图像的命中检测将设备坐标转换到 GDI+ 路径坐标，三参数重载保持原有行为。公开矩阵与计算结果相对于视口，重置时保留视口。分别在 MSVC x64、Win32 和 MinGW x64 运行前后对照，命中与变换两组各从 6 处失败降为 0。视口原点设为 `(20,15)` 后重置，20×20 的矩形从绘制 0 点恢复到 400 点。另修复成功行刷新、子工程生成器和编译器传递、旧测试库 UTF-8 编译。独立分支各 8/8，与更新后的 `origin/master`（`a6531501`）临时合并验证各 9/9。
+- `test/windows-p0`（`30e5150e`）。原 `cmake.source_standard` 在外层 Win32 时可以误用 x64 并报告通过。只在外层指定 Ninja 路径时也可能无法配置子工程。现传递平台、工具集、编译器和构建程序，检查指针宽度。两种复现配置的子工程和库均构建成功，故意将 64 位目标与 4 字节指针预期配对能正确报错。
+- `test/windows-unittest`（代码至 `1fc19450`）。用 Git Bash 运行入口测试并为子构建传递 Ninja 路径。基准窗口按工作区定位，消除默认层叠位置变化对比较的干扰。测试框架通过 HWND 查询显隐状态，修复六种非纯色图案未写回及临时图像泄漏。小图保留亚微秒耗时，吞吐量按一次采样实际调用次数计算，部分失败时汇总按实际通过数输出。细节见下文。
+
+## 独立 SDK
+
+使用 [SDK 独立工程](cmake/README.md#独立-sdk-消费)显式选择头文件和静态库。25.11、#403（26.12.0，`3a03bff9`）在 VS 2022 x64 和 MinGW x64 的 `sdk.consumer` 均通过。它只检查基础像素读写。
+
+另将 10 个公开用例和 5 个渲染场景分别链接两版 SDK。VS 2022 x64、Win32 和 MinGW-w64 13 x64 的结果一致。独立的裁剪对照不计入 15 项。
+
+| SDK | 通过 / 执行 | 观察 |
+| --- | --- | --- |
+| 25.11 | 4/15 | 仅工具、图元、文字、SDK 调用通过。`api.putimage` 重复异常退出，MinGW 调试栈为 `testRotation` → `putimage_rotate` |
+| #403 | 9/15 | 稳定失败名单与原源码相同。相对 25.11，贴图、编解码、透明混合图、旋转图和文字图通过 |
+
+另跑生命周期和音乐程序，三种配置结果一致。
+
+- 两版直接退出和主动关闭后退出均返回 42。25.11 重开时未去掉标题栏，缺失文件打开失败后 `Play()` 返回 0，期望 `MUSIC_ERROR`。#403 通过这两组检查。
+- #403 自带的重开用例和仅增加输出刷新的对照各重复三次均完成。使用后续版本增加的回调重建用例时，#403 在 30 秒超时。带步骤日志的临时副本已看到自动呈现像素，在首次 `onUpdate` 的 `closegraph()` 后进入 `initgraph(..., target=24)`，10 秒内未返回。相同副本链接 `e0673600` 的源码库能完成两种模式切换。仅记录历史包差异。
+
+## 性能测量
+
+**历史程序。** MSVC、MinGW x64 Release 最终分别串行通过全部 7 个 `putimage_*` 程序，含 8K 透明贴图。早期多进程同时运行曾超时。历史程序按退出状态和内部日志检查，不用于建立跨版本性能基线。
+
+- 新增 `win32.benchmark_inputs`，原框架在图案生成、原地填充和窗口显隐上共失败 16 处。两个工具链下，单独做 31 批图案生成与释放时，第 0 至 30 批 GDI 对象由 105 增至 2055，修复后维持 42。带非零 RGB 且 Alpha 为 128 的复杂图从 0/31 恢复到 31/31。
+- MSVC 连续两次在小图上得到 0 毫秒。移除整微秒截断后，保留原预热次数、迭代次数和正耗时断言。每种工具链运行三轮，基础贴图的 396 组均值均为正。单次调用的 `平均毫秒 × 每秒操作数 / 1000` 从 100 回到 1。故意安排一项成功、一项失败时，汇总由 0/2 回到 1/2。
+
+**双版本基准。** 统一使用 `c680efbb` 的测量程序。两种工具链各做六轮，交替安排两版 SDK 的先后顺序。共 144 次，120 份有效 CSV，24 次 `performance.window.4k` 因客户区与画布不匹配返回 77。1080p 客户区映射为 2880×1620 物理像素。未测独立呈现帧率，保留 `INCOMPLETE` 和 `RECHECK`。
+
+下表为每轮 7 批单次耗时中位数相对 25.11 的变化，再取六轮变化率的中位数。正值表示耗时增加。窗口列只计 `flushwindow()`，不能由此推导屏幕帧率。
+
+| 工具链 | 1080p 复制 | 4K 复制 | 1080p Alpha | 4K Alpha | 1080p 窗口 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MSVC v143 | −1.46% | +3.86% | 0.00% | −0.55% | −5.93% |
+| MinGW-w64 13 | +0.12% | +0.84% | −0.05% | −0.23% | +1.55% |
+
+MSVC 4K 复制的六轮变化为 +3.02%、+3.10%、+7.11%、−11.35%、+4.61%、+4.91%。波动较大，继续保留复测项。
+
+## 仅记录的问题
+
+1. **ASan 窗口异常。** 组合源码关闭相机编译，以 MSVC x64 Release 加 `/O1 /fsanitize=address /Zi`，31/33。`win32.window_evidence` 和 `native.ege_window_reopen_contract` 报告 `heap-use-after-free`，栈中有 `SogouPY.ime`。前一轮相同两项在默认环境三轮共 0/6，仅在对照进程调用 `ImmDisableIME(-1)` 后 6/6。同一窗口图像哈希一致。归因尚不充分，未改系统设置、未关闭正式测试的输入法、未添加抑制规则。
+2. **视口外读取。** 在 `(2,2,6,6)` 视口下，`getpixel(-1,0)` 在两种裁剪设置下都能读到物理点 `(1,2)`。读操作应否跟随写入裁剪尚需明确，保留现状。
+3. **资源观察范围。** 控件和路径分别循环 1,000 次，另将路径延长到 20,000 次。两套工具链末尾均为 12 个 GDI 和 4 个 USER 对象，后段进程句柄与专用字节稳定。该结果只覆盖执行过的负载。
+
+## 从仓库根目录复测
+
+在带桌面的 PowerShell 7 中按实际检出的分支操作，使用新的构建目录。以下命令用于包含 `chore_unittest` 的版本。原版和仅改测试的分支预期仍会返回失败。报告生成与必测名单检查分别执行，保留 CTest 原始退出码。
+
+```powershell
+$dir = "build/win-check-$(Get-Date -Format yyyyMMdd-HHmmss)"
+$opts = @(
+  '-DEGE_BUILD_TEST=ON', '-DEGE_BUILD_DEMO=OFF', '-DEGE_BUILD_TEMP=OFF',
+  '-DEGE_ENABLE_CPP17=ON', '-DCMAKE_CXX_STANDARD=17',
+  '-DCMAKE_CXX_STANDARD_REQUIRED=ON', '-DCMAKE_CXX_EXTENSIONS=OFF',
+  '-DEGE_ENABLE_CAMERA_CAPTURE=OFF', '-DEGE_ENABLE_CAMERA_TESTS=OFF',
+  '-DEGE_ENABLE_WINDOW_TESTS=ON', '-DEGE_ENABLE_PERFORMANCE_TESTS=OFF'
+)
+cmake -S . -B $dir -G "Visual Studio 17 2022" -A x64 -T v143 @opts
+if ($LASTEXITCODE) { throw "CMake configure failed" }
+cmake --build $dir --config Release --parallel 4
+if ($LASTEXITCODE) { throw "Build failed" }
+ctest --test-dir $dir -C Release -j 4 -LE '^performance$' --no-tests=error --output-on-failure --output-junit tests.xml
+$rc = $LASTEXITCODE
+python -B tests/common/check_ctest.py "$dir/tests.xml"
+$required = $LASTEXITCODE
+python -B tests/common/ctest_report.py "$dir/tests.xml" --config Release --ctest-exit-code $rc --read-labels
+if ($LASTEXITCODE) { throw "HTML report failed" }
+if ($rc -or $required) { throw "CTest $rc, required $required. See $dir/tests.html" }
+```
+
+MinGW 用新目录，将配置行的生成器参数换为 `-G Ninja -DCMAKE_BUILD_TYPE=Release`，在当前进程设置 `$env:CC=(Get-Command gcc.exe).Source`、`$env:CXX=(Get-Command g++.exe).Source` 并把 Ninja 所在目录加入 PATH。用 Git for Windows 的 Bash 运行 `tasks.sh`，避免误入 WSL。本机指定上述 MSVC 构建目录实测，`--list-tests --test-module visual` 列出 5 项，`--test-case api.codec` 返回 0，`--test-case unit.color` 返回 8，两次运行均生成 XML 和 HTML。
+
+单独运行历史程序用 `ctest --test-dir $dir -C Release -j 1 -R '^putimage_' --output-on-failure`。双版本测量按[独立 SDK 工程](cmake/README.md#第六批双版本性能链接)和[性能说明](tests/README.md)执行。归档每轮 XML、HTML、`Testing/Temporary/LastTest.log` 与 `test-artifacts/`，后续运行会更新同名文件。

@@ -87,7 +87,7 @@ Ninja Multi-Config 的 Release 枚举到 6 项，Debug 为 0，直接运行 Debu
 
 | 环境 | 已核对 | 尚缺 |
 | --- | --- | --- |
-| Windows x64 | MinGW-w64 下源码库和两个 SDK 均能链接，逐包验证了各 6 项注册 | 选定候选包和 25.11 同机实跑、显示证据及六对比较 |
+| Windows x64 | [2026-12-27 同机复测](../WINDOWS.md#性能测量)，MSVC、MinGW-w64 各跑六轮，两个 SDK 每轮各有 4 项离屏和 1 项窗口记录 | 缺 4K 窗口和独立显示证据，仍有 `RECHECK` 项 |
 | macOS arm64 | Core Graphics、AppleClang 17，4 项离屏各有 7 批 × 20 次，均已复算 | 工作区 1728×1015 逻辑点，两个窗口均跳过，缺真实桌面测量 |
 | Debian 12 arm64 虚拟机 | Cairo、GCC 12.2，无显示时离屏 4 项通过，窗口 2 项跳过。Xvfb 下窗口 2 项均通过 | 原生机器和真实桌面、缩放及呈现证据 |
 

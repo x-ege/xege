@@ -51,3 +51,5 @@ RGB32 的红分量依次为 `0、1、127、128、254、255`。ARGB32 与 PRGB32 
 在构建目录按名称运行 `ctest -C Release -R '^api\.putimage$' --output-on-failure`，或用 `-L '^putimage$'` 一并运行原生光栅测试。源图和目标交集外逐像素不变。无缩放的复制、透明色命中和整体因子为零时精确比较。上述半透明红在因子 255 时预期 RGB 为 `(128, 0, 127)`，硬件或系统混合的整数舍入每通道最多相差 1。
 
 旋转和缩放检查远离采样边缘的标记，正 `π/2` 时右侧标记转到下方。平滑边缘另见[参考图](../../visual/README.md)。有效目标搭配空源时，`putimage_rotate` 和 `putimage_rotatezoom` 均应返回 `grNullPointer`。
+
+2026-12-27，[Windows 双版本对照](../../WINDOWS.md#独立-sdk)中，原源码和 #403 SDK 通过 `api.putimage` 与 `visual.rotate`。相同的 `api.putimage` 链接 25.11 时在旋转测试异常退出，重复运行仍出现。保留旧包记录。
