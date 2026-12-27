@@ -101,6 +101,72 @@ graphics_errors getimage_from_memory_stb(PIMAGE image, const void* memory, long 
     return error;
 }
 
+// Both decoders supply straight alpha. Resize before converting to EGE's premultiplied ARGB.
+static graphics_errors writeDecodedImage(PIMAGE image, const color_t* pixels, int width, int height,
+    int stride, int zoomWidth, int zoomHeight, stbir_pixel_layout layout)
+{
+    const int targetWidth = zoomWidth == 0 ? width : zoomWidth;
+    const int targetHeight = zoomHeight == 0 ? height : zoomHeight;
+    if (targetWidth <= 0 || targetHeight <= 0 || targetWidth > INT_MAX / targetHeight) {
+        return grParamError;
+    }
+    const int count = targetWidth * targetHeight;
+    if (static_cast<size_t>(count) > SIZE_MAX / sizeof(color_t)) {
+        return grParamError;
+    }
+
+    color_t* scaled = NULL;
+    if (targetWidth != width || targetHeight != height) {
+        scaled = static_cast<color_t*>(malloc(count * sizeof(color_t)));
+        if (scaled == NULL) {
+            return grOutOfMemory;
+        }
+        if (stbir_resize_uint8_srgb(reinterpret_cast<const unsigned char*>(pixels), width, height, stride,
+                reinterpret_cast<unsigned char*>(scaled), targetWidth, targetHeight, 0, layout) == NULL) {
+            free(scaled);
+            return grError;
+        }
+        pixels = scaled;
+    }
+
+    graphics_errors error = grAllocError;
+    if (image->resize_f(targetWidth, targetHeight) == grOk) {
+        color_t* destination = image->getbuffer();
+        if (destination != NULL) {
+            if (layout == STBIR_RGBA) {
+                ABGRToARGB(destination, pixels, count);
+            } else {
+                memcpy(destination, pixels, count * sizeof(color_t));
+            }
+            image_premultiply(destination, targetWidth, targetHeight);
+            error = grOk;
+        } else {
+            error = grInvalidMemory;
+        }
+    }
+    free(scaled);
+    return error;
+}
+
+#ifdef EGE_GDIPLUS
+static graphics_errors loadBitmap(PIMAGE image, Gdiplus::Bitmap& bitmap, int zoomWidth, int zoomHeight)
+{
+    const int width = bitmap.GetWidth(), height = bitmap.GetHeight();
+    if ((zoomWidth == 0 || zoomWidth == width) && (zoomHeight == 0 || zoomHeight == height)) {
+        return getimage_from_bitmap(image, bitmap);
+    }
+
+    Gdiplus::BitmapData data;
+    Gdiplus::Rect rect(0, 0, width, height);
+    if (bitmap.LockBits(&rect, Gdiplus::ImageLockModeRead, PixelFormat32bppARGB, &data) != Gdiplus::Ok) {
+        return grError;
+    }
+    const graphics_errors result = writeDecodedImage(image, static_cast<const color_t*>(data.Scan0),
+        width, height, data.Stride, zoomWidth, zoomHeight, STBIR_BGRA);
+    return bitmap.UnlockBits(&data) == Gdiplus::Ok ? result : grError;
+}
+#endif
+
 int IMAGE::getimage(const char* filename, int zoomWidth, int zoomHeight)
 {
 	if (isEmpty(filename))
@@ -128,40 +194,7 @@ int IMAGE::getimage(const wchar_t* filename, int zoomWidth, int zoomHeight)
 	/* 尝试使用 stb_image 加载图像(支持格式: PNG, BMP, JPEG, GIF, PSD, HDR, PGM, PPM, PNM, TGA)*/
 	color_t* pixels = (color_t*)stbi_load_from_file(fp, &width, &height, &channelsInFile, STBI_rgb_alpha);
 	if (pixels) {
-		const int targetWidth = zoomWidth == 0 ? width : zoomWidth;
-		const int targetHeight = zoomHeight == 0 ? height : zoomHeight;
-		const size_t targetCount = static_cast<size_t>(targetWidth) * targetHeight;
-		color_t* outputPixels = pixels;
-		color_t* scaledPixels = NULL;
-		if (targetWidth <= 0 || targetHeight <= 0 || targetCount > INT_MAX) {
-			error = grParamError;
-		} else if (targetWidth != width || targetHeight != height) {
-			scaledPixels = static_cast<color_t*>(malloc(targetCount * sizeof(color_t)));
-			if (scaledPixels == NULL) {
-				error = grOutOfMemory;
-			} else if (stbir_resize_uint8_srgb(
-				reinterpret_cast<const unsigned char*>(pixels), width, height, 0,
-				reinterpret_cast<unsigned char*>(scaledPixels), targetWidth, targetHeight, 0,
-				STBIR_RGBA) == NULL) {
-				error = grError;
-			} else {
-				outputPixels = scaledPixels;
-			}
-		}
-
-		if (error == grOk && this->resize_f(targetWidth, targetHeight) == grOk) {
-			/* stb_image 返回的像素颜色存储按字节从高到低依次为 ABGR，和 ege 的存储顺序 ARGB 不一致，需要交换 R 和 B 通道. */
-			color_t* destination = getbuffer();
-			if (destination != NULL) {
-				ABGRToARGB(destination, outputPixels, static_cast<int>(targetCount));
-				image_premultiply(destination, targetWidth, targetHeight);
-			} else {
-				error = grInvalidMemory;
-			}
-		} else if (error == grOk) {
-			error = grAllocError;
-		}
-		free(scaledPixels);
+		error = writeDecodedImage(this, pixels, width, height, 0, zoomWidth, zoomHeight, STBIR_RGBA);
 		stbi_image_free(pixels);
 	} else {
 		/* 加载失败，将错误信息转换为相应的错误码 */
@@ -185,7 +218,7 @@ int IMAGE::getimage(const wchar_t* filename, int zoomWidth, int zoomHeight)
 			error = (decodeFormat == ImageDecodeFormat_NULL) ? grUnsupportedFormat : grInvalidFileFormat;
 		} else {
 			/* 从 GDI+ Bitmap 中读取图像数据，写入 ege IMAGE 中*/
-			error = getimage_from_bitmap(this, bitmap);
+			error = loadBitmap(this, bitmap, zoomWidth, zoomHeight);
 		}
 #endif
 	}
