@@ -42,6 +42,7 @@ if(WIN32)
     ege_add_drawing_test(path_drawing path/path_drawing_test.cpp)
     ege_add_drawing_test(rotate_blend putimage/rotate_blend_test.cpp)
     ege_add_drawing_test(text_drawing text/text_drawing_test.cpp)
+    ege_add_drawing_test(line_edges primitives/line_edges_test.cpp)
     ege_add_drawing_test(image_io codec/image_io_test.cpp)
 endif()
 

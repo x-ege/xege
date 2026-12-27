@@ -439,89 +439,81 @@ void lineto(int x, int y, PIMAGE pimg)
 /* private function */
 static void line_base(float x1, float y1, float x2, float y2, PIMAGE img)
 {
-    int bswap = 2;
+    // Fast lines use physical coordinates. Limit both clipping and rounded pixels
+    // to the visible part of the backing store, including for oversized viewports.
+    Bound bounds = img->m_vpt;
+    if (img->m_linestyle.linestyle == NULL_LINE || !bounds.intersect(0, 0, img->m_width, img->m_height)) {
+        return;
+    }
+    // Only the caller's final point is excluded. Clipping or sorting may change
+    // which end of a scan contains it.
+    const float endX = x2, endY = y2;
     color_t col = getcolor(img);
-    color_t endp = 0;
     color_t* pBuffer = (color_t*)img->m_pBuffer;
     int rw = img->m_width;
     if (x1 > x2) {
         float ft;
         SWAP(x1, x2, ft);
         SWAP(y1, y2, ft);
-        if (bswap) {
-            bswap ^= 3;
-        }
     }
-    if (x2 < img->m_vpt.left) {
+    if (x2 < bounds.left) {
         return;
     }
-    if (x1 > img->m_vpt.right) {
+    if (x1 >= bounds.right) {
         return;
     }
-    if (x1 < img->m_vpt.left) {
+    if (x1 < bounds.left) {
         if (x2 - x1 < FLOAT_EPS) {
             return;
         }
-        float d = (x2 - img->m_vpt.left) / (x2 - x1);
+        float d = (x2 - bounds.left) / (x2 - x1);
         y1 = (y1 - y2) * d + y2;
-        x1 = (float)img->m_vpt.left;
-        if (bswap == 1) {
-            bswap = 0;
-        }
+        x1 = (float)bounds.left;
     }
-    if (x2 > img->m_vpt.right) {
+    if (x2 > bounds.right) {
         if (x2 - x1 < FLOAT_EPS) {
             return;
         }
-        float d = (img->m_vpt.right - x1) / (x2 - x1);
+        float d = (bounds.right - x1) / (x2 - x1);
         y2 = (y2 - y1) * d + y1;
-        x2 = (float)img->m_vpt.right;
-        if (bswap == 2) {
-            bswap = 0;
-        }
+        x2 = (float)bounds.right;
     }
     if (y1 > y2) {
         float ft;
         SWAP(x1, x2, ft);
         SWAP(y1, y2, ft);
-        if (bswap) {
-            bswap ^= 3;
-        }
     }
-    if (y2 < img->m_vpt.top) {
+    if (y2 < bounds.top) {
         return;
     }
-    if (y1 > img->m_vpt.bottom) {
+    if (y1 >= bounds.bottom) {
         return;
     }
-    if (y1 < img->m_vpt.top) {
+    if (y1 < bounds.top) {
         if (y2 - y1 < FLOAT_EPS) {
             return;
         }
-        float d = (y2 - img->m_vpt.top) / (y2 - y1);
+        float d = (y2 - bounds.top) / (y2 - y1);
         x1 = (x1 - x2) * d + x2;
-        y1 = (float)img->m_vpt.top;
-        if (bswap == 1) {
-            bswap = 0;
-        }
+        y1 = (float)bounds.top;
     }
-    if (y2 > img->m_vpt.bottom) {
+    if (y2 > bounds.bottom) {
         if (y2 - y1 < FLOAT_EPS) {
             return;
         }
-        float d = (img->m_vpt.bottom - y1) / (y2 - y1);
+        float d = (bounds.bottom - y1) / (y2 - y1);
         x2 = (x2 - x1) * d + x1;
-        y2 = (float)img->m_vpt.bottom;
-        if (bswap == 2) {
-            bswap = 0;
-        }
+        y2 = (float)bounds.bottom;
     }
-    if (bswap) {
-        if (bswap == 1) {
-            endp = pBuffer[(int)y1 * rw + (int)x1];
-        } else {
-            endp = pBuffer[(int)y2 * rw + (int)x2];
+    if (x1 == x2 && y1 == y2) {
+        // A clip can leave just one visible pixel, including the start of an
+        // outward stroke. A zero-length line or a lone final point draws nothing.
+        const int x = (int)(x1 + 0.5f);
+        const int y = (int)(y1 + 0.5f);
+        if ((x1 != endX || y1 != endY) && bounds.contains(x, y)) {
+            pBuffer[(size_t)y * rw + x] = col;
         }
+        return;
     }
     if (y2 - y1 > fabs(x2 - x1)) {
         int y = (int)(y1 + 0.9f);
@@ -530,25 +522,28 @@ static void line_base(float x1, float y1, float x2, float y2, PIMAGE img)
         if (y < y1) {
             ++y;
         }
+        if (ye == endY) {
+            --ye;
+        }
         dx = (x2 - x1) / (y2 - y1);
         x = (y - y1) * dx + x1 + 0.5f;
-        if (ye >= img->m_vpt.bottom) {
-            ye = img->m_vpt.bottom - 1;
+        if (y == endY) {
+            ++y;
+            x += dx;
         }
-        if (ye < y2) {
-            bswap = 0;
+        if (ye >= bounds.bottom) {
+            ye = bounds.bottom - 1;
         }
         for (; y <= ye; ++y, x += dx) {
-            pBuffer[y * rw + (int)x] = col;
+            if (x >= bounds.left && x < bounds.right) {
+                pBuffer[(size_t)y * rw + (int)x] = col;
+            }
         }
     } else {
         if (x1 > x2) {
             float ft;
             SWAP(x1, x2, ft);
             SWAP(y1, y2, ft);
-            if (bswap) {
-                bswap ^= 3;
-            }
         }
         int x = (int)(x1 + 0.9f);
         int xe = (int)(x2);
@@ -556,23 +551,22 @@ static void line_base(float x1, float y1, float x2, float y2, PIMAGE img)
         if (x < x1) {
             ++x;
         }
+        if (xe == endX) {
+            --xe;
+        }
         dy = (y2 - y1) / (x2 - x1);
         y = (x - x1) * dy + y1 + 0.5f;
-        if (xe >= img->m_vpt.right) {
-            xe = img->m_vpt.right - 1;
+        if (x == endX) {
+            ++x;
+            y += dy;
         }
-        if (xe < x2) {
-            bswap = 0;
+        if (xe >= bounds.right) {
+            xe = bounds.right - 1;
         }
         for (; x <= xe; ++x, y += dy) {
-            pBuffer[(int)y * rw + x] = col;
-        }
-    }
-    if (bswap) {
-        if (bswap == 1) {
-            pBuffer[(int)y1 * rw + (int)x1] = endp;
-        } else {
-            pBuffer[(int)y2 * rw + (int)x2] = endp;
+            if (y >= bounds.top && y < bounds.bottom) {
+                pBuffer[(size_t)(int)y * rw + x] = col;
+            }
         }
     }
 }

@@ -23,7 +23,7 @@ elif sys.platform == "win32":
         "native.camera_frame_copy",
         "api.classic", "api.enhanced", "api.brush", "api.alpha_pixel", "api.blit", "api.path_drawing",
         "api.rotate_blend", "api.text_drawing",
-        "api.image_io",
+        "api.line_edges", "api.image_io",
     )
 
 
