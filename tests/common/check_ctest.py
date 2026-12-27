@@ -24,13 +24,16 @@ elif sys.platform == "win32":
         "api.classic", "api.enhanced", "api.brush", "api.alpha_pixel", "api.blit", "api.path_drawing",
         "api.rotate_blend", "api.text_drawing",
         "api.line_edges", "api.image_io", "api.target_copy",
+        "api.text_encoding", "api.control_drawing", "api.composite_edges",
+        "internal.input_conversion", "internal.image_memory",
+        "native.camera_unopened", "native.ege_music_contract",
     )
 
 
 WINDOWS_GUI_CASES = (
     "win32.benchmark_inputs", "win32.public_reinitialize_window", "win32.window_evidence",
     "native.ege_process_exit_contract", "native.ege_process_close_contract",
-    "native.ege_window_reopen_contract", "win32.page_flip", "win32.input_messages",
+    "native.ege_window_reopen_contract", "win32.page_flip", "win32.input_messages", "win32.console",
 )
 
 

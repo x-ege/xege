@@ -45,8 +45,13 @@ if(WIN32)
     ege_add_drawing_test(line_edges primitives/line_edges_test.cpp)
     ege_add_drawing_test(image_io codec/image_io_test.cpp)
     ege_add_drawing_test(target_copy putimage/target_copy_test.cpp)
+    ege_add_drawing_test(text_encoding text/text_encoding_test.cpp)
     ege_add_drawing_test(control_drawing primitives/control_drawing_test.cpp)
     ege_add_drawing_test(composite_edges putimage/composite_edges_test.cpp)
+
+    ege_add_module_test(internal image_memory codec/image_memory_test.cpp)
+    target_include_directories(ege_internal_image_memory PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    set_property(TEST internal.image_memory APPEND PROPERTY LABELS "drawing")
 
     ege_add_module_test(internal input_conversion utility/input_conversion_test.cpp)
     target_include_directories(ege_internal_input_conversion PRIVATE "${PROJECT_SOURCE_DIR}/src")

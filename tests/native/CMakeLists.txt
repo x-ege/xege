@@ -108,7 +108,11 @@ ege_add_native_test(ege_native_camera_frame_copy native.camera_frame_copy "headl
 if(WIN32)
     ege_add_native_test(ege_native_music_contract native.ege_music_contract "headless;music"
         ege_music_contract_test.cpp)
-    set_tests_properties(native.ege_music_contract PROPERTIES TIMEOUT 15)
+    ege_add_native_test(ege_native_camera_unopened native.camera_unopened "headless;camera"
+        camera_unopened_test.cpp)
+    target_compile_definitions(ege_native_camera_unopened PRIVATE
+        EGE_TEST_CAMERA_COMPILED=$<BOOL:${EGE_ENABLE_CAMERA_CAPTURE}>)
+    set_tests_properties(native.ege_music_contract native.camera_unopened PROPERTIES TIMEOUT 15)
     return()
 endif()
 
