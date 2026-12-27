@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle" fill="#202124">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <rect x="24" y="44" width="150" height="122" fill="#fff"/>
+  <circle cx="99" cy="105" r="38" fill="#137333"/>
+  <path d="M186 105h28l-10-10m10 10-10 10" stroke="#202124" stroke-width="3" fill="none"/>
+  <rect x="226" y="44" width="150" height="122" fill="#1a73e8"/>
+  <text x="99" y="202">setbkcolor_f</text><text x="301" y="202">cleardevice</text>
+</svg>

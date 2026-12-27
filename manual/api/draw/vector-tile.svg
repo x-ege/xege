@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <defs><pattern id="tile" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="white"/><path d="M0 0H32L0 32Z" fill="#1a73e8"/><circle cx="28" cy="28" r="9" fill="#34a853"/></pattern></defs>
+  <g transform="translate(48 60) scale(2.5)"><rect width="40" height="40" fill="url(#tile)"/></g>
+  <path d="M-14 0h28M6-8l8 8-8 8" transform="translate(184 110) rotate(0)" stroke="#202124" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(218 50)"><rect width="160" height="120" fill="url(#tile)"/></g>
+  <text x="102" y="207" fill="#202124">纹理单元</text><text x="298" y="207" fill="#202124">重复填充</text>
+</svg>

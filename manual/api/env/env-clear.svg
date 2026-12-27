@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" fill="#202124" text-anchor="middle">
+  <path fill="#e8f0fe" d="M0 0h400v240H0z"/>
+  <path d="M20 52h104v108H20zM148 52h104v108H148zM276 52h104v108H276z" fill="#fff"/>
+  <path d="M31 64h23v23H31zM159 64h23v23h-23z" fill="#137333"/>
+  <circle cx="86" cy="123" r="19" fill="#1a73e8"/>
+  <path d="M58 95h56v56H58zM186 95h56v56h-56zM314 95h56v56h-56z" stroke="#202124" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+  <text x="72" y="198">清除前</text>
+  <text x="200" y="198">清除视口</text>
+  <text x="328" y="198">清除整图</text>
+</svg>

@@ -1,6 +1,14 @@
 # outtext
 
-在当前位置输出字符串。
+:::{container} illustrated
+
+从当前绘图位置输出字符串或单个字符。可以先调用 [moveto](../draw/moveto.md) 设置当前点。
+
+![蓝点标出 (x, y)，默认左对齐、顶部对齐时 Hello World 从该点向右下方排布](font-point.svg)
+
+例如，先调用 `moveto(10, 20)`，再调用 `outtext("Hello World")`。在默认对齐方式下，文字从 `(10, 20)` 开始向右排布。
+
+:::
 
 ## 函数签名
 

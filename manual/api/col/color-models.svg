@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle" fill="#202124">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <text x="200" y="38" font-weight="600">H = 240°　 S = 1</text>
+  <text x="54" y="92" font-weight="600">HSL</text>
+  <text x="54" y="178" font-weight="600">HSV</text>
+  <g fill="#000"><circle cx="129" cy="84" r="26"/><circle cx="129" cy="170" r="26"/></g>
+  <circle cx="230" cy="84" r="26" fill="#0000ff"/>
+  <circle cx="331" cy="84" r="26" fill="#fff"/>
+  <circle cx="230" cy="170" r="26" fill="#000080"/>
+  <circle cx="331" cy="170" r="26" fill="#0000ff"/>
+  <g font-size="16">
+    <text x="129" y="133">L = 0</text><text x="230" y="133">L = 0.5</text><text x="331" y="133">L = 1</text>
+    <text x="129" y="220">V = 0</text><text x="230" y="220">V = 0.5</text><text x="331" y="220">V = 1</text>
+  </g>
+</svg>

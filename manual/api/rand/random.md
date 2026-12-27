@@ -1,6 +1,14 @@
 # random
 
-生成某范围内的随机整数
+:::{container} illustrated
+
+传入正整数 `n` 时，生成从 0 到 `n - 1` 的随机整数。
+
+![random(4) 只返回整数 0、1、2、3，randomf() 从 0.0 起，不含 1.0。](random-range.svg)
+
+图中 `random(4)` 的结果是 0、1、2、3 中的一个，适合用作长度为 4 的数组下标。需要小数时用 [randomf](randomf.md)。
+
+:::
 
 ## 函数签名
 

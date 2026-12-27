@@ -1,6 +1,14 @@
 # setlinecolor
 
-设置窗口（图像）的线条颜色。
+:::{container} illustrated
+
+设置绘图时的线条颜色，不改变当前的文字颜色或填充色。
+
+![蓝色轮廓围住浅绿色填充区，深绿色文字位于中央，圆外是白色背景](color-paint.svg)
+
+例如，先把线条设成蓝色，再用 [fillcircle](../draw/fillcircle.md) 画带轮廓的圆。蓝色只用在圆周，内部使用 [setfillcolor](setfillcolor.md) 指定的颜色。
+
+:::
 
 ## 函数签名
 

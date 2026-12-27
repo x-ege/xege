@@ -1,6 +1,14 @@
 # putpixel_savealpha
 
-设置像素点的颜色。（仅改变 RGB 通道值，保留该像素原有的 alpha 通道值）。
+:::{container} illustrated
+
+把前景色的 RGB 三个通道直接写入指定像素，保留该像素原来的 Alpha 值。图中写入蓝色前景后，像素的 RGB 变为蓝色，Alpha 仍为 64。
+
+![原像素为绿色，Alpha 为 64，蓝色前景的 Alpha 为 128。savealpha 替换 RGB，withalpha 混合 RGB，只有 alphablend 将 Alpha 更新为 160](classic-alpha.svg)
+
+若要按前景色的 Alpha 混合两种颜色，同时保留原像素的 Alpha，用 [putpixel_withalpha](putpixel_withalpha.md)。
+
+:::
 
 ## 函数签名
 

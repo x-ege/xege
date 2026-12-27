@@ -1,6 +1,14 @@
 # ege_drawtext
 
-在指定位置输出文本（使用 ARGB 颜色，由 setcolor() 或 settextcolor() 指定）。
+:::{container} illustrated
+
+在指定位置用 ARGB 文字颜色输出字符串。先传入字符串，再传入浮点坐标 `x`、`y`。
+
+![蓝点标出 (x, y)，默认左对齐、顶部对齐时 Hello World 从该点向右下方排布](font-point.svg)
+
+`ege_drawtext("Hello World", 10, 20)` 与 `ege_outtextxy(10, 20, "Hello World")` 的位置相同。颜色由 [setcolor](../col/setcolor.md) 或 [settextcolor](../col/settextcolor.md) 指定。
+
+:::
 
 ## 函数签名
 

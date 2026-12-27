@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <path d="M76 96L200 47L324 96" fill="none" stroke="#1a73e8" stroke-width="4"/>
+  <circle cx="76" cy="96" r="5" fill="#202124"/><circle cx="200" cy="47" r="5" fill="#202124"/><circle cx="324" cy="96" r="5" fill="#202124"/>
+  <text x="76" y="79" fill="#202124">P0</text>
+  <text x="200" y="33" fill="#202124">P1</text>
+  <text x="324" y="79" fill="#202124">P2</text>
+  <path d="M76 106v28M200 57v77M324 106v28" fill="none" stroke="#536980" stroke-width="1.7" stroke-dasharray="5 5"/>
+  <rect x="18" y="134" width="364" height="83" fill="white" stroke="none" stroke-width="0"/>
+  <path d="M139 134v83M261 134v83M18 175h364" fill="none" stroke="#c2d3e5" stroke-width="1"/>
+  <text x="78" y="162" fill="#137333" font-size="17">points[0]</text><text x="78" y="203" fill="#202124" font-size="17">起点</text>
+  <text x="200" y="162" fill="#137333" font-size="17">points[1]</text><text x="200" y="203" fill="#202124" font-size="17">直线端点</text>
+  <text x="322" y="162" fill="#137333" font-size="17">points[2]</text><text x="322" y="203" fill="#202124" font-size="17">直线端点</text>
+</svg>

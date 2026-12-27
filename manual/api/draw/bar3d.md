@@ -1,6 +1,14 @@
 # bar3d
 
-绘制有边框的三维填充矩形。其中，填充颜色由 setfillcolor() 函数指定
+:::{container} illustrated
+
+用 [setfillcolor](setfillcolor.md) 设置正面的填充颜色，再画出立体矩形的边框。`depth` 决定侧边向右和向上各延伸多少像素。
+
+![两块正面填色的立体矩形，topFlag 为 0 时省去顶部边线，为 1 时画出整个顶面](classic-bar.svg)
+
+`topFlag` 为 0 时省去顶部轮廓，适合在上方叠放另一个矩形。设为 1 时画出顶面。
+
+:::
 
 ## 函数签名
 

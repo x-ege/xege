@@ -1,6 +1,14 @@
 # ege_path_addpath
 
+:::{container} illustrated
+
 往目标路径中添加一个路径。
+
+![上方为两个分离的图形单元，下方绿色连线将前一段的末点连到下一段的起点。](vector-connect.svg)
+
+对图中的两条开放折线，`connect` 为 `false` 时保留间隔，为 `true` 时在两条折线之间添加一条直线。
+
+:::
 
 ## 函数签名
 

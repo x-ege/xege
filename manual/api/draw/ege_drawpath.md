@@ -1,6 +1,14 @@
 # ege_drawpath
 
-绘制路径，路径颜色由 setcolor() 或 setlinecolor() 指定。
+:::{container} illustrated
+
+绘制路径的轮廓。用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置线条颜色。
+
+![左侧只沿闭合路径描边，右侧用相同路径填充内部。](vector-path.svg)
+
+左图只绘制轮廓。要同时画出内部和边框，先用 [ege_fillpath](ege_fillpath.md) 填充，再沿原路径描边。
+
+:::
 
 ## 函数签名
 

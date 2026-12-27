@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui,sans-serif" font-size="17" fill="#202124">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <text x="32" y="83">OPAQUE</text><text x="32" y="169">TRANSPARENT</text>
+  <rect x="176" y="42" width="196" height="72" fill="teal"/>
+  <rect x="176" y="128" width="196" height="72" fill="teal"/>
+  <rect x="207" y="61" width="134" height="34" fill="purple"/>
+  <g text-anchor="middle" fill="lime" font-size="24" font-weight="600">
+    <text x="274" y="86">Hello EGE</text><text x="274" y="172">Hello EGE</text>
+  </g>
+</svg>

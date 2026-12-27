@@ -26,8 +26,7 @@ for (const group of groups) {
     const heading = item.querySelector("a");
     const folder = heading.getAttribute("href").split("/")[0];
     const glyph = document.getElementById("cat-" + folder) ? "cat-" + folder : "grid";
-    heading.insertAdjacentHTML("afterbegin", '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#' + glyph + '"/></svg>');
-    heading.insertAdjacentHTML("beforeend", '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#diagonal"/></svg>');
+    heading.insertAdjacentHTML("afterbegin", iconMarkup(glyph));
     const pages = window.manualPages.filter(([path]) => path.startsWith("api/" + folder + "/") && !path.endsWith("/index.htm"));
     const featured = item.lastElementChild;
     const matches = document.createElement("p");
@@ -36,9 +35,8 @@ for (const group of groups) {
     categories.push({ group, item, pages, featured, matches, keywords: item.textContent.toLowerCase() });
   }
 }
-groups[0].before(filters);
+groups[0].before(filters, empty);
 filters.hidden = false;
-select("article").classList.add("filterable");
 
 function filterCategories() {
   const term = field.value.trim().toLowerCase().replace(/\(\)$/, "");
@@ -59,6 +57,7 @@ function filterCategories() {
     }
   }
   empty.hidden = total !== 0;
+  updateGroups(groups, "li");
 }
 
 field.oninput = filterCategories;

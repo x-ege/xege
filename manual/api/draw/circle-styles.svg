@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#e8f0fe" d="M0 0h400v240H0z"/>
+  <g fill="#1a73e8" stroke="#202124" stroke-width="5">
+    <circle cx="74" cy="92" r="44" fill="none"/>
+    <circle cx="200" cy="92" r="44"/>
+    <circle cx="326" cy="92" r="44" stroke="none"/>
+  </g>
+  <g font-weight="600">
+    <text x="74" y="174">circle</text>
+    <text x="200" y="174">fillcircle</text>
+    <text x="326" y="174">solidcircle</text>
+  </g>
+  <text x="74" y="201">只画轮廓</text>
+  <text x="200" y="201">轮廓与填充</text>
+  <text x="326" y="201">只填充</text>
+</svg>

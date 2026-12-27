@@ -1,6 +1,14 @@
 # putpixel_alphablend
 
-绘制一个像素点（使用 ARGB 颜色，根据 alpha 进行混合，参见 [alphablend](../col/alphablend.md)）。
+:::{container} illustrated
+
+按 [alphablend](../col/alphablend.md) 的规则将前景色与原像素混合，同时更新 RGB 和 Alpha。图中前景色的 Alpha 为 128，混合后原像素的 Alpha 从 64 增至 160。
+
+![原像素为绿色，Alpha 为 64，蓝色前景的 Alpha 为 128。savealpha 替换 RGB，withalpha 混合 RGB，只有 alphablend 将 Alpha 更新为 160](classic-alpha.svg)
+
+可用 `alphaFactor` 进一步缩放前景色的 Alpha。要保留原像素的 Alpha，用 [putpixel_withalpha](putpixel_withalpha.md)。
+
+:::
 
 ## 函数签名
 

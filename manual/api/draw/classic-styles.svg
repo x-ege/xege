@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#dcf6e7" d="M0 0h400v240H0z"/>
+  <g stroke="#1a73e8" stroke-width="5">
+    <path d="M170 48H370"/>
+    <path d="M170 96H370" stroke-dasharray="16 10"/>
+    <path d="M172 144H368" stroke-linecap="round" stroke-dasharray="0 14"/>
+    <path d="M170 192H370" stroke-dasharray="18 7 5 7"/>
+  </g>
+  <g text-anchor="start" font-size="16" font-weight="600">
+    <text x="24" y="54">SOLID_LINE</text>
+    <text x="24" y="102">CENTER_LINE</text>
+    <text x="24" y="150">DOTTED_LINE</text>
+    <text x="24" y="198">DASHED_LINE</text>
+  </g>
+</svg>

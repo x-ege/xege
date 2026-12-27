@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#e8f0fe" d="M0 0h400v240H0z"/>
+  <circle cx="65" cy="120" r="30" fill="#1a73e8"/>
+  <circle cx="335" cy="120" r="30" fill="none" stroke="#1a73e8" stroke-width="3" stroke-dasharray="6 4"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#137333" stroke-width="3">
+    <path d="M104 120h25l-8-8m8 8-8 8m150-8h25l-8-8m8 8-8 8"/>
+    <path d="M238 76a58 58 0 0 1 0 88l2-14m-2 14 14-1M162 164a58 58 0 0 1 0-88l-2 14m2-14-14 1"/>
+  </g>
+  <circle cx="200" cy="120" r="22" fill="#1a73e8"/>
+  <text x="65" y="184">创建图像</text>
+  <text x="200" y="68">更新</text>
+  <text x="200" y="185">绘制</text>
+  <text x="335" y="184">释放图像</text>
+</svg>

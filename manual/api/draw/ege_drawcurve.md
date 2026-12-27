@@ -1,6 +1,14 @@
 # ege_drawcurve
 
-画一条经过所有点的基数样条曲线，线条颜色由 setcolor() 函数 或 setlinecolor() 函数指定。
+:::{container} illustrated
+
+绘制经过给定点的基数样条曲线。用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置线条颜色。
+
+![同一组点分别用开放、闭合和闭合填充样条绘制。曲线穿过每个给定点。](vector-spline.svg)
+
+图中黑点是曲线经过的位置。开放曲线在末点停下，闭合曲线从末点弯回起点，填充则覆盖围成的区域。
+
+:::
 
 ## 函数签名
 
@@ -18,7 +26,7 @@ void ege_drawcurve(
 
 - `numOfPoints` 点的个数。
 - `points` 每个点的坐标，数组元素个数为 numOfPoints。 基数样条曲线经过所有点。
-- `tension` 曲线张力，为 0.0 时曲线变为折线。（默认设置为 0.25）
+- `tension` 曲线张力，为 0.0 时曲线变为折线。图中取 `tension = 0.5`。
 - `pimg` 目标图像。`NULL` 使用[当前绘图目标](../env/settarget.md)，默认是窗口的活动绘图页。
 
 ## 返回值

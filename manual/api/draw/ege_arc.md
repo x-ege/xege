@@ -1,6 +1,14 @@
 # ege_arc
 
-绘制椭圆弧。线条颜色由 setcolor() 函数 或 setlinecolor() 函数指定
+:::{container} illustrated
+
+绘制外接矩形内的一段椭圆弧。用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置线条颜色。
+
+![从椭圆最右端的 0° 开始，顺时针扫过 90°，到达椭圆下端。](vector-arc.svg)
+
+`startAngle` 以正右方为 0°，`sweepAngle` 表示扫过的角度。图中从 0° 开始，顺时针扫过 90°。
+
+:::
 
 ## 函数签名
 

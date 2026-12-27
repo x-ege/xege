@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <text x="200" y="51" fill="#202124" font-size="22">Play(1000, 3000)</text>
+  <path d="M40 114H360" fill="none" stroke="#bccce4" stroke-width="9"/><path d="M120 114H280" fill="none" stroke="#1a73e8" stroke-width="10"/>
+  <circle cx="120" cy="114" r="10" fill="#1a73e8"/><circle cx="280" cy="114" r="10" fill="#1a73e8"/>
+  <text x="120" y="91" fill="#202124">dwFrom</text><text x="280" y="91" fill="#202124">dwTo</text>
+  <text x="40" y="155" fill="#202124">0</text><text x="120" y="155" fill="#202124">1000</text><text x="280" y="155" fill="#202124">3000</text><text x="360" y="155" fill="#202124">4000</text>
+  <text x="200" y="197" fill="#202124">时间（毫秒）</text>
+</svg>

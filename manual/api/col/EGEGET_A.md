@@ -1,6 +1,14 @@
 # EGEGET_A
 
-获取 ARGB 颜色中的透明度 alpha。
+:::{container} illustrated
+
+从 ARGB 颜色值中提取 Alpha 分量。这个分量位于颜色值的最高 8 位。
+
+![0x801A73E8 从高位到低位依次是 A、R、G、B，十进制值为 128、26、115、232](color-argb.svg)
+
+`EGEGET_A(0x801A73E8)` 取出 `0x80`，返回十进制数 `128`。值越小，颜色越透明。
+
+:::
 
 ## 函数签名
 

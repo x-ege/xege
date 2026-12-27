@@ -1,6 +1,14 @@
 # putimage_alphatransparent
 
-对两张图片进行透明/半透明混合，并把混合结果写入目标图像。
+:::{container} illustrated
+
+先跳过与 `transparentColor` 的 RGB 相同的源像素，再用 `alpha` 控制其余像素与目标图的混合比例。
+
+![中图只跳过黑色，右图额外把不透明度设为 128，绿线在圆内也可见](img-color-key.svg)
+
+图中以黑色为透明色。把 `alpha` 从 255 降到 128，原本不透明的蓝色圆会透出下面的绿线。参见[第 11 课](../../tutorial/11.md)。
+
+:::
 
 ## 函数签名
 
@@ -25,7 +33,7 @@ int putimage_alphatransparent(
 - `imgSrc` 要进行半透明混合的源图像，该操作不会改变源图像
 - `xDest, yDest` 要开始进行混合的目标图像坐标，该坐标是混合区域的左上角
 - `transparentColor` 关键色。源图像上为该颜色值的像素，将忽略，不会改写目标图像上相应位置的像素。
-- `alpha` 表示不透明度，范围：0~255，共 256 级，对应不透明度 0%~100% alpah = 0 时表示源图像完全透明，alpha = 255 时表示源图像完全不透明。
+- `alpha` 表示不透明度，范围：0~255，共 256 级，对应不透明度 0%~100% alpha = 0 时表示源图像完全透明，alpha = 255 时表示源图像完全不透明。
 - `xSrc, ySrc, widthSrc, heightSrc` 描述要进行此操作的源图像矩形区域（左上角的x, y 坐标，宽度width, 高度 height ）。 如果 widthSrc 和 heightSrc 小于等于 0，则为源图像从(xSrc, ySrc) 至右下角的区域。
 
 ## 返回值

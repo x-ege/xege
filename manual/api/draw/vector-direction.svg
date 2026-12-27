@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#fef2cb"/>
+  <path d="M35 144l68-92 66 92M231 144l68-92 66 92" fill="none" stroke="#1a73e8" stroke-width="4"/>
+  <circle cx="35" cy="144" r="5" fill="#202124"/><circle cx="169" cy="144" r="5" fill="#202124"/><circle cx="231" cy="144" r="5" fill="#202124"/><circle cx="365" cy="144" r="5" fill="#202124"/>
+  <path d="M-14 0h28M6-8l8 8-8 8" transform="translate(69 98) rotate(-54)" stroke="#202124" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-14 0h28M6-8l8 8-8 8" transform="translate(136 98) rotate(54)" stroke="#202124" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-14 0h28M6-8l8 8-8 8" transform="translate(265 98) rotate(126)" stroke="#202124" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-14 0h28M6-8l8 8-8 8" transform="translate(332 98) rotate(-126)" stroke="#202124" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="35" y="176" fill="#202124">A</text>
+  <text x="169" y="176" fill="#202124">B</text>
+  <text x="231" y="176" fill="#202124">A</text>
+  <text x="365" y="176" fill="#202124">B</text>
+  <text x="102" y="215" fill="#202124">从 A 到 B</text><text x="298" y="215" fill="#202124">从 B 到 A</text>
+</svg>

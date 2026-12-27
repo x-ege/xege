@@ -1,6 +1,14 @@
 # setlinecap
 
-设置线条的线帽样式。
+:::{container} illustrated
+
+设置线条两端的形状。图中各线段的起点和终点分别沿两条虚线对齐，平直线帽止于端点，方形和圆形线帽会在端点外再延伸半个线宽。
+
+![起止点用虚线标记，平直线帽止于端点，方形和圆形线帽向外延伸半个线宽](classic-caps.svg)
+
+用 [getlinecap](getlinecap.md) 读取两端的设置。折线转角的形状由 [setlinejoin](setlinejoin.md) 控制。
+
+:::
 
 ## 说明
 

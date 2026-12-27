@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#dcf6e7" d="M0 0h400v240H0z"/>
+  <g stroke="#202124" stroke-width="4">
+    <path d="M21 53h102v106H21z" fill="#fff"/>
+    <path d="M149 53h102v106H149zM277 53h102v106H277z" fill="#1a73e8"/>
+  </g>
+  <path d="M70 55h51v55H70zM326 55h51v55h-51z" fill="#fef2cb"/>
+  <g stroke="#fff" stroke-width="2">
+    <circle cx="49" cy="130" r="7"/>
+    <circle cx="177" cy="130" r="7"/>
+    <circle cx="305" cy="130" r="7"/>
+  </g>
+  <text x="72" y="196">填充前</text>
+  <text x="200" y="196">按边界色</text>
+  <text x="328" y="196">按区域色</text>
+</svg>

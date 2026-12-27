@@ -1,6 +1,14 @@
 # getlinejoin
 
-获取当前设置的线条连接处样式。
+:::{container} illustrated
+
+读取折线转角的连接样式。直接调用 `getlinejoin()` 可区分尖角、斜角和圆角。传入两个变量的地址，还能同时取得尖角长度与线宽的比值上限。
+
+![相同折线的三种外角，MITER 保留尖角，BEVEL 截成斜角，ROUND 用圆弧连接](classic-joins.svg)
+
+用 [setlinejoin](setlinejoin.md) 改变转角，用 [getlinecap](getlinecap.md) 查询线条端点的形状。
+
+:::
 
 ## 说明
 

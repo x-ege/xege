@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <defs><linearGradient id="ramp"><stop stop-color="#1a73e8"/><stop offset="1" stop-color="#36bd89"/></linearGradient></defs>
+  <rect x="36" y="48" width="132" height="120" fill="url(#ramp)" stroke="none" stroke-width="0"/>
+  <rect x="232" y="48" width="132" height="120" fill="#1a73e8" stroke="none" stroke-width="0"/>
+  <path d="M-14 0h28M6-8l8 8-8 8" transform="translate(200 107) rotate(0)" stroke="#202124" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="102" y="207" fill="#202124">渐变填充</text><text x="298" y="207" fill="#202124">纯色填充</text>
+</svg>

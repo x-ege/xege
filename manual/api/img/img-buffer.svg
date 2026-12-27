@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" text-anchor="middle" font-size="17" fill="#202124">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <path fill="#fff" d="M120 40h160v120H120zM32 184h336v32H32z"/>
+  <path fill="#1a73e8" d="M200 80h40v40h-40zM200 184h28v32h-28z"/>
+  <path stroke="#aac7f5" stroke-width="2" d="M160 40v120m40-120v120m40-120v120M120 80h160m-160 40h160M60 184v32m28-32v32m28-32v32m28-32v32m28-32v32m28-32v32m28-32v32m28-32v32m28-32v32m28-32v32m28-32v32"/>
+  <text x="200" y="28">宽 4</text><text x="80" y="106">高 3</text>
+  <path d="M240 114h55" stroke="#1a73e8" stroke-width="2"/>
+  <text x="330" y="120">(2, 1)</text>
+  <text x="140 180 220 260" y="66">0123</text><text x="140 180 220 260" y="106">45<tspan fill="#fff">6</tspan>7</text>
+  <text x="140 180" y="146">89</text><text x="220" y="146">10</text><text x="260" y="146">11</text>
+  <text x="46 74 102 130 158 186 214 242 270 298" y="206">012345<tspan fill="#fff">6</tspan>789</text>
+  <text x="326" y="206">10</text><text x="354" y="206">11</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#fef2cb" d="M0 0h400v240H0z"/>
+  <g fill="#1a73e8" stroke="#202124" stroke-width="5">
+    <ellipse cx="74" cy="92" rx="51" ry="34" fill="none"/>
+    <ellipse cx="200" cy="92" rx="51" ry="34"/>
+    <ellipse cx="326" cy="92" rx="51" ry="34" stroke="none"/>
+  </g>
+  <g font-weight="600">
+    <text x="74" y="174">ellipse</text>
+    <text x="200" y="174">fillellipse</text>
+    <text x="326" y="174">solidellipse</text>
+  </g>
+  <text x="74" y="201">0° 至 360°</text>
+  <text x="200" y="201">轮廓与填充</text>
+  <text x="326" y="201">只填充</text>
+</svg>

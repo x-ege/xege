@@ -1,6 +1,14 @@
 # getlinecap
 
-获取当前设置的线条线帽样式。
+:::{container} illustrated
+
+读取线条端点的线帽样式。直接调用 `getlinecap()` 返回起点样式。传入两个变量的地址，可以分别取得起点和终点的设置。
+
+![起止点用虚线标记，平直线帽止于端点，方形和圆形线帽向外延伸半个线宽](classic-caps.svg)
+
+图中虚线标记端点坐标。用 [setlinecap](setlinecap.md) 可改变笔画在端点处的形状。
+
+:::
 
 ## 说明
 

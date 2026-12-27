@@ -1,6 +1,14 @@
 # ege_setpattern_none
 
-设置高级函数颜色填充模式为默认颜色填充模式，即以 setfillcolor() 设置的填充颜色填充。
+:::{container} illustrated
+
+恢复高级绘图的默认填充模式，使用 [setfillcolor](../col/setfillcolor.md) 指定的颜色。
+
+![取消渐变模式后，同一个形状改用当前设置的纯色填充。](vector-solid.svg)
+
+图中先使用渐变填充，再取消渐变并用同一形状绘制一次。右侧矩形使用预先设定的蓝色。
+
+:::
 
 ## 函数签名
 

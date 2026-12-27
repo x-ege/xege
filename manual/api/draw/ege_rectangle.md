@@ -1,6 +1,14 @@
 # ege_rectangle
 
-绘制矩形线框，线框颜色由 setcolor() 指定。
+:::{container} illustrated
+
+绘制矩形轮廓，用 [setcolor](../col/setcolor.md) 设置线条颜色。
+
+![矩形左上角为 (x, y)，向右延伸 w，向下延伸 h，右下边界为 (x + w, y + h)。](vector-box.svg)
+
+前两个坐标给出左上角的位置。宽、高决定矩形向右和向下延伸的距离，右下边界用左上角坐标加上宽、高求得。
+
+:::
 
 ## 函数签名
 

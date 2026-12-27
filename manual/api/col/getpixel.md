@@ -1,6 +1,14 @@
 # getpixel
 
-获取图像(窗口)上像素点的 ARGB 颜色。
+:::{container} illustrated
+
+按当前视口内的坐标读取一个像素的 ARGB 颜色。横坐标向右递增，纵坐标向下递增。
+
+![放大的四列三行像素中，第 3 列第 2 行的蓝色像素坐标为 (2, 1)，颜色值为 0xFF1A73E8](color-pixel.svg)
+
+坐标从 0 开始。图中 `getpixel(2, 1)` 返回 `0xFF1A73E8`。用 [EGEGET_B](EGEGET_B.md) 提取这个像素的蓝色分量，结果为 232。
+
+:::
 
 ## 函数签名
 

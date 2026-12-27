@@ -1,6 +1,14 @@
 # ege_fillcircle
 
-绘制无边框的填充圆。填充颜色由 setfillcolor() 函数指定。
+:::{container} illustrated
+
+填充圆的内部，不绘制边框。用 [setfillcolor](../col/setfillcolor.md) 设置填充颜色。
+
+![左侧以 (x, y) 为圆心，半径为 r。右侧是相同大小的填充圆。](vector-circle.svg)
+
+`(x, y)` 是圆心，`radius` 是半径。要给实心圆添加轮廓，再用相同的圆心和半径调用 [ege_circle](ege_circle.md)。
+
+:::
 
 ## 函数签名
 

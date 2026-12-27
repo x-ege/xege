@@ -1,6 +1,14 @@
 # polyline
 
-依次连接相邻顶点绘制折线，首尾不会自动闭合。对照 [polygon](polygon.md) 查看区别。
+:::{container} illustrated
+
+依次连接相邻顶点绘制折线。最后一个顶点和第一个顶点之间不会自动连线。
+
+![相同的三个顶点，polyline 绘制折线，polygon 还会连接首尾](open-closed.svg)
+
+对比 [polygon](polygon.md) 的效果。图中两次调用都使用示例代码里的三个顶点，只有底边不同。
+
+:::
 
 ## 函数签名
 

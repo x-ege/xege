@@ -1,6 +1,14 @@
 # pieslice
 
-画填充圆扇形。
+:::{container} illustrated
+
+画带边框的圆扇形。圆弧的两个端点分别连到圆心，围成的区域用 [setfillcolor](setfillcolor.md) 设置的颜色填充。图中从正右方的 0° 逆时针画到正上方的 90°。
+
+![从正右方的 0° 到正上方的 90°，arc 画四分之一圆弧，pieslice 把弧和圆心连成填充扇形](classic-arc.svg)
+
+只画圆弧用 [arc](arc.md)。要分别指定水平半径和垂直半径，用 [sector](sector.md)。
+
+:::
 
 ## 函数签名
 

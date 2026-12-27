@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle" fill="#202124">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <rect x="36" y="88" width="200" height="96" fill="#fff" stroke="#1a73e8" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="136" y="161" font-size="72" font-weight="600" textLength="196" lengthAdjust="spacingAndGlyphs">Ag 24</text>
+  <path d="M36 57v14m0-7h200m0-7v14M253 88h14m-7 0v96m-7 0h14" stroke="#1a73e8" stroke-width="2" fill="none"/>
+  <text x="136" y="47">textwidth</text><text x="326" y="142">textheight</text>
+</svg>

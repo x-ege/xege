@@ -1,6 +1,14 @@
 # ege_xyprintf
 
-在指定位置格式化输出文本（使用 ARGB 颜色，由 setcolor() 或 settextcolor() 指定）。
+:::{container} illustrated
+
+按 `printf` 的格式规则生成文字，在浮点坐标处以 ARGB 颜色输出。颜色由 [setcolor](../col/setcolor.md) 或 [settextcolor](../col/settextcolor.md) 指定。
+
+![格式串 value:%d 中的占位符被整数 1024 替换，输出 value:1024](font-format.svg)
+
+下方示例把整数 1024 填入 `%d`，将生成的 `value:1024` 输出到 `(10.0, 60.5)`。
+
+:::
 
 ## 函数签名
 

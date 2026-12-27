@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" fill="#202124" text-anchor="middle">
+  <path fill="#fef2cb" d="M0 0h400v240H0z"/>
+  <path d="M58 19h268.8v201.6H58z" fill="#fff" stroke="#202124" stroke-width="2"/>
+  <path d="M100 61h126v126H100z" fill="#e8f0fe" stroke="#1a73e8" stroke-width="3"/>
+  <circle cx="100" cy="61" r="5" fill="#1a73e8"/>
+  <circle cx="226" cy="187" r="5" fill="#1a73e8"/>
+  <text x="149" y="48">(100, 100)</text>
+  <text x="268" y="209">(400, 400)</text>
+  <text x="163" y="131" font-weight="600">300 × 300</text>
+</svg>

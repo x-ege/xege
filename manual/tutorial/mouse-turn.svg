@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" fill="#202124">
+  <path fill="#dcf6e7" d="M0 0h400v240H0z"/>
+  <rect x="24" y="24" width="352" height="192" rx="20" fill="#fff"/>
+  <path d="M342 52v136" stroke="#202124" stroke-width="5" stroke-linecap="round"/>
+  <g fill="none" stroke-width="3" stroke-linejoin="round">
+    <path d="M144 58l166 62m-80-40 10 14-18 4" stroke="#1a73e8"/>
+    <path d="M310 120 110 167m8-14-8 14 14 7" stroke="#137333"/>
+  </g>
+  <circle cx="144" cy="58" r="18" fill="#1a73e8" opacity=".25"/>
+  <circle cx="310" cy="120" r="30" fill="#1a73e8"/>
+  <path d="M96 170l-53-9 14 15-18 18 10 10 18-18 13 14z"/>
+  <text x="48" y="138">鼠标</text>
+  <text x="265" y="69">碰壁</text>
+</svg>

@@ -1,6 +1,14 @@
 # ege_path_addpolygon
 
+:::{container} illustrated
+
 往路径中添加一个多边形。
+
+![左侧为三点折线，右侧绿色线段表示自动连接 C 和 A 的闭合边。](vector-poly.svg)
+
+只需给出 A、B、C 三个顶点，最后一个顶点会连回起点。想保留开口时使用 [ege_path_addpolyline](ege_path_addpolyline.md)。
+
+:::
 
 ## 说明
 

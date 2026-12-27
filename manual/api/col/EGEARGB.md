@@ -1,6 +1,14 @@
 # EGEARGB
 
-EGEARGB 宏用于将透明度和红、绿、蓝颜色分量合成 ARGB 颜色。
+:::{container} illustrated
+
+按 Alpha、红、绿、蓝的顺序传入四个分量，合成 ARGB 颜色。
+
+![0x801A73E8 从高位到低位依次是 A、R、G、B，十进制值为 128、26、115、232](color-argb.svg)
+
+`EGEARGB(128, 26, 115, 232)` 得到 `0x801A73E8`。Alpha 写在最高 8 位，蓝色分量写在最低 8 位。
+
+:::
 
 ## 函数签名
 

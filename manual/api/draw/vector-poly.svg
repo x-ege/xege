@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <path d="M40 149L102 62L164 149M236 149L298 62L360 149" fill="none" stroke="#1a73e8" stroke-width="4"/>
+  <path d="M236 149H360" fill="none" stroke="#137333" stroke-width="4"/>
+  <circle cx="40" cy="149" r="5" fill="#202124"/><circle cx="102" cy="62" r="5" fill="#202124"/><circle cx="164" cy="149" r="5" fill="#202124"/><circle cx="236" cy="149" r="5" fill="#202124"/><circle cx="298" cy="62" r="5" fill="#202124"/><circle cx="360" cy="149" r="5" fill="#202124"/>
+  <text x="26" y="141" fill="#202124">A</text>
+  <text x="102" y="46" fill="#202124">B</text>
+  <text x="178" y="141" fill="#202124">C</text>
+  <text x="222" y="141" fill="#202124">A</text>
+  <text x="298" y="46" fill="#202124">B</text>
+  <text x="374" y="141" fill="#202124">C</text>
+  <text x="102" y="207" fill="#202124">开放折线</text><text x="298" y="207" fill="#202124">首尾闭合</text>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#dcf6e7" d="M0 0h400v240H0z"/>
+  <path d="M45 71h86v93H45zM237 71h86v93h-86z" fill="#1a73e8"/>
+  <g stroke="#202124" stroke-width="4" fill="none">
+    <path d="M45 71v93h86l32-32V39M131 71v93"/>
+    <path d="M237 71v93h86l32-32V39h-86zM237 71h86v93M323 71l32-32"/>
+  </g>
+  <text x="104" y="205">topFlag = 0</text>
+  <text x="296" y="205">topFlag = 1</text>
+</svg>

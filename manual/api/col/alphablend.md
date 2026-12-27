@@ -1,6 +1,15 @@
 # alphablend
 
-将两个 ARGB 颜色进行混合。
+:::{container} illustrated
+
+用前景色自身的 Alpha 混合两个 ARGB 颜色。指定 `srcAlphaFactor` 时，它会先按比例缩放前景色的 Alpha。
+
+![白底上的蓝色方块，混合权重依次为 0、128、255，分别显示为白色、浅蓝色和原蓝色](color-mix.svg)
+
+例如，把 `EGEARGB(128, 26, 115, 232)` 混入不透明的白色，结果是 `0xFF8CB9F3`。若背景半透明，混合还会更新结果的 Alpha。
+
+:::
+
 混合公式 (dst 为背景色，src 为前景色, alpha 范围映射到 0.0~1.0)：
 
 ```text

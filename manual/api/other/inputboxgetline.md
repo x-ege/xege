@@ -1,6 +1,14 @@
 # inputbox_getline
 
-使用对话框让用户输入一个字符串
+:::{container} illustrated
+
+打开对话框让用户输入一行文字，确认后将输入的字符串写入 `buf`。
+
+![在对话框输入 Hello EGE，确认后相同的文字出现在绘图窗口左上角](../../tutorial/text-input.svg)
+
+如[第 16 课](../../tutorial/16.md)所示，输入 `Hello EGE` 后，程序再调用 [outtextxy](../font/outtextxy.md) 将文字画在窗口左上角。
+
+:::
 
 ## 函数签名
 

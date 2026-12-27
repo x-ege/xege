@@ -112,7 +112,23 @@ circle(160, 100, 64);
 相关接口见 [circle](../api/draw/circle.md)。
 ````
 
-新增教程时把页面放入 `tutorial/`，在 `tutorial/index.md` 的课程列表和 `toctree` 中按教学顺序插入文件名。首页复用 `intro/main.cpp`，调整该示例时同步核对预览中的圆心、半径和填充色。
+新增教程时把页面放入 `tutorial/`，在 `tutorial/index.md` 所属主题的 `toctree` 中按教学顺序插入 `课号　标题 <文件名>`。同一份目录生成正文和侧栏。保留原课程编号，下载链接单独放在对应的 `literalinclude` 前，浏览器会把它移入源码工具栏。首页复用 `intro/main.cpp`，调整该示例时同步核对首页预览、`intro/coordinates.svg` 和 `intro/circle.svg` 中的圆心、半径和填充色。
+
+教程和 API 详情页共用 `illustrated` 图文布局。按说明、配图和补充段落排列，桌面右侧显示插图，手机按原文顺序阅读。插图优先使用带 `viewBox` 的 SVG，按 400 × 240 设计。图片的替代文字说明读者应注意的差异。以下路径以 `tutorial/2.md` 为例。
+
+```md
+:::{container} illustrated
+
+用 [line](../api/draw/line.md) 指定线段起点和终点。
+
+![线段从 (100, 100) 向右下方延伸到 (500, 200)](line-points.svg)
+
+**试一试**　把终点的纵坐标改成 100，观察线段的方向。
+
+:::
+```
+
+视频用原生 `<video controls playsinline preload="none">`，填写本地 `src`、封面 `poster` 和 `aria-label`，正文中写明演示要点。首页与 `api/env/initgraph.md` 共用 `_static/circle-motion.mp4` 和同名 SVG 封面。更新 `api/env/animation.cpp` 时核对圆的半径、移动步长和转向位置。
 
 ## 调整界面与排版
 
@@ -120,13 +136,15 @@ circle(160, 100, 64);
 | --- | --- |
 | 主题色、主题选择器 | `_static/themes.css`、`_templates/layout.html` |
 | 字体、全站导航、搜索与代码复制 | `_templates/layout.html`、`_static/manual.css`、`_static/manual.js` |
-| 首页入口、交互曲面与画圆示例 | `_templates/home.html`、`_templates/drawing.html`、`_templates/route-icon.html`、`_static/home.css`、`_static/home.js`、`intro/main.cpp` |
+| 首页入口、交互曲面与画圆示例 | `_templates/home.html`、`_templates/drawing.html`、`_templates/geometry.html`、`_static/home.css`、`_static/home.js`、`intro/main.cpp` |
 | API 分类、筛选与图标 | `api/index.md`、`_templates/catalog.html`、`_templates/icons.html`、`_static/catalog.css`、`_static/catalog.js` |
 | 阅读页、分类表格、页内目录与代码组 | `_templates/reader.html`、`_static/reader.css`、`_static/reader.js` |
 
 在 `api/index.md` 用二级标题分组。每个模块写成一个列表项，分三段写模块入口、用途和常用接口链接，段落间保留空行。把同一入口加入页末的 `toctree`。新增函数只需维护所属模块的表格和函数页，分类页的筛选会自动使用构建出的页面标题。模块图标按 `cat-目录名` 查找，未指定时使用通用图标。
 
-样式按主题、共用规则和当前页面的顺序加载。改配色时在 `themes.css` 调整变量，新增主题时在 `layout.html` 的选项列表中注册，并为主题选择按钮指定明暗图标。检查首页、API 分类、绘图环境与 `initgraph` 在桌面和手机宽度下的显示，尤其是长函数名、参数表和代码复制。
+导航和分类图标取自 [Material Symbols Rounded](https://developers.google.com/fonts/docs/material_symbols)，按需内嵌 SVG。来源、改动和 Apache 2.0 许可见 [material-symbols-LICENSE.txt](_static/material-symbols-LICENSE.txt)。
+
+样式按主题、共用规则和当前页面的顺序加载。API 分类复用阅读页的模板和样式，再加载 `catalog.css`。改配色时在 `themes.css` 调整变量，新增主题时在 `layout.html` 的选项列表中注册，并为主题选择按钮指定明暗图标。检查首页、API 分类、绘图环境与 `initgraph` 在桌面和手机宽度下的显示，尤其是长函数名、参数表和代码复制。
 
 ## 构建与发布
 

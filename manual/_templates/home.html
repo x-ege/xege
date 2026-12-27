@@ -10,32 +10,57 @@
 ] %}
 <main id="main">
   <section class="hero">
-    <div class="wrap">
-      <div class="intro">
-        <div class="eyebrow">Easy Graphics Engine</div>
-        <h1><span>EGE</span> 图形库文档</h1>
-        <p>用 C++ 创建图形窗口、绘制图像与动画。<br>从第一行绘图代码开始，或直接查找需要的 API。</p>
-        <div class="actions">
-          <a href="{{ pathto('intro/index') }}">快速开始 {{ icon("arrow") }}</a>
-          <a href="{{ pathto('api/index') }}">{{ icon("book") }} API 参考</a>
-        </div>
-      </div>
-      {% include "drawing.html" %}
+    {% include "geometry.html" %}
+    <h1>EGE 图形库文档</h1>
+    <p>用 C++ 绘制图形、处理输入和制作动画。<br>从创建窗口开始，或直接查找 API。</p>
+    <div class="actions">
+      <a href="{{ pathto('intro/index') }}">快速开始</a>
+      <a href="{{ pathto('api/index') }}">API 参考</a>
     </div>
   </section>
   <div class="wrap">
-    <nav class="routes" aria-label="学习路径">
-      {% for path, name, note in [
-        ('setup/index', '安装与配置', '选择平台，配置 C++ 开发环境'),
-        ('tutorial/index', '入门教程', '从基础绘图到交互动画'),
-        ('demo/index', '示例程序', '查看效果与完整示例源码')
-      ] %}
-        <a href="{{ pathto(path) }}">
-          {% include "route-icon.html" %}
-          <div><strong>{{ name }} {{ icon("arrow") }}</strong><p>{{ note }}</p></div>
-        </a>
-      {% endfor %}
-    </nav>
+    <section class="lesson" id="circle-example">
+      <svg class="output" viewBox="0 0 480 270" role="img" aria-label="320 × 200 的绘图窗口，圆心位于 (160, 100)">
+        <rect x="80" y="35" width="320" height="200" fill="white"/>
+        <path d="M80 35h320v200H80z" stroke="#202124" stroke-width="1.5" fill="none"/>
+        <path d="M80 135h320M240 35v200" stroke="#92a1b9" stroke-dasharray="4 4"/>
+        <circle cx="240" cy="135" r="64" fill="#2563eb"/>
+        <path id="radius" d="M240 135h64" stroke="white" stroke-width="2"/>
+        <circle cx="240" cy="135" r="4" fill="white"/>
+        <path d="M80 25V15m0 5h320m0-5v10M70 35H60m5 0v200m5 0H60" fill="none" stroke="#344869" stroke-width="1.5"/>
+        <g fill="#253b5c" text-anchor="middle" font-size="14">
+          <rect x="220" y="8" width="40" height="22" fill="#d3e3fd"/>
+          <text x="240" y="24">320</text><text x="40" y="140">200</text>
+          <text x="240" y="258">(160, 100)</text>
+        </g>
+      </svg>
+      <div>
+        <h2>画出第一个圆</h2>
+        <p>把圆心放在窗口中央的 (160, 100)。调整第三个参数，看看圆的大小如何变化。</p>
+        <code class="call">solidcircle(160, 100, <output for="radius-input">64</output>);</code>
+        <label>半径（像素）<input id="radius-input" type="range" min="8" max="96" value="64"></label>
+        <div class="actions">
+          <a href="{{ pathto('setup/index') }}">安装与配置</a>
+          <a href="{{ pathto('intro/index') }}">示例详解</a>
+        </div>
+      </div>
+      <details class="source">
+        <summary>{{ icon("cat-other") }} 查看完整代码 {{ icon("chevron") }}</summary>
+        {{ body }}
+      </details>
+    </section>
+    <section class="lesson motion">
+      <div>
+        <h2>让圆动起来</h2>
+        <p>每帧把圆心向右移动 4 像素。圆碰到窗口边缘时，让步长变号，圆就会往回走。</p>
+        <div class="actions">
+          <a href="{{ pathto('tutorial/index') }}">入门教程</a>
+          <a href="{{ pathto('api/env/initgraph') }}#animation-example">查看示例代码</a>
+        </div>
+      </div>
+      <video controls muted playsinline preload="none" aria-label="圆心在横坐标 40 和 600 之间往返的示意动画"
+             poster="{{ pathto('_static/circle-motion.svg', 1) }}" src="{{ pathto('_static/circle-motion.mp4', 1) }}"></video>
+    </section>
     <section class="popular">
       <div class="section-head">
         <h2>常用 API</h2>
@@ -50,16 +75,14 @@
         {% endfor %}
       </div>
     </section>
-    <section class="example">
-      <div class="section-head">
-        <h2>画出第一个圆</h2>
-        <a href="{{ pathto('intro/index') }}">示例详解 {{ icon("arrow") }}</a>
-      </div>
-      <div class="playground" id="circle-example">
-        <div class="source">{{ body }}</div>
-        <div class="output">
-          <svg viewBox="0 0 320 200" role="img" aria-label="圆形绘制示意"><circle cx="160" cy="100" r="64" fill="#2563eb"/></svg>
-          <label>半径 <input type="range" min="8" max="96" value="64"><output>64</output> px</label>
+    <section class="lesson surface">
+      {% include "drawing.html" %}
+      <div>
+        <h2>用线条绘制曲面</h2>
+        <p>沿两个方向依次连接采样点，就能用折线表示曲面。调节振幅，观察波峰和波谷的变化。</p>
+        <div class="actions">
+          <a href="{{ pathto('demo/index') }}">示例程序</a>
+          <a href="{{ pathto('api/draw/polyline') }}">查看 polyline</a>
         </div>
       </div>
     </section>

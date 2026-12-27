@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <path d="M66 58H360M103 24V213" fill="none" stroke="#536980" stroke-width="1.5"/>
+  <path d="M103 58h116v-17l32 17-32 17V58Z" fill="#1a73e8" stroke="#1a73e8" stroke-width="3"/>
+  <path d="M103 58v116h17l-17 32-17-32h17Z" fill="#137333" stroke="#137333" stroke-width="3"/>
+  <path d="M190 58a87 87 0 0 1-87 87m9-7-9 7 9 6" fill="none" stroke="#202124" stroke-width="2"/>
+  <text x="238" y="130" fill="#202124">+90°</text>
+  <circle cx="103" cy="58" r="5" fill="#202124"/>
+  <text x="61" y="42" fill="#202124">(0, 0)</text>
+  <text x="304" y="47" fill="#1a73e8">旋转前</text>
+  <text x="165" y="199" fill="#137333">旋转后</text>
+</svg>

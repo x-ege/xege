@@ -1,6 +1,14 @@
 # ege_gentexture
 
-设置图像生成额外的纹理图像。
+:::{container} illustrated
+
+为图像生成或销毁附加纹理。`gen` 为 `true` 时生成，为 `false` 时销毁已有纹理。
+
+![左侧是放大后的纹理单元，右侧将它水平重复四次、垂直重复三次。](vector-tile.svg)
+
+生成的纹理可以交给 [ege_setpattern_texture](ege_setpattern_texture.md) 重复填充图形，也可以用 [ege_puttexture](ege_puttexture.md) 绘制到指定位置。
+
+:::
 
 ## 函数签名
 

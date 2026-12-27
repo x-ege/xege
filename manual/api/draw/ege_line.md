@@ -1,6 +1,14 @@
 # ege_line
 
-绘制直线， 线条颜色由 setcolor() 函数 或 setlinecolor() 函数指定。
+:::{container} illustrated
+
+绘制连接两点的直线。用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置线条颜色。
+
+![横轴向右，纵轴向下。线段由左上方的起点连向右下方的终点。](vector-segment.svg)
+
+前两个参数指定起点，后两个指定终点。两端的 y 坐标相同就能得到水平线。
+
+:::
 
 ## 函数签名
 

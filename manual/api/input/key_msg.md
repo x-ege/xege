@@ -1,6 +1,14 @@
 # key_msg 结构体
 
+:::{container} illustrated
+
 [getkey](getkey.md) 返回一条键盘消息。可以先用 [kbmsg](kbmsg.md) 检查消息队列。
+
+![按下数字键 7，产生字符 7，再松开按键，字符 7 的十进制编码为 55](../../tutorial/key-events.svg)
+
+用 `msg` 区分按下、字符和松开。图中第二条消息的 `msg` 是 `key_msg_char`，`key` 是字符 `'7'` 的编码 `55`。
+
+:::
 
 ## 类型定义
 

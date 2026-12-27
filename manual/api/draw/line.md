@@ -1,17 +1,19 @@
 # line
 
-绘制直线。
+:::{container} illustrated
+
+从 `(x1, y1)` 到 `(x2, y2)` 绘制直线。第一组坐标是起点，第二组是终点。
+
+![从 (100, 100) 到 (500, 200) 的线段，起点为实心，终点为空心](../../tutorial/line-points.svg)
+
+[第 2 课](../../tutorial/2.md)调用 `line(100, 100, 500, 200)`。图中实心点表示起点，空心点表示不绘制的终点。
+
+:::
 
 ## 函数签名
 
 ```cpp
-void line(
-    int x1,
-    int y1,
-    int x2,
-    int y2,
-    PIMAGE pimg = NULL
-);
+void line(int x1, int y1, int x2, int y2, PIMAGE pimg = NULL);
 ```
 
 ## 参数

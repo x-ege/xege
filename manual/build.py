@@ -24,8 +24,11 @@ def check_and_index(site):
         doc = BeautifulSoup((site / path).read_bytes(), "html.parser", from_encoding="utf-8")
         anchors[path] = {tag["id"] for tag in doc.select("[id]")}
         links[path] = []
-        for tag in doc.select("a[href], link[href], [src]"):
-            url = urlsplit(tag.get("href", tag.get("src")))
+        references = [(tag, tag["href"]) for tag in doc.select("a[href], link[href]")]
+        references.extend((tag, tag["src"]) for tag in doc.select("[src]"))
+        references.extend((tag, tag["poster"]) for tag in doc.select("video[poster]"))
+        for tag, href in references:
+            url = urlsplit(href)
             if url.scheme in {"https", "http", "mailto"} and tag.name == "a":
                 continue
             if url.scheme or url.netloc or url.path.startswith("/"):

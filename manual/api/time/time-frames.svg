@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <text x="200" y="39" fill="#202124">三次循环</text>
+  <rect x="22" y="60" width="104" height="90" fill="white" stroke="none" stroke-width="0"/><circle cx="55" cy="105" r="23" fill="#1a73e8"/><rect x="148" y="60" width="104" height="90" fill="white" stroke="none" stroke-width="0"/><circle cx="200" cy="105" r="23" fill="#9aa0a6"/><rect x="274" y="60" width="104" height="90" fill="white" stroke="none" stroke-width="0"/><circle cx="345" cy="105" r="23" fill="#1a73e8"/>
+  <path d="M152 147l96-84" fill="none" stroke="#202124" stroke-width="3"/>
+  <text x="74" y="188" fill="#137333">刷新</text><text x="200" y="188" fill="#202124">跳过</text><text x="326" y="188" fill="#137333">刷新</text>
+</svg>

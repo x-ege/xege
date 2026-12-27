@@ -1,6 +1,14 @@
 # sector
 
-画填充椭圆扇形。
+:::{container} illustrated
+
+画带边框的填充椭圆扇形，效果与 [fillpie](fillpie.md) 相同。`xradius` 控制水平方向的半径，`yradius` 控制垂直方向的半径。
+
+![0° 到 180° 的椭圆扇形，pie 只画轮廓，fillpie 和 sector 填充并描边，solidpie 只填充](classic-pie.svg)
+
+图中从 0° 逆时针画到 180°。两个半径相等时，也可以直接用 [pieslice](pieslice.md) 画圆扇形。
+
+:::
 
 ## 函数签名
 

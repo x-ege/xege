@@ -1,6 +1,14 @@
 # ege_outtextxy
 
-在指定位置输出字符串（使用 ARGB 颜色，由 setcolor() 或 settextcolor() 指定）。
+:::{container} illustrated
+
+按浮点坐标输出字符串或单个字符，使用 [setcolor](../col/setcolor.md) 或 [settextcolor](../col/settextcolor.md) 指定的 ARGB 颜色。
+
+![蓝点标出 (x, y)，默认左对齐、顶部对齐时 Hello World 从该点向右下方排布](font-point.svg)
+
+图中蓝点对应 `ege_outtextxy(10, 20, "Hello World")` 的前两个参数。换用 [ege_drawtext](ege_drawtext.md) 时，字符串放在坐标之前。
+
+:::
 
 ## 函数签名
 

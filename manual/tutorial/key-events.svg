@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <rect x="72" y="30" width="80" height="80" rx="16" fill="#1a73e8"/>
+  <text x="112" y="85" font-size="44" font-weight="600" fill="#fff">7</text>
+  <g font-size="17" fill="#202124">
+    <text x="216" y="58">字符</text><text x="304" y="58">编码</text>
+    <text x="216" y="98" font-size="28">7</text><text x="304" y="98" font-size="28">55</text>
+  </g>
+  <path d="M68 160h264" stroke="#1a73e8" stroke-width="3"/>
+  <g fill="#1a73e8">
+    <circle cx="68" cy="160" r="8"/><circle cx="200" cy="160" r="8"/><circle cx="332" cy="160" r="8"/>
+  </g>
+  <g font-size="17" fill="#202124">
+    <text x="68" y="204">按下</text><text x="200" y="204">字符 7</text><text x="332" y="204">松开</text>
+  </g>
+</svg>

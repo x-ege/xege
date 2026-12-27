@@ -1,6 +1,14 @@
 # EGEGRAYA
 
-由透明度和灰度值生成对应的 ARGB 颜色。
+:::{container} illustrated
+
+按灰度、Alpha 的顺序合成 ARGB 灰色。三个颜色分量始终相等。
+
+![将灰度 96 以三种 Alpha 混入白底，A 为 0 时圆不可见，128 时浅灰，255 时保留原灰色](color-gray.svg)
+
+`EGEGRAYA(96, 128)` 与 `EGEAGRAY(128, 96)` 相同。将它混入白底，得到图中间的浅灰色。
+
+:::
 
 ## 函数签名
 

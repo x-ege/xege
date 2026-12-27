@@ -1,7 +1,14 @@
 # pie
 
-画饼形线框。
-线条颜色由 setcolor() 或 setlinecolor() 指定。
+:::{container} illustrated
+
+画椭圆扇形的轮廓，保留内部原有的图像。`xRadius` 和 `yRadius` 分别决定水平和垂直半径。用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置线条颜色。
+
+![0° 到 180° 的椭圆扇形，pie 只画轮廓，fillpie 和 sector 填充并描边，solidpie 只填充](classic-pie.svg)
+
+从 0° 逆时针画到 180° 得到上半个椭圆及其底边。需要填充时用 [fillpie](fillpie.md)。
+
+:::
 
 ## 函数签名
 

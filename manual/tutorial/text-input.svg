@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif">
+  <rect width="400" height="240" fill="#fef2cb"/>
+  <rect x="24" y="48" width="152" height="144" rx="18" fill="#fff"/>
+  <text x="40" y="84" font-size="18" fill="#202124">请输入</text>
+  <rect x="40" y="104" width="120" height="48" rx="6" fill="#e8f0fe"/>
+  <text x="48" y="135" font-size="18" fill="#202124">Hello EGE</text>
+  <path d="M136 116v24" stroke="#1a73e8" stroke-width="2"/>
+  <path d="M188 120h24m-9-9 9 9-9 9" fill="none" stroke="#1a73e8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="224" y="63" width="152" height="114" rx="6" fill="#202124"/>
+  <text x="232" y="88" font-size="18" fill="#fff">Hello EGE</text>
+</svg>

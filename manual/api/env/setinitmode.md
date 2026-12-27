@@ -1,6 +1,14 @@
 # setinitmode
 
-预设图形窗口的初始化模式和初始位置。在首次调用 [initgraph](initgraph.md) 前使用。
+:::{container} illustrated
+
+在首次调用 [initgraph](initgraph.md) 前预设窗口模式和初始位置。图中以屏幕左上角为原点，传入 `x = 100`、`y = 50`，将窗口左上角放在向右 100、向下 50 像素的位置。
+
+![从屏幕左上角向右 100 像素、向下 50 像素，定位窗口左上角](env-position.svg)
+
+窗口创建后要重新定位，用 [movewindow](movewindow.md)。绘图区的宽和高由 `initgraph` 的前两个参数指定。
+
+:::
 
 ## 函数签名
 

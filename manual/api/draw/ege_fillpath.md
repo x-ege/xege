@@ -1,6 +1,14 @@
 # ege_fillpath
 
-绘制一个填充路径(无边框)，填充颜色由 setfillcolor() 指定。
+:::{container} illustrated
+
+填充路径内部，不绘制边框。用 [setfillcolor](../col/setfillcolor.md) 设置填充颜色。
+
+![左侧只沿闭合路径描边，右侧用相同路径填充内部。](vector-path.svg)
+
+图中右侧只覆盖闭合区域内部。要在填充后勾勒轮廓，可继续调用 [ege_drawpath](ege_drawpath.md)。
+
+:::
 
 ## 说明
 

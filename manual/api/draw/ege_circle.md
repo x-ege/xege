@@ -1,6 +1,14 @@
 # ege_circle
 
-绘制圆，此圆是空心的，不填充，线条颜色由 setcolor() 函数或 setlinecolor() 函数指定。
+:::{container} illustrated
+
+绘制圆周，保留圆内原有图像。用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置线条颜色。
+
+![左侧以 (x, y) 为圆心，半径为 r。右侧是相同大小的填充圆。](vector-circle.svg)
+
+`(x, y)` 是圆心，`radius` 是半径。只填充圆内部时，使用 [ege_fillcircle](ege_fillcircle.md)。
+
+:::
 
 ## 函数签名
 

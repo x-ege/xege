@@ -1,6 +1,14 @@
 # rectprintf
 
-在指定矩形区域内格式化输出字符串。
+:::{container} illustrated
+
+先按格式串生成文字，再将它排入以 `(x, y)` 为左上角、宽 `w` 高 `h` 的矩形。
+
+![文字框左上角为 (x, y)，宽 w、高 h，框内分两行显示 Score: 42 和 Level: 3](font-rect.svg)
+
+例如，用 `"Score: %d\nLevel: %d"` 配合参数 `42, 3` 可得到图中的两行文字。已有完整字符串时可直接使用 [outtextrect](outtextrect.md)。
+
+:::
 
 ## 函数签名
 

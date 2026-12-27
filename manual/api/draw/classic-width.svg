@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#e8f0fe" d="M0 0h400v240H0z"/>
+  <g stroke="#1a73e8">
+    <path d="M112 56.5H362" stroke-width="1"/>
+    <path d="M112 120H362" stroke-width="4"/>
+    <path d="M112 184H362" stroke-width="12"/>
+  </g>
+  <text x="59" y="62">1 px</text>
+  <text x="59" y="126">4 px</text>
+  <text x="59" y="190">12 px</text>
+</svg>

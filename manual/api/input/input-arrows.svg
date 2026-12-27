@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <g fill="#fff">
+    <rect x="148" y="20" width="104" height="94" rx="10"/>
+    <rect x="32" y="126" width="104" height="94" rx="10"/>
+    <rect x="148" y="126" width="104" height="94" rx="10"/>
+  </g>
+  <rect x="264" y="126" width="104" height="94" rx="10" fill="#1a73e8"/>
+  <g fill="none" stroke="#202124" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M200 55V33m-10 10 10-10 10 10"/>
+    <path d="M95 150H73m10-10-10 10 10 10"/>
+    <path d="M200 139v22m-10-10 10 10 10-10"/>
+    <path d="M305 150h22m-10-10 10 10-10 10" stroke="#fff"/>
+  </g>
+  <g fill="#202124">
+    <text x="200" y="80">key_up</text><text x="200" y="102">0x26</text>
+    <text x="84" y="186">key_left</text><text x="84" y="208">0x25</text>
+    <text x="200" y="186">key_down</text><text x="200" y="208">0x28</text>
+  </g>
+  <g fill="#fff">
+    <text x="316" y="186">key_right</text><text x="316" y="208">0x27</text>
+  </g>
+</svg>

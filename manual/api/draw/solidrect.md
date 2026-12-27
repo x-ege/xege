@@ -1,17 +1,19 @@
 # solidrect
 
-绘制无边框填充矩形。其中，填充颜色由 setfillcolor() 函数指定
+:::{container} illustrated
+
+按四条边的位置填充矩形，不绘制边框。用 [setfillcolor](../col/setfillcolor.md) 设置填充颜色。矩形宽度为 `right - left`，高度为 `bottom - top`。
+
+![rectangle 只画边框，fillrect 同时画边框并填充，solidrect 和 bar 只填充矩形](rect-styles.svg)
+
+[bar](bar.md) 也能绘制无边框矩形。需要边框时用 [fillrect](fillrect.md)。
+
+:::
 
 ## 函数签名
 
 ```cpp
-void solidrect(
-    int left,
-    int top,
-    int right,
-    int bottom,
-    PIMAGE pimg = NULL
-);
+void solidrect(int left, int top, int right, int bottom, PIMAGE pimg = NULL);
 ```
 
 ## 参数

@@ -1,6 +1,14 @@
 # xyprintf
 
-在指定位置格式化输出文本（使用方式类似 printf）。
+:::{container} illustrated
+
+按 `printf` 的格式规则生成文字，在指定的整数坐标输出。
+
+![格式串 value:%d 中的占位符被整数 1024 替换，输出 value:1024](font-format.svg)
+
+例如，`xyprintf(10, 60, "value:%d", 1024)` 在 `(10, 60)` 输出 `value:1024`。要在矩形内排版，使用 [rectprintf](rectprintf.md)。
+
+:::
 
 ## 函数签名
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#fef2cb"/>
+  <path d="M30 55H164V185H30ZM240 78L363 44L373 196L240 164Z" fill="white" stroke="#1a73e8" stroke-width="4"/>
+  <path d="M30 55L164 185M30 185L164 55M240 78L373 196M240 164L363 44" fill="none" stroke="#137333" stroke-width="2"/>
+  <path d="M-14 0h28M6-8l8 8-8 8" transform="translate(201 120) rotate(0)" stroke="#202124" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="30" cy="55" r="5" fill="#202124"/><circle cx="164" cy="55" r="5" fill="#202124"/><circle cx="164" cy="185" r="5" fill="#202124"/><circle cx="30" cy="185" r="5" fill="#202124"/><circle cx="240" cy="78" r="5" fill="#202124"/><circle cx="363" cy="44" r="5" fill="#202124"/><circle cx="373" cy="196" r="5" fill="#202124"/><circle cx="240" cy="164" r="5" fill="#202124"/>
+  <text x="30" y="40" fill="#202124">0</text><text x="164" y="40" fill="#202124">1</text><text x="30" y="211" fill="#202124">2</text><text x="164" y="211" fill="#202124">3</text><text x="240" y="62" fill="#202124">0</text><text x="363" y="29" fill="#202124">1</text><text x="240" y="191" fill="#202124">2</text><text x="373" y="222" fill="#202124">3</text>
+</svg>

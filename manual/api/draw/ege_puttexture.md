@@ -1,6 +1,14 @@
 # ege_puttexture
 
-在目标区域上绘制纹理图像，源图像需要先用 ege_gentexture() 生成纹理图像。
+:::{container} illustrated
+
+在目标区域绘制纹理。源图像需要先用 [ege_gentexture](ege_gentexture.md) 生成纹理。
+
+![左侧虚线框选出源纹理的一部分，右侧将这部分放大到目标矩形。](vector-crop.svg)
+
+指定 `src` 和 `dest` 时，只将源矩形中的内容映射到目标矩形。图中目标宽高都是源区域的两倍。
+
+:::
 
 ## 函数签名
 

@@ -1,6 +1,14 @@
 # solidpoly
 
-绘制无边框填充多边形。填充颜色由 setfillcolor() 函数指定。
+:::{container} illustrated
+
+按顶点顺序填充多边形，省去轮廓线。用 [setfillcolor](setfillcolor.md) 选择填充颜色，再把各顶点的 `x`、`y` 坐标依次写入数组。
+
+![五个顶点依次相连并封闭，fillpoly 在填充区域外描边，solidpoly 只填充](classic-poly.svg)
+
+图中五边形的末点和首点会自动相连。要同时绘制边框，用 [fillpoly](fillpoly.md)。
+
+:::
 
 ## 函数签名
 

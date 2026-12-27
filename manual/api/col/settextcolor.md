@@ -1,6 +1,14 @@
 # settextcolor
 
-设置窗口（图像）的文本颜色。
+:::{container} illustrated
+
+单独设置文字颜色，保留当前的线条颜色和填充色。
+
+![蓝色轮廓围住浅绿色填充区，深绿色文字位于中央，圆外是白色背景](color-paint.svg)
+
+在浅绿色的圆内写字时，先用 `settextcolor` 指定深绿色，再用 [setbkmode](setbkmode.md) 选择 `TRANSPARENT`，让字间露出圆的底色。
+
+:::
 
 ## 函数签名
 

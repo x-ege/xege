@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" fill="#202124" text-anchor="middle">
+  <path fill="#dcf6e7" d="M0 0h400v240H0z"/>
+  <g font-weight="600">
+    <text x="103" y="42">settarget(img)</text>
+    <text x="297" y="42">settarget(NULL)</text>
+  </g>
+  <path d="M35 70h136v98H35zM229 70h136v98H229z" fill="#fff"/>
+  <path d="M35 70h136v98H35z" stroke="#137333" stroke-width="2.5" stroke-dasharray="7 5" fill="none"/>
+  <path d="M229 70h136v98H229z" stroke="#202124" stroke-width="2.5" fill="none"/>
+  <circle cx="103" cy="119" r="29" fill="#1a73e8"/>
+  <circle cx="297" cy="119" r="29" fill="#1a73e8"/>
+  <text x="103" y="206">离屏图像</text>
+  <text x="297" y="206">窗口活动页</text>
+</svg>

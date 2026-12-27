@@ -1,6 +1,14 @@
 # ege_path_getpathtypes
 
+:::{container} illustrated
+
 获取路径上所有控制点的类型。
+
+![一条折线依次经过三个点。每个点的坐标和类型在两个数组中使用相同的下标。](vector-nodes.svg)
+
+图中第一项表示起点，后两项表示直线端点。对应的坐标由 [ege_path_getpathpoints](ege_path_getpathpoints.md) 提供。
+
+:::
 
 ## 函数签名
 

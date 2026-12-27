@@ -1,22 +1,20 @@
 # circle
 
-绘制圆，此圆是空心的，不填充，线条颜色由 setcolor() 函数或 setlinecolor() 函数指定
+:::{container} illustrated
+
+以 `(x, y)` 为圆心、`radius` 为半径画圆周，保留圆内原有的图像。用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置线条颜色。
+
+![circle 只画圆周，fillcircle 画圆周并填充内部，solidcircle 只填充内部](circle-styles.svg)
+
+需要填充时，选用带轮廓的 [fillcircle](fillcircle.md) 或无轮廓的 [solidcircle](solidcircle.md)。
+
+:::
 
 ## 函数签名
 
 ```cpp
-void circle(
-    int x,
-    int y,
-    int radius,
-    PIMAGE pimg = NULL
-);
-void circlef(
-    float x,
-    float y,
-    float radius,
-    PIMAGE pimg = NULL
-);
+void circle(int x, int y, int radius, PIMAGE pimg = NULL);
+void circlef(float x, float y, float radius, PIMAGE pimg = NULL);
 ```
 
 ## 参数

@@ -1,6 +1,14 @@
 # ege_set_transform
 
+:::{container} illustrated
+
 设置图片的坐标变换矩阵。
+
+![先保存坐标变换，再临时旋转坐标系，最后恢复，第三次绘图与第一次方向相同。](vector-restore.svg)
+
+临时改变坐标系前，可以用 [ege_get_transform](ege_get_transform.md) 保存当前矩阵。传回这个矩阵即可恢复先前的绘图坐标系。
+
+:::
 
 ## 函数签名
 

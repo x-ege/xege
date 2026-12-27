@@ -1,6 +1,14 @@
 # ege_fillpie
 
-绘制无边框的填充扇形。填充颜色由 setfillcolor() 函数指定
+:::{container} illustrated
+
+填充扇形，不绘制边框。用 [setfillcolor](../col/setfillcolor.md) 设置填充颜色。
+
+![同样从右侧起顺时针扫过 90°，左边只描扇形边界，右边填满扇形。](vector-sector.svg)
+
+图中两幅扇形的起始角都是 0°，扫描角都是 90°。若还需要描边，可用相同参数调用 [ege_pie](ege_pie.md)。
+
+:::
 
 ## 函数签名
 

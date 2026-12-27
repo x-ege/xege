@@ -1,6 +1,14 @@
 # putimage_withalpha
 
-绘制带透明通道的图像。
+:::{container} illustrated
+
+按源图每个像素自身的 Alpha 通道绘制。图中的三个蓝色圆分别使用 0、128 和 255，底下的绿线从完全可见到被圆遮住。
+
+![三个圆覆盖绿线，源像素的 Alpha 越高，圆内的绿线越不明显](img-alpha.svg)
+
+源像素使用[预乘 Alpha](../col/alphablend_premultiplied.md) 格式。若还要统一调低整张图的不透明度，可用 [putimage_alphablend](putimage_alphablend.md)。
+
+:::
 
 ## 函数签名
 

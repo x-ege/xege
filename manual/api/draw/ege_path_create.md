@@ -1,6 +1,14 @@
 # ege_path_create
 
+:::{container} illustrated
+
 创建一个路径，并返回路径的指针。
+
+![空路径添加图形后可以绘制，重置后回到空路径。](vector-lifetime.svg)
+
+创建时路径中没有图形。可以先用 [ege_path_addline](ege_path_addline.md) 添加线段，再用 [ege_drawpath](ege_drawpath.md) 绘制。
+
+:::
 
 ## 说明
 

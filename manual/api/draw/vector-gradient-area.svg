@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <defs><linearGradient id="side" x2="0" y2="100%"><stop stop-color="#1a73e8"/><stop offset="1" stop-color="#ffdf72"/></linearGradient></defs>
+  <g transform="translate(200 120) scale(1.5 1)"><path d="M-80-80H80L0 0Z" fill="url(#side)" transform="rotate(0)"/><path d="M-80-80H80L0 0Z" fill="url(#side)" transform="rotate(90)"/><path d="M-80-80H80L0 0Z" fill="url(#side)" transform="rotate(180)"/><path d="M-80-80H80L0 0Z" fill="url(#side)" transform="rotate(270)"/></g>
+  <circle cx="80" cy="40" r="5" fill="#202124"/><circle cx="320" cy="40" r="5" fill="#202124"/><circle cx="80" cy="200" r="5" fill="#202124"/><circle cx="320" cy="200" r="5" fill="#202124"/><circle cx="200" cy="120" r="5" fill="#202124"/>
+  <text x="200" y="106" fill="#202124">中心</text>
+  <text x="200" y="28" fill="#202124">边界</text>
+</svg>

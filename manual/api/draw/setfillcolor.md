@@ -1,6 +1,14 @@
 # setfillcolor
 
-设置当前填充颜色。
+:::{container} illustrated
+
+为后续绘图设置纯色填充。先用蓝色画一个 [fillcircle](fillcircle.md)，再把填充颜色换成绿色画第二个圆。第一个圆和两个圆的轮廓颜色都保持原样。
+
+![先填充蓝色圆，再把填充色换成绿色画另一个圆，两个圆的边框颜色相同](classic-fillcolor.svg)
+
+用 [getfillcolor](getfillcolor.md) 读取当前填充色。若需要条纹等图案，用 [setfillstyle](setfillstyle.md) 同时指定图案和颜色。
+
+:::
 
 ## 函数签名
 

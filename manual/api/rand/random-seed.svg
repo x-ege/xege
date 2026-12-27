@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <text x="200" y="45" fill="#202124">random(10)</text>
+  <text x="78" y="103" fill="#202124">seed = 42</text><circle cx="157" cy="96" r="24" fill="white"/><text x="157" y="103" fill="#137333" font-size="22">3</text><circle cx="219" cy="96" r="24" fill="white"/><text x="219" y="103" fill="#137333" font-size="22">7</text><circle cx="281" cy="96" r="24" fill="white"/><text x="281" y="103" fill="#137333" font-size="22">9</text><circle cx="343" cy="96" r="24" fill="white"/><text x="343" y="103" fill="#137333" font-size="22">1</text>
+  <text x="78" y="181" fill="#202124">seed = 42</text><circle cx="157" cy="174" r="24" fill="white"/><text x="157" y="181" fill="#137333" font-size="22">3</text><circle cx="219" cy="174" r="24" fill="white"/><text x="219" y="181" fill="#137333" font-size="22">7</text><circle cx="281" cy="174" r="24" fill="white"/><text x="281" y="181" fill="#137333" font-size="22">9</text><circle cx="343" cy="174" r="24" fill="white"/><text x="343" y="181" fill="#137333" font-size="22">1</text>
+</svg>

@@ -1,6 +1,14 @@
 # drawlines
 
-绘制多条线段，线条颜色由 setcolor() 函数 或 setlinecolor() 函数指定。
+:::{container} illustrated
+
+每两个点组成一条独立的线段。按 `x1, y1, x2, y2` 的顺序存放每条线段的坐标。图中有四个点，传入的线段数为 `2`。
+
+![同一组四个点，drawlines 分别连接 0 和 1、2 和 3，drawpoly 还连接 1 和 2](classic-segments.svg)
+
+用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置线条颜色。要把相邻点依次连起来，用 [drawpoly](drawpoly.md)。
+
+:::
 
 ## 函数签名
 

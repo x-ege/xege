@@ -1,6 +1,14 @@
 # setfont
 
-设置图像(窗口)的字体样式,字体颜色另外由setcolor() 或 settextcolor() 设置。
+:::{container} illustrated
+
+设置当前绘图目标使用的字体、大小和样式。可按参数指定，也可以传入 [LOGFONT](logfont.md) 结构体。
+
+![相同字号的 Aa，左侧字重为 400，右侧字重为 700，右侧笔画更粗](font-weight.svg)
+
+例如，将 `weight` 从 400 改为 700 可以请求粗体。实际笔画取决于可用字体。用 [setcolor](../col/setcolor.md) 或 [settextcolor](../col/settextcolor.md) 另行设置文字颜色。
+
+:::
 
 ## 备注
 

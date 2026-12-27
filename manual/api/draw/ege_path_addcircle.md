@@ -1,6 +1,14 @@
 # ege_path_addcircle
 
+:::{container} illustrated
+
 往路径中添加一个圆。
+
+![左侧以 (x, y) 为圆心，半径为 r。右侧是相同大小的填充圆。](vector-circle.svg)
+
+圆心和半径确定圆的位置和大小。用 [ege_drawpath](ege_drawpath.md) 画圆周，或用 [ege_fillpath](ege_fillpath.md) 填充内部。
+
+:::
 
 ## 说明
 

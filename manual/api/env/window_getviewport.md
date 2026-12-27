@@ -1,6 +1,14 @@
 # window_getviewport
 
-获取当前窗口可见区域。
+:::{container} illustrated
+
+读取 [window_setviewport](window_setviewport.md) 记录的窗口范围。图中左上角为 `(100, 100)`，右下边界为 `(400, 400)`。两组坐标相减得到宽和高，均为 300 像素。
+
+![以 640 × 480 的绘图页为例，记录的窗口范围从 (100, 100) 到右下边界 (400, 400)，宽高均为 300](env-bounds.svg)
+
+要查询绘图目标的视口边界和裁剪标志，用 [getviewport](getviewport.md)。
+
+:::
 
 ## 函数签名
 

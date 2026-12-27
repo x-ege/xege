@@ -1,6 +1,14 @@
 # getimage
 
-从窗口、图像、文件或 Windows 资源中读取图像。
+:::{container} illustrated
+
+从窗口、图像、文件或 Windows 资源中读取图像，保存到目标图像中。
+
+![从窗口中截取 80 × 60 的区域，在 640 × 480 的窗口中平铺](../../tutorial/image-tiles.svg)
+
+[第 9 课](../../tutorial/9.md)先截取 80 × 60 的区域，添加绿色矩形，再用 [putimage](putimage.md) 把它平铺到绘图窗口中。
+
+:::
 
 ## 说明
 

@@ -1,6 +1,14 @@
 # EGERGB
 
-将红、绿、蓝颜色分量合成 RGB 颜色。
+:::{container} illustrated
+
+将红、绿、蓝三个分量合成一个 RGB 颜色值。每个分量取 0 到 255，数值越大，对应的颜色越强。
+
+![红色分量为 255，绿色和蓝色为 0，画出红色圆环](../../tutorial/rgb-circle.svg)
+
+例如，把 `EGERGB(255, 0, 0)` 传给 [setcolor](setcolor.md)，再用 [circle](../draw/circle.md) 就可以画出红色圆环。
+
+:::
 
 ## 函数签名
 

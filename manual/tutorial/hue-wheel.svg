@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif">
+  <rect width="400" height="240" fill="#fef2cb"/>
+  <g transform="translate(200 120)">
+    <defs><path id="wedge" d="M0 0 72.75-42a84 84 0 0 1 0 84z"/></defs>
+    <use href="#wedge" fill="#f00"/>
+    <use href="#wedge" fill="#ff0" transform="rotate(60)"/>
+    <use href="#wedge" fill="#0f0" transform="rotate(120)"/>
+    <use href="#wedge" fill="#0ff" transform="rotate(180)"/>
+    <use href="#wedge" fill="#00f" transform="rotate(240)"/>
+    <use href="#wedge" fill="#f0f" transform="rotate(300)"/>
+    <circle r="40" fill="#fef2cb"/>
+  </g>
+  <g font-size="20" fill="#202124">
+    <text x="300" y="127">0°</text>
+    <text x="136" y="210" text-anchor="end">120°</text>
+    <text x="136" y="44" text-anchor="end">240°</text>
+  </g>
+</svg>

@@ -1,6 +1,14 @@
 # ege_fillellipse
 
-绘制无边框的填充椭圆。填充颜色由 setfillcolor() 函数指定。
+:::{container} illustrated
+
+填充椭圆，不绘制边框。用 [setfillcolor](../col/setfillcolor.md) 设置填充颜色。
+
+![椭圆与外接矩形的四条边相切，宽和高分别为 w 和 h。](vector-ellipse.svg)
+
+`(x, y)` 是外接矩形的左上角。椭圆中心位于矩形中心，水平、竖直半径分别为宽度和高度的一半。
+
+:::
 
 ## 函数签名
 

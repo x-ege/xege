@@ -1,3 +1,29 @@
+// 优先在单词之间换行，复制函数名时不引入额外字符。
+let apiName = select(".detail h1")?.firstChild;
+while (apiName?.nodeType === Node.TEXT_NODE && apiName.data.includes("_")) {
+  apiName = apiName.splitText(apiName.data.indexOf("_") + 1);
+  apiName.before(document.createElement("wbr"));
+}
+
+for (const link of document.querySelectorAll("article .headerlink")) {
+  link.title = "链接到此标题";
+  link.setAttribute("aria-label", link.title);
+  link.innerHTML = iconMarkup("link-icon");
+}
+
+for (const note of document.querySelectorAll(".admonition")) {
+  note.insertAdjacentHTML("afterbegin", iconMarkup("info"));
+}
+
+// 无脚本时，下载链接留在源码上方。
+const lessonSource = select(".tutorial article p:has(+ .highlight-cpp) > a[download]:only-child");
+if (lessonSource) {
+  const row = lessonSource.parentElement;
+  lessonSource.insertAdjacentHTML("afterbegin", iconMarkup("download"));
+  row.nextElementSibling.querySelector(".toolbar button").before(lessonSource);
+  if (!row.textContent.trim()) row.remove();
+}
+
 // 没有脚本时，Sphinx 生成的标题和代码仍逐段可读。
 document.querySelectorAll(".code-group").forEach((group, index) => {
   const blocks = group.querySelectorAll(".literal-block-wrapper");
@@ -39,6 +65,16 @@ if (sections.length) {
   };
 }
 
+function updateGroups(groups, selector) {
+  for (const group of groups) {
+    group.hidden = !group.querySelector(selector + ":not([hidden])");
+    for (const link of document.querySelectorAll('aside a[href="#' + group.id + '"], .mobile-toc a[href="#' + group.id + '"]')) {
+      link.hidden = group.hidden;
+    }
+  }
+  trackSection();
+}
+
 const rows = document.querySelectorAll(".module article tbody tr");
 if (rows.length) {
   const filter = select(".module .filter-input");
@@ -55,13 +91,7 @@ if (rows.length) {
       if (!row.hidden) total++;
     }
     empty.hidden = total !== 0;
-    for (const group of groups) {
-      group.hidden = !group.querySelector("tbody tr:not([hidden])");
-      for (const link of document.querySelectorAll('aside a[href="#' + group.id + '"], .mobile-toc a[href="#' + group.id + '"]')) {
-        link.hidden = group.hidden;
-      }
-    }
-    trackSection();
+    updateGroups(groups, "tbody tr");
   };
   empty.querySelector("button").onclick = () => {
     field.value = "";

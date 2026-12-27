@@ -1,6 +1,14 @@
 # roundrect
 
-画空心圆角矩形。边框颜色由 setcolor() 函数指定
+:::{container} illustrated
+
+用两个对角点确定矩形范围，只绘制圆角边框。用 [setcolor](../col/setcolor.md) 设置边框颜色。传入一个 `radius` 时，四个角都采用相同的圆弧。
+
+![相同圆角设置下，三个矩形依次只描边、描边并填充、只填充](classic-roundrect.svg)
+
+分别设置 `xRadius` 和 `yRadius` 可让圆角呈椭圆弧。需要填充时用 [fillroundrect](fillroundrect.md)。
+
+:::
 
 ## 函数签名
 

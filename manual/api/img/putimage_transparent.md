@@ -1,6 +1,14 @@
 # putimage_transparent
 
-对两张图片进行透明混合，并把混合结果写入目标图像。
+:::{container} illustrated
+
+把指定颜色当作透明色。若源像素的 RGB 和 `transparentColor` 相同，就保留目标像素。比较时忽略 Alpha 通道。
+
+![黑底蓝圆贴到带绿线的白底上，跳过黑色后绿线在圆外可见](img-color-key.svg)
+
+中图把黑色设为透明色，蓝色圆仍遮住绿线。若还要让圆也透出底图，请用 [putimage_alphatransparent](putimage_alphatransparent.md)。
+
+:::
 
 ## 函数签名
 

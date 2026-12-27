@@ -35,6 +35,9 @@ function toggleMenu(open) {
 }
 
 menu.onclick = () => toggleMenu(!sidebar.classList.contains("open"));
+document.addEventListener("focusin", event => {
+  if (sidebar.classList.contains("open") && event.target !== menu && !sidebar.contains(event.target)) toggleMenu(false);
+});
 sidebar.onclick = event => {
   if (event.target.closest("a")) toggleMenu(false);
 };
@@ -55,15 +58,24 @@ if (location.protocol === "file:" && sources) {
   }
 }
 
+function iconMarkup(name) {
+  return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#' + name + '"/></svg>';
+}
+
 for (const block of document.querySelectorAll(".code-group, .highlight:not(.code-group .highlight)")) {
   const toolbar = document.createElement("div");
   toolbar.className = "toolbar";
   const lang = block.closest('[class*="highlight-"]')?.className.match(/\bhighlight-([\w+-]+)/)?.[1] || "";
-  toolbar.textContent = lang === "cpp" ? "C++" : lang;
+  const heading = block.parentElement.previousElementSibling;
+  if (block.matches(".detail .highlight") && heading?.firstChild?.textContent === "函数签名") {
+    block.classList.add("signature");
+  } else {
+    toolbar.textContent = lang === "cpp" ? "C++" : lang;
+  }
   const copy = document.createElement("button");
   copy.title = "复制代码";
   copy.setAttribute("aria-label", copy.title);
-  const icon = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#copy"/></svg>';
+  const icon = iconMarkup("copy");
   copy.innerHTML = icon;
   copy.onclick = async () => {
     const pre = block.querySelector("pre:not([hidden] pre)");

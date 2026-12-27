@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#fef2cb"/>
+  <path d="M35 207V40H362m-9-6 9 6-9 6M29 198l6 9 6-9" fill="none" stroke="#202124" stroke-width="2"/>
+  <ellipse cx="245" cy="122" rx="94" ry="47" fill="#b8d4ff" stroke="#1a73e8" stroke-width="3"/>
+  <circle cx="140" cy="122" r="47" stroke="#137333" stroke-width="3" fill="none" stroke-dasharray="6 4"/>
+  <circle cx="140" cy="122" r="5" fill="#137333"/>
+  <circle cx="245" cy="122" r="5" fill="#1a73e8"/>
+  <text x="140" y="204" fill="#137333">原图</text>
+  <text x="263" y="204" fill="#202124">横向 × 2</text>
+  <text x="25" y="29" fill="#202124">0</text>
+</svg>

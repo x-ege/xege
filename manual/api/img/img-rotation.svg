@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" text-anchor="middle" font-size="17" fill="#202124">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <defs>
+    <g id="source">
+      <rect x="-52" y="-52" width="104" height="104" fill="#fff"/>
+      <path d="M-40-12H8v-20L40 0 8 32V12h-48z" fill="#1a73e8"/>
+    </g>
+  </defs>
+  <use href="#source" transform="translate(76 100)"/>
+  <use href="#source" transform="translate(200 100) rotate(90)"/>
+  <use href="#source" transform="translate(324 100) rotate(90) scale(.5)"/>
+  <g fill="#202124" stroke="#fff" stroke-width="2">
+    <circle cx="76" cy="100" r="5"/><circle cx="200" cy="100" r="5"/><circle cx="324" cy="100" r="5"/>
+  </g>
+  <text x="76" y="192">源图</text><text x="200" y="192">π / 2</text><text x="324" y="192">π / 2，半尺寸</text>
+</svg>

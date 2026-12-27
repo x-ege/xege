@@ -1,6 +1,14 @@
 # setlinestyle
 
-设置当前线形。
+:::{container} illustrated
+
+设置线型和线宽。图中 `CENTER_LINE` 使用等长的短划，`DOTTED_LINE` 使用点，`DASHED_LINE` 则把短划和点交替排列。
+
+![由上至下为 SOLID_LINE 实线、CENTER_LINE 短划线、DOTTED_LINE 点线、DASHED_LINE 点划线](classic-styles.svg)
+
+自定义线型时选 `USERBIT_LINE`，再通过 `pattern` 指定哪些位置画线。用 [getlinestyle](getlinestyle.md) 可读回设置。
+
+:::
 
 ## 函数签名
 

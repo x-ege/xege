@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" fill="#202124" text-anchor="middle">
+  <rect width="400" height="240" fill="#fef2cb"/>
+  <text x="200" y="42" font-weight="600">R = G = B = 96</text>
+  <rect x="24" y="62" width="352" height="114" rx="12" fill="#fff"/>
+  <circle cx="84" cy="119" r="38" fill="none" stroke="#808080" stroke-dasharray="4 4"/>
+  <circle cx="200" cy="119" r="38" fill="#afafaf"/>
+  <circle cx="316" cy="119" r="38" fill="#606060"/>
+  <text x="84" y="209">A = 0</text><text x="200" y="209">A = 128</text><text x="316" y="209">A = 255</text>
+</svg>

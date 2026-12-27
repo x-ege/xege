@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <defs>
+    <rect id="bg" width="112" height="84" rx="6"/>
+    <circle id="dot" cx="36" cy="36" r="34" fill="#ff0080" stroke="#ff0" stroke-width="2"/>
+  </defs>
+  <g fill="#808080" font-family="system-ui, sans-serif" font-size="16">
+    <g transform="translate(24 24)"><use href="#bg" fill="#000"/><use href="#dot"/><text x="128" y="48" fill="#202124">复制</text></g>
+    <g transform="translate(216 24)"><use href="#bg"/><g opacity=".5"><use href="#bg" fill="#000"/><use href="#dot"/></g><text x="128" y="48" fill="#202124">混合</text></g>
+    <g transform="translate(24 132)"><use href="#bg"/><use href="#dot"/><text x="128" y="48" fill="#202124">透明</text></g>
+    <g transform="translate(216 132)"><use href="#bg"/><use href="#dot" opacity=".625"/><text x="128" y="37" fill="#202124">透明</text><text x="120" y="59" fill="#202124">+ 混合</text></g>
+  </g>
+</svg>

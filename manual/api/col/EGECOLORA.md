@@ -1,6 +1,14 @@
 # EGECOLORA
 
-EGECOLORA 宏用于将 RGB 颜色和透明度合成 ARGB 颜色。
+:::{container} illustrated
+
+给已有颜色指定新的 Alpha，保留原来的红、绿、蓝三个分量。
+
+![0x801A73E8 从高位到低位依次是 A、R、G、B，十进制值为 128、26、115、232](color-argb.svg)
+
+`EGECOLORA(EGERGB(26, 115, 232), 128)` 得到 `0x801A73E8`。与 [EGEACOLOR](EGEACOLOR.md) 相比，两个参数的顺序正好相反。
+
+:::
 
 ## 函数签名
 

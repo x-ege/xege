@@ -1,15 +1,19 @@
 # drawbezier
 
-绘制 bezier 曲线，线条颜色由 setcolor() 函数 或 setlinecolor() 函数指定。
+:::{container} illustrated
+
+绘制三次贝塞尔曲线。第一段使用四个点，曲线从 P0 出发，在 P3 结束。P1 和 P2 控制两端的切线方向。
+
+![P0 和 P3 是曲线端点，分别通过虚线连接控制点 P1 和 P2](bezier-points.svg)
+
+相邻两段共用一个端点，因此每增加一段只需再给出三个点。用 [setlinecolor](../col/setlinecolor.md) 设置线条颜色。
+
+:::
 
 ## 函数签名
 
 ```cpp
-void drawbezier(
-    int numOfPoints,
-    const int *points,
-    PIMAGE pimg = NULL
-);
+void drawbezier(int numOfPoints, const int *points, PIMAGE pimg = NULL);
 ```
 
 ## 参数

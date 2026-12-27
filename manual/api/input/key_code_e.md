@@ -1,6 +1,14 @@
 # key_code_e
 
-列出常用按键的虚拟键码。
+:::{container} illustrated
+
+列出常用按键的虚拟键码。图中四个方向键各有一个对应的枚举值。
+
+![左、上、右、下方向键的虚拟键码依次为 0x25、0x26、0x27、0x28，右方向键已按下](input-arrows.svg)
+
+右方向键对应 `key_right`，值为 `0x27`。调用 [keystate](keystate.md) 时可以直接传入这个枚举名。
+
+:::
 
 ## 定义
 

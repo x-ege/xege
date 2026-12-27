@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <rect x="30" y="49" width="114" height="106" rx="10" fill="white"/><rect x="256" y="49" width="114" height="106" rx="10" fill="white"/>
+  <path d="M276 131Q313 28 350 131Z" fill="none" stroke="#1a73e8" stroke-width="4"/>
+  <path d="M148 81h104l-8-8m8 8-8 8M252 128H148l8-8m-8 8 8 8" fill="none" stroke="#137333" stroke-width="2.5"/>
+  <text x="200" y="67" fill="#202124">添加</text>
+  <text x="200" y="155" fill="#202124">重置</text>
+  <text x="87" y="185" fill="#202124">空路径</text>
+  <text x="313" y="185" fill="#202124">含图形的路径</text>
+</svg>

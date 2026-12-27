@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <path d="M30 150Q102 -72 174 150M226 150Q298 -72 370 150" fill="none" stroke="#536980" stroke-width="1.7" stroke-dasharray="5 5"/>
+  <path d="M30 150L102 39L174 150M226 150L244 101.44L262 66.75L280 45.94L298 39L316 45.94L334 66.75L352 101.44L370 150" fill="none" stroke="#1a73e8" stroke-width="4"/>
+  <circle cx="30" cy="150" r="5" fill="#202124"/><circle cx="102" cy="39" r="5" fill="#202124"/><circle cx="174" cy="150" r="5" fill="#202124"/><circle cx="226" cy="150" r="5" fill="#202124"/><circle cx="244" cy="101.44" r="5" fill="#202124"/><circle cx="262" cy="66.75" r="5" fill="#202124"/><circle cx="280" cy="45.94" r="5" fill="#202124"/><circle cx="298" cy="39" r="5" fill="#202124"/><circle cx="316" cy="45.94" r="5" fill="#202124"/><circle cx="334" cy="66.75" r="5" fill="#202124"/><circle cx="352" cy="101.44" r="5" fill="#202124"/><circle cx="370" cy="150" r="5" fill="#202124"/>
+  <text x="102" y="207" fill="#202124">较大误差</text><text x="298" y="207" fill="#202124">较小误差</text>
+</svg>

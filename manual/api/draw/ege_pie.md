@@ -1,6 +1,14 @@
 # ege_pie
 
-绘制扇形线框，颜色由 setcolor() 函数指定。
+:::{container} illustrated
+
+绘制扇形轮廓，用 [setcolor](../col/setcolor.md) 指定颜色。
+
+![同样从右侧起顺时针扫过 90°，左边只描扇形边界，右边填满扇形。](vector-sector.svg)
+
+弧的首尾各有一条直线连向椭圆中心。只需要弧线时用 [ege_arc](ege_arc.md)，需要填充时用 [ege_fillpie](ege_fillpie.md)。
+
+:::
 
 ## 函数签名
 

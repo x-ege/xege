@@ -1,6 +1,14 @@
 # solidpie
 
-画无边框的填充饼形。填充颜色由 setfillcolor() 指定。
+:::{container} illustrated
+
+填充椭圆扇形，不画圆弧和两条半径的轮廓线。先用 [setfillcolor](setfillcolor.md) 选定颜色，再指定圆心、起止角及水平和垂直半径。
+
+![0° 到 180° 的椭圆扇形，pie 只画轮廓，fillpie 和 sector 填充并描边，solidpie 只填充](classic-pie.svg)
+
+图中的上半椭圆从 0° 画到 180°。需要边框时用 [fillpie](fillpie.md)，单独描边时用 [pie](pie.md)。
+
+:::
 
 ## 函数签名
 

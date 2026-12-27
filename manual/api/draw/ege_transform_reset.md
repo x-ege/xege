@@ -1,6 +1,14 @@
 # ege_transform_reset
 
-这个函数重置所有的坐标变换。
+:::{container} illustrated
+
+清除当前坐标变换，使后续绘图使用初始坐标系。
+
+![先保存坐标变换，再临时旋转坐标系，最后恢复，第三次绘图与第一次方向相同。](vector-restore.svg)
+
+图中保存的是初始坐标系，因此重置后也会得到朝右的箭头。若要回到某个自定义坐标系，应改用 [ege_set_transform](ege_set_transform.md)。
+
+:::
 
 ## 函数签名
 

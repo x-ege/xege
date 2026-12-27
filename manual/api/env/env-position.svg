@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" fill="#202124" text-anchor="middle">
+  <path fill="#dcf6e7" d="M0 0h400v240H0z"/>
+  <path d="M38 32h324v176H38z" fill="#fff" stroke="#202124" stroke-width="2"/>
+  <path d="M138 82h176v100H138z" fill="#e8f0fe" stroke="#1a73e8" stroke-width="3"/>
+  <path d="M38 82H138V32" fill="none" stroke="#137333" stroke-width="2" stroke-dasharray="5 4"/>
+  <circle cx="38" cy="32" r="5"/>
+  <circle cx="138" cy="82" r="6" fill="#1a73e8"/>
+  <text x="77" y="58">(0, 0)</text>
+  <text x="202" y="69" fill="#137333">(100, 50)</text>
+  <text x="226" y="139">窗口</text>
+  <text x="85" y="192">屏幕</text>
+</svg>

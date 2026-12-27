@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" text-anchor="middle" font-size="17" fill="#202124">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <rect x="24" y="76" width="80" height="56" fill="#fff"/>
+  <circle cx="64" cy="104" r="20" fill="#1a73e8"/>
+  <text x="64" y="162">原图</text>
+  <path d="M116 104h24l40-56h28M140 104l40 56h28M198 38l10 10-10 10M198 150l10 10-10 10" fill="none" stroke="#1a73e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="224" y="16" width="144" height="64" fill="#fff"/>
+  <rect x="224" y="128" width="144" height="64" fill="none" stroke="#202124" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="296" y="54">背景色</text><text x="296" y="166">内容未定义</text>
+  <text x="296" y="104">resize</text><text x="296" y="216">resize_f</text>
+</svg>

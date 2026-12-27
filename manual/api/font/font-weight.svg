@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle" fill="#202124">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <rect x="24" y="24" width="352" height="192" rx="12" fill="#fff"/>
+  <path d="M200 44v152" stroke="#dcf6e7" stroke-width="2"/>
+  <text x="112" y="116" font-size="64">Aa</text>
+  <text x="288" y="116" font-size="64" font-weight="700">Aa</text>
+  <text x="112" y="168" fill="#137333">400</text>
+  <text x="288" y="168" fill="#137333">700</text>
+</svg>

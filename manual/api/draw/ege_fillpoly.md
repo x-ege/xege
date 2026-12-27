@@ -1,6 +1,14 @@
 # ege_fillpoly
 
-绘制无边框的填充多边形。填充颜色由 setfillcolor() 函数指定
+:::{container} illustrated
+
+填充多边形，不绘制边框。用 [setfillcolor](../col/setfillcolor.md) 设置填充颜色。
+
+![左侧为三点折线，右侧绿色线段表示自动连接 C 和 A 的闭合边。](vector-poly.svg)
+
+给出 A、B、C 三个顶点就能填充三角形。图中绿色线段标出闭合位置，若要绘制边框，还需单独描边。
+
+:::
 
 ## 函数签名
 

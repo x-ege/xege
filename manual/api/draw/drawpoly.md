@@ -1,6 +1,14 @@
 # drawpoly
 
-绘制多边形，线条颜色由 setcolor() 函数或 setlinecolor() 函数指定
+:::{container} illustrated
+
+按数组顺序把相邻的点连成折线。图中四个点连成三条线段。要画封闭多边形，在数组末尾再放一次首点坐标，并把这个点计入总数。
+
+![同一组四个点，drawlines 分别连接 0 和 1、2 和 3，drawpoly 还连接 1 和 2](classic-segments.svg)
+
+用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置线条颜色。要分组画独立线段，用 [drawlines](drawlines.md)。
+
+:::
 
 ## 函数签名
 

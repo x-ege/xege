@@ -1,14 +1,19 @@
 # setbkmode
 
-设置输出文字时的背景模式。
+:::{container} illustrated
+
+设置文字的背景模式。`OPAQUE` 在文字后面绘制背景色块，`TRANSPARENT` 保留文字下方的图像。
+
+![上方的文字有紫色底，下方的文字露出原来的青色矩形](../../tutorial/text-background.svg)
+
+用 [setfontbkcolor](setfontbkcolor.md) 指定文字背景色。两种模式的完整示例见[文字和背景模式](../../tutorial/7.md)。
+
+:::
 
 ## 函数签名
 
 ```cpp
-void setbkmode(
-    int bkMode,
-    PIMAGE pimg = NULL
-);
+void setbkmode(int bkMode, PIMAGE pimg = NULL);
 ```
 
 ## 参数

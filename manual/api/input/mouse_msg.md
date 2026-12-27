@@ -1,6 +1,14 @@
 # mouse_msg 结构体
 
+:::{container} illustrated
+
 [getmouse](getmouse.md) 返回鼠标消息。先调用 [mousemsg](mousemsg.md) 检查队列，可避免在没有消息时等待。
+
+![在 640 × 480 窗口的中心按下左键，指针坐标为 (320, 240)](../../tutorial/mouse-position.svg)
+
+图中左键按下时，`is_down()` 和 `is_left()` 都返回 `true`。成员 `x`、`y` 记录事件发生时的坐标 `(320, 240)`。
+
+:::
 
 ## 数据成员
 

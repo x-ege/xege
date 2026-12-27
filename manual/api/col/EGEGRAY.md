@@ -1,6 +1,14 @@
 # EGEGRAY
 
-由灰度值生成对应的 RGB 灰色。
+:::{container} illustrated
+
+用同一个灰度值设置红、绿、蓝三个分量。生成的颜色完全不透明。
+
+![将灰度 96 以三种 Alpha 混入白底，A 为 0 时圆不可见，128 时浅灰，255 时保留原灰色](color-gray.svg)
+
+右侧的圆用 `EGEGRAY(96)` 表示，颜色值为 `0xFF606060`。若要调整透明度，使用 [EGEGRAYA](EGEGRAYA.md)。
+
+:::
 
 ## 函数签名
 

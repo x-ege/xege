@@ -1,6 +1,14 @@
 # MOUSEMSG 结构体
 
+:::{container} illustrated
+
 [GetMouseMsg](getmousemsg.md) 返回的兼容结构。新代码建议使用 [mouse_msg](mouse_msg.md) 和 [getmouse](getmouse.md)。
+
+![在 640 × 480 窗口的中心按下左键，指针坐标为 (320, 240)](../../tutorial/mouse-position.svg)
+
+图中左键按下时，`uMsg` 为 `WM_LBUTTONDOWN`，`x` 和 `y` 分别为 `320` 和 `240`。
+
+:::
 
 ## 类型定义
 

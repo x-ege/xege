@@ -1,6 +1,14 @@
 # arc
 
-绘制圆弧。线条颜色由 setcolor() 函数或 setlinecolor() 函数指定
+:::{container} illustrated
+
+以 `(x, y)` 为圆心、`radius` 为半径画一段圆弧。角度从正右方起算，逆时针增大。起始角为 0°、终止角为 90° 时，画出右上方的四分之一圆弧。
+
+![从正右方的 0° 到正上方的 90°，arc 画四分之一圆弧，pieslice 把弧和圆心连成填充扇形](classic-arc.svg)
+
+用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置弧线颜色。需要填充圆扇形时，改用 [pieslice](pieslice.md)。
+
+:::
 
 ## 函数签名
 

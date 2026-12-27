@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#e8f0fe" d="M0 0h400v240H0z"/>
+  <g text-anchor="start">
+    <text x="30" y="47">原像素</text>
+    <text x="30" y="86">前景色</text>
+    <text x="30" y="137">savealpha</text>
+    <text x="30" y="176">withalpha</text>
+    <text x="30" y="215">alphablend</text>
+  </g>
+  <g fill="#137333" font-weight="600">
+    <text x="208" y="23">RGB</text>
+    <text x="322" y="23">Alpha</text>
+  </g>
+  <path d="M171 31h74v20h-74z" fill="#137333"/>
+  <path d="M171 70h74v20h-74zM171 121h74v20h-74z" fill="#1a73e8"/>
+  <path d="M171 160h74v20h-74zM171 199h74v20h-74z" fill="#17738e"/>
+  <path d="M28 105H372" stroke="#202124" stroke-width="1.5"/>
+  <text x="322" y="47">64</text><text x="322" y="86">128</text>
+  <text x="322" y="137">64</text><text x="322" y="176">64</text>
+  <text x="322" y="215" font-weight="600" fill="#137333">160</text>
+</svg>

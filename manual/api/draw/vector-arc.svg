@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <path d="M72 42h256v146H72zM328 115a128 73 0 1 0-128 73" fill="none" stroke="#536980" stroke-width="1.7" stroke-dasharray="5 5"/>
+  <path d="M328 115a128 73 0 0 1-128 73" fill="none" stroke="#1a73e8" stroke-width="6"/>
+  <path d="M328 115H200v73" fill="none" stroke="#202124" stroke-width="2"/>
+  <path d="M245 115a45 45 0 0 1-45 45m7-6-7 6 8 5" fill="none" stroke="#137333" stroke-width="2"/>
+  <circle cx="72" cy="42" r="5" fill="#202124"/><circle cx="200" cy="115" r="5" fill="#202124"/><circle cx="328" cy="115" r="5" fill="#202124"/><circle cx="200" cy="188" r="5" fill="#202124"/>
+  <text x="73" y="29" fill="#202124">(x, y)</text>
+  <text x="351" y="110" fill="#202124">0°</text>
+  <text x="200" y="217" fill="#202124">90°</text>
+  <text x="200" y="30" fill="#202124">w</text>
+  <text x="53" y="122" fill="#202124">h</text>
+</svg>

@@ -1,6 +1,14 @@
 # logfont
 
-这个结构体定义了字体的属性。
+:::{container} illustrated
+
+`LOGFONT` 用一组字段描述字体。`lfFaceName` 指定字体名称，`lfHeight` 指定高度，`lfWeight` 控制笔画粗细。
+
+![相同字号的 Aa，左侧字重为 400，右侧字重为 700，右侧笔画更粗](font-weight.svg)
+
+图中两组文字的字重分别为 400 和 700。用 [getfont](getfont.md) 读取现有设置后，可以只修改 `lfWeight`，再用 [setfont](setfont.md) 应用。
+
+:::
 
 ## 类型定义
 

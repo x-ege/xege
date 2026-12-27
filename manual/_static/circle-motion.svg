@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-weight="500" fill="#172b26">
+  <rect width="1280" height="720" fill="#dcf6e7"/>
+  <g transform="translate(99 82) scale(1 1)">
+    <path d="M-31 0H28M4 -24L28 0 4 24" fill="none" stroke="#137333" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <text x="166" y="101" font-size="55" font-weight="600">每帧向右移动 4 像素</text>
+  <text x="1212" y="98" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="52" fill="#137333">step = 4</text>
+  <rect x="64" y="146" width="1152" height="326" rx="44" fill="#fff"/>
+  <path d="M128 302H1152" stroke="#a5bdb6" stroke-width="5" stroke-dasharray="12 12"/>
+  <path d="M128 236V368" stroke="#172b26" stroke-width="8" stroke-linecap="round"/>
+  <path d="M1152 236V368" stroke="#172b26" stroke-width="8" stroke-linecap="round"/>
+  <g text-anchor="middle" font-size="44" fill="#52635e">
+    <path d="M192 382v14M640 382v14M1088 382v14" stroke="#52635e" stroke-width="5" stroke-linecap="round"/>
+    <text x="192" y="448" fill="#172b26">40</text>
+    <text x="640" y="448">320</text>
+    <text x="1088" y="448" fill="#172b26">600</text>
+  </g>
+  <g transform="translate(192.0 302)">
+    <text y="-86" text-anchor="middle" font-size="48" font-family="Menlo, Consolas, monospace" fill="#174ab9">x = 40</text>
+    <circle r="64" fill="#2563eb"/>
+    <circle r="8" fill="white"/>
+  </g>
+  <text x="640" y="548" font-weight="400" text-anchor="middle" font-size="46">圆心纵坐标 y = 240，半径 40 像素</text>
+</svg>

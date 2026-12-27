@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <g transform="translate(68 103) rotate(0)"><path d="M-40-12H7V-35L45 0 7 35V12H-40Z" fill="#1a73e8" stroke="none" stroke-width="0"/></g>
+  <g transform="translate(200 103) rotate(45)"><path d="M-40-12H7V-35L45 0 7 35V12H-40Z" fill="#137333" stroke="none" stroke-width="0"/></g>
+  <g transform="translate(332 103) rotate(0)"><path d="M-40-12H7V-35L45 0 7 35V12H-40Z" fill="#1a73e8" stroke="none" stroke-width="0"/></g>
+  <path d="M-14 0h28M6-8l8 8-8 8" transform="translate(132 103) rotate(0)" stroke="#202124" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-14 0h28M6-8l8 8-8 8" transform="translate(268 103) rotate(0)" stroke="#202124" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="68" y="191" fill="#202124">保存</text>
+  <text x="200" y="191" fill="#202124">临时旋转</text>
+  <text x="332" y="191" fill="#202124">恢复</text>
+</svg>

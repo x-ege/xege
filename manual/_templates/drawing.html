@@ -1,35 +1,21 @@
-<div class="plot">
-  <svg viewBox="0 0 600 380" fill="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="surface" gradientUnits="userSpaceOnUse" x1="268" x2="310" y1="62" y2="319">
-        <stop stop-color="var(--peak)"/>
-        <stop offset=".56" stop-color="var(--plot)"/>
-        <stop offset="1" stop-color="var(--plot)" stop-opacity=".6"/>
-      </linearGradient>
-    </defs>
+<figure class="plot">
+  <svg viewBox="0 0 600 350" fill="none" role="img" aria-label="径向波纹曲面，振幅决定中心峰值">
     <g stroke="currentColor" stroke-width="1">
-      <path d="m56 267 300 94 200-116-300-94Z" stroke-dasharray="4 4"/>
-      <g opacity=".36">
-        {% for i in range(1,10) %}
-          <path d="m{{56+i*30}} {{267+i*9.4}} l200-116M{{56+i*20}} {{267-i*11.6}}l300 94"/>
-        {% endfor %}
-      </g>
-      <path d="M256 151V24" stroke-dasharray="4 5"/>
-      <path id="guides" stroke-dasharray="3 4"/>
-      <path d="m56 267 328 103m-28-9 223-129"/>
+      <path d="M42 206 228 82 558 188" stroke-dasharray="4 4"/>
+      <path d="M228 82V35M42 218l352 113M372 324l201-134"/>
     </g>
-    <g class="mesh" fill="url(#surface)" stroke-linejoin="round"></g>
+    <g class="mesh" fill="var(--paper)" stroke="var(--accent)" stroke-linejoin="round"></g>
     <g class="plot-labels" fill="currentColor">
-      <text x="394" y="374">x</text><text x="581" y="232">y</text><text x="251" y="12">z</text>
+      <text x="405" y="338">x</text><text x="580" y="192">y</text><text x="223" y="24">z</text>
     </g>
-    <g id="peak">
-      <path d="M0 0 38-23h50" stroke="currentColor"/>
-      <circle r="6" fill="var(--point)" stroke="var(--paper)" stroke-width="2"/>
-      <text x="42" y="-31" fill="currentColor" class="plot-labels"></text>
+    <g id="peak" transform="translate(300 0)">
+      <path stroke="currentColor"/>
+      <circle r="5" fill="var(--point)" stroke="var(--paper)" stroke-width="2"/>
+      <text x="50" y="31" fill="currentColor" class="plot-labels"></text>
     </g>
   </svg>
-  <label class="amplitude">
-    <span>振幅</span>
-    <input type="range" min="0" max="100" value="80" aria-label="曲面振幅">
-  </label>
-</div>
+  <figcaption>
+    <span title="r 为到中心的距离，r = 0 时 z = A">z = A · sin(r) / r</span>
+    <label class="amplitude">振幅 <input type="range" min="0" max="100" value="80" aria-label="曲面振幅"></label>
+  </figcaption>
+</figure>

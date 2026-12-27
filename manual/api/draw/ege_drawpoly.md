@@ -1,6 +1,14 @@
 # ege_drawpoly
 
-画多边形线框，线条颜色由 setcolor() 或 setlinecolor() 函数指定。
+:::{container} illustrated
+
+绘制依次连接多个点的线条。用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置线条颜色。
+
+![依次连接 A、B、C 会得到两条边，回到 A 才能闭合。](vector-poly.svg)
+
+按 A、B、C 的顺序传入三个顶点得到折线。要画出完整三角形，再将 A 作为第四个点传入。
+
+:::
 
 ## 函数签名
 

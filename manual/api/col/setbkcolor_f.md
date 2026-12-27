@@ -1,8 +1,14 @@
 # setbkcolor_f
 
-设置窗口（图像）的背景颜色。
-仅设置 cleardevice() 所使用的颜色，不会替换图像中的像素颜色。
-调用 setbkcolor_f() 后再调用 cleardevice()  即可将整个图像填充成新的背景颜色。
+:::{container} illustrated
+
+设置清屏时使用的背景色，保留图像中已有的像素。
+
+![先设置蓝色清屏背景，白底和绿圆仍保留，清屏后画面变为纯蓝](color-clear.svg)
+
+在白底绿圆上调用 `setbkcolor_f(EGERGB(26, 115, 232))`，画面暂时不变。再调用 [cleardevice](../env/cleardevice.md)，整张图像就会填成蓝色。
+
+:::
 
 ## 函数签名
 

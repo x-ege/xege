@@ -1,6 +1,14 @@
 # ege_path_addpolyline
 
+:::{container} illustrated
+
 往路径当前图形单元中添加一条折线。
+
+![依次连接 A、B、C 会得到两条边，回到 A 才能闭合。](vector-poly.svg)
+
+按顺序添加 A、B、C 三点得到开放折线。若要把末尾的 C 连回 A，可调用 [ege_path_close](ege_path_close.md)。
+
+:::
 
 ## 说明
 

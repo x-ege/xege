@@ -1,6 +1,14 @@
 # putimage_alphablend
 
-对源图像和目标图像进行透明混合，结果写入目标图像。最后一个参数是 `color_type`，默认按预乘 Alpha 格式读取源像素。普通 ARGB 数据请显式传入 `COLORTYPE_ARGB32`。
+:::{container} illustrated
+
+对源图像和目标图像进行透明混合，结果写入目标图像。最后一个参数 `colorType` 默认按预乘 Alpha 格式读取源像素。普通 ARGB 数据请显式传入 `COLORTYPE_ARGB32`。
+
+![四种贴图的对比，整体透明度与忽略黑色像素的效果不同](../../tutorial/image-alpha.svg)
+
+[第 11 课](../../tutorial/11.md)对比了直接复制、半透明混合、指定透明色和两者结合的效果。
+
+:::
 
 ## 函数签名
 
@@ -53,6 +61,8 @@ int putimage_alphablend(PIMAGE imgDest, PCIMAGE imgSrc,
 ## 示例代码
 
 在白色背景上绘制一个半透明蓝色方块。这里用 `COLORTYPE_RGB32` 忽略源图像的 Alpha 通道，仅用 `128` 控制混合强度。
+
+![白底上的蓝色方块，alpha 为 0 时不可见，为 128 时呈浅蓝色，为 255 时保留原色](opacity.svg)
 
 ```cpp
 #include <graphics.h>

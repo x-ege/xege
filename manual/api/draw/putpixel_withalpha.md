@@ -1,6 +1,14 @@
 # putpixel_withalpha
 
-绘制一个像素点（使用 ARGB 颜色，根据 alpha 进行混合）。
+:::{container} illustrated
+
+按前景色的 Alpha 混合前景和原像素的 RGB，保留原像素的 Alpha。图中前景的 Alpha 为 128，蓝色与绿色各占约一半。
+
+![原像素为绿色，Alpha 为 64，蓝色前景的 Alpha 为 128。savealpha 替换 RGB，withalpha 混合 RGB，只有 alphablend 将 Alpha 更新为 160](classic-alpha.svg)
+
+要在混合 RGB 时同步更新 Alpha，用 [putpixel_alphablend](putpixel_alphablend.md)。直接替换 RGB 用 [putpixel_savealpha](putpixel_savealpha.md)。
+
+:::
 
 ## 函数签名
 

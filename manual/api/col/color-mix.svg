@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle" fill="#202124">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <text x="200" y="42" font-weight="600">RGB (26, 115, 232)</text>
+  <rect x="24" y="62" width="352" height="114" rx="12" fill="#fff"/>
+  <rect x="46" y="81" width="76" height="76" rx="10" fill="none" stroke="#808080" stroke-dasharray="4 4"/>
+  <rect x="162" y="81" width="76" height="76" rx="10" fill="#8cb9f3"/>
+  <rect x="278" y="81" width="76" height="76" rx="10" fill="#1a73e8"/>
+  <text x="84" y="209">α = 0</text><text x="200" y="209">α = 128</text><text x="316" y="209">α = 255</text>
+</svg>

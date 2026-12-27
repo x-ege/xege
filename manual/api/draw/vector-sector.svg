@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#fef2cb"/>
+  <path d="M176 96a74 65 0 1 0-74 65M372 96a74 65 0 1 0-74 65" fill="none" stroke="#536980" stroke-width="1.7" stroke-dasharray="5 5"/>
+  <path d="M102 96h74a74 65 0 0 1-74 65z" fill="none" stroke="#1a73e8" stroke-width="4"/>
+  <path d="M298 96h74a74 65 0 0 1-74 65z" fill="#1a73e8" stroke="none" stroke-width="0"/>
+  <circle cx="102" cy="96" r="5" fill="#202124"/><circle cx="298" cy="96" r="5" fill="#202124"/>
+  <text x="102" y="207" fill="#202124">扇形轮廓</text><text x="298" y="207" fill="#202124">填充扇形</text>
+</svg>

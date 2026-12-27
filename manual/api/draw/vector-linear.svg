@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <defs><linearGradient id="ramp"><stop stop-color="#1a73e8"/><stop offset="1" stop-color="#36bd89"/></linearGradient></defs>
+  <rect x="50" y="60" width="300" height="120" fill="url(#ramp)" stroke="none" stroke-width="0"/>
+  <path d="M50 120H350m-12-8 12 8-12 8" fill="none" stroke="white" stroke-width="3"/>
+  <circle cx="50" cy="120" r="7" fill="white"/>
+  <circle cx="350" cy="120" r="7" fill="white"/>
+  <circle cx="50" cy="120" r="5" fill="#1a73e8"/>
+  <circle cx="350" cy="120" r="5" fill="#137333"/>
+  <text x="54" y="44" fill="#202124">(x1, y1)</text>
+  <text x="346" y="44" fill="#202124">(x2, y2)</text>
+  <text x="50" y="207" fill="#202124">c1</text>
+  <text x="350" y="207" fill="#202124">c2</text>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#e8f0fe" d="M0 0h400v240H0z"/>
+  <path d="M22 48h100v100H22z" fill="#1a73e8"/>
+  <path d="M150 48h100v100H150zM278 48h100v100H278z" fill="#fff"/>
+  <g stroke="#1a73e8" stroke-width="3">
+    <path d="M150 54h100M150 67h100M150 80h100M150 93h100M150 106h100M150 119h100M150 132h100M150 145h100"/>
+    <path d="M278 54h100M278 67h100M278 80h100M278 93h100M278 106h100M278 119h100M278 132h100M278 145h100"/>
+    <path d="M284 48v100M297 48v100M310 48v100M323 48v100M336 48v100M349 48v100M362 48v100M375 48v100"/>
+  </g>
+  <g font-size="16" font-weight="600">
+    <text x="72" y="193">SOLID_FILL</text>
+    <text x="200" y="193">LINE_FILL</text>
+    <text x="328" y="193">HATCH_FILL</text>
+  </g>
+</svg>

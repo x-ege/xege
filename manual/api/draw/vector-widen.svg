@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <path d="M30 150L168 64" fill="none" stroke="#1a73e8" stroke-width="4"/>
+  <path d="M-14 0h28M6-8l8 8-8 8" transform="translate(200 109) rotate(0)" stroke="#202124" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M219 132L357 46L379 82L241 168Z" fill="#c4dcff" stroke="#1a73e8" stroke-width="3"/>
+  <path d="M230 150L368 64" fill="none" stroke="#536980" stroke-width="1.7" stroke-dasharray="5 5"/>
+  <path d="M289 89L311 125m-2-10 2 10-9-5M289 89l2 10m-2-10 9 5" fill="none" stroke="#202124" stroke-width="2"/>
+  <text x="102" y="207" fill="#202124">原路径</text><text x="298" y="207" fill="#202124">扩宽后的轮廓</text>
+</svg>

@@ -1,6 +1,14 @@
 # ege_roundrect
 
-绘制圆角矩形边框。线条颜色由 setcolor() 或 setlinecolor() 指定。
+:::{container} illustrated
+
+绘制圆角矩形的轮廓。用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置线条颜色。
+
+![圆角半径从左上角开始沿顺时针编号，依次对应左上、右上、右下、左下。](vector-corners.svg)
+
+一个半径让四个角一样圆。传入四个半径时，从左上角开始按顺时针顺序设置，某个半径为 0 时该角保留直角。
+
+:::
 
 ## 函数签名
 
@@ -37,7 +45,7 @@ void ege_roundrect(
 - `w` 矩形宽。
 - `h` 矩形高。
 - `radius` 四个圆角的半径（四个圆角都为同样的半径，因此半径最大为矩形最短边长的一半）
-- `radius1, radius2, radius3, radious4` 从左上角开始按顺时针顺序对应的四个圆角的半径。 圆角半径最小为 0，无法大于矩形边长，如果相邻两个圆角的半径之和大于边长，则顺序靠前的优先。
+- `radius1, radius2, radius3, radius4` 从左上角开始按顺时针顺序对应的四个圆角的半径。 圆角半径最小为 0，无法大于矩形边长，如果相邻两个圆角的半径之和大于边长，则顺序靠前的优先。
 - `pimg` 目标图像。`NULL` 使用[当前绘图目标](../env/settarget.md)，默认是窗口的活动绘图页。
 
 ## 返回值

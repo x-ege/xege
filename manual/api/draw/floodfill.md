@@ -1,7 +1,14 @@
 # floodfill
 
-这个函数使用 setfillstyle() 设置的填充方式对区域进行填充。
-填充颜色由 setfillcolor() 函数指定。
+:::{container} illustrated
+
+从 `(x, y)` 开始向相邻像素填充，遇到 `border` 指定的边界颜色时停止。图中深色边框封闭，框内的白色和黄色区域都会被填充。
+
+![从白色区域的标记点出发，按深色边框填充会覆盖黄色区域，按白色填充会保留黄色区域](classic-flood.svg)
+
+用 [setfillcolor](setfillcolor.md) 设置纯色，或用 [setfillstyle](setfillstyle.md) 设置填充样式和颜色。只想替换相连的同色区域时用 [floodfillsurface](floodfillsurface.md)。
+
+:::
 
 ## 函数签名
 

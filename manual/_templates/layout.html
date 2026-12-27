@@ -4,7 +4,9 @@
   {% set home = pagename == 'index' %}
   {% set catalog = pagename == 'api/index' %}
   {% set module = pagename.startswith('api/') and pagename.endswith('/index') and not catalog %}
-  {% set view = 'home' if home else 'catalog' if catalog else 'reader' %}
+  {% set view = 'home' if home else 'reader' %}
+  {% set area = pagename.split('/')[0] %}
+  {% set area = 'intro' if area in ['setup','preview'] else 'demo' if area == 'netfriendsdemo' else area %}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if not home %}{{ title|striptags|e }} · {% endif %}{{ project }} {{ version }}</title>
@@ -12,6 +14,7 @@
   <link rel="stylesheet" href="{{ pathto('_static/themes.css', 1) }}">
   <link rel="stylesheet" href="{{ pathto('_static/manual.css', 1) }}">
   <link rel="stylesheet" href="{{ pathto('_static/' + view + '.css', 1) }}">
+  {% if catalog %}<link rel="stylesheet" href="{{ pathto('_static/catalog.css', 1) }}">{% endif %}
   <script>
     // 在首次绘制前恢复上次选择。部分浏览器禁止 file: 页面读取本地存储。
     const scheme = matchMedia("(prefers-color-scheme: dark)");
@@ -27,6 +30,7 @@
   <script defer src="{{ pathto('_static/pages.js', 1) }}"></script>
   <script defer src="{{ pathto('_static/manual.js', 1) }}"></script>
   <script defer src="{{ pathto('_static/' + view + '.js', 1) }}"></script>
+  {% if catalog %}<script defer src="{{ pathto('_static/catalog.js', 1) }}"></script>{% endif %}
 </head>
 {% set links = [('index','首页'), ('intro/index','快速开始'), ('api/index','API 参考'), ('tutorial/index','入门教程'), ('demo/index','示例程序')] %}
 {% macro icon(name) -%}
@@ -38,12 +42,11 @@
 <header>
   <div class="bar wrap">
     <a class="brand" href="{{ pathto('index') or 'index.htm' }}" aria-label="EGE 首页">
-      <img src="{{ pathto('_static/ege.svg', 1) }}" width="32" height="32" alt="">EGE
+      <img src="{{ pathto('_static/ege.svg', 1) }}" width="36" height="36" alt="">EGE 开发文档
     </a>
-    <span class="version">v{{ version }}</span>
     <nav class="primary" aria-label="主导航">
       {% for path, label in links %}
-        <a href="{{ pathto(path) or '#' }}"{% if path == pagename or path != 'index' and path.split('/')[0] == pagename.split('/')[0] %} aria-current="page"{% endif %}>{{ label }}</a>
+        <a href="{{ pathto(path) or '#' }}"{% if path.split('/')[0] == area %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
     <button id="search" aria-label="搜索文档">{{ icon("search-icon") }}<span>搜索文档</span><kbd>Ctrl K</kbd></button>
@@ -59,15 +62,30 @@
         {% endfor %}
       </fieldset>
     </details>
+    <span class="version">v{{ version }}</span>
     <a class="github" href="https://github.com/x-ege/xege" aria-label="GitHub 源码" title="GitHub">{{ icon("github") }}</a>
     <button id="menu" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">{{ icon("menu-icon") }}</button>
   </div>
 </header>
-<div class="{{ view }}{% if not home %} wrap{% endif %}{% if module %} module{% endif %}">
+{% set tabs = {
+  'intro': [('intro/index','概览'), ('setup/index','安装与配置'), ('preview/index','画圆与控制台')],
+  'api': [('api/index','接口分类'), ('api','API 速查')],
+  'demo': [('demo/index','示例程序'), ('netfriendsdemo/index','社区作品')]
+} %}
+{% if area in tabs %}
+<nav class="subnav" aria-label="章节导航">
+  {% for path, label in tabs[area] %}
+    <a href="{{ pathto(path) or '#' }}"{% if path == pagename or (path == 'api/index' and pagename.startswith('api/')) %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+<div class="{{ view }}{% if catalog %} catalog{% elif module %} module{% elif area == 'tutorial' %} tutorial{% elif pagename.startswith('api/') %} detail{% endif %}">
   <nav id="sidebar" aria-label="手册目录">
     <a class="home-link" href="{{ pathto('index') or '#' }}">{{ icon("book") }} 文档首页</a>
     {% if pagename.startswith('api/') %}
-      <a class="api-back" href="{{ pathto('api/index') or '#' }}">{{ icon("grid") }} API 参考</a>
+      <a class="section-link{% if catalog %} current{% endif %}" href="{{ pathto('api/index') or '#' }}">{{ icon("grid") }} API 参考</a>
+    {% elif area == 'tutorial' %}
+      <a class="section-link{% if pagename == 'tutorial/index' %} current{% endif %}" href="{{ pathto('tutorial/index') or '#' }}">{{ icon("book") }} 入门教程</a>
     {% endif %}
     {{ toctree(includehidden=true, collapse=true, titles_only=true, maxdepth=3) }}
   </nav>

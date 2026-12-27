@@ -1,6 +1,14 @@
 # outtextxy
 
-在指定位置输出文本。
+:::{container} illustrated
+
+在指定坐标输出字符串或单个字符。默认对齐方式下，`(x, y)` 是文字布局的左上角。
+
+![蓝点标出 (x, y)，默认左对齐、顶部对齐时 Hello World 从该点向右下方排布](font-point.svg)
+
+例如，`outtextxy(10, 20, "Hello World")` 将图中的蓝点放在 `(10, 20)`。用 [settextjustify](settextjustify.md) 可以改变文字相对于该点的位置。
+
+:::
 
 ## 函数签名
 

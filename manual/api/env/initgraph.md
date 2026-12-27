@@ -4,7 +4,15 @@ api_header: graphics.h
 
 # initgraph
 
-创建图形窗口并初始化绘图环境。指定绘图区的宽度和高度后，就可以在窗口中绘图。
+:::{container} illustrated
+
+创建图形窗口并初始化绘图环境。前两个参数指定绘图区的宽度和高度，单位是像素。
+
+![宽度为 640、高度为 480 的绘图区，原点位于左上角](../../tutorial/window-size.svg)
+
+例如，`initgraph(640, 480)` 创建的绘图区中，x 坐标从 0 到 639，y 坐标从 0 到 479。参见[第一个图形窗口](../../tutorial/1.md)。
+
+:::
 
 ## 函数签名
 
@@ -70,6 +78,7 @@ BGI 兼容重载用于移植 Borland C++ 程序。`graphdriver`、`graphmode` �
 
 无。请用 [is_run](is_run.md) 检查程序是否应继续运行。
 
+(animation-example)=
 ## 示例代码
 
 “静态绘图”在白色背景上画一个蓝色实心圆，按任意键退出。“动画循环”让圆在窗口中水平往返，用 [delay_fps](../time/delay_fps.md) 控制刷新频率，关闭窗口即可退出。
@@ -89,6 +98,10 @@ BGI 兼容重载用于移植 Borland C++ 程序。`graphdriver`、`graphmode` �
 :::
 
 下载源码　[静态绘图](../../intro/main.cpp) · [动画循环](animation.cpp)
+
+<video controls muted playsinline preload="none" aria-label="动画循环中圆心位置和步长的变化" poster="../../_static/circle-motion.svg" src="../../_static/circle-motion.mp4"></video>
+
+圆的半径是 40 像素，因此圆心的横坐标在 40 和 600 之间。每帧移动 4 像素，到达边界时执行 `step = -step`，下一帧就会反向移动。
 
 ## 相关接口
 

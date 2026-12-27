@@ -1,6 +1,14 @@
 # setlinewidth
 
-设置当前线宽。
+:::{container} illustrated
+
+设置后续线条的宽度，保留当前线型。图中三条线的起点和终点横坐标相同，从上到下依次把 `width` 设为 1、4 和 12。
+
+![起止横坐标相同的三条水平线，宽度从上到下分别为 1、4、12 像素](classic-width.svg)
+
+若要同时改变虚实样式和线宽，用 [setlinestyle](setlinestyle.md)，并在第三个参数中指定线宽。
+
+:::
 
 ## 函数签名
 

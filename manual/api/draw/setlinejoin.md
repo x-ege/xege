@@ -1,6 +1,14 @@
 # setlinejoin
 
-设置线条连接处样式。
+:::{container} illustrated
+
+设置两段线相接时的转角形状。图中三条折线的夹角和线宽相同，只有外侧转角分别呈尖角、斜角和圆角。
+
+![相同折线的三种外角，MITER 保留尖角，BEVEL 截成斜角，ROUND 用圆弧连接](classic-joins.svg)
+
+尖角超过 `miterLimit` 规定的比例时会被截断。可用 [getlinejoin](getlinejoin.md) 读取样式和上限。
+
+:::
 
 ## 函数签名
 

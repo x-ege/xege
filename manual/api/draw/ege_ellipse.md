@@ -1,6 +1,14 @@
 # ege_ellipse
 
-绘制椭圆线框，线条颜色由 setcolor() 或 setlinecolor() 函数指定。
+:::{container} illustrated
+
+绘制椭圆轮廓。用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置线条颜色。
+
+![椭圆与外接矩形的四条边相切，宽和高分别为 w 和 h。](vector-ellipse.svg)
+
+`(x, y)` 是外接矩形的左上角。椭圆中心位于矩形中心，水平、竖直半径分别为宽度和高度的一半。
+
+:::
 
 ## 函数签名
 

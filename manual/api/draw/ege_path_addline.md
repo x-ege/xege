@@ -1,6 +1,14 @@
 # ege_path_addline
 
+:::{container} illustrated
+
 往路径当前图形单元中添加一条直线。
+
+![横轴向右，纵轴向下。线段由左上方的起点连向右下方的终点。](vector-segment.svg)
+
+两组坐标依次指定线段起点和终点。将线段加入路径后，用 [ege_drawpath](ege_drawpath.md) 显示线条。
+
+:::
 
 ## 说明
 

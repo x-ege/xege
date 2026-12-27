@@ -1,6 +1,14 @@
 # settextjustify
 
-设置文本对齐方式。
+:::{container} illustrated
+
+设置文字相对输出位置的水平和垂直对齐方式。保持横坐标不变，改变水平对齐方式，就能让文字的左端、右端或中心落在同一条竖线上。
+
+![四行文字共用横坐标 300，中间两行以同一点为右上角和左下角](../../tutorial/text-align.svg)
+
+[第 17 课](../../tutorial/17.md) 在同一点分别使用 `RIGHT_TEXT, TOP_TEXT` 和 `LEFT_TEXT, BOTTOM_TEXT`。前者的文字位于点的左下方，后者位于右上方。
+
+:::
 
 ## 函数签名
 

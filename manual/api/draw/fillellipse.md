@@ -1,25 +1,22 @@
 # fillellipse
 
-绘制填充的椭圆。
-线条颜色由 setcolor() 函数或 setlinecolor() 函数指定，填充颜色由 setfillcolor() 函数指定。
+:::{container} illustrated
+
+绘制带轮廓的完整椭圆。用 [setfillcolor](../col/setfillcolor.md) 设置填充颜色，用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置轮廓颜色。
+
+![ellipse 从 0° 画到 360° 得到完整轮廓，fillellipse 填充并描边，solidellipse 只填充](ellipse-styles.svg)
+
+水平半径和竖直半径相等时，效果与 [fillcircle](fillcircle.md) 相同。
+
+:::
 
 ## 函数签名
 
 ```cpp
-void fillellipse(
-    int x,
-    int y,
-    int xradius,
-    int yradius,
-    PIMAGE pimg = NULL
-);
-void fillellipsef(
-    float x,
-    float y,
-    float xradius,
-    float yradius,
-    PIMAGE pimg = NULL
-);
+void fillellipse(int x, int y, int xradius, int yradius,
+                 PIMAGE pimg = NULL);
+void fillellipsef(float x, float y, float xradius, float yradius,
+                  PIMAGE pimg = NULL);
 ```
 
 ## 参数

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" fill="#202124">
+  <path fill="#fef2cb" d="M0 0h400v240H0z"/>
+  <rect x="22" y="22" width="356" height="196" rx="20" fill="#fff"/>
+  <g stroke-width="3" stroke-dasharray="5 5">
+    <path d="M166 64h54" stroke="#1a73e8"/>
+    <path d="M166 120h108" stroke="#137333"/>
+    <path d="M166 176h162" stroke="#ea4335"/>
+  </g>
+  <g fill="#1a73e8">
+    <circle cx="166" cy="64" r="18" opacity=".22"/>
+    <circle cx="220" cy="64" r="18"/>
+  </g>
+  <g fill="#137333">
+    <circle cx="166" cy="120" r="18" opacity=".22"/>
+    <circle cx="274" cy="120" r="18"/>
+  </g>
+  <g fill="#ea4335">
+    <circle cx="166" cy="176" r="18" opacity=".22"/>
+    <circle cx="328" cy="176" r="18"/>
+  </g>
+  <text x="46" y="70">dx = 0.5</text>
+  <text x="46" y="126">dx = 1.0</text>
+  <text x="46" y="182">dx = 1.5</text>
+</svg>

@@ -1,6 +1,14 @@
 # sys_edit
 
+:::{container} illustrated
+
 在图形窗口内创建 Windows 原生 EDIT 输入框。包含 `<graphics.h>` 和 `<ege/sys_edit.h>`。macOS 和 Linux 上 `create` 返回 `grError`。
+
+![输入框左上角位于 (24, 24)，宽 200 像素，高 32 像素，初始文字为 EGE](input-edit.svg)
+
+下方示例用 `move(24, 24)` 定位输入框的左上角，用 `size(200, 32)` 设置宽高。调用 `visible(true)` 后才会显示输入框。
+
+:::
 
 ## 创建与销毁
 

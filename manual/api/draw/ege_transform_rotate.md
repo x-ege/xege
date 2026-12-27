@@ -1,6 +1,14 @@
 # ege_transform_rotate
 
-这个函数将坐标轴顺时针旋转angle度。
+:::{container} illustrated
+
+按 `angle` 指定的角度旋转坐标系。角度为正时顺时针旋转，单位为度。
+
+![以原点为中心顺时针旋转 90°，原先向右的箭头变成向下。](vector-rotation.svg)
+
+在默认坐标系中，向右的方向顺时针旋转 90° 后指向下方。若要绕图形中心旋转，可配合 [ege_transform_translate](ege_transform_translate.md) 移动原点。
+
+:::
 
 ## 函数签名
 

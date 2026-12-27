@@ -1,6 +1,14 @@
 # window_setviewport
 
-设置当前窗口可见区域。
+:::{container} illustrated
+
+设置窗口的可见范围。图中传入 `(100, 100, 400, 400)`，记录的宽和高各为 300 像素。用 [window_getviewport](window_getviewport.md) 可以读回这四个边界值。
+
+![以 640 × 480 的绘图页为例，记录的窗口范围从 (100, 100) 到右下边界 (400, 400)，宽高均为 300](env-bounds.svg)
+
+当前实现仍从显示页的左上角刷新窗口，不能靠改变这组坐标平移画面。要移动绘图原点并裁剪图形，用 [setviewport](setviewport.md)。
+
+:::
 
 ## 函数签名
 
@@ -15,7 +23,8 @@ void window_setviewport(
 
 ## 参数
 
-- `left` 可见区域的左部 x 坐标。 top 可见区域的上部 y 坐标。(left, top) 将成为新的原点。 right 可见区域的右部 x 坐标。 bottom 可见区域的下部 y 坐标。（right-1, bottom-1) 是视图的右下角坐标。
+- `left`、`top` 窗口范围左上角的横、纵坐标。
+- `right`、`bottom` 窗口范围的右边界和下边界，不包含在范围内。右下角的像素坐标为 `(right - 1, bottom - 1)`。
 
 ## 返回值
 

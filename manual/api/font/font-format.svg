@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="22" fill="#202124">
+  <rect width="400" height="240" fill="#fef2cb"/>
+  <text x="200" y="56" text-anchor="middle">"value:<tspan fill="#137333" font-weight="600">%d</tspan>", <tspan fill="#137333" font-weight="600">1024</tspan></text>
+  <path d="M200 72v32l-9-9m9 9 9-9" stroke="#1a73e8" stroke-width="3" fill="none"/>
+  <rect x="40" y="121" width="320" height="92" rx="10" fill="#fff"/>
+  <text x="200" y="178" font-size="30" text-anchor="middle">value:<tspan fill="#137333" font-weight="600">1024</tspan></text>
+</svg>

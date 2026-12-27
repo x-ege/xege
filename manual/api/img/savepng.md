@@ -1,6 +1,14 @@
 # savepng
 
-将图像以 PNG 格式保存到文件中。(如果文件已存在，会覆盖原文件。)
+:::{container} illustrated
+
+将图像保存为 PNG 文件。默认只保存 RGB 三个通道，传入 `true` 可同时保存 Alpha 通道。同名文件会被覆盖。
+
+![同一片半透明蓝色，左边只保存颜色，右边保留 Alpha，可以透出下方的绿色条纹。](img-export.svg)
+
+图中把保存的半透明蓝色圆放在绿条上预览。只有设置 `withAlphaChannel = true`，才能透过圆看到绿条。
+
+:::
 
 ## 函数签名
 

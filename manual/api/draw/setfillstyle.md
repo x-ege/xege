@@ -1,6 +1,14 @@
 # setfillstyle
 
-设置当前填充类型。该函数的自定义填充部分尚不支持。
+:::{container} illustrated
+
+一次设置填充类型和颜色。保持颜色不变，把 `SOLID_FILL` 换成 `LINE_FILL` 或 `HATCH_FILL`，可对比实心、横线和网格的填充效果。
+
+![同一种蓝色按 SOLID_FILL 实心、LINE_FILL 横线、HATCH_FILL 网格三种样式填充](classic-fillstyle.svg)
+
+目前尚不支持自定义填充。只需切换到纯色填充时，也可以用 [setfillcolor](setfillcolor.md)。
+
+:::
 
 ## 函数签名
 

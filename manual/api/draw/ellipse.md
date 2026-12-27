@@ -1,29 +1,22 @@
 # ellipse
 
-绘制椭圆弧线。
-线条颜色由 setcolor() 函数 或 setlinecolor() 函数指定。
+:::{container} illustrated
+
+以 `(x, y)` 为中心绘制椭圆弧。角度从椭圆最右端开始，逆时针增加。例如，起始角为 0°、终止角为 90° 时，画出右上方的四分之一段弧。
+
+![以 (x, y) 为中心，从右端的 0° 逆时针画到顶端的 90°，水平和竖直半径分别为 xradius 和 yradius](ellipse-angles.svg)
+
+用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置弧线颜色。图中的虚线仅用于标出椭圆的其余部分。
+
+:::
 
 ## 函数签名
 
 ```cpp
-void ellipse(
-    int x,
-    int y,
-    int stangle,
-    int endangle,
-    int xradius,
-    int yradius,
-    PIMAGE pimg = NULL
-);
-void ellipsef(
-    float x,
-    float y,
-    float stangle,
-    float endangle,
-    float xradius,
-    float yradius,
-    PIMAGE pimg = NULL
-);
+void ellipse(int x, int y, int stangle, int endangle,
+             int xradius, int yradius, PIMAGE pimg = NULL);
+void ellipsef(float x, float y, float stangle, float endangle,
+              float xradius, float yradius, PIMAGE pimg = NULL);
 ```
 
 ## 参数

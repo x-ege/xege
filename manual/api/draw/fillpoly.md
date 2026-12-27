@@ -1,7 +1,14 @@
 # fillpoly
 
-绘制填充的多边形。
-线条颜色由 setcolor() 函数或 setlinecolor() 函数指定，填充颜色由 setfillcolor() 函数指定。
+:::{container} illustrated
+
+依次连接各顶点，自动连接首尾，填充多边形并描边。用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置轮廓颜色，用 [setfillcolor](setfillcolor.md) 设置内部颜色。
+
+![五个顶点依次相连并封闭，fillpoly 在填充区域外描边，solidpoly 只填充](classic-poly.svg)
+
+图中的五边形只需传入五个顶点。只填充内部时用 [solidpoly](solidpoly.md)。
+
+:::
 
 ## 函数签名
 

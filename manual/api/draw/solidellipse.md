@@ -1,24 +1,22 @@
 # solidellipse
 
-绘制无边框填充椭圆。填充颜色由 setfillcolor() 函数指定。
+:::{container} illustrated
+
+用 [setfillcolor](../col/setfillcolor.md) 指定的颜色填充整个椭圆，不绘制轮廓。`xradius` 控制水平方向的半径，`yradius` 控制竖直方向的半径。
+
+![ellipse 从 0° 画到 360° 得到完整轮廓，fillellipse 填充并描边，solidellipse 只填充](ellipse-styles.svg)
+
+需要轮廓时用 [fillellipse](fillellipse.md)，只画一段弧时用 [ellipse](ellipse.md)。
+
+:::
 
 ## 函数签名
 
 ```cpp
-void solidellipse(
-    int x,
-    int y,
-    int xradius,
-    int yradius,
-    PIMAGE pimg = NULL
-);
-void solidellipsef(
-    float x,
-    float y,
-    float xradius,
-    float yradius,
-    PIMAGE pimg = NULL
-);
+void solidellipse(int x, int y, int xradius, int yradius,
+                  PIMAGE pimg = NULL);
+void solidellipsef(float x, float y, float xradius, float yradius,
+                   PIMAGE pimg = NULL);
 ```
 
 ## 参数

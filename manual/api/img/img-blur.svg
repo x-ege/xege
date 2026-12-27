@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <defs>
+    <g id="neighbors">
+      <path d="M44 0h40v40H44zM0 44h40v40H0zM88 44h40v40H88zM44 88h40v40H44z" fill="#1a73e8"/>
+      <path d="M44 44h40v40H44z" fill="#202124"/>
+    </g>
+    <path id="corners" d="M0 0h40v40H0zM88 0h40v40H88zM0 88h40v40H0zM88 88h40v40H88z"/>
+  </defs>
+  <use href="#neighbors" x="48" y="36"/><use href="#corners" x="48" y="36" fill="#fff"/>
+  <use href="#neighbors" x="224" y="36"/><use href="#corners" x="224" y="36" fill="#137333"/>
+  <g fill="#202124"><text x="112" y="204">四向</text><text x="288" y="204">八向</text></g>
+</svg>

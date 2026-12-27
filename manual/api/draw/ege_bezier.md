@@ -1,6 +1,14 @@
 # ege_bezier
 
-绘制 bezier 曲线，线条颜色由 setcolor() 函数 或 setlinecolor() 函数指定。
+:::{container} illustrated
+
+绘制三次贝塞尔曲线。用 [setcolor](../col/setcolor.md) 或 [setlinecolor](../col/setlinecolor.md) 设置线条颜色。
+
+![端点 P0、P3 位于曲线上，控制点 P1、P2 决定曲线在两端的方向。](bezier-points.svg)
+
+从 P0 出发，沿 P0 到 P1 的方向起笔，沿 P2 到 P3 的方向收笔。曲线不一定经过两个控制点。
+
+:::
 
 ## 函数签名
 

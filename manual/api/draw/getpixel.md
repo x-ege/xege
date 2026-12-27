@@ -1,6 +1,14 @@
 # getpixel
 
-获取图像上某个像素点的颜色 (ARGB)。
+:::{container} illustrated
+
+读取视口内 `(x, y)` 处像素的 ARGB 颜色。图中从左上角的 `(0, 0)` 开始计数，`getpixel(2, 1)` 读出蓝色，`getpixel(4, 3)` 读出绿色。
+
+![像素网格从左上角开始编号，坐标 (2, 1) 为蓝色，(4, 3) 为绿色](classic-pixels.svg)
+
+写入单个像素用 [putpixel](putpixel.md)。一次写入多个点用 [putpixels](putpixels.md)。
+
+:::
 
 ## 函数签名
 

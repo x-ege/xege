@@ -1,17 +1,19 @@
 # bar
 
-绘制无边框填充矩形。其中，填充颜色由 setfillcolor() 函数指定
+:::{container} illustrated
+
+用 [setfillcolor](../col/setfillcolor.md) 指定的颜色填充矩形，不绘制边框。右边界和下边界不参与填充，因此可以把一个矩形的右边界用作下一个矩形的左边界。
+
+![rectangle 只画边框，fillrect 同时画边框并填充，solidrect 和 bar 只填充矩形](rect-styles.svg)
+
+[solidrect](solidrect.md) 的参数顺序相同。需要边框时用 [fillrect](fillrect.md)。
+
+:::
 
 ## 函数签名
 
 ```cpp
-void bar(
-    int left,
-    int top,
-    int right,
-    int bottom,
-    PIMAGE pimg = NULL
-);
+void bar(int left, int top, int right, int bottom, PIMAGE pimg = NULL);
 ```
 
 ## 参数

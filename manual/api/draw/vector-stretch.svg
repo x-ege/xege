@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#fef2cb"/>
+  <rect x="32" y="47" width="140" height="120" fill="white" stroke="none" stroke-width="0"/>
+  <rect x="212" y="47" width="166" height="120" fill="white" stroke="none" stroke-width="0"/>
+  <rect x="32" y="94" width="140" height="26" fill="#137333" stroke="none" stroke-width="0"/>
+  <rect x="212" y="94" width="166" height="26" fill="#137333" stroke="none" stroke-width="0"/>
+  <g fill="#1a73e8" opacity=".65"><circle cx="102" cy="107" r="49"/><ellipse cx="295" cy="107" rx="74" ry="49"/></g>
+  <text x="102" y="207" fill="#202124">原尺寸</text><text x="298" y="207" fill="#202124">横向拉伸</text>
+</svg>

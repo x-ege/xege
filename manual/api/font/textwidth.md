@@ -1,6 +1,14 @@
 # textwidth
 
-获取文本的宽度（根据当前设置的字体和大小等参数来计算，以像素为单位）
+:::{container} illustrated
+
+测量指定字符串或单个字符的宽度，单位为像素。测量时使用目标图像当前的字体设置。
+
+![围住 Ag 24 的虚线框表示测量范围，横向标出 textwidth，纵向标出 textheight](font-metrics.svg)
+
+先用 [setfont](setfont.md) 选好字体，再调用 `textwidth("Ag 24")`。如果还需要文字区域的高度，用同一段文字调用 [textheight](textheight.md)。
+
+:::
 
 ## 函数签名
 

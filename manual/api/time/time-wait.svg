@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <text x="78" y="73" fill="#202124">delay</text><text x="78" y="157" fill="#202124">delay_ms</text>
+  <rect x="145" y="46" width="216" height="41" fill="white" stroke="none" stroke-width="0"/><rect x="145" y="130" width="216" height="41" fill="white" stroke="none" stroke-width="0"/>
+  <rect x="145" y="130" width="99" height="41" fill="#a8d9b9" stroke="none" stroke-width="0"/>
+  <text x="253" y="73" fill="#202124">等待</text><text x="194" y="157" fill="#202124">处理与刷新</text><text x="303" y="157" fill="#202124">等待</text>
+  <path d="M145 187v12m0-6h216m0-6v12" fill="none" stroke="#536980" stroke-width="2"/><text x="253" y="221" fill="#202124">20 ms</text>
+</svg>

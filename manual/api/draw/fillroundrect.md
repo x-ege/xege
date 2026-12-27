@@ -1,7 +1,14 @@
 # fillroundrect
 
-绘制填充圆角矩形。
-矩阵内部填充颜色由 setfillcolor() 指定，边框颜色由 setcolor() 函数指定
+:::{container} illustrated
+
+画带边框的填充圆角矩形。用 [setcolor](../col/setcolor.md) 设置边框颜色，用 [setfillcolor](setfillcolor.md) 设置内部颜色。可以共用一个圆角半径，也可以分别设置水平和垂直半径。
+
+![相同圆角设置下，三个矩形依次只描边、描边并填充、只填充](classic-roundrect.svg)
+
+只画边框用 [roundrect](roundrect.md)，只填充内部用 [solidroundrect](solidroundrect.md)。
+
+:::
 
 ## 函数签名
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui,sans-serif" font-size="18" fill="#202124" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <path d="M32 145l72-72 72 72M224 145l72-72 72 72" fill="none" stroke="#1a73e8" stroke-width="5"/>
+  <path d="M224 145h144" stroke="#137333" stroke-width="5"/>
+  <circle cx="32" cy="145" r="6"/><circle cx="104" cy="73" r="6"/><circle cx="176" cy="145" r="6"/>
+  <circle cx="224" cy="145" r="6"/><circle cx="296" cy="73" r="6"/><circle cx="368" cy="145" r="6"/>
+  <text x="104" y="191">polyline</text><text x="296" y="191">polygon</text>
+</svg>

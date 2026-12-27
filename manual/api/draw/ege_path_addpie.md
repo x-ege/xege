@@ -1,6 +1,14 @@
 # ege_path_addpie
 
+:::{container} illustrated
+
 往路径中添加一个饼形。
+
+![同样从右侧起顺时针扫过 90°，左边只描扇形边界，右边填满扇形。](vector-sector.svg)
+
+路径包含弧和两条从弧端点到中心的连线。用 [ege_drawpath](ege_drawpath.md) 描边或用 [ege_fillpath](ege_fillpath.md) 填充。
+
+:::
 
 ## 说明
 

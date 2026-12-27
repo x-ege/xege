@@ -1,6 +1,14 @@
 # polygon
 
-连接各顶点并自动闭合，绘制多边形轮廓，内部不填充。对照 [polyline](polyline.md) 查看区别。
+:::{container} illustrated
+
+依次连接各顶点并自动闭合，绘制多边形轮廓。内部不填充。
+
+![相同的三个顶点，polyline 绘制折线，polygon 还会连接首尾](open-closed.svg)
+
+对比 [polyline](polyline.md) 的效果。图中两次调用都使用示例代码里的三个顶点，只有底边不同。
+
+:::
 
 ## 函数签名
 

@@ -26,7 +26,21 @@ for path in sorted(pages):
     if demo := doc.select_one("#circle-example"):
         radius = demo.select_one('input[type="range"]')["value"]
         assert radius == demo.circle["r"] == demo.output.text
+        assert demo.select_one(".call").text in demo.pre.text, path
         assert [token.text for token in demo.select("pre .mi")].count(radius) == 1, path
+    for video in doc.select("video"):
+        assert video.has_attr("controls") and video.get("aria-label"), path
+        assert video.get("src") and video.get("poster"), path
+    for panel in doc.select("article .illustrated"):
+        parts = panel.find_all(recursive=False)
+        assert [part.name for part in parts] == ["p", "p", "p"], (path, "按说明、配图、补充段落排列")
+        image = parts[1].find("img", recursive=False)
+        assert image and image.get("alt", "").strip(), (path, "插图需要替代文字")
+    if path == "tutorial/index.htm":
+        lessons = [a["href"] for a in doc.select("article .toctree-wrapper a")]
+        assert lessons and lessons == [a["href"] for a in doc.select("#sidebar .toctree-l2 > a")], path
+    if re.fullmatch(r"tutorial/\d+\.htm", path):
+        assert doc.select_one(".illustrated") and doc.select_one("article a[download]"), path
 
     if path == "api/index.htm":
         cards = doc.select("article section section li")

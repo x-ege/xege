@@ -1,6 +1,14 @@
 # textheight
 
-获取文本的高度（根据当前设置的字体和大小等参数来计算，以像素为单位）
+:::{container} illustrated
+
+测量指定字符串或单个字符的高度，单位为像素。测量时使用目标图像当前的字体设置。
+
+![围住 Ag 24 的虚线框表示测量范围，横向标出 textwidth，纵向标出 textheight](font-metrics.svg)
+
+例如，`textheight("Ag 24")` 给出图中虚线框的高度。该高度可能包含字形上下的空白。测量横向尺寸可用 [textwidth](textwidth.md)。
+
+:::
 
 ## 函数签名
 

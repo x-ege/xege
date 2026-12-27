@@ -1,6 +1,14 @@
 # ege_path_setfillmode
 
+:::{container} illustrated
+
 设置路径的填充模式。
+
+![两个同向嵌套的圆，奇偶模式留下中心孔，非零缠绕模式填满中心。](vector-mode.svg)
+
+图中两条圆形轮廓的方向相同。中心区域跨过两道边界，奇偶模式将它留空，缠绕模式则会填满它。
+
+:::
 
 ## 说明
 
@@ -21,7 +29,7 @@ void ege_path_setfillmode(ege_path* path, fill_mode mode);
 
 | 枚举 | 值 | 含义 |
 | --- | --- | --- |
-| FILLMODE_DEFAULT(默认) | 0 | 默认，绘制时与图像设置一致，未指定图像时 为 FILLMODE_ALTERNATE 模式 |
+| FILLMODE_DEFAULT(默认) | 0 | 等同于 FILLMODE_ALTERNATE |
 | FILLMODE_ALTERNATE | 1 | 奇偶交替模式 |
 | FILLMODE_WINDING | 2 | 缠绕模式 |
 

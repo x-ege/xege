@@ -1,6 +1,14 @@
 # ege_path_flatten
 
+:::{container} illustrated
+
 平展路径，将路径上的曲线转换为近似的直线段。
+
+![同一段曲线用少量和较多的直线段近似，右侧折线更贴近曲线。](vector-flatten.svg)
+
+虚线是原始曲线。减小 `flatness` 可以缩小允许的误差，通常也会增加折线的段数。
+
+:::
 
 ## 函数签名
 

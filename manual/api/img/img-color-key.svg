@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" text-anchor="middle" font-size="17" fill="#202124">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <rect x="24" y="48" width="104" height="104" rx="8" fill="#000"/>
+  <rect x="148" y="48" width="104" height="104" rx="8" fill="#fff"/>
+  <rect x="272" y="48" width="104" height="104" rx="8" fill="#fff"/>
+  <path d="M148 96h104v16H148zm124 0h104v16H272z" fill="#137333"/>
+  <g fill="#1a73e8">
+    <circle cx="76" cy="100" r="40"/><circle cx="200" cy="100" r="40"/><circle cx="324" cy="100" r="40" opacity=".502"/>
+  </g>
+  <text x="76" y="192">源图</text><text x="200" y="192">跳过黑色</text><text x="324" y="192">α = 128</text>
+</svg>

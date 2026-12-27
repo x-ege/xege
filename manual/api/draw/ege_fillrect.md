@@ -1,6 +1,14 @@
 # ege_fillrect
 
-绘制无边框的填充矩形。填充颜色由 setfillcolor() 指定。
+:::{container} illustrated
+
+填充矩形，不绘制边框。用 [setfillcolor](../col/setfillcolor.md) 设置填充颜色。
+
+![矩形左上角为 (x, y)，向右延伸 w，向下延伸 h，右下边界为 (x + w, y + h)。](vector-box.svg)
+
+前两个坐标给出左上角的位置。宽、高决定矩形向右和向下延伸的距离，右下边界用左上角坐标加上宽、高求得。
+
+:::
 
 ## 函数签名
 

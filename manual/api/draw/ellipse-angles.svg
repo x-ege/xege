@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#e8f0fe" d="M0 0h400v240H0z"/>
+  <g fill="none">
+    <path d="M186 51A134 76 0 1 0 320 127" stroke="#8493a7" stroke-width="2" stroke-dasharray="5 5"/>
+    <path d="M186 51v76h134" stroke="#137333" stroke-width="2.5"/>
+    <path d="M320 127A134 76 0 0 0 186 51" stroke="#1a73e8" stroke-width="7"/>
+    <path d="M219 127a33 33 0 0 0-33-33m8-7-8 7 8 7" stroke="#202124" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <circle cx="186" cy="127" r="4"/>
+  <g fill="#1a73e8">
+    <circle cx="186" cy="51" r="6"/>
+    <circle cx="320" cy="127" r="6"/>
+  </g>
+  <text x="186" y="33">90°</text>
+  <text x="350" y="133">0°</text>
+  <text x="142" y="102" fill="#137333">yradius</text>
+  <text x="255" y="152" fill="#137333">xradius</text>
+  <text x="158" y="152">(x, y)</text>
+</svg>

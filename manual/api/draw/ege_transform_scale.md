@@ -1,6 +1,14 @@
 # ege_transform_scale
 
-这个函数将坐标轴沿X轴缩放scale_x倍，沿Y轴缩放scale_y倍。
+:::{container} illustrated
+
+分别指定 x 轴和 y 轴的缩放倍数。两个方向比例不同时，圆会变成椭圆。
+
+![以原点为缩放中心，横向放大两倍，纵向比例保持不变，圆变为椭圆。](vector-scale.svg)
+
+图中 `scale_x` 为 2，`scale_y` 为 1。横向半径和圆心到 y 轴的距离都变成原来的两倍。
+
+:::
 
 ## 函数签名
 

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" text-anchor="middle" font-size="18" fill="#202124">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <defs>
+    <g id="tile">
+      <rect width="104" height="104" rx="8" fill="#fff"/>
+      <path d="M0 48h104v16H0z" fill="#137333"/>
+    </g>
+  </defs>
+  <use href="#tile" x="24" y="48"/><use href="#tile" x="148" y="48"/><use href="#tile" x="272" y="48"/>
+  <circle cx="200" cy="100" r="40" fill="#1a73e8" opacity=".502"/>
+  <circle cx="324" cy="100" r="40" fill="#1a73e8"/>
+  <text x="76" y="192">A = 0</text><text x="200" y="192">A = 128</text><text x="324" y="192">A = 255</text>
+</svg>

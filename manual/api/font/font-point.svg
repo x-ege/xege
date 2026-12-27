@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" fill="#202124">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <rect x="32" y="28" width="336" height="184" rx="12" fill="#fff"/>
+  <path d="M103 28v155M32 105h302" fill="none" stroke="#1a73e8" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="115" y="88">(x, y)</text>
+  <text x="103" y="138" font-size="33" font-weight="600">Hello World</text>
+  <circle cx="103" cy="105" r="6" fill="#1a73e8"/>
+</svg>
