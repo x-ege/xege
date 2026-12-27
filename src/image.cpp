@@ -3189,6 +3189,12 @@ int putimage_trangle(PIMAGE imgDest, PCIMAGE imgTexture,
     const struct trangle2d* tt, // textture trangle uv 0.0 - 1.0
     bool transparent, int alpha, bool smooth)
 {
+    // A fully transparent rotation must preserve the destination, including its alpha.
+    // The fixed-point scanline blend would still multiply RGB by 255/256.
+    if (alpha == 0) {
+        return grOk;
+    }
+
     PIMAGE  dc_dest = imgDest;
     PCIMAGE dc_src  = imgTexture;
 

@@ -35,7 +35,8 @@ if(WIN32)
     ege_add_module_test(api alpha_pixel pixel/alpha_pixel_test.cpp)
     ege_add_module_test(api blit putimage/blit_test.cpp)
     ege_add_module_test(api path_drawing path/path_drawing_test.cpp)
-    set_property(TEST api.classic api.enhanced api.brush api.alpha_pixel api.blit api.path_drawing
+    ege_add_module_test(api rotate_blend putimage/rotate_blend_test.cpp)
+    set_property(TEST api.classic api.enhanced api.brush api.alpha_pixel api.blit api.path_drawing api.rotate_blend
         APPEND PROPERTY LABELS "drawing")
 endif()
 

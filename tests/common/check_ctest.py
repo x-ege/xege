@@ -22,6 +22,7 @@ elif sys.platform == "win32":
     REQUIRED_CASES += (
         "native.camera_frame_copy",
         "api.classic", "api.enhanced", "api.brush", "api.alpha_pixel", "api.blit", "api.path_drawing",
+        "api.rotate_blend",
     )
 
 
