@@ -128,6 +128,13 @@ if(EGE_ENABLE_WINDOW_TESTS)
     set_tests_properties(win32.page_flip PROPERTIES
         RUN_SERIAL TRUE LABELS "win32;gui;window" SKIP_RETURN_CODE 77 TIMEOUT 20)
 
+    add_executable(ege_win32_input_messages native/win32_input_messages.cpp)
+    target_compile_features(ege_win32_input_messages PRIVATE cxx_std_17)
+    target_link_libraries(ege_win32_input_messages PRIVATE xege gdi32 user32)
+    add_test(NAME win32.input_messages COMMAND ege_win32_input_messages)
+    set_tests_properties(win32.input_messages PROPERTIES
+        RUN_SERIAL TRUE LABELS "win32;gui;window" SKIP_RETURN_CODE 77 TIMEOUT 20)
+
     add_executable(ege_win32_window_evidence native/win32_window_evidence.cpp)
     target_compile_features(ege_win32_window_evidence PRIVATE cxx_std_17)
     target_link_libraries(ege_win32_window_evidence PRIVATE xege gdi32 user32)

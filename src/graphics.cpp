@@ -683,10 +683,10 @@ static void on_key(struct _graph_setting* pg, UINT message, unsigned long keycod
             }
         } else {
             /* 按键长按时重复发送的消息 */
-            if (pg->key_repeat_count[keycode] < UINT16_MAX) {
-                int repeatCount = keyflag & 0xFFFF; /* 重复次数 */
-                pg->key_repeat_count[keycode] += repeatCount;
-            }
+            // A single message can contain more repeats than the counter has room for.
+            const unsigned repeats = static_cast<unsigned>(keyflag & 0xFFFF);
+            const unsigned total = pg->key_repeat_count[keycode] + repeats;
+            pg->key_repeat_count[keycode] = static_cast<uint16_t>(total > UINT16_MAX ? UINT16_MAX : total);
         }
 
     }

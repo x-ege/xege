@@ -26,7 +26,7 @@ jobs:
           cmake --build build-win32-gui --config Release --parallel
           --target ege_win32_public_reinitialize_window ege_win32_window_evidence
           ege_win32_benchmark_inputs ege_native_process_exit_contract
-          ege_native_window_reopen_contract ege_win32_page_flip
+          ege_native_window_reopen_contract ege_win32_page_flip ege_win32_input_messages
       - name: Verify actual HWND lifecycle and captured client pixels
         run: >-
           ctest --test-dir build-win32-gui -C Release
