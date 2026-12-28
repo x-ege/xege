@@ -20,6 +20,21 @@ class RequiredTests(unittest.TestCase):
             command = [sys.executable, "-B", str(checker)]
             subprocess.run(command + [str(report)], check=True)
 
+            suite[0].set("disabled", "true")
+            ET.ElementTree(suite).write(report)
+            result = subprocess.run(command + [str(report)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("disabled", result.stderr)
+            del suite[0].attrib["disabled"]
+
+            for root in ("testsuites", "other"):
+                with self.subTest(root=root):
+                    suite.tag = root
+                    ET.ElementTree(suite).write(report)
+                    result = subprocess.run(command + [str(report)], capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("CTest testsuite", result.stderr)
+
             report.write_text("<testsuite>")
             for path in (report, report.with_name("missing.xml"), directory):
                 with self.subTest(path=path):
@@ -50,6 +65,10 @@ class RequiredTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 1)
                     self.assertIn(name, result.stderr)
                     case.set("status", "run")
+                    case.set("disabled", "true")
+                    with self.assertRaisesRegex(ValueError, "disabled"):
+                        check_required(suite, WINDOWS_GUI_CASES)
+                    del case.attrib["disabled"]
 
     def test_required_cases_must_run_once(self):
         self.assertTrue(REQUIRED_CASES)
@@ -74,6 +93,13 @@ class RequiredTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, status):
                         check_required(suite)
                 case.set("status", "run")
+
+                case.set("disabled", "false")
+                check_required(suite)
+                case.set("disabled", "true")
+                with self.assertRaisesRegex(ValueError, "disabled"):
+                    check_required(suite)
+                del case.attrib["disabled"]
 
                 for tag in ("skipped", "failure", "error"):
                     marker = ET.SubElement(case, tag)

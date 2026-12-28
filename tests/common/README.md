@@ -95,12 +95,15 @@ CI 在执行测试的平台检查 JUnit。macOS 和 Linux 还要求 `native.ege_
 
 [报告检查脚本](check_ctest.py)用 `REQUIRED_CASES` 独立列出[必测项](../README.md#运行公共测试)。每项须恰好有一条 `status="run"` 记录且没有跳过或失败标记。必测项缺失、重复、禁用、跳过、失败或报告不可读时返回非零。可选项仍按各自的 CTest 规则处理。增加必测项时同时更新脚本和[测试矩阵](../native/TEST_MATRIX.md)，运行[脚本测试](test_check_ctest.py)。
 
+只接受 CTest 单份 `<testsuite>` 根元素。`disabled="true"` 即使与 `status="run"` 同时出现，也按禁用拒绝。必测检查与离线 HTML 使用相同规则，不把禁用项计作通过。
+
 在仓库根目录复查，以 macOS Release 为例。先检查 CTest 自身的退出码，再检查实际执行的用例。`--no-tests=error` 只能发现整组为空，不能发现单个用例缺失。
 
 ```sh
 ctest --test-dir build/mac-tests -C Release --output-on-failure --no-tests=error --output-junit xege-tests.xml
 python3 tests/common/check_ctest.py build/mac-tests/xege-tests.xml
 python3 -B tests/common/test_check_ctest.py
+python3 -B tests/common/test_ctest_report.py
 ```
 
 本地用 CTest 3.31.8 和 4.1.2 分别生成七组报告。正常运行、仅可选项跳过均通过，缺失、重复、禁用、跳过或失败的必测项都被拒绝。临时改错一个像素后，JUnit 和 `LastTest.log` 均保留坐标和色值，上传路径也匹配这两个文件。托管环境的上传、下载和三平台实跑仍待核对。

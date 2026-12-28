@@ -38,11 +38,15 @@ WINDOWS_GUI_CASES = (
 
 
 def check_required(suite, required=REQUIRED_CASES):
+    if suite.tag != "testsuite":
+        raise ValueError("expected one CTest testsuite")
     for name in required:
         cases = suite.findall(f"testcase[@name='{name}']")
         statuses = [case.get("status") for case in cases]
         if statuses != ["run"]:
             raise ValueError(f"{name}: expected one passing run, got {statuses or 'no result'}")
+        if cases[0].get("disabled") == "true":
+            raise ValueError(f"{name}: disabled result is not a passing run")
         for child in cases[0]:
             if child.tag in ("skipped", "failure", "error"):
                 raise ValueError(f"{name}: unexpected {child.tag} in a passing result")

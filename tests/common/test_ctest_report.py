@@ -52,6 +52,14 @@ class ReportTests(unittest.TestCase):
         self.write('<testcase name="off" status="notrun"><skipped message="Disabled"/></testcase>')
         self.assertIn('<tbody class="disabled"', report.render(self.xml))
 
+    def test_disabled_attribute_overrides_run(self):
+        self.write('<testcase name="off" status="run" disabled="true"/>')
+        page = report.render(self.xml)
+        self.assertIn('<tbody class="disabled"', page)
+        self.assertNotIn('全部通过', page)
+        self.write('<testcase name="on" status="run" disabled="false"/>')
+        self.assertIn('全部通过', report.render(self.xml))
+
     def test_missing_executable_is_not_a_voluntary_skip(self):
         self.write('<testcase name="missing" status="notrun">'
                    '<skipped message="Unable to find executable"/></testcase>')
