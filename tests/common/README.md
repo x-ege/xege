@@ -108,6 +108,21 @@ python3 -B tests/common/test_ctest_report.py
 
 本地用 CTest 3.31.8 和 4.1.2 分别生成七组报告。正常运行、仅可选项跳过均通过，缺失、重复、禁用、跳过或失败的必测项都被拒绝。临时改错一个像素后，JUnit 和 `LastTest.log` 均保留坐标和色值，上传路径也匹配这两个文件。托管环境的上传、下载和三平台实跑仍待核对。
 
+### Windows 覆盖率校验
+
+[`windows_coverage.py`](windows_coverage.py) 在调用 `llvm-profdata merge` 前核对本轮单份 CTest `<testsuite>` JUnit 与原始采样。必测项须恰好执行一次，所有用例记录必须具名。禁用、跳过、未运行或带 `<error>` 的记录不能证明实际执行。`status="fail"` 或 `<failure>` 表示真实断言失败时仍保留覆盖率计数，最终流程继续返回 CTest 的失败状态。
+
+采样数量须匹配非 CMake 可执行用例数。每个 `.profraw` 路径还必须存在、为普通文件且长度大于零。检查使用 `lstat`，目录与符号链接不能借由数量检查进入合并。校验失败会在合并前终止，不输出本轮覆盖率结论。运行方法见 [Windows 复跑覆盖率](../WINDOWS.md#复跑覆盖率)。
+
+从仓库根目录运行以下自测。用真实临时文件覆盖缺失、空文件与非普通文件，检查无效采样不会触发合并工具，以及真实断言失败仍进入合并并保留 CTest 的失败退出码。
+
+```powershell
+python -B tests/common/test_windows_coverage.py
+python -B tests/common/test_check_ctest.py
+```
+
+2026-12-27，用 `build/win/draw-19c0eb8/final` 的 54 项历史 JUnit 与 50 份采样复核。有效输入在改动前后均被接受。将最后一份替换为临时零字节文件时，旧校验与真实 LLVM 合并均成功，合并产物却与仅使用 49 份采样完全相同。新校验拒绝空文件、缺失路径和目录，也拒绝 `disabled="true"`、错误节点及缺名记录。原始 XML 与全部采样的 SHA-256 保持不变。复核脚本和日志位于 `build/win/audit-7552500/coverage-validation/`。
+
 ### 第六阶段 C1 报告检查复核
 
 2026-12-26，macOS arm64、Python 3.12.9。在独立临时目录用合成 XML 调用原检查脚本。按 Windows 的 20 项名单验证 185 次，按 macOS、Linux 的 23 项名单各验证 212 次，共 609 次符合预期。通过切换名单验证脚本逻辑，三平台托管实跑另计。

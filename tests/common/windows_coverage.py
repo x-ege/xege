@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 from xml.etree import ElementTree as ET
@@ -38,6 +39,8 @@ def build(directory, windows):
 
 
 def check_run(suite, profiles, units, windows):
+    if suite.tag != "testsuite":
+        raise RuntimeError("Expected one CTest testsuite")
     required = REQUIRED_CASES
     if units:
         required = tuple(name for name in required if name.startswith(("unit.", "api.", "internal.")))
@@ -46,16 +49,26 @@ def check_run(suite, profiles, units, windows):
     # A failed assertion still produces valid execution counts. Missing or skipped tests do not.
     cases = suite.findall("testcase")
     names = [case.get("name", "") for case in cases]
+    if any(not name.strip() for name in names):
+        raise RuntimeError("Test has no name")
     for name in required:
         if names.count(name) != 1:
             raise RuntimeError(f"Expected exactly one execution of {name}")
     for case in cases:
-        if case.get("status") not in ("run", "fail") or case.find("skipped") is not None:
+        if (case.get("status") not in ("run", "fail") or case.get("disabled") == "true" or
+                case.find("skipped") is not None or case.find("error") is not None):
             raise RuntimeError(f"Test did not run: {case.get('name')}")
     # Each non-CMake case currently runs exactly one instrumented process.
     count = sum(not name.startswith("cmake.") for name in names)
     if not count or len(profiles) != count:
         raise RuntimeError(f"Incomplete run: {len(profiles)} profiles for {count} executable tests")
+    for profile in profiles:
+        try:
+            metadata = Path(profile).lstat()
+        except OSError as error:
+            raise RuntimeError(f"Invalid profile (missing or unreadable): {profile}") from error
+        if not stat.S_ISREG(metadata.st_mode) or metadata.st_size <= 0:
+            raise RuntimeError(f"Invalid profile (not a non-empty regular file): {profile}")
 
 
 def measure(directory, env, units, windows):
