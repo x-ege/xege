@@ -394,7 +394,9 @@ int savepng(PCIMAGE pimg, const wchar_t* filename, bool withAlphaChannel)
 	}
 
 	int ret = pimg->savepngimg(fp, withAlphaChannel);
-	fclose(fp);
+	if (fclose(fp) != 0 && ret == grOk) {
+		ret = grIOerror;
+	}
 	return ret;
 }
 

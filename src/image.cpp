@@ -3805,7 +3805,9 @@ int savebmp(PCIMAGE pimg, const wchar_t* filename, bool withAlphaChannel)
     }
 
     int errorCode = savebmp(pimg, file, withAlphaChannel);
-    fclose(file);
+    if (fclose(file) != 0 && errorCode == grOk) {
+        errorCode = grIOerror;
+    }
     return errorCode;
 }
 

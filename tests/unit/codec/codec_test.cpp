@@ -1,9 +1,16 @@
 #include "test_support.h"
 
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
 #include <fstream>
 #include <iterator>
+#include <string>
 #include <vector>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 namespace
 {
@@ -249,6 +256,124 @@ void testErrorsAndRecovery()
     }
 }
 
+#ifdef _WIN32
+class LockedSaveFile final
+{
+public:
+    LockedSaveFile()
+    {
+        if (!EGE_CHECK(GetTempFileNameA(".", "ege", 0, path) != 0)) {
+            path[0] = '\0';
+            return;
+        }
+        handle = CreateFileA(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (!EGE_CHECK(handle != INVALID_HANDLE_VALUE)) {
+            return;
+        }
+        locked = LockFileEx(handle, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 4096, 0, &overlap) != 0;
+        EGE_CHECK(locked);
+    }
+
+    LockedSaveFile(const LockedSaveFile&)            = delete;
+    LockedSaveFile& operator=(const LockedSaveFile&) = delete;
+
+    ~LockedSaveFile()
+    {
+        if (locked) {
+            UnlockFileEx(handle, 0, 4096, 0, &overlap);
+        }
+        if (handle != INVALID_HANDLE_VALUE) {
+            CloseHandle(handle);
+        }
+        if (path[0] != '\0') {
+            EGE_CHECK(DeleteFileA(path) != 0);
+        }
+    }
+
+    bool unlock()
+    {
+        if (!EGE_CHECK(UnlockFileEx(handle, 0, 4096, 0, &overlap) != 0)) {
+            return false;
+        }
+        locked = false;
+        return true;
+    }
+
+    bool empty() const
+    {
+        LARGE_INTEGER size = {};
+        return EGE_CHECK(GetFileSizeEx(handle, &size) != 0) && size.QuadPart == 0;
+    }
+
+    char path[MAX_PATH] = {};
+    bool locked         = false;
+
+private:
+    HANDLE     handle  = INVALID_HANDLE_VALUE;
+    OVERLAPPED overlap = {};
+};
+
+bool checkDeferredWriteFailure(const char* path)
+{
+    FILE* control = std::fopen(path, "wb");
+    if (!EGE_CHECK(control != nullptr)) {
+        return false;
+    }
+    char buffer[4096];
+    if (!EGE_CHECK_EQ(std::setvbuf(control, buffer, _IOFBF, sizeof buffer), 0)) {
+        std::fclose(control);
+        return false;
+    }
+    const char marker[]      = "deferred write";
+    const bool written       = EGE_CHECK_EQ(std::fwrite(marker, 1, sizeof marker - 1, control), sizeof marker - 1);
+    const bool buffered      = EGE_CHECK_EQ(std::ferror(control), 0);
+    const bool failedOnClose = EGE_CHECK(std::fclose(control) != 0);
+    return written && buffered && failedOnClose;
+}
+
+void testFilenameCloseFailures()
+{
+    ege_test::Image source(3, 2);
+    if (!ege_test::writePixels(source.value, bmpPixels)) {
+        return;
+    }
+    for (bool png : {true, false}) {
+        for (bool wide : {false, true}) {
+            LockedSaveFile output;
+            if (!output.locked || !checkDeferredWriteFailure(output.path)) {
+                continue;
+            }
+            const std::wstring widePath(output.path, output.path + std::strlen(output.path));
+            const auto         save = [&]() {
+                if (png) {
+                    return wide ? ege::savepng(source.value, widePath.c_str(), false) :
+                                  ege::savepng(source.value, output.path, false);
+                }
+                return wide ? ege::savebmp(source.value, widePath.c_str(), false) :
+                              ege::savebmp(source.value, output.path, false);
+            };
+            if (!EGE_CHECK_EQ(save(), ege::grIOerror)) {
+                std::cerr << (png ? "PNG" : "BMP") << (wide ? " wide" : " narrow")
+                          << " filename save ignored a deferred write failure\n";
+            }
+            EGE_CHECK(output.empty());
+            ege_test::checkPixels("source after failed filename save", source.value, bmpPixels);
+            if (!output.unlock() || !EGE_CHECK_EQ(save(), ege::grOk)) {
+                continue;
+            }
+            if (!png) {
+                checkBmpFile(output.path);
+            }
+            ege_test::Image decoded(1, 1);
+            if (load(decoded.value, output.path)) {
+                ege_test::checkPixels("filename save recovered after unlock", decoded.value, bmpPixels, 0x00ffffffU);
+            }
+        }
+    }
+}
+#endif
+
 } // namespace
 
 int main()
@@ -258,5 +383,8 @@ int main()
     testAlphaPngRoundTrip();
     testOddBmpRoundTrip();
     testErrorsAndRecovery();
+#ifdef _WIN32
+    testFilenameCloseFailures();
+#endif
     return ege_test::finish("api.codec");
 }
