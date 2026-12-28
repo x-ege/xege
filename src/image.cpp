@@ -3218,6 +3218,16 @@ int putimage_trangle(PIMAGE imgDest, PCIMAGE imgTexture,
         struct trangle2d _tt = *tt;
         int              x1 = 0, y1 = 0, x2 = dc_dest->getwidth(), y2 = dc_dest->getheight(), i;
 
+        if (dc_dest->m_enableclip) {
+            x1 = std::max(x1, dc_dest->m_vpt.left);
+            y1 = std::max(y1, dc_dest->m_vpt.top);
+            x2 = std::min(x2, dc_dest->m_vpt.right);
+            y2 = std::min(y2, dc_dest->m_vpt.bottom);
+        }
+        if (x1 >= x2 || y1 >= y2) {
+            return grOk;
+        }
+
         if (smooth) {
             for (i = 0; i < 3; ++i) {
                 _tt.p[i].x = (float)float2int((float)(_tt.p[i].x * (dc_src->getwidth() - 2)));
@@ -3270,6 +3280,8 @@ int putimage_rotate(PIMAGE imgDest, PCIMAGE imgTexture, int xDest, int yDest, fl
         struct trangle2d _tt[2];
         struct trangle2d _dt[2];
         double dx, dy, cr = cos(radian), sr = sin(radian);
+        const double originX = static_cast<double>(xDest) + dc_dest->m_vpt.left;
+        const double originY = static_cast<double>(yDest) + dc_dest->m_vpt.top;
         int i, j;
         _tt[0].p[0].x = 0;
         _tt[0].p[0].y = 0;
@@ -3289,8 +3301,8 @@ int putimage_rotate(PIMAGE imgDest, PCIMAGE imgTexture, int xDest, int yDest, fl
                 _dt[j].p[i].y = (_dt[j].p[i].y - centery) * (dc_src->getheight());
                 dx            = cr * _dt[j].p[i].x - sr * _dt[j].p[i].y;
                 dy            = sr * _dt[j].p[i].x + cr * _dt[j].p[i].y;
-                _dt[j].p[i].x = (float)float2int((float)((dx + xDest) + FLOAT_EPS));
-                _dt[j].p[i].y = (float)float2int((float)((dy + yDest) + FLOAT_EPS));
+                _dt[j].p[i].x = (float)float2int((float)((dx + originX) + FLOAT_EPS));
+                _dt[j].p[i].y = (float)float2int((float)((dy + originY) + FLOAT_EPS));
             }
         }
 
@@ -3330,6 +3342,8 @@ int putimage_rotatezoom(PIMAGE imgDest, PCIMAGE imgTexture, int xDest, int yDest
         struct trangle2d _tt[2];
         struct trangle2d _dt[2];
         double dx, dy, cr = cos(radian), sr = sin(radian);
+        const double originX = static_cast<double>(xDest) + dc_dest->m_vpt.left;
+        const double originY = static_cast<double>(yDest) + dc_dest->m_vpt.top;
         int i, j;
         _tt[0].p[0].x = 0;
         _tt[0].p[0].y = 0;
@@ -3349,8 +3363,8 @@ int putimage_rotatezoom(PIMAGE imgDest, PCIMAGE imgTexture, int xDest, int yDest
                 _dt[j].p[i].y = (_dt[j].p[i].y - centery) * (dc_src->getheight());
                 dx            = cr * _dt[j].p[i].x - sr * _dt[j].p[i].y;
                 dy            = sr * _dt[j].p[i].x + cr * _dt[j].p[i].y;
-                _dt[j].p[i].x = (float)float2int((float)((dx * zoom + xDest) + FLOAT_EPS));
-                _dt[j].p[i].y = (float)float2int((float)((dy * zoom + yDest) + FLOAT_EPS));
+                _dt[j].p[i].x = (float)float2int((float)((dx * zoom + originX) + FLOAT_EPS));
+                _dt[j].p[i].y = (float)float2int((float)((dy * zoom + originY) + FLOAT_EPS));
             }
         }
 
