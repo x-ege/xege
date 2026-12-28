@@ -281,6 +281,9 @@ int IMAGE::savepngimg(FILE* fp, bool withAlphaChannel) const
 	int result = stbi_write_png_to_func(stbi_write_to_FILE_func,fp, m_width, m_height, channels, buffer, stride);
 	free(buffer);
 
+	if (ferror(fp)) {
+		return grIOerror;
+	}
 	return result ? grOk : grError;
 }
 

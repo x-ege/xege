@@ -1,9 +1,13 @@
 #include "test_support.h"
 #include "image.h"
+#include "locked_save_file.h"
 
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
+#include <cstdio>
+#include <io.h>
+#include <memory>
 #include <vector>
 
 extern "C" char*         getlogodata();
@@ -85,11 +89,67 @@ void testMemoryDecode()
     EGE_CHECK(difference <= 3ULL * count * 3);
 }
 
+void testPngStreamWriteFailures()
+{
+    IMAGE         source(3, 2);
+    const color_t values[2][3] = {{0xff102030U, 0xff223344U, 0xff556677U}, {0xff89abcdU, 0xff123456U, 0xfffedcbaU}};
+    if (!ege_test::writePixels(&source, values)) {
+        return;
+    }
+    for (bool withAlpha : {false, true}) {
+        ege_test::LockedSaveFile output;
+        if (!output.locked) {
+            continue;
+        }
+        std::unique_ptr<FILE, int (*)(FILE*)> file(std::fopen(output.path, "w+b"), std::fclose);
+        if (!EGE_CHECK(file != nullptr) || !EGE_CHECK_EQ(std::setvbuf(file.get(), nullptr, _IONBF, 0), 0)) {
+            continue;
+        }
+        const HANDLE nativeFile = reinterpret_cast<HANDLE>(_get_osfhandle(_fileno(file.get())));
+        const char   marker     = 'x';
+        EGE_CHECK_EQ(std::fwrite(&marker, 1, 1, file.get()), 0U);
+        EGE_CHECK(std::ferror(file.get()) != 0);
+        std::clearerr(file.get());
+
+        const int   result      = source.savepngimg(file.get(), withAlpha);
+        DWORD       handleFlags = 0;
+        const BOOL  stillOpen   = GetHandleInformation(nativeFile, &handleFlags);
+        const DWORD handleError = stillOpen ? ERROR_SUCCESS : GetLastError();
+        if (!EGE_CHECK(stillOpen != 0)) {
+            // Do not touch a FILE object if an implementation incorrectly closed it.
+            if (handleError == ERROR_INVALID_HANDLE) {
+                file.release();
+            }
+            continue;
+        }
+        EGE_CHECK_EQ(result, grIOerror);
+        EGE_CHECK(std::ferror(file.get()) != 0);
+        EGE_CHECK(output.empty());
+        ege_test::checkPixels("PNG source after stream write failure", &source, values);
+
+        if (!output.unlock()) {
+            continue;
+        }
+        std::clearerr(file.get());
+        if (!EGE_CHECK_EQ(std::fseek(file.get(), 0, SEEK_SET), 0)) {
+            continue;
+        }
+        EGE_CHECK_EQ(source.savepngimg(file.get(), withAlpha), grOk);
+        EGE_CHECK_EQ(std::ferror(file.get()), 0);
+        EGE_CHECK_EQ(std::fclose(file.release()), 0);
+        IMAGE decoded(1, 1);
+        if (EGE_CHECK_EQ(getimage(&decoded, output.path), grOk)) {
+            ege_test::checkPixels("PNG stream recovered and closed by caller", &decoded, values);
+        }
+    }
+}
+
 } // namespace
 
 int main()
 {
     testCopy();
     testMemoryDecode();
+    testPngStreamWriteFailures();
     return ege_test::finish("internal.image_memory");
 }

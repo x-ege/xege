@@ -39,6 +39,8 @@ Windows 另检查文件名保存的延迟写入失败。每例在测试工作目
 
 文件名入口负责关闭自身打开的流，只有编码成功且关闭也成功时才报告 `grOk`；关闭失败返回 `grIOerror`，已有编码错误保持原值。调用方持有的 `FILE*` 入口保持原有关闭与刷新约定。
 
+Windows 的 [`internal.image_memory`](image_memory_test.cpp) 另用内部 `savepngimg` 验证即时写入错误，分别检查保留与省略 Alpha 的 PNG。测试自行打开非缓冲 `FILE*`，先用控制写入确认锁定范围确实拒绝写入，再清除错误标志后保存，要求返回 `grIOerror` 且保留流错误标志、源图不变。保存后检查原始文件句柄仍然开放；解锁、清除错误并定位到开头后，向同一个流重新保存，由测试关闭并用全新图像回读全部六点。实现只读取流错误标志，不关闭或主动刷新外部流。两组测试共用 [Windows 临时文件和范围锁辅助类](locked_save_file.h)，在每条退出路径释放自身资源。
+
 ## 验收
 
 在构建目录运行，按 `codec` 标签可同时检查带有该标签的原生用例。
@@ -51,6 +53,8 @@ ctest -C Release -L '^codec$' --output-on-failure
 每次加载成功后用 `checkedBuffer` 核对尺寸和缓冲区，再读像素。临时将 `palette.gif` 换成 `3×1` 的图片时，日志报告 `fixtures/palette.gif palette RGB size expected=3x2 actual=3x1`，并停止读取该样本的像素。保存操作不得覆盖输入样本，也不以压缩文件的字节相等作为通过条件。
 
 MinGW x64 GCC 15.2.0、Release 下，文件名关闭错误回归在修复前报告四处失败：PNG/BMP 的宽窄入口均把空文件报告为保存成功；检查关闭结果后，完整 `api.codec` 通过。正反结果保存在 `build/win/agent-path-1228/mingw/codec-close-{before,after}.xml`。
+
+同一构建目录的非缓冲流回归在增加流错误检查前报告两处失败：有、无 Alpha 的 PNG 均在流已置错误标志时返回 `grOk`；增加检查后，`api.codec` 与 `internal.image_memory` 两项全部通过。内部负例与组合正例分别保存在 `codec-write-before.xml` 和 `codec-write-after.xml`，两份测试及共用辅助头也通过格式检查。本次没有复跑原生后端。
 
 2026-12-26，macOS arm64 下 Core Graphics 和本机 Cairo 离屏探针均通过四种格式及缩放检查。临时将半透明红的期望改为 `0x80810000` 后，测试定位到 `(1,0)` 并返回非零。
 
