@@ -1,6 +1,7 @@
 #include "test_support.h"
 
 #include <algorithm>
+#include <climits>
 #include <initializer_list>
 
 namespace
@@ -77,6 +78,42 @@ void testViewport(bool clip)
     ege_test::checkPixels("putpixels after viewport reset", batch.value, expected);
 }
 
+void testLogicalLimits(bool clip)
+{
+    ege_test::Image single(9, 7), batch(9, 7);
+    ege::color_t    expected[7][9];
+    for (auto& row : expected) {
+        std::fill_n(row, 9, background);
+    }
+    for (ege::PIMAGE image : {single.value, batch.value}) {
+        if (!ege_test::writePixels(image, expected)) {
+            return;
+        }
+        ege::setviewport(2, 1, 7, 5, clip, image);
+    }
+    const int points[] = {-2, -1, 11, 0, 0, 22, 4, 3, 33, 6, 5, 44, -1, 1, 55, 2, -1, 66, 5, 2, 77, 2, 4, 88, -3, 0,
+        101, 7, 0, 102, 0, -2, 103, 0, 6, 104, INT_MIN, 0, 105, INT_MAX, 0, 106, 0, INT_MIN, 107, 0, INT_MAX, 108, 0, 0,
+        99};
+    const int count    = static_cast<int>(sizeof points / (3 * sizeof points[0]));
+    for (int i = 0; i < count; ++i) {
+        const int* point = points + 3 * i;
+        ege::putpixel(point[0], point[1], static_cast<ege::color_t>(point[2]), single.value);
+    }
+    ege::putpixels(count, points, batch.value);
+    expected[1][2] = 99;
+    expected[4][6] = 33;
+    if (!clip) {
+        expected[0][0] = 11;
+        expected[6][8] = 44;
+        expected[2][1] = 55;
+        expected[0][4] = 66;
+        expected[3][7] = 77;
+        expected[5][4] = 88;
+    }
+    ege_test::checkPixels("logical single bounds and last duplicate", single.value, expected);
+    ege_test::checkPixels("logical batch bounds and last duplicate", batch.value, expected);
+}
+
 void testBufferAndPhysicalCoordinates()
 {
     ege_test::Image image(7, 5);
@@ -119,5 +156,7 @@ int main()
     testBufferAndPhysicalCoordinates();
     testViewport(true);
     testViewport(false);
+    testLogicalLimits(true);
+    testLogicalLimits(false);
     return ege_test::finish("api.pixel");
 }

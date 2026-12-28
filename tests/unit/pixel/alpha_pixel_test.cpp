@@ -60,6 +60,54 @@ void testWrites(bool clip)
     ege_test::checkPixels("outside the image", image, expected);
 }
 
+void testLogicalViewportEdges(bool clip)
+{
+    using Writer = void (*)(int, int, color_t, ege::PIMAGE);
+
+    const struct
+    {
+        const char* name;
+        Writer      write;
+        color_t     painted;
+    } writers[] = {{"savealpha viewport edges", ege::putpixel_savealpha, EGEARGB(85, 255, 0, 0)},
+        {"withalpha viewport edges", ege::putpixel_withalpha, EGEARGB(85, 128, 0, 127)},
+        {"alphablend viewport edges", static_cast<Writer>(ege::putpixel_alphablend), overBlue(128)},
+        {"alphablend factor viewport edges",
+            [](int x, int y, color_t color, ege::PIMAGE image) { ege::putpixel_alphablend(x, y, color, 128, image); },
+            overBlue(64)}};
+
+    const struct
+    {
+        int  logicalX, logicalY, physicalX, physicalY;
+        bool inViewport;
+    } points[] = {{0, 0, 2, 1, true}, {4, 3, 6, 4, true}, {-1, 1, 1, 2, false}, {1, -1, 3, 0, false},
+        {5, 2, 7, 3, false}, {2, 4, 4, 5, false}, {-2, 5, 0, 6, false}, {6, -1, 8, 0, false}};
+
+    const int outside[][2] = {{-3, 0}, {7, 0}, {0, -2}, {0, 6}, {INT_MIN, 0}, {INT_MAX, 0}, {0, INT_MIN}, {0, INT_MAX}};
+    for (const auto& writer : writers) {
+        ege_test::Image canvas(9, 7);
+        auto            image = canvas.value;
+        color_t         expected[7][9];
+        for (auto& row : expected) {
+            std::fill_n(row, 9, blue);
+        }
+        if (!ege_test::writePixels(image, expected)) {
+            return;
+        }
+        ege::setviewport(2, 1, 7, 5, clip, image);
+        for (const auto& point : points) {
+            writer.write(point.logicalX, point.logicalY, EGEARGB(128, 255, 0, 0), image);
+            if (!clip || point.inViewport) {
+                expected[point.physicalY][point.physicalX] = writer.painted;
+            }
+        }
+        for (const auto& point : outside) {
+            writer.write(point[0], point[1], EGEARGB(128, 255, 0, 0), image);
+        }
+        ege_test::checkPixels(writer.name, image, expected);
+    }
+}
+
 void testPhysicalLimits()
 {
     ege_test::Image canvas(4, 3);
@@ -122,6 +170,8 @@ int main()
 {
     testWrites(false);
     testWrites(true);
+    testLogicalViewportEdges(false);
+    testLogicalViewportEdges(true);
     testPhysicalLimits();
     testImageAlpha();
     return ege_test::finish("api.alpha_pixel");
