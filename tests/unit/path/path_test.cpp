@@ -218,8 +218,12 @@ void testViewportHitAndPhysicalFill()
     EGE_CHECK_EQ(ege::ege_path_inpath(&rectangle, 40.0f, 30.0f), false);
     EGE_CHECK_EQ(ege::ege_path_inpath(&rectangle, 40.0f, 30.0f, image.value), true);
     EGE_CHECK_EQ(ege::ege_path_inpath(&rectangle, 20.0f, 10.0f, image.value), false);
+    EGE_CHECK_EQ(ege::ege_path_inpath(&rectangle, 10.0f, 10.0f, image.value), false);
     EGE_CHECK_EQ(ege::ege_path_instroke(&rectangle, 30.0f, 30.0f, image.value), true);
     EGE_CHECK_EQ(ege::ege_path_instroke(&rectangle, 40.0f, 30.0f, image.value), false);
+    EGE_CHECK_EQ(ege::ege_path_instroke(&rectangle, 0.0f, 10.0f, image.value), false);
+    EGE_CHECK_EQ(ege::ege_path_instroke(&rectangle, 0.0f, 10.0f), true);
+    EGE_CHECK_EQ(ege::ege_path_instroke(&rectangle, 30.0f, 30.0f), false);
     ege::ege_fillpath(&rectangle, image.value);
 
     checkFill("viewport(20,15) plus translate(10,5)", image.value, 100, 80, 30, 20, 50, 40, true);

@@ -36,16 +36,71 @@ void checkLast(const ege_path& path, float x, float y)
 
 void clear(PIMAGE image)
 {
-    std::fill_n(getbuffer(image), width * height, background);
+    std::fill_n(getbuffer(image), getwidth(image) * getheight(image), background);
 }
 
 void checkPixel(PCIMAGE image, int x, int y, color_t expected)
 {
-    const auto    actual = getbuffer(image)[y * width + x];
+    const auto    actual = getbuffer(image)[y * getwidth(image) + x];
     const color_t mask   = expected == background ? 0xffffffffU : 0xffffffU;
     if (!EGE_CHECK_EQ(actual & mask, expected & mask)) {
         std::cerr << "path pixel at (" << x << ',' << y << ")\n";
     }
+}
+
+void testRotatedDeviceHits()
+{
+    ege_test::Image canvas(120, 100);
+    const auto      image = canvas.value;
+    if (!ege_test::checkedBuffer("rotated device path hits", image, 120, 100)) {
+        return;
+    }
+    clear(image);
+    ege_enable_aa(false, image);
+    setfillcolor(fill, image);
+    setlinecolor(lineColor, image);
+    setlinestyle(SOLID_LINE, 0, 4, image);
+    setlinewidth(4, image);
+    ege_path box;
+    ege_path_addrect(&box, 0, 0, 20, 20);
+
+    // Viewport (3,7), translation (90,30), 90 degrees and scale (2,3)
+    // map (x,y) to the device point (93-3y,37+2x).
+    setviewport(3, 7, 120, 100, 0, image);
+    ege_transform_translate(90, 30, image);
+    ege_transform_rotate(90, image);
+    ege_transform_scale(2, 3, image);
+    ege_fillpath(&box, image);
+    color_t expected[100][120];
+    for (int y = 0; y < 100; ++y) {
+        for (int x = 0; x < 120; ++x) {
+            expected[y][x] = x >= 33 && x < 93 && y >= 37 && y < 77 ? fill : background;
+        }
+    }
+    ege_test::checkPixels("viewport rotated and scaled physical fill", image, expected);
+    ege_drawpath(&box, image);
+    checkPixel(image, 63, 57, fill);
+    checkPixel(image, 33, 57, lineColor);
+    checkPixel(image, 23, 57, background);
+    // The four-unit world pen becomes 12 device pixels across vertical edges
+    // and eight across horizontal edges. Stay away from the raster boundary.
+    checkPixel(image, 28, 57, lineColor);
+    checkPixel(image, 26, 57, background);
+    checkPixel(image, 63, 34, lineColor);
+    checkPixel(image, 63, 32, background);
+    EGE_CHECK(ege_path_inpath(&box, 63, 57, image));
+    EGE_CHECK(!ege_path_inpath(&box, 23, 57, image));
+    EGE_CHECK(ege_path_instroke(&box, 33, 57, image));
+    EGE_CHECK(!ege_path_instroke(&box, 63, 57, image));
+    EGE_CHECK(ege_path_instroke(&box, 28, 57, image));
+    EGE_CHECK(!ege_path_instroke(&box, 26, 57, image));
+    EGE_CHECK(ege_path_instroke(&box, 63, 34, image));
+    EGE_CHECK(!ege_path_instroke(&box, 63, 32, image));
+    EGE_CHECK(!ege_path_inpath(&box, 10, 10, image));
+    EGE_CHECK(!ege_path_instroke(&box, 0, 10, image));
+    EGE_CHECK(ege_path_inpath(&box, 10, 10));
+    EGE_CHECK(ege_path_instroke(&box, 0, 10));
+    checkBounds("hit tests preserve path", ege_path_getbounds(&box), 0, 0, 20, 20);
 }
 
 void testFigures()
@@ -367,5 +422,6 @@ int main()
     testGlyphOutlines(image);
     testTransformedClip(image);
     testEmptyPath(image);
+    testRotatedDeviceHits();
     return ege_test::finish("api.path_drawing");
 }

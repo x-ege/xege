@@ -316,6 +316,14 @@ bool ege_path_inpath(const ege_path* path, float x, float y)
     return false;
 }
 
+// EGE's image-aware hit tests take device coordinates. GDI+ expects the
+// query point in the path's world coordinates, even with a Graphics context.
+static bool deviceToPathPoint(Gdiplus::Graphics* graphics, Gdiplus::PointF& point)
+{
+    return graphics && graphics->TransformPoints(Gdiplus::CoordinateSpaceWorld,
+        Gdiplus::CoordinateSpaceDevice, &point, 1) == Gdiplus::Ok;
+}
+
 bool ege_path_inpath(const ege_path* path, float x, float y, PCIMAGE pimg)
 {
     if (path != NULL) {
@@ -323,7 +331,9 @@ bool ege_path_inpath(const ege_path* path, float x, float y, PCIMAGE pimg)
         if (graphicsPath != NULL) {
             PIMAGE img = CONVERT_IMAGE_CONST((PIMAGE)pimg);
             if ((img != NULL) && (img->m_hDC != NULL)) {
-                return graphicsPath->IsVisible(x, y, img->getGraphics());
+                Gdiplus::Graphics* graphics = img->getGraphics();
+                Gdiplus::PointF point(x, y);
+                return deviceToPathPoint(graphics, point) && graphicsPath->IsVisible(point, graphics);
             }
         }
     }
@@ -349,7 +359,10 @@ bool ege_path_instroke(const ege_path* path, float x, float y, PCIMAGE pimg)
         if (graphicsPath != NULL) {
             PIMAGE img = CONVERT_IMAGE_CONST((PIMAGE)pimg);
             if ((img != NULL) && (img->m_hDC != NULL)) {
-                return graphicsPath->IsOutlineVisible(x, y, img->getPen(), img->getGraphics());
+                Gdiplus::Graphics* graphics = img->getGraphics();
+                Gdiplus::PointF point(x, y);
+                return deviceToPathPoint(graphics, point) &&
+                    graphicsPath->IsOutlineVisible(point, img->getPen(), graphics);
             }
         }
     }
