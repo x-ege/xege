@@ -1,5 +1,6 @@
 #include "test_support.h"
 
+#include <algorithm>
 #include <limits>
 
 namespace
@@ -135,6 +136,78 @@ void testResizeResetsCustomViewport(bool fast)
     }
 }
 
+void testCustomViewportShrink(bool fast, int clip)
+{
+    const char*        operation  = fast ? "resize_f custom viewport shrink" : "resize custom viewport shrink";
+    const ege::color_t background = EGERGB(29, 43, 71);
+    ege_test::Image    image(6, 5);
+    if (!checkedBuffer(operation, image.value, 6, 5)) {
+        return;
+    }
+    ege::setbkcolor_f(background, image.value);
+    ege::setviewport(2, 1, 5, 4, clip, image.value);
+    ege_test::checkViewport("before shrinking", image.value, 2, 1, 5, 4, clip);
+    EGE_CHECK_EQ(fast ? ege::resize_f(image.value, 3, 2) : ege::resize(image.value, 3, 2), ege::grOk);
+    auto* pixels = checkedBuffer(operation, image.value, 3, 2);
+    if (!pixels) {
+        return;
+    }
+    ege_test::checkViewport(operation, image.value, 0, 0, 3, 2, 0);
+    EGE_CHECK_EQ(ege::getbkcolor(image.value), background);
+    if (!fast) {
+        checkSolidColor(operation, image.value, 3, 2, background);
+    }
+    // Fast resize leaves contents undefined. Define every physical pixel before
+    // checking that logical writes use the new origin and the entire new canvas.
+    std::fill_n(pixels, 6, EGEARGB(61, 7, 13, 19));
+    const ege::color_t expected[2][3] = {{EGERGB(31, 61, 91), EGERGB(41, 71, 101), EGERGB(51, 81, 111)},
+        {EGERGB(101, 41, 81), EGERGB(111, 51, 91), EGERGB(121, 61, 101)}};
+    for (int y = 0; y < 2; ++y) {
+        for (int x = 0; x < 3; ++x) {
+            ege::putpixel(x, y, expected[y][x], image.value);
+        }
+    }
+    ege_test::checkPixels(operation, image.value, expected);
+    EGE_CHECK_EQ(ege::getpixel(0, 0, image.value), expected[0][0]);
+    EGE_CHECK_EQ(ege::getpixel(2, 1, image.value), expected[1][2]);
+}
+
+void testSameSizeResize(bool fast, int clip)
+{
+    const char*        operation  = fast ? "same-size resize_f" : "same-size resize";
+    const ege::color_t background = EGERGB(17, 29, 53);
+    ege::color_t       original[4][5], expected[4][5];
+    for (int y = 0; y < 4; ++y) {
+        for (int x = 0; x < 5; ++x) {
+            original[y][x] = EGEARGB(41 + 7 * x + y, 11 + 31 * x, 23 + 37 * y, 17 + 3 * x + 5 * y);
+            expected[y][x] = fast ? original[y][x] : background;
+        }
+    }
+    ege_test::Image image(5, 4);
+    if (!ege_test::writePixels(image.value, original)) {
+        return;
+    }
+    auto* before = ege::getbuffer(image.value);
+    ege::setbkcolor_f(background, image.value);
+    ege::setviewport(1, 1, 4, 3, clip, image.value);
+    EGE_CHECK_EQ(fast ? ege::resize_f(image.value, 5, 4) : ege::resize(image.value, 5, 4), ege::grOk);
+    auto* pixels = checkedBuffer(operation, image.value, 5, 4);
+    if (!pixels) {
+        return;
+    }
+    // Preserve the existing no-allocation path when dimensions do not change.
+    // Standard resize still clears every physical pixel, including outside the viewport.
+    EGE_CHECK_EQ(pixels, before);
+    ege_test::checkViewport(operation, image.value, 1, 1, 4, 3, clip);
+    EGE_CHECK_EQ(ege::getbkcolor(image.value), background);
+    ege_test::checkPixels(operation, image.value, expected);
+    pixels[19] = expected[3][4] = 0x71426385U;
+    ege::putpixel(1, 0, EGERGB(83, 107, 137), image.value);
+    expected[1][2] = EGERGB(83, 107, 137);
+    ege_test::checkPixels("same-size result remains writable", image.value, expected);
+    EGE_CHECK_EQ(ege::getpixel(1, 0, image.value), expected[1][2]);
+}
+
 void testFailedResize(bool fast)
 {
 #if defined(__APPLE__) || defined(__linux__)
@@ -260,6 +333,12 @@ int main()
     testResize(true);
     testResizeResetsCustomViewport(false);
     testResizeResetsCustomViewport(true);
+    for (bool fast : {false, true}) {
+        for (int clip : {1, 0}) {
+            testCustomViewportShrink(fast, clip);
+            testSameSizeResize(fast, clip);
+        }
+    }
     testFailedResize(false);
     testFailedResize(true);
     testSubimageOwnership(true);
