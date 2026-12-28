@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import subprocess
 import tempfile
@@ -6,7 +7,7 @@ from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
 from check_ctest import REQUIRED_CASES, WINDOWS_GUI_CASES
-from windows_coverage import check_run, measure
+from windows_coverage import ROOT, check_run, measure, report
 
 
 class CoverageTests(unittest.TestCase):
@@ -141,6 +142,44 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(status, 8)
         self.assertEqual([call.args[0][0] for call in run.call_args_list], ["ctest", "llvm-profdata"])
         self.assertTrue(run.call_args.kwargs["check"])
+
+
+class ReportTests(unittest.TestCase):
+    def test_dump_is_serial_and_rejects_nonzero_hash(self):
+        counts = {name: {"count": 1, "covered": 1, "percent": 100.0} for name in ("lines", "functions", "branches")}
+        data = {"files": [{"filename": str(ROOT / "src" / "sample.cpp"), "summary": counts}], "totals": counts}
+        exported = json.dumps({"data": [data]}).encode("utf-8")
+        with tempfile.TemporaryDirectory() as temporary:
+            for hash_value in (b"0x0", b"0x1234"):
+                with self.subTest(hash=hash_value):
+                    directory = Path(temporary) / hash_value.decode("ascii")
+                    obj = directory / "CMakeFiles" / "xege.dir" / "src" / "sample.cpp.obj"
+                    obj.parent.mkdir(parents=True)
+                    obj.touch()
+                    output = (b"hash-mismatch: sample hash = " + hash_value +
+                              b"\nwarning: 1 function has mismatched data\n")
+                    with patch("windows_coverage.subprocess.check_output", return_value=exported) as export, \
+                            patch("windows_coverage.subprocess.run",
+                                  return_value=subprocess.CompletedProcess([], 0, stdout=output)) as run, \
+                            patch("builtins.print"):
+                        if hash_value == b"0x0":
+                            report(directory)
+                        else:
+                            with self.assertRaisesRegex(RuntimeError, "Inconsistent profile data"):
+                                report(directory)
+                    command = run.call_args_list[0].args[0]
+                    self.assertEqual(command[:2], ["llvm-cov", "report"])
+                    self.assertIn("-dump", command)
+                    self.assertIn("--num-threads=1", command)
+                    self.assertTrue(all("--num-threads=1" not in call.args[0] for call in export.call_args_list))
+                    if hash_value == b"0x0":
+                        self.assertEqual(run.call_count, 2)
+                        self.assertEqual(run.call_args.args[0][:2], ["llvm-cov", "show"])
+                        self.assertNotIn("--num-threads=1", run.call_args.args[0])
+                    else:
+                        self.assertEqual(run.call_count, 1)
+                        self.assertFalse((directory / "coverage.json").exists())
+                    self.assertEqual((directory / "llvm-report.txt").read_bytes(), output)
 
 
 if __name__ == "__main__":

@@ -111,7 +111,7 @@ def report(directory):
     if not files or not set(files).issubset(sources) or files != counts(summary("--empty-profile")):
         raise RuntimeError("Unexpected source list or coverage denominator")
     # clang-cl also emits zero-hash placeholders for unused header definitions.
-    dump = subprocess.run(["llvm-cov", "report", *options, profile, "-dump"], cwd=directory,
+    dump = subprocess.run(["llvm-cov", "report", *options, profile, "-dump", "--num-threads=1"], cwd=directory,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=True)
     (directory / "llvm-report.txt").write_bytes(dump.stdout)
     mismatches = [line for line in dump.stdout.splitlines() if b"hash-mismatch:" in line]
