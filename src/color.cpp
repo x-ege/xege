@@ -38,6 +38,11 @@ static COLORHSL EGE_PRIVATE_RGBtoHSL(int _col)
 
     {
         _crCol.l = (*dp[0] + *dp[2]) / 2;
+        if (*dp[0] == *dp[2]) {
+            _crCol.h = 0;
+            _crCol.s = 0;
+            return _crCol;
+        }
         if (_crCol.l < 1e-2f) {
             _crCol.l = 0;
             _crCol.h = 0;

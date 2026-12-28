@@ -124,6 +124,27 @@ void testHslAndHsv()
     EGE_CHECK_EQ(ege::hsv2rgb(360.0f, 1.0f, 1.0f), 0xffff0000U);
 }
 
+void testEveryGrayHsl()
+{
+    for (int gray = 0; gray <= 255; ++gray) {
+        const ege::color_t rgb               = EGEGRAY(gray);
+        const float        expectedLightness = static_cast<float>(gray) / 255.0f;
+        float              h                 = std::numeric_limits<float>::quiet_NaN();
+        float              s = h, l = h;
+        ege::rgb2hsl(rgb, &h, &s, &l);
+        const bool validH = EGE_CHECK(std::isfinite(h));
+        const bool validS = EGE_CHECK_EQ(s, 0.0f);
+        const bool validL = checkNear("all gray", "HSL L", l, expectedLightness, 0.001f);
+        if (!validH || !validS || !validL) {
+            std::cerr << "exact gray=" << gray << " expected S=0 L=" << expectedLightness << " actual H=" << h
+                      << " S=" << s << " L=" << l << '\n';
+        }
+        if (std::isfinite(h) && std::isfinite(s) && std::isfinite(l)) {
+            checkColor("all gray HSL round trip", rgb, 0, 255, ege::hsl2rgb(0.0f, s, l), rgb);
+        }
+    }
+}
+
 ege::color_t scaledColor(ege::color_t color, int factor)
 {
     return EGEARGB(roundedRatio(EGEGET_A(color) * factor, 255), roundedRatio(EGEGET_R(color) * factor, 255),
@@ -214,6 +235,7 @@ int main()
 {
     testChannelsAndGray();
     testHslAndHsv();
+    testEveryGrayHsl();
     testPremultiply();
     testBlends();
     return ege_test::finish("unit.color");
