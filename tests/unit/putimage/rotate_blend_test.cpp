@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <cstring>
 
 namespace
 {
@@ -284,6 +285,56 @@ void testCanvasEdges(bool zoom, bool smooth, bool transparent, int alpha, float 
     }
 }
 
+void testNonzeroTextureTransparency(bool zoom, bool smooth, int alpha)
+{
+    color_t texture[6][8], initial[18][20];
+    for (int y = 0; y < 6; ++y) {
+        for (int x = 0; x < 8; ++x) {
+            texture[y][x] = EGEARGB(181 + 5 * x, 31 + 23 * x, 19 + 37 * y, 7 + 5 * x + 9 * y);
+        }
+    }
+    for (int y = 0; y < 18; ++y) {
+        for (int x = 0; x < 20; ++x) {
+            initial[y][x] = EGEARGB(90 + y, 9 + x, 17 + y, 83 + x + y);
+        }
+    }
+    ege_test::Image source(8, 6), opaque(20, 18), transparent(20, 18);
+    if (!ege_test::writePixels(source.value, texture)) {
+        return;
+    }
+    const float scale = zoom ? 1.5f : 1.0f;
+    for (float angle : {0.0f, 0.37f, -0.37f}) {
+        for (const auto center : {Point{-2, 0}, Point{0, 3}, Point{3, 0}, Point{3, 3}, Point{17, 15}}) {
+            if (!ege_test::writePixels(opaque.value, initial) || !ege_test::writePixels(transparent.value, initial)) {
+                return;
+            }
+            const int first = ege_test::failures();
+            EGE_CHECK_EQ(rotate(zoom, opaque.value, source.value, center.x, center.y, 0.5f, 0.5f, angle, scale, false,
+                             alpha, smooth),
+                ege::grOk);
+            EGE_CHECK_EQ(rotate(zoom, transparent.value, source.value, center.x, center.y, 0.5f, 0.5f, angle, scale,
+                             true, alpha, smooth),
+                ege::grOk);
+            const auto* reference = ege_test::checkedBuffer("nonzero texture reference", opaque.value, 20, 18);
+            if (!reference) {
+                return;
+            }
+            // Every texel (and filtered sample) is nonzero. Enabling the zero
+            // color key must therefore leave both sampling and coverage intact,
+            // including when scanline endpoints lie left of the canvas.
+            color_t expected[18][20];
+            std::memcpy(expected, reference, sizeof expected);
+            EGE_CHECK(std::memcmp(expected, initial, sizeof expected) != 0);
+            ege_test::checkPixels("nonzero texels ignore transparency toggle", transparent.value, expected);
+            if (ege_test::failures() != first) {
+                std::cerr << "nonzero texture zoom=" << zoom << " smooth=" << smooth << " alpha=" << alpha
+                          << " angle=" << angle << " center=(" << center.x << ',' << center.y << ")\n";
+            }
+        }
+    }
+    ege_test::checkPixels("nonzero texture rotation preserves source", source.value, texture);
+}
+
 void testInterpolation()
 {
     color_t texture[8][8];
@@ -343,6 +394,9 @@ int main()
 {
     for (bool zoom : {false, true}) {
         for (bool smooth : {false, true}) {
+            for (int alpha : {128, 256}) {
+                testNonzeroTextureTransparency(zoom, smooth, alpha);
+            }
             for (bool transparent : {false, true}) {
                 for (int alpha : {-1, 128, 0, 256}) {
                     testRotation(zoom, smooth, transparent, alpha);

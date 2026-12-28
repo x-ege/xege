@@ -2383,7 +2383,7 @@ static void draw_flat_scanline_transparent(
     PIMAGE dc_dest, const struct vector2d* vt, PCIMAGE dc_src, const struct vector2d* svt, int x1, int x2)
 {
     float  dw = vt->p[1].x - vt->p[0].x, rw = svt->p[1].x - svt->p[0].x;
-    int    s = (int)(vt->p[0].x + .5), e = (int)(vt->p[1].x + .5), y = (int)(vt->p[0].y + .5), w = e - s;
+    int s = float2int((float)vt->p[0].x), e = float2int((float)vt->p[1].x), y = float2int((float)vt->p[0].y), w = e - s;
     DWORD* lp_dest_bmp_byte = (DWORD*)dc_dest->getbuffer();
     DWORD* lp_src_bmp_byte  = (DWORD*)dc_src->getbuffer();
     DWORD  col;
@@ -2465,7 +2465,7 @@ static void draw_flat_scanline_alphatrans(
     PIMAGE dc_dest, const struct vector2d* vt, PCIMAGE dc_src, const struct vector2d* svt, int x1, int x2, int alpha)
 {
     float  dw = vt->p[1].x - vt->p[0].x, rw = svt->p[1].x - svt->p[0].x;
-    int    s = (int)(vt->p[0].x + .5), e = (int)(vt->p[1].x + .5), y = (int)(vt->p[0].y + .5), w = e - s;
+    int s = float2int((float)vt->p[0].x), e = float2int((float)vt->p[1].x), y = float2int((float)vt->p[0].y), w = e - s;
     DWORD* lp_dest_bmp_byte = (DWORD*)dc_dest->getbuffer();
     DWORD* lp_src_bmp_byte  = (DWORD*)dc_src->getbuffer();
     DWORD  sa = alpha, da = 0xFF - sa;
