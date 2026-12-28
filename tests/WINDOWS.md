@@ -1,5 +1,30 @@
 # Windows 原生验证记录
 
+## 2026-12-28 本分支验收
+
+在 `test/windows-unittest` 的 `4ea4ae8` 上，MSVC x64 复现了 `unit.color`、`api.pixel`、`api.image`、`api.path`、`visual.clip`、`visual.path` 六项失败。用 `e18a678` 的源码重新构建后，六项均通过。以下证据位于 `build/win/review-1228/`。
+
+| 运行范围 | 结果 | 证据 |
+| --- | --- | --- |
+| MSVC x64、Win32 与 MinGW x64 GCC 15.2.0 Release，全部非性能用例 | 各配置串行及 `-j 4` 均为 54/54，共 324 次通过 | `{msvc,x86,mingw}/{tests.xml,parallel.xml}` |
+| `4cc3cba` 的 Python 自测，`PYTHONUTF8=0` 与 `1` | 各 45/45 | `scripts-final-utf8-{0,1}.log` |
+| MSVC x64 ASan，`e18a678` 的无窗口模块与视觉用例 | 33/33 | `asan/tests.xml`、`asan-test.log` |
+| LLVM `--units`，模块用例 | 28/28 | `llvm-units/tests.xml`、`llvm-units.log` |
+| `4cc3cba` 全新构建的 LLVM `--windows`，含窗口的全部非性能用例 | 54/54，50 份采样 | `llvm-final/tests.xml`、`llvm-final/coverage.json` |
+| 独立开启 `EGE_ENABLE_DIAGNOSTIC_TESTS`，周界点序兼容性分歧 | `api.brush` 通过。`api.gradient_square` 缺 576/2,304 点，CTest 返回 8，不计入正常全套 | `steps/gradient.xml`、`steps/gradient.html` |
+
+三个 Release 配置的每轮均校验 54 个不同用例、40 项必测、9 项窗口专用结果及带图 HTML。LLVM 模块运行覆盖 6,658/10,369 行（64.21%）、493/700 个函数（70.43%）与 2,291/4,983 个分支方向（45.98%），原始统计见 `llvm-units/coverage.json`。此覆盖范围不含窗口和视觉用例。
+
+LLVM 全套清点 28 个实现文件，覆盖 8,153/10,369 行（78.63%）、612/700 个函数（87.43%）与 2,852/4,983 个分支方向（57.23%）。首次 `report -dump` 曾停滞，改用单线程输出诊断后，在原有 50 份采样上完成复核，771 条不匹配提示均为零哈希占位，见 `llvm-recheck.log`。在 `4cc3cba` 上全新构建并重新采样后，三项统计与复核结果完全一致，见 `llvm-final.log` 和 `llvm-final/html/index.html`。
+
+- [像素回归](unit/pixel/README.md)增加跨画布四边及完全分离的视口，核对负原点、整数极值、重复点、空批次、非法数量和整批离屏输入，逐张比较完整缓冲。定向证据为 `pixel-outside-ctest.log`。
+- [保存失败](unit/codec/README.md#错误与恢复)覆盖 PNG/BMP 宽窄文件名四个入口的关闭失败，以及有、无 Alpha 的 PNG 非缓冲流即时写入失败。核对错误返回、源图保护和恢复。外部流仍由调用方持有，解锁后在同一流重试并回读。前后对照见 `codec-close-before-ctest.log`、`codec-close-ctest.log`、`png-write-before-ctest.log`、`png-stream-ctest.log`。
+- 旧 `test_framework` 使用 MSVC 的 PUBLIC `/utf-8` 选项，解决代码页 936 下的 C4819 警告。该选项仅作用于框架自身及链接它的旧测试程序。重建与定向结果见 `framework-utf8.log`、`framework-utf8-ctest.log`。
+
+macOS、Linux 同版、托管 CI 和 ASan 窗口问题仍需分别验收。后文保留原始分支、临时组合及历次覆盖率数字，均对应当时的版本与运行范围。
+
+## 历史轮次
+
 2026-12-27 · [运行说明](README.md) · [任务清单](CHECKLIST.md) · [GDI 参考图](visual/reference/README.md#windows-gdi-复核)
 
 **原始 `chore_unittest` 开启窗口测试后，首轮非性能用例通过 23/30。** 六个用例稳定失败，另一个用例间歇性缺少成功输出。Windows 的 20 项必测中有 14 项通过。原版重复运行仍返回 CTest 退出码 8。只改测试框架后新增一项通过，原有六项失败仍在。
