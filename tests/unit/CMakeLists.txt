@@ -34,6 +34,10 @@ target_include_directories(ege_internal_utility PRIVATE "${PROJECT_SOURCE_DIR}/s
 
 # These offscreen tests exercise GDI/GDI+ drawing and rasterization rules.
 if(WIN32)
+    # This source target links newbitmap's checked allocation size. Standalone
+    # SDK builds must not issue the oversized failure request by default.
+    target_compile_definitions(ege_api_image PRIVATE EGE_TEST_WINDOWS_SAFE_RESIZE_FAILURE=1)
+
     function(ege_add_drawing_test module source)
         ege_add_module_test(api ${module} ${source})
         set_property(TEST api.${module} APPEND PROPERTY LABELS "drawing")

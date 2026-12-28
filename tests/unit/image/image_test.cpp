@@ -210,8 +210,10 @@ void testSameSizeResize(bool fast, int clip)
 
 void testFailedResize(bool fast)
 {
-#if defined(__APPLE__) || defined(__linux__)
-    // Both native backends reject these dimensions before allocation.
+#if defined(__APPLE__) || defined(__linux__) || \
+    (defined(_WIN32) && defined(EGE_TEST_WINDOWS_SAFE_RESIZE_FAILURE) && EGE_TEST_WINDOWS_SAFE_RESIZE_FAILURE)
+    // Current source backends reject these dimensions before allocation.
+    // Windows requires the source target's explicit checked-allocation marker.
     const char*     operation = fast ? "failed resize_f" : "failed resize";
     ege_test::Image image(2, 2);
     ege::color_t*   pixels = checkedBuffer(operation, image.value, 2, 2);
@@ -226,21 +228,39 @@ void testFailedResize(bool fast)
     }
     const ege::color_t background = EGERGB(7, 11, 13);
     ege::setbkcolor_f(background, image.value);
+    ege::setviewport(1, 0, 2, 2, 1, image.value);
+    ege_test::checkViewport("before failed resize", image.value, 1, 0, 2, 2, 1);
     const int maximum = std::numeric_limits<int>::max();
     const int result = fast ? ege::resize_f(image.value, maximum, maximum) : ege::resize(image.value, maximum, maximum);
     if (!EGE_CHECK(result != ege::grOk)) {
         std::cerr << operation << " size=INT_MAX x INT_MAX expected=nonzero actual=" << result << '\n';
         return;
     }
+#ifdef _WIN32
+    EGE_CHECK_EQ(result, ege::grAllocError);
+#endif
     ege::color_t* after = checkedBuffer(operation, image.value, 2, 2);
     if (!after) {
         return;
     }
-    EGE_CHECK_EQ(after, pixels);
+    if (!EGE_CHECK_EQ(after, pixels)) {
+        return;
+    }
     EGE_CHECK_EQ(ege::getbkcolor(image.value), background);
-    ege_test::checkViewport(operation, image.value, 0, 0, 2, 2, 0);
+    ege_test::checkViewport(operation, image.value, 1, 0, 2, 2, 1);
     ege_test::checkPixels(operation, image.value, original);
 
+    const ege::color_t marker                   = EGERGB(83, 107, 137);
+    const ege::color_t expectedAfterWrite[2][2] = {{original[0][0], original[0][1]}, {original[1][0], marker}};
+    ege::putpixel(0, 1, marker, image.value);
+    ege::putpixel(-1, 1, EGERGB(181, 53, 79), image.value);
+    ege_test::checkPixels("old viewport remains writable after failure", image.value, expectedAfterWrite);
+    EGE_CHECK_EQ(pixels[3], marker);
+    EGE_CHECK_EQ(ege::getpixel(0, 1, image.value), marker);
+
+    // Recovery starts from a default viewport so this allocation test is
+    // independent of the custom-viewport reset on successful size changes.
+    ege::setviewport(0, 0, 2, 2, 0, image.value);
     const int recovered = fast ? ege::resize_f(image.value, 3, 2) : ege::resize(image.value, 3, 2);
     if (!EGE_CHECK_EQ(recovered, ege::grOk)) {
         return;
@@ -249,6 +269,7 @@ void testFailedResize(bool fast)
     if (!pixels) {
         return;
     }
+    EGE_CHECK_EQ(ege::getbkcolor(image.value), background);
     ege_test::checkViewport(operation, image.value, 0, 0, 3, 2, 0);
     const ege::color_t restored[2][3] = {
         {0xff112233U, 0xff223344U, 0xff334455U}, {0xff445566U, 0xff556677U, 0xff667788U}};
@@ -260,7 +281,7 @@ void testFailedResize(bool fast)
     ege_test::checkPixels("write after resize failure", image.value, restored);
     EGE_CHECK_EQ(ege::getpixel(2, 1, image.value), restored[1][2]);
 #else
-    // shortcut: GDI has no safe failure input; add it after deterministic size validation exists.
+    // Unmarked Windows SDKs and other backends have no verified safe failure input.
     (void)fast;
 #endif
 }

@@ -21,6 +21,7 @@
 #include <cwctype>
 #include <cstdio>
 #include <algorithm>
+#include <limits>
 #include <new>
 #include <memory>
 #include <vector>
@@ -411,12 +412,17 @@ HBITMAP newbitmap(int width, int height, PDWORD* p_bmp_buf)
         height = 1;
     }
 
+    const unsigned long long byteCount = static_cast<unsigned long long>(width) * height * sizeof(DWORD);
+    if (byteCount > std::numeric_limits<DWORD>::max()) {
+        return NULL;
+    }
+
     bmi.bmiHeader.biSize      = sizeof(bmi.bmiHeader);
     bmi.bmiHeader.biWidth     = width;
     bmi.bmiHeader.biHeight    = -height;
     bmi.bmiHeader.biPlanes    = 1;
     bmi.bmiHeader.biBitCount  = 32;
-    bmi.bmiHeader.biSizeImage = width * height * 4;
+    bmi.bmiHeader.biSizeImage = static_cast<DWORD>(byteCount);
 
     bitmap = CreateDIBSection(NULL, &bmi, DIB_RGB_COLORS, (VOID**)&bmp_buf, NULL, 0);
 
