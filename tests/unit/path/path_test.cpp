@@ -231,6 +231,101 @@ void testViewportHitAndPhysicalFill()
         "drawing leaves path coordinates unchanged", ege::ege_path_getbounds(&rectangle), 0.0f, 0.0f, 20.0f, 20.0f);
 }
 
+void testViewportMatricesAndReset()
+{
+    ege_test::Image image(120, 100);
+    if (!prepare(image.value, 120, 100)) {
+        return;
+    }
+    const auto    target = image.value;
+    ege::ege_path box;
+    ege::ege_path_addrect(&box, 0, 0, 20, 20);
+    ege::setviewport(20, 15, 120, 100, 1, target);
+    ege::ege_transform_rotate(90, target);
+    ege::ege_transform_translate(80, -220, target);
+    checkPoint("viewport-local rotated point", ege::ege_transform_calc(25, 27, target), 193, 105);
+    checkMatrix("viewport-local rotated matrix", target, {0, 1, -1, 0, 220, 80});
+    ege::ege_transform_reset(target);
+    checkMatrix("reset retains viewport", target, kIdentity);
+    checkPoint("reset local point", ege::ege_transform_calc(ege::ege_point{2, 3}, target), 2, 3);
+    ege_test::checkViewport("reset retains clip", target, 20, 15, 120, 100, 1);
+    ege::ege_fillpath(&box, target);
+    checkFill("reset physical viewport fill", target, 120, 100, 20, 15, 40, 35);
+
+    const ege::ege_transform_matrix world = {2, 0, 0, 3, 10, 5};
+    ege::ege_set_transform(&world, target);
+    checkMatrix("explicit viewport-local matrix", target, world);
+    checkPoint("explicit viewport-local point", ege::ege_transform_calc(2, 3, target), 14, 14);
+    std::fill_n(ege::getbuffer(target), 120 * 100, kBackground);
+    ege::ege_fillpath(&box, target);
+    checkFill("explicit matrix physical fill", target, 120, 100, 30, 20, 70, 80);
+    EGE_CHECK(ege::ege_path_inpath(&box, 60, 70, target));
+    EGE_CHECK(!ege::ege_path_inpath(&box, 15, 10, target));
+
+    ege::setviewport(3, 7, 120, 100, 0, target);
+    checkMatrix("viewport switch preserves world matrix", target, world);
+    ege::ege_transform_matrix saved = {};
+    ege::ege_get_transform(&saved, target);
+    ege::ege_transform_reset(target);
+    checkMatrix("reset after viewport switch", target, kIdentity);
+    ege_test::checkViewport("reset retains disabled clip", target, 3, 7, 120, 100, 0);
+    std::fill_n(ege::getbuffer(target), 120 * 100, kBackground);
+    ege::ege_fillpath(&box, target);
+    checkFill("unclipped reset retains viewport origin", target, 120, 100, 3, 7, 23, 27);
+    ege::ege_set_transform(&saved, target);
+    checkMatrix("matrix round trip", target, world);
+    checkPoint("restored viewport-local point", ege::ege_transform_calc(ege::ege_point{2, 3}, target), 14, 14);
+    std::fill_n(ege::getbuffer(target), 120 * 100, kBackground);
+    ege::ege_fillpath(&box, target);
+    checkFill("restored matrix physical fill", target, 120, 100, 13, 12, 53, 72);
+    EGE_CHECK(ege::ege_path_inpath(&box, 51, 69, target));
+    EGE_CHECK(!ege::ege_path_inpath(&box, 11, 8, target));
+}
+
+void testShearedViewportSwitch()
+{
+    ege_test::Image image(120, 100);
+    if (!prepare(image.value, 120, 100)) {
+        return;
+    }
+    const auto    target = image.value;
+    ege::ege_path box;
+    ege::ege_path_addrect(&box, 0, 0, 20, 20);
+    // Before the viewport offset, (x,y) maps to (2x+y+10, x/2+3y+5).
+    // Set the matrix before the first viewport change to cover both orders.
+    const ege::ege_transform_matrix world = {2, 0.5f, 1, 3, 10, 5};
+    ege::ege_set_transform(&world, target);
+    ege::ege_transform_matrix saved = {};
+    ege::ege_get_transform(&saved, target);
+
+    const struct
+    {
+        int left, top, clip;
+        int insideX, insideY, outsideX, outsideY, edgeX, edgeY;
+    } cases[] = {{20, 15, 1, 60, 55, 40, 70, 40, 50}, {3, 7, 0, 43, 47, 23, 62, 23, 42}};
+
+    for (const auto& sample : cases) {
+        ege::setviewport(sample.left, sample.top, 120, 100, sample.clip, target);
+        checkMatrix("sheared matrix survives viewport switch", target, world);
+        checkPoint("sheared point excludes viewport offset", ege::ege_transform_calc(2, 3, target), 17, 15);
+        ege::ege_transform_reset(target);
+        ege::ege_set_transform(&saved, target);
+        checkMatrix("sheared matrix round trip in viewport", target, world);
+        std::fill_n(ege::getbuffer(target), 120 * 100, kBackground);
+        ege::ege_fillpath(&box, target);
+        const auto* pixels = ege::getbuffer(target);
+        EGE_CHECK_EQ(pixels[sample.insideY * 120 + sample.insideX] & 0x00ffffffU, kFill & 0x00ffffffU);
+        EGE_CHECK_EQ(pixels[sample.outsideY * 120 + sample.outsideX], kBackground);
+        // The outside point lies inside the transformed bounding rectangle,
+        // so accepting the bounding rectangle alone would give a false hit.
+        EGE_CHECK(ege::ege_path_inpath(&box, sample.insideX, sample.insideY, target));
+        EGE_CHECK(!ege::ege_path_inpath(&box, sample.outsideX, sample.outsideY, target));
+        EGE_CHECK(ege::ege_path_instroke(&box, sample.edgeX, sample.edgeY, target));
+        EGE_CHECK(!ege::ege_path_instroke(&box, sample.insideX, sample.insideY, target));
+    }
+    checkBounds("sheared drawing preserves path", ege::ege_path_getbounds(&box), 0, 0, 20, 20);
+}
+
 } // namespace
 
 int main()
@@ -238,5 +333,7 @@ int main()
     testTransformsAndImageIsolation();
     testPathCopiesBoundsAndLifetime();
     testViewportHitAndPhysicalFill();
+    testViewportMatricesAndReset();
+    testShearedViewportSwitch();
     return ege_test::finish("api.path");
 }

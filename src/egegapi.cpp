@@ -2826,21 +2826,28 @@ void EGEAPI ege_transform_scale(float scale_x, float scale_y, PIMAGE pimg)
 
 void EGEAPI ege_transform_reset(PIMAGE pimg)
 {
-    PIMAGE img = CONVERT_IMAGE(pimg);
-    if (img) {
-        Gdiplus::Graphics* graphics = img->getGraphics();
-        graphics->ResetTransform();
-    }
-    CONVERT_IMAGE_END;
+    const ege_transform_matrix identity = {1, 0, 0, 1, 0, 0};
+    ege_set_transform(&identity, pimg);
 }
+
+// syncGraphicsViewport appends the device offset to the GDI+ drawing matrix.
+// Public transforms operate in viewport-local coordinates.
+static void getWorldTransform(PIMAGE img, Gdiplus::Matrix& matrix)
+{
+    img->getGraphics()->GetTransform(&matrix);
+    if (img->m_vpt.left || img->m_vpt.top) {
+        matrix.Translate(-static_cast<Gdiplus::REAL>(img->m_vpt.left),
+            -static_cast<Gdiplus::REAL>(img->m_vpt.top), Gdiplus::MatrixOrderAppend);
+    }
+}
+
 void EGEAPI ege_get_transform(ege_transform_matrix* matrix, PIMAGE pimg)
 {
     PIMAGE img = CONVERT_IMAGE(pimg);
     if (img && matrix) {
-        Gdiplus::Graphics* graphics = img->getGraphics();
         Gdiplus::Matrix mat;
         Gdiplus::REAL elements[6];
-        graphics->GetTransform(&mat);
+        getWorldTransform(img, mat);
         mat.GetElements(elements);
         matrix->m11 = elements[0];
         matrix->m12 = elements[1];
@@ -2859,6 +2866,10 @@ void EGEAPI ege_set_transform(const ege_transform_matrix* matrix, PIMAGE pimg)
         Gdiplus::Graphics* graphics = img->getGraphics();
         Gdiplus::Matrix mat;
         matrixConvert(*matrix, mat);
+        if (img->m_vpt.left || img->m_vpt.top) {
+            mat.Translate(static_cast<Gdiplus::REAL>(img->m_vpt.left),
+                static_cast<Gdiplus::REAL>(img->m_vpt.top), Gdiplus::MatrixOrderAppend);
+        }
         graphics->SetTransform(&mat);
     }
     CONVERT_IMAGE_END;
@@ -2872,15 +2883,14 @@ ege_point EGEAPI ege_transform_calc(ege_point p, PIMAGE pimg)
 ege_point EGEAPI ege_transform_calc(float x, float y, PIMAGE pimg)
 {
     PIMAGE img = CONVERT_IMAGE(pimg);
-    ege_point point = {x, y};
+    Gdiplus::PointF point(x, y);
     if (img) {
-        Gdiplus::Graphics* graphics = img->getGraphics();
         Gdiplus::Matrix matrix;
-        graphics->GetTransform(&matrix);
-        matrix.TransformPoints((Gdiplus::PointF*)&point, 1);
+        getWorldTransform(img, matrix);
+        matrix.TransformPoints(&point, 1);
     }
     CONVERT_IMAGE_END;
-    return point;
+    return {point.X, point.Y};
 }
 
 #endif // EGEGDIPLUS
