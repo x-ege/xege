@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #ifndef EGE_CAMERA_CAPTURE_H
 #define EGE_CAMERA_CAPTURE_H
 
