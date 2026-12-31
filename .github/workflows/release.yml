@@ -62,6 +62,9 @@ jobs:
           EGE_VERSION_MAJOR=$(grep -oP '#define\s+EGE_VERSION_MAJOR\s+\K\d+' include/ege.h)
           EGE_VERSION_MINOR=$(grep -oP '#define\s+EGE_VERSION_MINOR\s+\K\d+' include/ege.h)
           EGE_VERSION_PATCH=$(grep -oP '#define\s+EGE_VERSION_PATCH\s+\K\d+' include/ege.h)
+          # Numeric C++ version macros use unpadded decimal months (e.g. 1).
+          # CalVer tags and package paths use two-digit months (e.g. 01).
+          EGE_VERSION_MINOR=$(printf '%02d' "$EGE_VERSION_MINOR")
           HEADER_VERSION="${EGE_VERSION_MAJOR}.${EGE_VERSION_MINOR}.${EGE_VERSION_PATCH}"
           
           echo "Header version: $HEADER_VERSION"

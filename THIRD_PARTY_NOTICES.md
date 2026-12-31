@@ -24,7 +24,7 @@ should review residual distribution questions before an official release.
 ## Sources accompanying binary archives
 
 The candidate binary distribution contains a complete tracked-source archive
-`source/xege-26.12.0-source.tar.gz` (the corresponding XEGE source tree,
+`source/xege-27.01.0-source.tar.gz` (the corresponding XEGE source tree,
 build scripts, and pinned ccap source tree). See `source-commit.txt` and
 `source-submodules.txt` for exact immutable commits. The source locations are
 [https://github.com/x-ege/xege](https://github.com/x-ege/xege) and
