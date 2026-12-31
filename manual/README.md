@@ -171,5 +171,5 @@ circle(160, 100, 64);
 
 - `conf.py` 读取头文件版本、配置 MyST，并在页面中嵌入该页提供下载的 C++ 源码和配套小附件，供断网打开时保存。
 - `build.py` 生成静态页面，检查链接并输出本地索引。按 `/`、`Ctrl+K` 或 `⌘K` 搜索，方向键选择，Enter 跳转，Esc 关闭。
-- `.github/workflows/manual.yml` 生成 `manual-site` 制品。制品的根入口由 `web-index.html` 提供，源码仓库根目录的旧首页保持原样。部署时保留 `_static`、`_images`、`_downloads` 等下划线开头的目录。SDK 工作流从同一制品提取 `manual/` 和 `man/` 两个目录。网站部署脚本也需要先安装本页所列 Python 依赖。
+- `.github/workflows/manual.yml` 在 PR 中只运行构建和检查，不生成可发布制品；发布工作流调用（传入 `upload_artifact: true`）或手动触发时才打包 `manual-site`。制品的根入口由 `web-index.html` 提供，源码仓库根目录的旧首页保持原样。部署时保留 `_static`、`_images`、`_downloads` 等下划线开头的目录。SDK 工作流从同一制品提取 `manual/` 和 `man/` 两个目录。网站部署脚本也需要先安装本页所列 Python 依赖。
 - 发布前断网打开新版入口，搜索 `initgraph` 和“透明混合”，核对标题中的版本、示例复制和下载。确认旧版 `man/index.htm` 仍可单独打开。
