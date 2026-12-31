@@ -19,7 +19,7 @@ message(STATUS "ege include dir: ${CMAKE_CURRENT_SOURCE_DIR}/include")
 # Select by target platform, not host. MinGW is a Windows target only.
 if(APPLE AND CMAKE_CXX_COMPILER_ID MATCHES "AppleClang|Clang")
     if(CMAKE_OSX_DEPLOYMENT_TARGET AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS "11.0")
-        message(FATAL_ERROR "XEGE 26.12 native prebuilt macOS minimum deployment target is 11.0.")
+        message(FATAL_ERROR "XEGE 27.01 native prebuilt macOS minimum deployment target is 11.0.")
     endif()
     set(osLibDir "macOS")
     add_library(ege-macos STATIC IMPORTED)

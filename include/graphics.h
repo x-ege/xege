@@ -1,5 +1,5 @@
 /*********************************************************
- * EGE (Easy Graphics Engine)  26.12
+ * EGE (Easy Graphics Engine)  27.01
  * FileName:    graphics.h
  * Website:     https://xege.org
  * Community:   https://club.xege.org

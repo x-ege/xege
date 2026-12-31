@@ -45,7 +45,7 @@ ctest --test-dir build/native-cairo --output-on-failure
 
 ### 从预编译 SDK 构建（Linux x86_64）
 
-26.12 候选 SDK 包含 `lib/linux/x86_64/libgraphics.a`，在 Ubuntu 22.04 x86_64
+27.01 候选 SDK 包含 `lib/linux/x86_64/libgraphics.a`，在 Ubuntu 22.04 x86_64
 环境构建，其他 Linux 架构或更老 libc 环境请使用源码构建。原生 SDK 使用系统
 Cairo/X11/Threads，不需要 MinGW 或 Wine。解压后在 **SDK 根目录** 执行：
 
@@ -135,7 +135,7 @@ Windows 专用的 `utils/release-msvc.sh`、`utils/release-mingw.sh` 和
 `utils/test-release-libs.sh` 不会隐式执行 `git clean`。前两个脚本默认使用按工具集/架构
 隔离的构建目录，仅在显式传入 `--force-clean` 时删除仓库内准确的 `build/` 与
 `Release/` 目录；调用前请先确认其中没有需要保留的生成物。`--help` 只显示帮助，
-不修改工作树。早期 VS2010 历史构建脚本会临时为部分源码添加 BOM 并恢复编码；26.12 未验证该环境。
+不修改工作树。早期 VS2010 历史构建脚本会临时为部分源码添加 BOM 并恢复编码；27.01 未验证该环境。
 `utils/release.sh` 的 macOS 路径也不清理工作树，并可用上述环境变量完全隔离输出。
 
 `utils/test-run-demos.sh --directory <demo-build-dir>` 可在交互式桌面会话中启动
@@ -151,7 +151,7 @@ macOS 与 Linux 后端都以 CPU `PixelSurface` 作为图像像素的权威存�
 直接绘制到同一块 CPU buffer，所以常规逐像素读写不发生 GPU readback 或 CPU/GPU
 双向同步。指针在对应 `IMAGE` 不重建、不缩放且不销毁期间有效。
 
-## Windows 源码构建与 26.12 预编译库
+## Windows 源码构建与 27.01 预编译库
 
 源码构建使用安装的工具链自身 ABI，当前至少 C++11（标准 `std::mt19937`），
 启用 camera 或编译完整现代示例建议 C++17。当前候选不承诺旧 VS2008～2017
@@ -160,7 +160,7 @@ macOS 与 Linux 后端都以 CPU `PixelSurface` 作为图像像素的权威存�
 预编译 MSVC 静态库使用 v142 14.29.30133+ / v143 14.44.35207+ linker。
 `lib/msvc/x86|x64` 是 v142 别名；`lib/vs2019` 为 v142 原始构建，
 `lib/vs2022` 为 v143。最终 link.exe 必须与所有输入中最新构建工具版本一样新或更高；
-Debug/Release、架构及 CRT 模式必须匹配。26.12 不提供 v141、v140 或更早预编译库，
+Debug/Release、架构及 CRT 模式必须匹配。27.01 不提供 v141、v140 或更早预编译库，
 旧版 VS2017/2015 等不得误用 v142/v143 库。使用新版工具链或对应旧 EGE 版本。
 参见 [Microsoft 官方二进制兼容规则](https://learn.microsoft.com/en-us/cpp/porting/binary-compat-2015-2017)。
 
@@ -171,7 +171,7 @@ Windows MinGW 可指定 `-DEGE_MINGW_VARIANT=mingw64|codeblocks|clion|redpanda`�
 RedPanda GCC 11.4.0-r0 的 mingw-w64 9 头文件默认目标较旧；camera 借助私有
 Media Foundation 声明兼容层编译，不意味着生成的 camera 程序支持 Windows XP。
 
-## Windows 快速编译（历史脚本，非 26.12 验收矩阵）
+## Windows 快速编译（历史脚本，非 27.01 验收矩阵）
 
 windows端可以通过运行根目录下的`build_commands.bat`批处理脚本快速在windows下编译代码，
 此代码会尝试检查计算机中是否有配置好的MinGW、Visual Studio 2022等环境，并尝试编译，

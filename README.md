@@ -11,9 +11,9 @@
 EGE (Easy Graphics Engine) 是一个提供类似 BGI (`graphics.h`) 接口的简易绘图库，
 支持 Windows GDI、macOS Core Graphics/AppKit 和 Linux Cairo/Xlib 原生后端，专为 C/C++ 初学者设计。
 
-> 26.12 发布候选首次同时准备 macOS 和 Linux 原生 SDK，已正式发布的 v25.11
-> 不包含这些原生后端。26.12 候选已完成三平台的构建、SDK 消费及真实窗口验收；
-> 最终发布仍须核对最终源码、制品与验收记录的一致性。
+> 27.01 发布候选承接 26.12 RC1 首次准备的 macOS 和 Linux 原生 SDK，已正式发布的 v25.11
+> 不包含这些原生后端。26.12 RC1 已完成三平台的构建、SDK 消费及真实窗口验收；
+> 27.01 正式发布前仍须核对最终源码、制品与验收记录的一致性。
 
 ## 目录
 
@@ -55,7 +55,7 @@ EGE 模拟了绝大多数 BGI 绘图函数，基本绘图函数的使用方式�
 
 ## 支持的开发环境
 
-以下为 **26.12 候选 SDK** 的工具链范围。IDE 名称本身不能保证 C++ 静态库 ABI 兼容；
+以下为 **27.01 候选 SDK** 的工具链范围。IDE 名称本身不能保证 C++ 静态库 ABI 兼容；
 源码构建和预编译库的要求不同。
 
 | 开发环境 | 候选预编译库与边界 |
@@ -65,7 +65,7 @@ EGE 模拟了绝大多数 BGI 绘图函数，基本绘图函数的使用方式�
 | Code::Blocks / CLion / 小熊猫 C++ | 分别提供候选 GCC 14.2.0 / 13.1.0 / 11.4.0-r0 工具链制品；必须与使用者实际编译器 ABI 相符，不能仅凭 IDE 名称选库。 |
 | AppleClang / Xcode Command Line Tools | 原生 macOS universal Mach-O 静态库；运行目标 macOS 11.0+，编译需支持 arm64/x86_64 与所需 SDK/framework 的现代 Xcode/CLT。 |
 | GCC / Clang（Linux） | 原生 ELF x86_64，Ubuntu 22.04 构建基线；Cairo/X11 开发包，Wayland 会话通过 XWayland。 |
-| 旧版 VS / VC6 / Dev-C++ | 旧发布版本与旧工具链脚本仍可参考；不承诺 26.12 预编译兼容，也未验收 26.12 源码在这些旧编译器上构建。 |
+| 旧版 VS / VC6 / Dev-C++ | 旧发布版本与旧工具链脚本仍可参考；不承诺 27.01 预编译兼容，也未验收 27.01 源码在这些旧编译器上构建。 |
 
 源码构建现在至少需要支持 C++11 标准随机引擎的编译器，camera 与完整现代示例需要
 C++17。建议现代 MSVC、GCC 或 AppleClang；旧版预编译包请使用其对应旧版本，不要混用
@@ -77,8 +77,8 @@ C++17。建议现代 MSVC、GCC 或 AppleClang；旧版预编译包请使用其�
 | 目标 | 当前状态 | 说明 |
 |------|----------|------|
 | Windows | 稳定 | GDI/GDI+ 后端，保留 HWND/HDC、资源和 `sys_edit` 等 Win32 能力 |
-| macOS 11.0+（部署目标） | 26.12 发布候选 | Core Graphics/AppKit 原生后端，支持 arm64/x86_64；`MUSIC` 使用 AVFAudio |
-| Linux 原生 | 26.12 发布候选 | Cairo/Xlib CPU 后端；预编译包仅 x86_64、Ubuntu 22.04 构建基线；依赖系统 Cairo/X11，Wayland 通过 XWayland |
+| macOS 11.0+（部署目标） | 27.01 发布候选 | Core Graphics/AppKit 原生后端，支持 arm64/x86_64；`MUSIC` 使用 AVFAudio |
+| Linux 原生 | 27.01 发布候选 | Cairo/Xlib CPU 后端；预编译包仅 x86_64、Ubuntu 22.04 构建基线；依赖系统 Cairo/X11，Wayland 通过 XWayland |
 
 macOS/Linux 上的 Win32 句柄/资源接口（如 `attachHWND`、`seticon(int)`、
 `getHDC`）只保留源码兼容签名，不等价于 Windows 资源模型；`sys_edit`
