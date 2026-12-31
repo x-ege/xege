@@ -43,8 +43,9 @@
   混合、虚线、连接与填充规则。大型图形明显加速，但高分辨率复杂场景仍为 CPU 绘图，
   不保证与 Windows GDI+ 相同的帧率。
 - 以标准库 MT19937 实现随机数，保持确定性种子并统一跨平台序列，修复 LP64 下 randomf
-  接近零、random(n) 几乎恒为零。显式 randomize(seed) 后，旧实现会在第 624 次取值时
-  跳过该批次最后一个值；标准 MT19937 不跳过，同种子长序列与旧实现不完全兼容。
+  接近零、random(n) 几乎恒为零。保留旧 Windows 版本显式 randomize(seed) 后首次
+  状态边界跳过一个随机值的行为，确保同种子长序列及混合随机接口调用保持兼容；
+  无显式 reseed 时仍按标准序列取值。这与此前 26.12 RC1 的连续标准序列不同。
   历史第三方许可说明见 THIRD_PARTY_NOTICES.md。
 - Windows sys_edit 新增 select/setborder，单行回车不再响铃；新增 Cube Runner 与光污染示例。
 - 分离 stb_image、ege_path 等模块，降低未使用相应功能的静态链接负担；统一跨平台线程、

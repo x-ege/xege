@@ -16,7 +16,9 @@ document records those notices and does **not** grant or change any license.
 AGPL-3.0-or-later, whereas the repository root states LGPL-2.1. In this
 candidate the old internal engine is removed and the public EGE random API
 is independently implemented using the standardized C++ `std::mt19937`
-engine. Prior source history retains its original notices. This change does
+engine, including a one-word historical stream adjustment after explicit
+reseeding for compatibility with existing Windows applications. Prior
+source history retains its original notices. This change does
 not retroactively resolve prior releases or establish legal compatibility
 of any other material. No existing license grant is modified. Maintainers
 should review residual distribution questions before an official release.
