@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#dcf6e7" d="M0 0h400v240H0z"/>
+  <g fill="#1a73e8" stroke="#202124" stroke-width="5">
+    <rect x="26" y="56" width="96" height="72" fill="none"/>
+    <rect x="152" y="56" width="96" height="72"/>
+    <rect x="278" y="56" width="96" height="72" stroke="none"/>
+  </g>
+  <g font-weight="600">
+    <text x="74" y="174">rectangle</text>
+    <text x="200" y="174">fillrect</text>
+    <text x="326" y="174">solidrect / bar</text>
+  </g>
+  <text x="74" y="201">只画边框</text>
+  <text x="200" y="201">边框与填充</text>
+  <text x="326" y="201">只填充</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" fill="#202124" text-anchor="middle">
+  <path fill="#e8f0fe" d="M0 0h400v240H0z"/>
+  <g font-weight="600">
+    <text x="163" y="37">第 0 页</text>
+    <text x="306" y="37">第 1 页</text>
+  </g>
+  <path d="M102 56h122v68H102zM245 56h122v68H245zM102 145h122v68H102zM245 145h122v68H245z" fill="#fff"/>
+  <path d="M118 76h28v28h-28zM118 165h28v28h-28z" fill="#137333"/>
+  <circle cx="275" cy="90" r="16" fill="#1a73e8"/>
+  <circle cx="275" cy="179" r="16" fill="#1a73e8"/>
+  <text x="54" y="96">交换前</text>
+  <text x="54" y="185">交换后</text>
+  <text x="187" y="96">显示</text>
+  <text x="330" y="96">绘图</text>
+  <text x="187" y="185">绘图</text>
+  <text x="330" y="185">显示</text>
+</svg>

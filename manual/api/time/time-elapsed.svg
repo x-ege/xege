@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#fef2cb"/>
+  <text x="200" y="65" fill="#137333" font-size="25">0.25 s</text>
+  <path d="M31 111H369m-10-8 10 8-10 8" fill="none" stroke="#202124" stroke-width="2"/><path d="M92 111H308" fill="none" stroke="#1a73e8" stroke-width="7"/>
+  <circle cx="92" cy="111" r="5" fill="#202124"/><circle cx="308" cy="111" r="5" fill="#202124"/>
+  <text x="102" y="155" fill="#202124">1.20 s</text><text x="298" y="155" fill="#202124">1.45 s</text>
+  <text x="102" y="190" fill="#202124">开始</text><text x="298" y="190" fill="#202124">结束</text>
+</svg>

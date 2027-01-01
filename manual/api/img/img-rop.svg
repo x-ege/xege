@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle" fill="#202124">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <defs>
+    <g id="zero">
+      <rect width="48" height="48" rx="8" fill="#fff"/>
+      <text x="24" y="31">0</text>
+    </g>
+    <g id="one">
+      <rect width="48" height="48" rx="8" fill="#1a73e8"/>
+      <text x="24" y="31" fill="#fff">1</text>
+    </g>
+  </defs>
+  <text x="80" y="59">源 S</text>
+  <text x="80" y="123">目标 D</text>
+  <text x="80" y="195">S XOR D</text>
+  <use href="#zero" x="136" y="28"/><use href="#zero" x="192" y="28"/><use href="#one" x="248" y="28"/><use href="#one" x="304" y="28"/>
+  <use href="#zero" x="136" y="92"/><use href="#one" x="192" y="92"/><use href="#zero" x="248" y="92"/><use href="#one" x="304" y="92"/>
+  <path d="M40 152h320" stroke="#202124" stroke-width="2"/>
+  <use href="#zero" x="136" y="164"/><use href="#one" x="192" y="164"/><use href="#one" x="248" y="164"/><use href="#zero" x="304" y="164"/>
+</svg>

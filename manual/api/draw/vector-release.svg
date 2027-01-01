@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <text x="81" y="46" fill="#202124">动态创建</text><text x="316" y="46" fill="#137333">手动释放</text>
+  <text x="81" y="192" fill="#202124">局部对象</text><text x="316" y="192" fill="#137333">自动析构</text>
+  <path d="M49 81H349M49 145H349" fill="none" stroke="#536980" stroke-width="2"/>
+  <path d="M81 81H316M81 145H316" fill="none" stroke="#1a73e8" stroke-width="6"/>
+  <circle cx="81" cy="81" r="5" fill="#202124"/><circle cx="81" cy="145" r="5" fill="#202124"/><circle cx="316" cy="81" r="8" fill="#137333"/><circle cx="316" cy="145" r="8" fill="#137333"/>
+  <text x="198" y="118" fill="#202124">使用对象</text>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <path d="M58 45H342V195H58Z" fill="none" stroke="#536980" stroke-width="1.7" stroke-dasharray="5 5"/>
+  <path d="M61 143C61 78 136 33 190 86S285 34 316 76S316 187 242 173S61 212 61 143Z" fill="#c4dcff" stroke="#1a73e8" stroke-width="4"/>
+  <text x="58" y="33" fill="#202124">(x, y)</text>
+  <text x="200" y="33" fill="#202124">w</text>
+  <text x="361" y="126" fill="#202124">h</text>
+  <circle cx="58" cy="45" r="5" fill="#202124"/>
+</svg>

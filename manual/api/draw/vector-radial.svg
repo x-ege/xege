@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <defs><radialGradient id="ramp"><stop stop-color="#ffdf72"/><stop offset="1" stop-color="#1a73e8"/></radialGradient></defs>
+  <path d="M48 45h304v150H48z" fill="none" stroke="#536980" stroke-width="1.7" stroke-dasharray="5 5"/>
+  <ellipse cx="200" cy="120" rx="152" ry="75" fill="url(#ramp)"/>
+  <circle cx="48" cy="45" r="5" fill="#202124"/><circle cx="200" cy="120" r="5" fill="#202124"/>
+  <text x="200" y="106" fill="#202124">中心</text>
+  <text x="48" y="33" fill="#202124">(x, y)</text>
+  <text x="200" y="222" fill="#202124">边界色</text>
+</svg>

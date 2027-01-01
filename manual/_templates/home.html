@@ -1,0 +1,145 @@
+{% set modules = [
+  ('env/index', '绘图环境', '创建窗口、设置视口和刷新画面'),
+  ('draw/index', '图形绘制', '绘制点、线、几何图形与路径'),
+  ('col/index', '颜色', '设置画笔颜色与转换颜色空间'),
+  ('img/index', '图像处理', '加载、缩放、旋转与透明混合'),
+  ('font/index', '文字输出', '设置字体、排版与测量文本'),
+  ('input/index', '键盘鼠标', '读取按键、鼠标位置与消息'),
+  ('time/index', '时间控制', '控制帧率、延时与计时'),
+  ('music/MUSIC', '音频播放', '使用 MUSIC 类控制音频播放')
+] %}
+<main id="main">
+  <section class="hero wrap">
+    <div>
+      <h1>EGE 图形库文档</h1>
+      <p>用 C++ 绘制图形、处理图像，<br>为游戏添加键鼠控制和音频播放。</p>
+      <div class="actions">
+        <a href="{{ pathto('intro/index') }}">快速开始</a>
+        <a href="{{ pathto('api/index') }}">API 参考</a>
+      </div>
+    </div>
+    {% include "geometry.html" %}
+  </section>
+  <div class="wrap">
+    <section class="lesson" id="sunset-example">
+      <svg class="output" viewBox="0 0 720 450" role="img" aria-label="暖黄的落日半掩在远山后，右侧的紫白色山峰分为向阳面和背光面">
+        <defs>
+          <linearGradient id="sunset-sky" x2="0" y2="1">
+            <stop stop-color="#c5b7f2"/>
+            <stop offset="1" stop-color="#fff6da"/>
+          </linearGradient>
+          <linearGradient id="far-peak" gradientUnits="userSpaceOnUse" x2="0" y1="166" y2="370">
+            <stop stop-color="#fcf1ff"/>
+            <stop offset="1" stop-color="#896fc2"/>
+          </linearGradient>
+          <linearGradient id="near-peak" x2="0" y2="1">
+            <stop stop-color="#fffdfe"/>
+            <stop offset="1" stop-color="#806bbd"/>
+          </linearGradient>
+          <linearGradient id="shade" x2="0" y2="1">
+            <stop stop-color="#e7dffc"/>
+            <stop offset="1" stop-color="#5e4c9f"/>
+          </linearGradient>
+        </defs>
+        <rect width="720" height="360" fill="url(#sunset-sky)"/>
+        <circle cx="204" cy="152" r="78" fill="#ffb835"/>
+        <polygon points="0,282 146,170 158,166 170,170 490,428 490,450 0,450" fill="url(#far-peak)"/>
+        <polygon points="0,293 66,345 100,344 144,321 439,105 453,100 467,105 720,327 720,450 0,450" fill="url(#near-peak)"/>
+        <polygon points="453,100 467,105 720,327 720,450 284,450 329,364 455,236 476,186" fill="url(#shade)"/>
+      </svg>
+      <div>
+        <h2>开始第一个程序</h2>
+        <p>用渐变铺出天空，画一轮暖黄色的落日。再用多边形画出远山和近山，给山峰的背光面添一层深紫色。</p>
+        <code class="call">ege_fillcircle(204, 152, <output for="radius-input">78</output>);</code>
+        <label>太阳半径（像素）<input id="radius-input" type="range" min="16" max="120" value="78"></label>
+        <div class="actions">
+          <a href="{{ pathto('demo/index') }}#drawing-examples">示例程序</a>
+          <a href="{{ pathto('demo/sunset') }}">示例代码</a>
+        </div>
+      </div>
+    </section>
+    <section class="lesson">
+      <div>
+        <h2>游戏开发</h2>
+        <p>推箱子时，按一次方向键走一格。在「方块消行」里，按一下上方向键可以旋转方块，按住下方向键可以加速下落。试试这两种按键方式。</p>
+        <div class="actions">
+          <a href="{{ pathto('demo/index') }}#game-examples">游戏示例</a>
+        </div>
+      </div>
+      <figure>
+        <div class="games output">
+          <div><img src="{{ pathto('_static/home/smb1.png', 1) }}" width="279" height="263" alt="红白机《超级马里奥兄弟》地上关卡"></div>
+          <div><img src="{{ pathto('_static/home/sokoban.webp', 1) }}" width="800" height="600" alt="推箱子的俯视棋盘"></div>
+          <div><img src="{{ pathto('_static/home/evoland-village.webp', 1) }}" width="1080" height="608" alt="《进化之地》2.5D 村庄里的水井"></div>
+          <div><img src="{{ pathto('_static/home/evoland-zephyros.jpg', 1) }}" width="800" height="450" alt="《进化之地》3D 最终战，主角在环形石桥上面对 Zephyros"></div>
+        </div>
+        <figcaption>截图来自超级马里奥兄弟、推箱子和进化之地（2.5D 村庄、3D 最终战）</figcaption>
+      </figure>
+    </section>
+    <section class="lesson">
+      <figure>
+        <img class="output" loading="lazy" src="{{ pathto('_static/examples/filters.webp', 1) }}" width="720" height="450" alt="彩虹吸蜜鹦鹉的照片，从上到下依次为原图、模糊和马赛克">
+        <figcaption>摄影 <a href="https://commons.wikimedia.org/wiki/File:Rainbow_Lorikeet2022.jpg">Shea Walsh</a>
+          · 原图及改图采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+        </figcaption>
+      </figure>
+      <div>
+        <h2>图像处理</h2>
+        <p>从上往下看，原图里能分辨出一根根羽毛，模糊后相邻的颜色逐渐融在一起。让每个方块只保留中心点的颜色，就得到了底部的马赛克效果。</p>
+        <div class="actions">
+          <a href="{{ pathto('demo/index') }}#image-examples">示例程序</a>
+          <a href="{{ pathto('demo/filters') }}">示例代码</a>
+        </div>
+      </div>
+    </section>
+    <section class="lesson">
+      <div>
+        <h2>从模型网格到 3D 渲染</h2>
+        <p>拖动滑块，对照康奈尔盒子的模型网格和 Blender 的路径追踪结果。运行 EGE 示例，看看光线在金属球表面怎样反射，穿过玻璃球时又怎样折射。</p>
+        <div class="actions">
+          <a href="{{ pathto('demo/index') }}#rendering-examples">示例程序</a>
+          <a href="{{ pathto('demo/cornell') }}">示例代码</a>
+        </div>
+      </div>
+      <figure class="model">
+        <div class="comparison output" role="img" aria-label="康奈尔盒子中，金属球、玻璃球和方块的路径追踪结果与同一视角的模型网格">
+          <img loading="lazy" src="{{ pathto('_static/home/cornell.webp', 1) }}" width="1704" height="990" alt="">
+          <img loading="lazy" src="{{ pathto('_static/home/mesh.webp', 1) }}" width="1704" height="990" alt="">
+        </div>
+        <figcaption>
+          模型网格 <input type="range" value="58" aria-label="路径追踪画面占比" aria-valuetext="58%"> 路径追踪
+        </figcaption>
+      </figure>
+    </section>
+    <section class="lesson surface">
+      {% include "drawing.html" %}
+      <div>
+        <h2>绘制数学函数图像</h2>
+        <p>沿 x 轴等距取点，算出函数值，再用折线连接这些点。调节振幅，观察正弦曲线与抛物线的交点怎样移动。切换到三维视图，看看同样的振幅如何改变波峰的高度。</p>
+        <div class="actions">
+          <a href="{{ pathto('demo/index') }}#function-examples">示例程序</a>
+          <a href="{{ pathto('demo/functions') }}">示例代码</a>
+        </div>
+      </div>
+    </section>
+    <section class="popular">
+      <div class="section-head">
+        <h2>常用 API</h2>
+        <a href="{{ pathto('api/index') }}">全部分类 {{ icon("arrow") }}</a>
+      </div>
+      <div class="modules">
+        {% for path, name, info in modules %}
+        <a href="{{ pathto('api/' + path) }}">
+          {{ icon('cat-' + path.split('/')[0]) }}
+          <div><strong>{{ name }}</strong><p>{{ info }}</p></div>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    <footer>Easy Graphics Engine　·　{{ version }}
+      <a href="{{ pathto('api') }}">API 速查</a>
+      <a href="{{ pathto('netfriendsdemo/index') }}">社区作品</a>
+      <a href="{{ pathto('about/index') }}">关于 EGE</a>
+    </footer>
+  </div>
+</main>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#e8f0fe" d="M0 0h400v240H0z"/>
+  <path d="M56 52V148H152" fill="none" stroke="#137333" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M152 148A96 96 0 0 0 56 52" fill="none" stroke="#1a73e8" stroke-width="6"/>
+  <circle cx="56" cy="148" r="5" fill="#137333"/>
+  <path d="M240 148H336A96 96 0 0 0 240 52Z" fill="#1a73e8" stroke="#202124" stroke-width="4"/>
+  <text x="56" y="38">90°</text><text x="175" y="154">0°</text>
+  <text x="240" y="38">90°</text><text x="359" y="154">0°</text>
+  <g font-weight="600">
+    <text x="104" y="201">arc</text>
+    <text x="288" y="201">pieslice</text>
+  </g>
+</svg>

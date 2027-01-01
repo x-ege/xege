@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 480 270"
+     font-family="Menlo,Consolas,monospace" font-size="14" fill="#294562">
+  <title>圆心每帧移动 4 像素，在 40 和 600 之间往返。下图为圆心横坐标随时间的变化。</title>
+  <defs>
+    <pattern id="grid" width="25" height="25" x="40" y="13" patternUnits="userSpaceOnUse">
+      <path d="M0 25V0H25" fill="none" stroke="#dbe4ef"/>
+    </pattern>
+  </defs>
+  <rect width="480" height="270" fill="#f3f6fa"/>
+  <text x="40" y="29">x = 40</text>
+  <text x="440" y="29" text-anchor="end">step = +4</text>
+  <rect x="40" y="43" width="400" height="90" fill="white"/>
+  <rect x="40" y="43" width="400" height="90" fill="url(#grid)" stroke="#506780"/>
+  <g fill="none" stroke="#68829d">
+    <path d="M30 88H450M65 37V138M240 37V138M415 37V138" stroke-dasharray="10 4 2 4" stroke-width=".8"/>
+    <circle cx="65" cy="88" r="25" stroke-dasharray="3 3"/>
+    <circle cx="415" cy="88" r="25" stroke-dasharray="3 3"/>
+  </g>
+  <g transform="translate(65 88)">
+    <circle r="25" fill="#2563eb"/>
+    <path d="M-5 0H40m-7-4 7 4-7 4M0-5V5" fill="none" stroke="#174ea6" stroke-width="1.5"/>
+    <path d="M-5 0H25M0-5V5" stroke="white" stroke-width="1.5"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="65" y="154">40</text>
+    <text x="240" y="154">320</text>
+    <text x="415" y="154">600</text>
+  </g>
+  <g fill="none" stroke="#68829d">
+    <path d="M40 179V223H452m-6-3 6 3-6 3M37 185l3-6 3 6"/>
+    <path d="M40 182H440M140 182V223M240 182V223M340 182V223M440 182V223" stroke-dasharray="3 4" opacity=".56"/>
+    <path d="M40 219L140 182 240 219 340 182 440 219" stroke="#2563eb" stroke-width="1.6"/>
+  </g>
+  <text x="23" y="187">x</text><text x="457" y="228">t</text>
+  <circle cx="40" cy="219" r="4.5" fill="#c34b20" stroke="white" stroke-width="1.4"/>
+</svg>

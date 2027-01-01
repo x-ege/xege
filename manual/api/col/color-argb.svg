@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle" fill="#202124">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <text x="200" y="48" font-size="23" font-weight="600">0x801A73E8</text>
+  <g fill="#fff">
+    <rect x="24" y="72" width="82" height="144" rx="10"/>
+    <rect x="114" y="72" width="82" height="144" rx="10"/>
+    <rect x="204" y="72" width="82" height="144" rx="10"/>
+    <rect x="294" y="72" width="82" height="144" rx="10"/>
+  </g>
+  <g font-weight="600">
+    <text x="65" y="104">A</text><text x="155" y="104" fill="#b3261e">R</text>
+    <text x="245" y="104" fill="#137333">G</text><text x="335" y="104" fill="#155a92">B</text>
+  </g>
+  <g font-size="27" font-weight="600">
+    <text x="65" y="150">80</text><text x="155" y="150">1A</text>
+    <text x="245" y="150">73</text><text x="335" y="150">E8</text>
+  </g>
+  <path d="M38 166h54" stroke="#202124" stroke-width="3"/>
+  <path d="M128 166h54" stroke="#ea4335" stroke-width="3"/>
+  <path d="M218 166h54" stroke="#137333" stroke-width="3"/>
+  <path d="M308 166h54" stroke="#1a73e8" stroke-width="3"/>
+  <text x="65" y="196">128</text><text x="155" y="196">26</text>
+  <text x="245" y="196">115</text><text x="335" y="196">232</text>
+</svg>

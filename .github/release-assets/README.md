@@ -52,7 +52,8 @@ ege-{version}/
 │   ├── redpanda/           # 小熊猫 C++ GCC 11.4-r0 静态库
 │   ├── mingw-w64-debian/   # Ubuntu 交叉编译静态库
 │   └── macOS/              # macOS 原生通用静态库 (arm64/x86_64)
-├── man/                    # API 文档
+├── manual/                 # 静态手册，打开 manual/index.htm
+├── man/                    # 旧版手册，保留原入口和路径
 ├── egelogo.jpg             # EGE Logo
 ├── version.txt             # 版本号
 └── 说明.txt                # README (README.md 的副本)

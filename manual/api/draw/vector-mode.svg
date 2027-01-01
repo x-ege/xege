@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <circle cx="102" cy="103" r="71" fill="#1a73e8"/>
+  <circle cx="102" cy="103" r="36" fill="#e8f0fe"/>
+  <circle cx="298" cy="103" r="71" fill="#1a73e8"/>
+  <circle cx="298" cy="103" r="36" fill="none" stroke="white" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text x="102" y="207" fill="#202124">ALTERNATE</text><text x="298" y="207" fill="#202124">WINDING</text>
+</svg>

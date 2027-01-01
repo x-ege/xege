@@ -1,0 +1,46 @@
+<figure class="plot">
+  <svg class="curves" viewBox="-300 -175 600 350" fill="none" role="img" aria-label="直角坐标系中的正弦曲线 y = A sin x 和抛物线 y = x²/3 − 2.5">
+    <defs>
+      <pattern id="plot-grid" width="44" height="44" patternUnits="userSpaceOnUse">
+        <path d="M22 0V44M0 22H44" stroke="var(--edge)"/>
+        <path d="M44 0H0V44" stroke="var(--border)" stroke-width="2"/>
+      </pattern>
+    </defs>
+    <rect x="-300" y="-175" width="600" height="350" fill="url(#plot-grid)"/>
+    <path stroke="currentColor" stroke-width="2" d="M-300 0H294l-9 -5m0 10 9 -5M0 175V-170l-5 9m10 0-5 -9"/>
+    <path stroke="var(--point)" stroke-width="4" d="M-264 -418Q0 638 264 -418"/>
+    <polyline stroke="var(--accent)" stroke-width="4" stroke-linejoin="round"/>
+    <g fill="currentColor" text-anchor="middle" class="plot-labels">
+      {% for x in [-6,-4,-2,2,4,6] %}<text x="{{ x*44 }}" y="{{ 24 if x in [-6,-4,2] else -12 }}">{{ x }}</text>{% endfor %}
+      {% for y in [-3,-2,-1,1,2,3] %}<text x="{{ 20 if y < 0 else -16 }}" y="{{ 6-y*44 }}">{{ y }}</text>{% endfor %}
+      <text x="-16" y="-12">0</text><text x="288" y="24">x</text><text x="18" y="-150">y</text>
+    </g>
+    <g class="plot-labels">
+      <text x="24" y="-124" fill="var(--point)">y = x²/3−2.5</text>
+      <text x="-284" y="150" fill="var(--accent)">y = A sin x</text>
+    </g>
+  </svg>
+  <svg class="waves" viewBox="0 0 600 350" fill="none" role="img" aria-label="径向波纹曲面，振幅决定中心峰值">
+    <g stroke="currentColor" stroke-width="1">
+      <path d="M42 206 228 82 558 188" stroke-dasharray="4 4"/>
+      <path d="M228 82V35M42 218l352 113M372 324l201-134"/>
+    </g>
+    <g class="mesh" fill="var(--paper)" stroke="var(--accent)" stroke-linejoin="round"></g>
+    <g class="plot-labels" fill="currentColor">
+      <text x="405" y="338">x</text><text x="580" y="192">y</text><text x="223" y="24">z</text>
+      <text x="12" y="32">z = A sin(r)/r<title>r 为到中心的距离，r = 0 时 z = A</title></text>
+    </g>
+    <g id="peak" transform="translate(300 0)">
+      <path stroke="currentColor"/>
+      <circle r="5" fill="var(--point)" stroke="var(--paper)" stroke-width="2"/>
+      <text x="50" y="31" fill="currentColor" class="plot-labels"></text>
+    </g>
+  </svg>
+  <figcaption>
+    <div role="group" aria-label="选择函数图像">
+      <label><input type="radio" name="plot" checked>曲线</label>
+      <label><input type="radio" name="plot" id="show-waves">曲面</label>
+    </div>
+    <label class="amplitude">振幅 A <input type="range" id="amplitude" min="0" max="2.5" step="0.1" value="2"><output for="amplitude">2.0</output></label>
+  </figcaption>
+</figure>

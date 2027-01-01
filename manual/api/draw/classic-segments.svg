@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#dcf6e7" d="M0 0h400v240H0z"/>
+  <g stroke="#1a73e8" fill="none" stroke-width="6">
+    <path d="M40 148L82 58M124 130L166 81"/>
+    <path d="M234 148L276 58L318 130L360 81"/>
+  </g>
+  <circle cx="40" cy="148" r="6"/><circle cx="82" cy="58" r="6"/>
+  <circle cx="124" cy="130" r="6"/><circle cx="166" cy="81" r="6"/>
+  <circle cx="234" cy="148" r="6"/><circle cx="276" cy="58" r="6"/>
+  <circle cx="318" cy="130" r="6"/><circle cx="360" cy="81" r="6"/>
+  <text x="24" y="152">0</text><text x="82" y="40">1</text>
+  <text x="124" y="157">2</text><text x="179" y="70">3</text>
+  <text x="218" y="152">0</text><text x="276" y="40">1</text>
+  <text x="318" y="157">2</text><text x="373" y="70">3</text>
+  <g font-weight="600">
+    <text x="103" y="201">drawlines</text>
+    <text x="297" y="201">drawpoly</text>
+  </g>
+</svg>

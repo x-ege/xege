@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <g transform="translate(4 0)"><path d="M14 135C22.5 121.17 48.67 52.17 65 52S104.17 120.33 112 134" fill="none" stroke="#1a73e8" stroke-width="4"/><circle cx="14" cy="135" r="5" fill="#202124"/><circle cx="65" cy="52" r="5" fill="#202124"/><circle cx="112" cy="134" r="5" fill="#202124"/><text x="64" y="200" fill="#202124">开放曲线</text></g>
+  <g transform="translate(136 0)"><path d="M14 135C6.17 121.33 48.67 52.17 65 52S120.5 120.17 112 134S21.83 148.67 14 135Z" fill="none" stroke="#1a73e8" stroke-width="4"/><circle cx="14" cy="135" r="5" fill="#202124"/><circle cx="65" cy="52" r="5" fill="#202124"/><circle cx="112" cy="134" r="5" fill="#202124"/><text x="64" y="200" fill="#202124">闭合曲线</text></g>
+  <g transform="translate(268 0)"><path d="M14 135C6.17 121.33 48.67 52.17 65 52S120.5 120.17 112 134S21.83 148.67 14 135Z" fill="#1a73e8" stroke="none" stroke-width="4"/><circle cx="14" cy="135" r="5" fill="#202124"/><circle cx="65" cy="52" r="5" fill="#202124"/><circle cx="112" cy="134" r="5" fill="#202124"/><text x="64" y="200" fill="#202124">填充区域</text></g>
+</svg>

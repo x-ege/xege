@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="16" fill="#202124">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <g font-size="17" font-weight="600">
+    <text x="18" y="36">依次调用</text>
+    <text x="136" y="36">剩余消息（左侧为队首）</text>
+  </g>
+  <text x="18" y="83">mousemsg()</text>
+  <text x="18" y="143">getmouse()</text>
+  <text x="18" y="203">flushmouse()</text>
+  <g text-anchor="middle">
+    <rect x="136" y="55" width="78" height="44" rx="6" fill="#137333"/>
+    <text x="175" y="83" fill="#fff">移动</text>
+    <g fill="#fff">
+      <rect x="220" y="55" width="78" height="44" rx="6"/>
+      <rect x="304" y="55" width="78" height="44" rx="6"/>
+      <rect x="136" y="115" width="78" height="44" rx="6"/>
+      <rect x="220" y="115" width="78" height="44" rx="6"/>
+    </g>
+    <text x="259" y="83">左键按下</text>
+    <text x="343" y="83">左键松开</text>
+    <text x="175" y="143">左键按下</text>
+    <text x="259" y="143">左键松开</text>
+    <rect x="136" y="175" width="246" height="44" rx="6" fill="none" stroke="#137333" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="259" y="203">队列为空</text>
+  </g>
+</svg>

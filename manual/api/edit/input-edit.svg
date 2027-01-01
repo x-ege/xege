@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18">
+  <rect width="400" height="240" fill="#fef2cb"/>
+  <rect x="48" y="48" width="304" height="160" rx="5" fill="#fff"/>
+  <rect x="72" y="72" width="200" height="32" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+  <text x="80" y="95" fill="#202124">EGE</text>
+  <path d="M118 78v20" stroke="#202124" stroke-width="2"/>
+  <g stroke="#137333" stroke-width="2" fill="none">
+    <path d="M72 72V38h12"/>
+    <path d="M72 120v16m0-8h200m0-8v16M286 72h16m-8 0v32m-8 0h16"/>
+  </g>
+  <circle cx="72" cy="72" r="5" fill="#137333"/>
+  <g fill="#137333">
+    <text x="90" y="40">(24, 24)</text>
+    <text x="172" y="155" text-anchor="middle">200</text>
+    <text x="305" y="95">32</text>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <rect x="73" y="83" width="101" height="81" fill="#c4dcff"/>
+  <rect x="73" y="83" width="101" height="81" fill="#c4dcff"/>
+  <rect x="25" y="43" width="101" height="81" fill="#c4dcff" stroke="#1a73e8" stroke-width="3"/>
+  <rect x="73" y="83" width="101" height="81" fill="none" stroke="#1a73e8" stroke-width="3"/>
+  <path d="M-14 0h28M6-8l8 8-8 8" transform="translate(200 100) rotate(0)" stroke="#202124" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M226 43h101v40h48v81H274v-40h-48Z" fill="#c4dcff" stroke="#1a73e8" stroke-width="3"/>
+  <text x="102" y="207" fill="#202124">相交轮廓</text><text x="298" y="207" fill="#202124">区域外缘</text>
+</svg>

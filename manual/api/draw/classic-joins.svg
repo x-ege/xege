@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#e8f0fe" d="M0 0h400v240H0z"/>
+  <g stroke="#1a73e8" stroke-width="32" fill="none">
+    <path d="M32 149L72 73L112 149" stroke-linejoin="miter"/>
+    <path d="M160 149L200 73L240 149" stroke-linejoin="bevel"/>
+    <path d="M288 149L328 73L368 149" stroke-linejoin="round"/>
+  </g>
+  <text x="72" y="198">尖角</text>
+  <text x="200" y="198">斜角</text>
+  <text x="328" y="198">圆角</text>
+</svg>

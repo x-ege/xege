@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <rect x="22" y="45" width="154" height="120" fill="white" stroke="none" stroke-width="0"/>
+  <circle cx="60" cy="82" r="19" fill="#fbbc04"/>
+  <path d="M23 156L80 84L106 112L132 69L175 155Z" fill="#137333" stroke="none" stroke-width="0"/>
+  <path d="M30 52h60v60H30Z" fill="none" stroke="#536980" stroke-width="1.7" stroke-dasharray="5 5"/>
+  <path d="M-14 0h28M6-8l8 8-8 8" transform="translate(200 107) rotate(0)" stroke="#202124" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="234" y="45" width="120" height="120" fill="white" stroke="none" stroke-width="0"/>
+  <circle cx="294" cy="105" r="38" fill="#fbbc04"/>
+  <path d="M290 165L334 109L354 131V165Z" fill="#137333" stroke="none" stroke-width="0"/>
+  <text x="102" y="207" fill="#202124">源区域</text><text x="298" y="207" fill="#202124">目标区域</text>
+</svg>

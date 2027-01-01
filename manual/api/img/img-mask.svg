@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" text-anchor="middle" font-size="18" fill="#202124">
+  <rect width="400" height="240" fill="#fef2cb"/>
+  <text x="68" y="78">掩码</text><text x="68" y="174">结果</text>
+  <path d="M112 40h80v64h-80z" fill="#000"/>
+  <path d="M192 40h80v64h-80z" fill="#808080"/>
+  <path d="M272 40h80v64h-80z" fill="#fff"/>
+  <text x="152" y="78" fill="#fff">0</text><text x="232" y="78" fill="#000">128</text><text x="312" y="78">255</text>
+  <path d="M112 136h240v64H112z" fill="#fff"/>
+  <path d="M192 136h80v64h-80z" fill="#1a73e8" opacity=".502"/>
+  <path d="M272 136h80v64h-80z" fill="#1a73e8"/>
+</svg>

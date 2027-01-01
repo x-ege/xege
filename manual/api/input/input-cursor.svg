@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <g fill="#fff">
+    <rect x="24" y="32" width="164" height="132" rx="6"/>
+    <rect x="212" y="32" width="164" height="132" rx="6"/>
+  </g>
+  <g fill="none" stroke="#1a73e8" stroke-width="4">
+    <circle cx="106" cy="98" r="36"/>
+    <circle cx="294" cy="98" r="36"/>
+  </g>
+  <path d="M294 98v44l11-10 9 18 9-5-10-17h14z" fill="#202124" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+  <g fill="#202124">
+    <text x="106" y="203">showmouse(0)</text>
+    <text x="294" y="203">showmouse(1)</text>
+  </g>
+</svg>

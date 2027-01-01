@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <path d="M24 138l36-81 36 81M110 138l36-81 36 81M218 138l36-81 36 81M304 138l36-81 36 81" fill="none" stroke="#1a73e8" stroke-width="4"/>
+  <path d="M110 138h72M218 138h72M304 138h72" fill="none" stroke="#137333" stroke-width="5"/>
+  <text x="102" y="194" fill="#202124">闭合当前单元</text><text x="298" y="194" fill="#202124">闭合全部单元</text>
+</svg>

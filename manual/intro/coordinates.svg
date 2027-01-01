@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 248" font-family="Roboto, system-ui, sans-serif" font-size="22" fill="#1f2937">
+  <rect width="640" height="248" rx="16" fill="#d3e3fd"/>
+  <g transform="translate(32 24)">
+    <rect width="320" height="200" fill="white"/>
+    <path d="M320 0H0v200" fill="none" stroke="#1f2937" stroke-width="2"/>
+    <path d="M320 0l-12-6v12ZM0 200l6-12h-12Z"/>
+    <path d="M160 0v100H0" fill="none" stroke="#526784" stroke-width="2" stroke-dasharray="5 4"/>
+    <circle r="4"/><text x="12" y="28">(0, 0)</text>
+    <text x="290" y="28">x</text><text x="12" y="181">y</text>
+    <circle cx="160" cy="100" r="64" fill="#2563eb"/>
+    <circle cx="160" cy="100" r="5" fill="white"/>
+    <path d="M160 100h64" stroke="white" stroke-width="3"/>
+    <text x="187" y="88" fill="white">r</text>
+  </g>
+  <g transform="translate(392 0)">
+    <text y="67">横坐标</text><text y="132">纵坐标</text><text y="197">半径</text>
+    <g transform="translate(96 0)" font-family="Menlo, Consolas, monospace" font-weight="bold" fill="#0842a0">
+      <text y="67">x = 160</text><text y="132">y = 100</text><text y="197">r = 64</text>
+    </g>
+    <path d="M0 92h208M0 157h208" stroke="#a4bee4"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" fill="#202124" text-anchor="middle">
+  <path fill="#e8f0fe" d="M0 0h400v240H0z"/>
+  <path d="M30 75h92v69H30zM184 40h184v138H184z" fill="#fff" stroke="#202124" stroke-width="2.5"/>
+  <circle cx="76" cy="109" r="19" fill="#1a73e8"/>
+  <path d="M136 109h32m-10-10 10 10-10 10" stroke="#137333" stroke-width="3" fill="none"/>
+  <text x="76" y="211">320 × 240</text>
+  <text x="276" y="211">640 × 480</text>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#fef2cb"/>
+  <g fill-rule="evenodd"><path d="M39 164L85 40H119L165 164H132L122 133H82L72 164ZM91 105H113L102 71Z" stroke="#1a73e8" stroke-width="3" fill="none"/><path d="M235 164L281 40H315L361 164H328L318 133H278L268 164ZM287 105H309L298 71Z" fill="#1a73e8"/></g>
+  <text x="102" y="207" fill="#202124">文字轮廓</text><text x="298" y="207" fill="#202124">填充效果</text>
+</svg>

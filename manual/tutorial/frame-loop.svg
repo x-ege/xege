@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" fill="#202124" text-anchor="middle">
+  <path fill="#dcf6e7" d="M0 0h400v240H0z"/>
+  <g fill="#fff">
+    <rect x="26" y="42" width="88" height="98" rx="14"/>
+    <rect x="156" y="42" width="88" height="98" rx="14"/>
+    <rect x="286" y="42" width="88" height="98" rx="14"/>
+  </g>
+  <g fill="none" stroke="#137333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M121 91h26m-8-8 8 8-8 8m112-8h26m-8-8 8 8-8 8"/>
+    <path d="M330 150v24q0 15-15 15H264m-128 0H85q-15 0-15-15v-24m-8 8 8-8 8 8"/>
+  </g>
+  <path d="M52 60h36v30H52z" fill="none" stroke="#1a73e8" stroke-width="3" stroke-dasharray="5 4"/>
+  <circle cx="184" cy="75" r="10" fill="#b8d4ff"/>
+  <path d="M197 75h24m-8-8 8 8-8 8" stroke="#1a73e8" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <circle cx="330" cy="75" r="18" fill="#1a73e8"/>
+  <text x="70" y="121">清屏</text>
+  <text x="200" y="121">更新</text>
+  <text x="330" y="121">绘图</text>
+  <text x="200" y="195" fill="#137333">刷新窗口</text>
+</svg>

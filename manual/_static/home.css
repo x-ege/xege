@@ -1,0 +1,120 @@
+.hero { display: grid; grid-template-columns: 43% 57%; align-items: center; padding: 32px 0 64px }
+.hero h1 { font-size: clamp(40px,4.5vw,64px); line-height: 1.2; letter-spacing: -.03em }
+.hero p { margin-top: 24px; font-size: 20px; line-height: 1.6 }
+.home figure { margin: 0 }
+.comparison {
+  display: grid;
+  --split: 54%;
+  --tilt: min(8%, var(--split), 100% - var(--split));
+  --top: calc(var(--split) + var(--tilt));
+  --bottom: calc(var(--split) - var(--tilt));
+}
+.comparison img { grid-area: 1 / 1; width: 100%; height: auto; min-width: 0 }
+.comparison img:first-child { clip-path: polygon(0 0, var(--top) 0, var(--bottom) 100%, 0 100%) }
+.comparison img:last-child { clip-path: polygon(var(--top) 0, 100% 0, 100% 100%, var(--bottom) 100%) }
+:is([data-theme="dark"],[data-theme="forest"]) .hero .comparison img:last-child { filter: invert(1) hue-rotate(180deg) }
+.lesson .comparison { --split: 58% }
+.model figcaption { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 14px; color: var(--muted) }
+.model input[type=range] { flex: 0 1 144px }
+.actions,.actions a,.section-head,.section-head a,.modules a,footer { display: flex; align-items: center }
+.actions { gap: 16px; margin-top: 32px; flex-wrap: wrap }
+.actions a {
+  justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 24px;
+  border: 2px solid var(--ink); color: var(--ink); font-size: 16px; font-weight: 600;
+}
+.actions a:first-child { background: var(--ink); color: var(--paper) }
+.actions a:hover { background: var(--tint); color: var(--active); border-color: var(--active) }
+.actions a:first-child:hover { background: var(--action); color: white; border-color: var(--action) }
+.lesson { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 64px; align-items: center }
+.home section + section { margin-top: 80px }
+.home h2 { font-size: clamp(28px,3vw,40px); line-height: 1.3; letter-spacing: -.02em }
+.lesson p { font-size: 17px; margin-top: 16px; max-width: 28em }
+.output { width: 100%; border-radius: 16px; overflow: hidden }
+img.output { display: block; height: auto }
+.games { position: relative; aspect-ratio: 8/5 }
+.games div { position: absolute; inset: 0 }
+.games img { position: absolute; height: auto }
+.games div:nth-child(1) { clip-path: polygon(0 0,57% 0,47% 44%,0 57%) }
+.games div:nth-child(1) img { width: 72%; left: -10%; top: -46%; image-rendering: pixelated }
+.games div:nth-child(2) { clip-path: polygon(58% 0,100% 0,100% 53%,48% 44%) }
+.games div:nth-child(2) img { width: 100%; left: 24%; top: -34% }
+.games div:nth-child(3) { clip-path: polygon(0 58.5%,43% 46.6%,52% 100%,0 100%) }
+.games div:nth-child(3) img { width: 63%; left: -12%; top: 44% }
+.games div:nth-child(4) { clip-path: polygon(44% 46.3%,47.5% 45.4%,100% 54.5%,100% 100%,53% 100%) }
+.games div:nth-child(4) img { width: 63%; left: 42%; top: 45% }
+.output + figcaption { margin-top: 10px; text-align: center; color: var(--muted); font-size: 14px; text-wrap: balance }
+.output + figcaption a { white-space: nowrap }
+.call { display: block; margin: 16px 0 8px; padding: 0; background: none; font-size: 16px }
+.call output { color: var(--accent); font-weight: 700 }
+#sunset-example label { display: flex; align-items: center; gap: 8px; font-size: 14px; width: min(100%,360px) }
+input[type=range] { accent-color: var(--accent); height: 40px; margin: 0; min-width: 0; flex: 1 }
+@media (forced-colors: none) {
+  input[type=range] {
+    --track: color-mix(in srgb, var(--muted) 72%, var(--paper));
+    appearance: none;
+    background: linear-gradient(var(--track),var(--track)) center / 100% 3px no-repeat;
+  }
+  input[type=range]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent) }
+  input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--accent) }
+}
+.section-head { justify-content: space-between; margin-bottom: 32px }
+.section-head a { gap: 8px; font-weight: 500; min-height: 40px }
+.modules { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 32px 24px }
+.modules a { gap: 16px; align-items: flex-start }
+.modules .icon { width: 28px; height: 28px }
+.modules strong { font-size: 18px; line-height: 28px }
+.modules a:hover strong { color: var(--accent); text-decoration: underline }
+.modules p { margin-top: 4px; font-size: 14px; color: var(--muted) }
+.plot { border-radius: 16px; overflow: hidden; background: var(--surface); color: var(--text) }
+.plot svg { display: block; width: 100% }
+.plot .waves,.plot:has(#show-waves:checked) .curves { display: none }
+.plot:has(#show-waves:checked) .waves { display: block }
+.plot-labels { font: 18px var(--mono) }
+.curves text { paint-order: stroke; stroke: var(--surface); stroke-width: 5px }
+.mesh { stroke-width: 1.25; fill: var(--surface) }
+.plot figcaption,.amplitude,.plot [role=group] { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 14px }
+.plot figcaption { padding: 8px; flex-wrap: wrap; gap: 8px 24px }
+.plot [role=group] { gap: 0; border: 1px solid var(--border); border-radius: 24px; overflow: hidden }
+.plot [role=group] label { cursor: pointer; padding: 0 16px; line-height: 38px }
+.plot [type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px }
+.plot label:has(:checked) { background: var(--tint); color: var(--active) }
+.plot label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px }
+.amplitude input { width: 112px }
+.amplitude output { font: 14px var(--mono) }
+:root:not([data-theme]) :is(.model figcaption,#sunset-example label,.surface) { display: none }
+footer { flex-wrap: wrap; padding: 32px 0; margin-top: 80px; gap: 16px; border-top: 1px solid var(--edge); color: var(--muted); font-size: 14px }
+footer a:first-child { margin-left: auto }
+@media(max-width: 1120px) {
+  .modules { grid-template-columns: repeat(2,1fr) }
+  .lesson { column-gap: 32px }
+  .hero p { font-size: 18px }
+  .lesson p { font-size: 16px }
+  .actions a { font-size: 15px; padding: 0 20px }
+  .actions { margin-top: 24px }
+}
+@media(max-width: 800px) {
+  .hero { grid-template-columns: 100%; padding: 48px 0; text-align: center; gap: 16px }
+  .hero .actions { justify-content: center }
+  .hero .model { width: min(100%, 540px); margin: auto }
+  .hero p { font-size: 16px; margin-top: 16px }
+  .lesson { grid-template-columns: minmax(0,1fr); gap: 24px }
+  .lesson > :is(.output, figure) { grid-row: 1 }
+  .lesson p { max-width: none; margin-top: 12px }
+  .home section + section,footer { margin-top: 56px }
+  .section-head { margin-bottom: 24px }
+}
+@media(max-width: 640px) {
+  .hero { padding: 40px 0 }
+  .hero h1 { font-size: clamp(28px,8vw,40px) }
+  .hero p { font-size: clamp(14px,4vw,15px) }
+  .actions { gap: 12px }
+  .actions a { font-size: 14px; min-height: 44px; padding: 0 16px }
+  .modules { gap: 24px 16px }
+  .modules a { flex-direction: column; gap: 8px }
+  .modules strong { font-size: 16px }
+  .plot-labels { font-size: 20px }
+  .plot figcaption,.amplitude { gap: 8px }
+  .plot [role=group] label { padding: 0 10px }
+  .amplitude input { width: 64px }
+  footer a:first-child { margin-left: 0 }
+}

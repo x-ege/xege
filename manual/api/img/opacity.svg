@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200">
+  <rect width="640" height="200" rx="16" fill="#dcf6e7"/>
+  <g fill="white">
+    <rect x="24" y="24" width="184" height="115"/>
+    <rect x="228" y="24" width="184" height="115"/>
+    <rect x="432" y="24" width="184" height="115"/>
+  </g>
+  <g fill="blue">
+    <rect x="291.25" y="52.75" width="57.5" height="57.5" opacity=".502"/>
+    <rect x="495.25" y="52.75" width="57.5" height="57.5"/>
+  </g>
+  <g font-family="Menlo, Consolas, monospace" font-size="21" fill="#172b26" text-anchor="middle">
+    <text x="116" y="176">alpha = 0</text>
+    <text x="320" y="176">alpha = 128</text>
+    <text x="524" y="176">alpha = 255</text>
+  </g>
+</svg>

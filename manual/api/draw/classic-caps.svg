@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#dcf6e7" d="M0 0h400v240H0z"/>
+  <g stroke="#1a73e8" stroke-width="32">
+    <path d="M132 54H342"/>
+    <path d="M132 120H342" stroke-linecap="square"/>
+    <path d="M132 186H342" stroke-linecap="round"/>
+  </g>
+  <path d="M132 23V217M342 23V217" stroke="#202124" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="56" y="60">平直</text>
+  <text x="56" y="126">方形</text>
+  <text x="56" y="192">圆形</text>
+</svg>

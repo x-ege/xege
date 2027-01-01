@@ -89,8 +89,9 @@ Linux 文本使用 Cairo toy-font API，不承诺复杂文字塑形、字体 fal
 
 ## 文档与资源
 
-- **API 文档**：[API 参考](man/api.md)
-- **详细帮助**：`man` 目录下的 `index.htm`
+- **新版手册（试用）**　解压 SDK 后打开 `manual/index.htm`，支持离线搜索和代码复制。
+- **手册源码**　源码仓库的 `manual/README.md` 介绍 Markdown 编写和构建方式。
+- **旧版手册**　[旧版 API 参考](man/api.md) · [原 HTML 入口](man/index.htm)
 
 ## IDE 插件
 

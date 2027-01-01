@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle" fill="#202124">
+  <rect width="400" height="240" fill="#fef2cb"/>
+  <rect x="24" y="28" width="352" height="184" rx="12" fill="#fff"/>
+  <text x="78" y="109">原值</text><text x="78" y="181">预乘后</text>
+  <g font-weight="600">
+    <text x="150" y="66">A</text><text x="210" y="66" fill="#b3261e">R</text>
+    <text x="270" y="66" fill="#137333">G</text><text x="330" y="66" fill="#155a92">B</text>
+  </g>
+  <text x="150" y="109">128</text><text x="210" y="109">26</text><text x="270" y="109">115</text><text x="330" y="109">232</text>
+  <path d="M150 123v29m60-29v29m60-29v29m60-29v29" stroke="#1a73e8" stroke-width="2"/>
+  <path d="M144 145l6 7 6-7m48 0 6 7 6-7m48 0 6 7 6-7m48 0 6 7 6-7" stroke="#1a73e8" stroke-width="2" fill="none"/>
+  <text x="150" y="181">128</text><text x="210" y="181">13</text><text x="270" y="181">58</text><text x="330" y="181">116</text>
+</svg>

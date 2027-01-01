@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#e8f0fe" d="M0 0h400v240H0z"/>
+  <g stroke="#137333" stroke-width="2.5" fill="none">
+    <path d="M78 70H288V167" stroke-dasharray="6 5"/>
+    <path d="M278 62L288 70L278 78M280 157L288 166L296 157"/>
+  </g>
+  <path d="M78 70L288 175" stroke="#1a73e8" stroke-width="6"/>
+  <circle cx="78" cy="70" r="8" fill="#1a73e8"/>
+  <circle cx="288" cy="175" r="8" fill="#fff" stroke="#1a73e8" stroke-width="4"/>
+  <text x="78" y="47">(20, 10)</text>
+  <text x="288" y="211">(80, 40)</text>
+  <g fill="#137333" font-weight="600">
+    <text x="190" y="55">dx = 60</text>
+    <text x="333" y="127">dy = 30</text>
+  </g>
+</svg>

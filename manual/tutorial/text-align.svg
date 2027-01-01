@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <rect x="24" y="24" width="352" height="192" rx="12" fill="#fff"/>
+  <path d="M200 32v16m0 25v21m0 20v11m0 26v25m0 25v7M48 120h304" fill="none" stroke="#1a73e8" stroke-width="2" stroke-dasharray="5 5"/>
+  <g font-size="19" fill="#202124">
+    <text x="200" y="66">Hello Graphics</text>
+    <text x="200" y="144" text-anchor="end">Hello Graphics</text>
+    <text x="200" y="196" text-anchor="middle">Hello Graphics</text>
+    <text x="200" y="111">Hello Graphics</text>
+  </g>
+  <g fill="#1a73e8">
+    <circle cx="200" cy="46" r="5"/><circle cx="200" cy="120" r="5"/><circle cx="200" cy="176" r="5"/>
+  </g>
+  <text x="64" y="66" font-size="17" fill="#202124">x = 300</text>
+</svg>

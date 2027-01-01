@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <path d="M32 90l60-48 68 44M240 42l70 46 58-44M32 203l60-48 68 44M240 155l70 46 58-44" fill="none" stroke="#1a73e8" stroke-width="4"/>
+  <path d="M160 199L240 155" fill="none" stroke="#137333" stroke-width="4"/>
+  <circle cx="160" cy="86" r="5" fill="#202124"/><circle cx="240" cy="42" r="5" fill="#202124"/><circle cx="160" cy="199" r="5" fill="#202124"/><circle cx="240" cy="155" r="5" fill="#202124"/>
+  <text x="200" y="34" fill="#202124">分开</text>
+  <text x="200" y="134" fill="#202124">连接</text>
+</svg>

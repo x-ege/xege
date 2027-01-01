@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle" fill="#202124">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <rect x="34" y="70" width="332" height="142" rx="8" fill="#fff" stroke="#536980" stroke-width="2"/>
+  <path d="M34 115h332M62 50v27m68-27v27" fill="none" stroke="#536980" stroke-width="2"/>
+  <text x="62" y="39">图标</text><text x="130" y="39">标题</text>
+  <g transform="translate(47 78) scale(.75)">
+    <path fill="#4285f4" d="M4 4h32L4 36Z"/>
+    <path fill="#34a853" d="M4 36V20a16 16 0 0 1 16 16Z"/>
+    <circle cx="28" cy="28" r="9" fill="#fbbc04"/>
+  </g>
+  <text x="130" y="99">我的画布</text>
+  <path d="M292 93h16m22-7 14 14m-14 0 14-14" fill="none" stroke="#536980" stroke-width="2"/>
+  <text x="200" y="170" fill="#536980">绘图区</text>
+</svg>

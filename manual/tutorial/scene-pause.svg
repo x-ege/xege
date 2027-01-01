@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle" fill="#202124">
+  <path fill="#e8f0fe" d="M0 0h400v240H0z"/>
+  <rect x="20" y="48" width="142" height="112" rx="16" fill="#fff"/>
+  <rect x="238" y="48" width="142" height="112" rx="16" fill="#fff"/>
+  <g id="balls">
+    <circle cx="72" cy="86" r="18" fill="#1a73e8"/>
+    <circle cx="132" cy="98" r="13" fill="#137333"/>
+    <circle cx="102" cy="129" r="19" fill="#fbbc04"/>
+  </g>
+  <use href="#balls" x="218"/>
+  <path d="M39 81h8m-13 9h13m61 8h5m-60 28h22m-13 9h13" stroke="#698095" stroke-width="3" stroke-linecap="round"/>
+  <path d="M175 98h50l-8-8m8 8-8 8m8 15h-50l8-8m-8 8 8 8" fill="none" stroke="#137333" stroke-width="3" stroke-linejoin="round"/>
+  <text x="200" y="78" fill="#137333" font-weight="600">P</text>
+  <text x="91" y="194">播放</text>
+  <text x="309" y="194">暂停</text>
+</svg>

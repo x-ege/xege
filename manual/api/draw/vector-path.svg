@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <path d="M30 152Q36 7 102 74Q168 7 174 152Z" fill="none" stroke="#1a73e8" stroke-width="4"/>
+  <path d="M226 152Q232 7 298 74Q364 7 370 152Z" fill="#1a73e8" stroke="none" stroke-width="0"/>
+  <text x="102" y="207" fill="#202124">路径描边</text><text x="298" y="207" fill="#202124">路径填充</text>
+</svg>

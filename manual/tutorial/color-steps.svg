@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <g transform="translate(64 24) scale(1 1.12)">
+    <path d="M0 0h120v26H0z" fill="#f55f49"/>
+    <path d="M0 26h120v26H0z" fill="#c0606c"/>
+    <path d="M0 52h120v26H0z" fill="#85608f"/>
+    <path d="M0 78h120v26H0z" fill="#5661b3"/>
+    <path d="M0 104h120v26H0z" fill="#2162d6"/>
+  </g>
+  <g transform="translate(216 24) scale(1 .8)">
+    <path d="M0 0h120v26H0z" fill="#e33b3b"/>
+    <path d="M0 26h120v26H0z" fill="#e3e33b"/>
+    <path d="M0 52h120v26H0z" fill="#3be33b"/>
+    <path d="M0 78h120v26H0z" fill="#3be3e3"/>
+    <path d="M0 104h120v26H0z" fill="#3b3be3"/>
+    <path d="M0 130h120v26H0z" fill="#e33be3"/>
+    <path d="M0 156h120v26H0z" fill="#e33b3b"/>
+  </g>
+  <g fill="#202124" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle">
+    <text x="124" y="208">红蓝混合</text><text x="276" y="208">色相取样</text>
+  </g>
+</svg>

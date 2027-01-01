@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <circle cx="102" cy="103" r="66" fill="white" stroke="#1a73e8" stroke-width="4"/>
+  <circle cx="298" cy="103" r="66" fill="#1a73e8"/>
+  <path d="M102 103h66" fill="none" stroke="#202124" stroke-width="2"/>
+  <circle cx="102" cy="103" r="5" fill="#202124"/>
+  <text x="135" y="93" fill="#202124">r</text>
+  <text x="102" y="131" fill="#202124">(x, y)</text>
+  <text x="102" y="207" fill="#202124">圆周</text><text x="298" y="207" fill="#202124">填充圆</text>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <text x="200" y="53" fill="#202124">30 帧</text>
+  <path d="M55 75v46M65 75v46M75 75v46M85 75v46M95 75v46M105 75v46M115 75v46M125 75v46M135 75v46M145 75v46M155 75v46M165 75v46M175 75v46M185 75v46M195 75v46M205 75v46M215 75v46M225 75v46M235 75v46M245 75v46M255 75v46M265 75v46M275 75v46M285 75v46M295 75v46M305 75v46M315 75v46M325 75v46M335 75v46M345 75v46" fill="none" stroke="#1a73e8" stroke-width="5"/>
+  <path d="M53 134v12m0-6H347m0-6v12" fill="none" stroke="#536980" stroke-width="2"/>
+  <text x="200" y="168" fill="#202124">0.5 s</text>
+  <text x="200" y="211" fill="#137333" font-size="21">30 ÷ 0.5 = 60 FPS</text>
+</svg>

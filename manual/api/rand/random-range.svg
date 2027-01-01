@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <text x="200" y="36" fill="#202124">random(4)</text>
+  <path d="M54 66H346" fill="none" stroke="#536980" stroke-width="2"/>
+  <circle cx="54" cy="66" r="7" fill="#1a73e8"/><text x="54" y="99" fill="#202124">0</text><circle cx="127" cy="66" r="7" fill="#1a73e8"/><text x="127" y="99" fill="#202124">1</text><circle cx="200" cy="66" r="7" fill="#1a73e8"/><text x="200" y="99" fill="#202124">2</text><circle cx="273" cy="66" r="7" fill="#1a73e8"/><text x="273" y="99" fill="#202124">3</text><circle cx="346" cy="66" r="8" fill="#536980"/><circle cx="346" cy="66" r="5" fill="#e8f0fe"/><text x="346" y="99" fill="#202124">4</text>
+  <text x="200" y="149" fill="#202124">randomf()</text>
+  <path d="M54 178H346" fill="none" stroke="#1a73e8" stroke-width="6"/>
+  <circle cx="54" cy="178" r="8" fill="#1a73e8"/><circle cx="346" cy="178" r="8" fill="#1a73e8"/><circle cx="346" cy="178" r="5" fill="#e8f0fe"/><text x="54" y="212" fill="#202124">0.0</text><text x="346" y="212" fill="#202124">1.0</text>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" fill="#202124">
+  <rect width="400" height="240" fill="#e8f0fe"/>
+  <rect x="24" y="24" width="208" height="192" rx="12" fill="#fff"/>
+  <circle cx="128" cy="120" r="72" fill="#dcf6e7" stroke="#1a73e8" stroke-width="8"/>
+  <text x="128" y="133" text-anchor="middle" font-size="36" font-weight="600" fill="#137333">EGE</text>
+  <g stroke="#202124" stroke-width="1.5" fill="none">
+    <path d="M173 64l18-18h81M172 89h100M168 122l24 24h80M210 192h62"/>
+  </g>
+  <circle cx="173" cy="64" r="3"/><circle cx="172" cy="89" r="3"/><circle cx="168" cy="122" r="3"/><circle cx="210" cy="192" r="3"/>
+  <text x="286" y="52">线条</text><text x="286" y="95">填充</text>
+  <text x="286" y="152">文字</text><text x="286" y="198">背景</text>
+</svg>

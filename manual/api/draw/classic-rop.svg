@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#fef2cb" d="M0 0h400v240H0z"/>
+  <g text-anchor="start">
+    <text x="41" y="61">原像素</text>
+    <text x="41" y="118">画笔</text>
+    <text x="41" y="195">异或结果</text>
+  </g>
+  <path d="M35 147H365" stroke="#202124" stroke-width="2"/>
+  <path d="M161 35h40v40h-40zM261 35h40v40h-40zM161 92h40v40h-40zM211 92h40v40h-40z" fill="#1a73e8"/>
+  <path d="M211 169h40v40h-40zM261 169h40v40h-40z" fill="#137333"/>
+  <path d="M211 35h40v40h-40zM311 35h40v40h-40zM261 92h40v40h-40zM311 92h40v40h-40zM161 169h40v40h-40zM311 169h40v40h-40z" fill="#fff"/>
+  <g font-weight="600" font-size="21">
+    <text x="181" y="62" fill="#fff">1</text><text x="231" y="62">0</text>
+    <text x="281" y="62" fill="#fff">1</text><text x="331" y="62">0</text>
+    <text x="181" y="119" fill="#fff">1</text><text x="231" y="119" fill="#fff">1</text>
+    <text x="281" y="119">0</text><text x="331" y="119">0</text>
+    <text x="181" y="196">0</text><text x="231" y="196" fill="#fff">1</text>
+    <text x="281" y="196" fill="#fff">1</text><text x="331" y="196">0</text>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <g fill="#fff">
+    <rect x="24" y="32" width="128" height="72" rx="12"/>
+    <rect x="24" y="136" width="128" height="72" rx="12"/>
+  </g>
+  <g font-size="18" fill="#202124">
+    <text x="88" y="62">PIMAGE</text><text x="88" y="88" fill="#137333">可读写</text>
+    <text x="88" y="166">PCIMAGE</text><text x="88" y="192" fill="#137333">只读</text>
+    <text x="304" y="200">IMAGE</text>
+  </g>
+  <path d="M164 68h12l20 52h24M164 172h12l20-52m14-10 10 10-10 10" fill="none" stroke="#137333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="232" y="72" width="144" height="96" rx="10" fill="#1a73e8"/>
+  <circle cx="336" cy="100" r="14" fill="#fef2cb"/>
+  <path d="m248 152 36-48 26 32 14-18 36 34z" fill="#fff"/>
+</svg>

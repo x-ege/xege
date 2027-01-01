@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+  <rect width="400" height="240" fill="#dcf6e7"/>
+  <rect x="25" y="41" width="154" height="120" fill="white" stroke="none" stroke-width="0"/><rect x="221" y="41" width="154" height="120" fill="white" stroke="none" stroke-width="0"/>
+  <path d="M25 101h154M221 101h154" fill="none" stroke="#137333" stroke-width="25"/>
+  <circle cx="102" cy="101" r="51" fill="#1a73e8"/><g opacity=".5"><circle cx="298" cy="101" r="51" fill="#1a73e8"/></g>
+  <text x="102" y="198" fill="#202124">false</text><text x="298" y="198" fill="#202124">true</text>
+</svg>

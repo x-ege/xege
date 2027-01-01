@@ -1,0 +1,29 @@
+.catalog .toctree-wrapper { display: none }
+.filters,.filters > div { display: flex; align-items: center }
+.filters { margin-top: 24px; gap: 16px; justify-content: space-between; border-bottom: 1px solid var(--edge) }
+.filters > div { gap: 24px }
+.filters button { position: relative; font-size: 14px; min-height: 56px; font-weight: 500 }
+.filters button:hover,.filters [aria-pressed=true] { color: var(--accent) }
+.filters [aria-pressed=true]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: currentColor; border-radius: 4px 4px 0 0 }
+.catalog article ul { list-style: none; margin: 0; padding: 0 }
+.catalog article li { position: relative; margin: 24px 0; padding-left: 40px }
+.catalog li p:first-child a:not(.headerlink) { display: flex; align-items: center; color: var(--ink); font-size: 18px; line-height: 24px; font-weight: 600; text-decoration: none }
+.catalog li p:first-child a::after { content: ""; position: absolute; inset: 0 }
+.catalog li p:first-child a:hover { color: var(--accent) }
+.catalog li .icon { position: absolute; left: 0; color: var(--accent) }
+.catalog article li p:nth-child(2) { margin: 8px 0 4px }
+.catalog article li p:nth-child(n+3) { display: flex; flex-wrap: wrap; gap: 4px 16px }
+.catalog li p:nth-child(n+3) a { position: relative; font: 14px/2 var(--mono); overflow-wrap: anywhere }
+:root:not([data-theme]) .catalog article li { padding: 0 }
+@media(max-width: 1240px) {
+  .filters { flex-direction: column-reverse; align-items: stretch; gap: 8px }
+  .filters button { min-height: 48px }
+}
+@media(max-width: 600px) {
+  .filters > div { gap: 4px; justify-content: space-between }
+  .catalog article li { padding-left: 32px }
+  .catalog li p:nth-child(n+3) a { line-height: 2.4 }
+}
+@media(max-width: 365px) {
+  .filters button { font-size: 12px }
+}

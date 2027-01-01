@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" font-family="system-ui, sans-serif" font-size="17" text-anchor="middle" fill="#202124">
+  <path fill="#dcf6e7" d="M0 0h400v240H0z"/>
+  <rect x="26" y="32" width="348" height="50" rx="12" fill="#fff"/>
+  <path d="M142 32v50m116-50v50" stroke="#9bc9ae" stroke-width="2"/>
+  <text x="84" y="63">obj[0]</text>
+  <text x="200" y="63">obj[1]</text>
+  <text x="316" y="63">obj[2]</text>
+  <rect x="26" y="116" width="348" height="92" rx="16" fill="#fff"/>
+  <path d="M84 88v20l-7-7m7 7 7-7m109-13v20l-7-7m7 7 7-7m109-13v20l-7-7m7 7 7-7" stroke="#137333" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <g fill="#ea4335" stroke="#34a853" stroke-width="3">
+    <circle cx="84" cy="156" r="22" opacity=".5"/>
+    <circle cx="200" cy="163" r="34"/>
+    <circle cx="316" cy="169" r="27" opacity=".75"/>
+  </g>
+</svg>
